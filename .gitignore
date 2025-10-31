@@ -1,0 +1,36 @@
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Large model files
+*.bin
+*.safetensors
+*.gguf
+models/qwen3-0.6b/
+
+# Cache directories
+cache/
+wandb/
+__pycache__/
+*.pyc
+*.pyo
+
+# Data directories (if too large)
+data/cape_json/
+data/cape_md/
+
+# Logs
+*.log
+
+# IDE files
+.vscode/
+.idea/
+
+# Temporary files
+*.tmp
+*.temp
