@@ -1,7 +1,7 @@
 {
-  "model_dir": "./models/qwen3-0.6b",
+  "model_dir": "/data/models/Qwen3-0.6B",
   "split_mode": "cv",
-  "md_dir": "path/to/your/data",
+  "md_dir": "./experiments/datasets/cape_md_dir/train",
   "use_wandb": true,
   "wandb_project": "lec-experiments",
   "wandb_entity": null,
@@ -12,11 +12,11 @@
   "run_tag": "experiment-1",
   "progress": true,
   "save_raw": false,
-  "cache_dir": null,
-  "until_layer": null,
-  "max_tokens": 1024,
-  "stride": 256,
+  "cache_dir": "./cache",
+  "until_layer": 15,
+  "max_tokens": 128,
+  "stride": 96,
   "th_step": 0.01,
   "gpu": 0,
-  "limit": null
+  "limit": 100
 }

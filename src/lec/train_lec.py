@@ -288,7 +288,7 @@ def load_md_reports(md_dir: str, limit: Optional[int] = None) -> Tuple[List[str]
 # --------------------------------------------------------------------------- #
 
 
-def build_extractor(model_dir: str, gpu: int) -> LayerwiseFeatureExtractor:
+def build_extractor(model_dir: str, gpu: int, dtype: Optional[str] = "float16") -> LayerwiseFeatureExtractor:
     if torch.cuda.is_available():
         device = f"cuda:{gpu}"
     elif getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
@@ -296,7 +296,7 @@ def build_extractor(model_dir: str, gpu: int) -> LayerwiseFeatureExtractor:
     else:
         device = "cpu"
     LOGGER.info("使用设备 %s 进行特征提取。", device)
-    return LayerwiseFeatureExtractor(model_dir=model_dir, device=device)
+    return LayerwiseFeatureExtractor(model_dir=model_dir, device=device, dtype=dtype)
 
 
 def texts_to_features(
@@ -320,8 +320,19 @@ def texts_to_features(
         )
         if tensor.is_cuda:
             tensor = tensor.detach().cpu()
-        feats.append(tensor.numpy())
-    return np.stack(feats, axis=0)
+        feat_np = tensor.numpy()
+        # 清理 inf 和 nan 值，转换为 float32
+        feat_np = np.nan_to_num(feat_np, nan=0.0, posinf=1e6, neginf=-1e6)
+        feat_np = feat_np.astype(np.float32)  # 转换为 float32 避免 float16 溢出
+        feats.append(feat_np)
+        # 每个文档处理完后立即清理GPU内存
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+    features = np.stack(feats, axis=0)
+    # 最终清理：确保所有特征都是有效的 float32
+    features = np.nan_to_num(features, nan=0.0, posinf=1e6, neginf=-1e6)
+    features = features.astype(np.float32)
+    return features
 
 
 def maybe_cache_features(
@@ -492,15 +503,19 @@ def log_best_model_summary(summary: Dict) -> None:
     best = summary.get("best", {})
     if best:
         # 创建最佳模型摘要表格
+        # 注意：W&B表格要求数值列必须是数字类型，不能是字符串
+        layer_idx = best.get("layer_index")
+        # 将层索引转换为整数，如果为None则使用-1作为占位符
+        layer_value = int(layer_idx) if layer_idx is not None else -1
         table_data = [
-            ["最佳层", best.get("layer_index", "N/A")],
-            ["阈值", f"{best.get('threshold', 0):.4f}"],
-            ["TPR (ID)", f"{best.get('tpr_id', 0):.4f}"],
-            ["TPR (OOD)", f"{best.get('tpr_ood', 0):.4f}"],
-            ["Drift Score", f"{best.get('drift_score', 0):.4f}"],
-            ["Macro F1", f"{best.get('macro_f1', 0):.4f}"],
-            ["AUPR", f"{best.get('aupr', 0):.4f}"],
-            ["AUROC", f"{best.get('auroc', 0):.4f}"],
+            ["最佳层", layer_value],
+            ["阈值", float(best.get('threshold', 0))],
+            ["TPR (ID)", float(best.get('tpr_id', 0))],
+            ["TPR (OOD)", float(best.get('tpr_ood', 0))],
+            ["Drift Score", float(best.get('drift_score', 0))],
+            ["Macro F1", float(best.get('macro_f1', 0))],
+            ["AUPR", float(best.get('aupr', 0))],
+            ["AUROC", float(best.get('auroc', 0))],
         ]
 
         table = wandb.Table(
@@ -773,7 +788,9 @@ def run_experiment(cfg: TrainConfig) -> Dict:
             texts, labels, paths = load_md_reports(directory, cfg.limit)
             if not texts:
                 raise RuntimeError(f"{name} 集为空：{directory}")
-            cache_key = make_cache_key(paths, f"{name}_layer{cfg.until_layer or 'all'}")
+            # 缓存key包含所有影响特征提取的参数
+            cache_suffix = f"{name}_layer{cfg.until_layer or 'all'}_mt{cfg.max_tokens}_s{cfg.stride}"
+            cache_key = make_cache_key(paths, cache_suffix)
             features = maybe_cache_features(
                 cfg.cache_dir,
                 cache_key,
@@ -821,7 +838,9 @@ def run_experiment(cfg: TrainConfig) -> Dict:
         texts, labels, paths = load_md_reports(cfg.md_dir, cfg.limit)  # type: ignore[arg-type]
         if not texts:
             raise RuntimeError("未读取到有效样本，请检查数据目录。")
-        cache_key = make_cache_key(paths, f"full_layer{cfg.until_layer or 'all'}")
+        # 缓存key包含所有影响特征提取的参数，确保参数变化时不会使用错误的缓存
+        cache_suffix = f"full_layer{cfg.until_layer or 'all'}_mt{cfg.max_tokens}_s{cfg.stride}"
+        cache_key = make_cache_key(paths, cache_suffix)
         X_layers = maybe_cache_features(
             cfg.cache_dir,
             cache_key,
