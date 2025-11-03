@@ -69,7 +69,6 @@ class TrainConfig:
     stride: int = 256
     clf: str = "logreg"  # logreg / ridge
     n_splits: int = 10
-    th_step: float = 0.01
     until_layer: Optional[int] = None  # 前向至第几层（1-based）
     out: Optional[str] = None
     gpu: int = 0
@@ -77,6 +76,9 @@ class TrainConfig:
     save_raw: bool = False
     run_tag: str = ""
     cache_dir: Optional[str] = None  # 若指定，将特征缓存至该目录
+    target_fpr: float = 0.01
+    lambda_penalty: float = 0.1
+    bootstrap_samples: int = 0
 
     # W&B 配置
     use_wandb: bool = False  # 是否启用 W&B 记录
@@ -100,6 +102,12 @@ class TrainConfig:
             raise ValueError("limit 至少为 2 才有意义")
         if self.cache_dir:
             os.makedirs(self.cache_dir, exist_ok=True)
+        if not (0.0 < self.target_fpr < 1.0):
+            raise ValueError("target_fpr 必须在 (0, 1) 之间")
+        if self.lambda_penalty < 0:
+            raise ValueError("lambda_penalty 不能为负")
+        if self.bootstrap_samples < 0:
+            raise ValueError("bootstrap_samples 不能为负")
 
 
 # --------------------------------------------------------------------------- #
@@ -134,7 +142,6 @@ def build_parser(defaults: Dict) -> argparse.ArgumentParser:
     parser.add_argument("--stride", type=int, default=defaults.get("stride", 256))
     parser.add_argument("--clf", choices=["logreg", "ridge"], default=defaults.get("clf", "logreg"))
     parser.add_argument("--n_splits", type=int, default=defaults.get("n_splits", 10))
-    parser.add_argument("--th_step", type=float, default=defaults.get("th_step", 0.01))
     parser.add_argument("--until_layer", type=int, default=defaults.get("until_layer"))
     parser.add_argument("--out", type=str, default=defaults.get("out"))
     parser.add_argument("--gpu", type=int, default=defaults.get("gpu", 0))
@@ -142,6 +149,9 @@ def build_parser(defaults: Dict) -> argparse.ArgumentParser:
     parser.add_argument("--save_raw", action="store_true", default=defaults.get("save_raw", False))
     parser.add_argument("--run_tag", type=str, default=defaults.get("run_tag", ""))
     parser.add_argument("--cache_dir", type=str, default=defaults.get("cache_dir"))
+    parser.add_argument("--target_fpr", type=float, default=defaults.get("target_fpr", 0.01))
+    parser.add_argument("--lambda_penalty", type=float, default=defaults.get("lambda_penalty", 0.1))
+    parser.add_argument("--bootstrap_samples", type=int, default=defaults.get("bootstrap_samples", 0))
     parser.add_argument("--use_wandb", action="store_true", default=defaults.get("use_wandb", False))
     parser.add_argument("--wandb_project", type=str, default=defaults.get("wandb_project", "lec-experiments"))
     parser.add_argument("--wandb_entity", type=str, default=defaults.get("wandb_entity"))
@@ -158,6 +168,7 @@ def parse_config() -> TrainConfig:
     parser = build_parser(cfg_dict)
     args = parser.parse_args(remaining)
     merged = {**cfg_dict, **{k: v for k, v in vars(args).items() if v is not None}}
+    merged.pop("th_step", None)
     merged["config_path"] = base_args.config
     config = TrainConfig(**merged)
     config.validate()
@@ -368,18 +379,58 @@ def predict_proba(pipeline: Pipeline, X: np.ndarray) -> np.ndarray:
     return normalize_scores(scores)
 
 
-def scan_threshold(y_true: np.ndarray, y_prob: np.ndarray, step: float = 0.01) -> Tuple[float, float, float]:
-    best_f1 = -1.0
-    best_th = 0.5
-    thresholds = np.linspace(0.0, 1.0, int(1 / step) + 1)
-    for th in thresholds:
-        y_pred = (y_prob >= th).astype(int)
-        f1 = f1_score(y_true, y_pred, average="macro")
-        if f1 > best_f1:
-            best_f1 = float(f1)
-            best_th = float(th)
-    aupr = float(average_precision_score(y_true, y_prob))
-    return best_th, best_f1, aupr
+def quantile_threshold(
+    y_true: np.ndarray,
+    y_prob: np.ndarray,
+    target_fpr: float = 0.01,
+) -> Dict:
+    mask_neg = y_true == 0
+    mask_pos = y_true == 1
+    if mask_neg.sum() == 0 or mask_pos.sum() == 0:
+        raise ValueError("需要包含正负样本才能计算 FPR/TPR。")
+
+    neg_scores = y_prob[mask_neg]
+    tau = float(np.quantile(neg_scores, 1 - target_fpr))
+    y_pred = (y_prob >= tau).astype(int)
+    fpr = float(((y_pred == 1) & mask_neg).sum() / mask_neg.sum())
+    tpr = float(((y_pred == 1) & mask_pos).sum() / mask_pos.sum())
+
+    mu_neg, std_neg = float(neg_scores.mean()), float(neg_scores.std(ddof=1) + 1e-8)
+    mu_all, std_all = float(y_prob.mean()), float(y_prob.std(ddof=1) + 1e-8)
+    z_neg = (tau - mu_neg) / std_neg
+    z_all = (tau - mu_all) / std_all
+
+    return {"tau": tau, "fpr": fpr, "tpr": tpr, "z_neg": float(z_neg), "z_all": float(z_all)}
+
+
+def _evaluate_fixed_threshold(y_true: np.ndarray, y_prob: np.ndarray, tau: float) -> Dict:
+    mask_neg = y_true == 0
+    mask_pos = y_true == 1
+    if mask_neg.sum() == 0 or mask_pos.sum() == 0:
+        raise ValueError("需要包含正负样本才能计算 FPR/TPR。")
+    preds = (y_prob >= tau).astype(int)
+    fpr = float(((preds == 1) & mask_neg).sum() / mask_neg.sum())
+    tpr = float(((preds == 1) & mask_pos).sum() / mask_pos.sum())
+    mu, std = float(y_prob.mean()), float(y_prob.std(ddof=1) + 1e-8)
+    return {"tpr": tpr, "fpr": fpr, "z_all": (tau - mu) / std}
+
+
+def bootstrap_interval(
+    scores: np.ndarray,
+    tau: float,
+    n_samples: int,
+    seed: int,
+) -> Tuple[float, float]:
+    if n_samples <= 0 or scores.size == 0:
+        return float("nan"), float("nan")
+    rng = np.random.default_rng(seed)
+    draws = []
+    for _ in range(n_samples):
+        sample = rng.choice(scores, size=scores.size, replace=True)
+        draws.append(float((sample >= tau).mean()))
+    lower = float(np.quantile(draws, 0.025))
+    upper = float(np.quantile(draws, 0.975))
+    return lower, upper
 
 
 def log_metrics_to_wandb(metrics: Dict, prefix: str = "") -> None:
@@ -443,7 +494,10 @@ def log_best_model_summary(summary: Dict) -> None:
         # 创建最佳模型摘要表格
         table_data = [
             ["最佳层", best.get("layer_index", "N/A")],
-            ["最佳阈值", f"{best.get('best_threshold', 0):.3f}"],
+            ["阈值", f"{best.get('threshold', 0):.4f}"],
+            ["TPR (ID)", f"{best.get('tpr_id', 0):.4f}"],
+            ["TPR (OOD)", f"{best.get('tpr_ood', 0):.4f}"],
+            ["Drift Score", f"{best.get('drift_score', 0):.4f}"],
             ["Macro F1", f"{best.get('macro_f1', 0):.4f}"],
             ["AUPR", f"{best.get('aupr', 0):.4f}"],
             ["AUROC", f"{best.get('auroc', 0):.4f}"],
@@ -458,6 +512,8 @@ def log_best_model_summary(summary: Dict) -> None:
         # 记录关键指标作为摘要
         wandb.run.summary["best_layer"] = best.get("layer_index")
         wandb.run.summary["best_macro_f1"] = best.get("macro_f1")
+        wandb.run.summary["best_drift_score"] = best.get("drift_score")
+        wandb.run.summary["best_threshold"] = best.get("threshold")
         wandb.run.summary["best_aupr"] = best.get("aupr")
         wandb.run.summary["best_auroc"] = best.get("auroc")
 
@@ -467,7 +523,10 @@ def evaluate_cv_layers(
     y: np.ndarray,
     clf_name: str,
     n_splits: int,
-    th_step: float,
+    target_fpr: float,
+    lambda_penalty: float,
+    bootstrap_samples: int,
+    seed: int,
     progress: bool,
 ) -> Dict:
     classes, counts = np.unique(y, return_counts=True)
@@ -490,21 +549,47 @@ def evaluate_cv_layers(
             pipeline = build_classifier(clf_name)
             pipeline.fit(X[train_idx], y[train_idx])
             preds[val_idx] = predict_proba(pipeline, X[val_idx])
-        best_th, best_f1, aupr = scan_threshold(y, preds, step=th_step)
+
+        id_stats = quantile_threshold(y, preds, target_fpr=target_fpr)
+        macro_f1 = float(f1_score(y, preds >= id_stats["tau"], average="macro"))
+        aupr = float(average_precision_score(y, preds))
         auroc = float(roc_auc_score(y, preds))
+
+        # CV 仅有 ID 数据，视作 OOD 与 ID 一致
+        drift_score = id_stats["tpr"] - lambda_penalty * 0.0
+
         metrics = {
             "layer_index": int(li + 1),
-            "best_threshold": best_th,
-            "macro_f1": best_f1,
+            "threshold": id_stats["tau"],
+            "tpr_id": id_stats["tpr"],
+            "fpr_id": id_stats["fpr"],
+            "z_id": id_stats["z_all"],
+            "tpr_ood": id_stats["tpr"],
+            "fpr_ood": id_stats["fpr"],
+            "z_ood": id_stats["z_all"],
+            "macro_f1": macro_f1,
             "aupr": aupr,
             "auroc": auroc,
+            "drift_score": drift_score,
         }
 
-        # 记录到 W&B
-        log_metrics_to_wandb(metrics, "cv_layers")
+        if bootstrap_samples > 0:
+            rng_seed = seed + li
+            pos_scores = preds[y == 1]
+            neg_scores = preds[y == 0]
+            if pos_scores.size > 0:
+                ci = bootstrap_interval(pos_scores, id_stats["tau"], bootstrap_samples, rng_seed)
+                metrics["tpr_id_ci"] = [float(ci[0]), float(ci[1])]
+            if neg_scores.size > 0:
+                ci = bootstrap_interval(neg_scores, id_stats["tau"], bootstrap_samples, rng_seed + 1)
+                metrics["fpr_id_ci"] = [float(ci[0]), float(ci[1])]
+            metrics["tpr_ood_ci"] = metrics.get("tpr_id_ci")
+            metrics["fpr_ood_ci"] = metrics.get("fpr_id_ci")
 
+        log_metrics_to_wandb(metrics, "cv_layers")
         results.append(metrics)
-        if best_result is None or metrics["macro_f1"] > best_result["macro_f1"]:
+
+        if best_result is None or metrics["drift_score"] > best_result["drift_score"]:
             best_result = metrics
 
     assert best_result is not None
@@ -515,7 +600,9 @@ def evaluate_cv_layers(
         "hidden_size": int(X_layers.shape[2]),
         "clf": clf_name,
         "cv_splits": splits,
-        "threshold_step": th_step,
+        "target_fpr": target_fpr,
+        "lambda_penalty": lambda_penalty,
+        "bootstrap_samples": bootstrap_samples,
         "best": best_result,
         "all_layers": results,
     }
@@ -529,7 +616,10 @@ def evaluate_holdout_layers(
     X_te: np.ndarray,
     y_te: np.ndarray,
     clf_name: str,
-    th_step: float,
+    target_fpr: float,
+    lambda_penalty: float,
+    bootstrap_samples: int,
+    seed: int,
     progress: bool,
 ) -> Dict:
     results: List[Dict] = []
@@ -541,24 +631,68 @@ def evaluate_holdout_layers(
     for li in layer_iter:
         pipeline = build_classifier(clf_name)
         pipeline.fit(X_tr[:, li, :], y_tr)
+
+        train_prob = predict_proba(pipeline, X_tr[:, li, :])
         val_prob = predict_proba(pipeline, X_va[:, li, :])
-        best_th, _, _ = scan_threshold(y_va, val_prob, step=th_step)
+        id_stats = quantile_threshold(y_va, val_prob, target_fpr=target_fpr)
         te_prob = predict_proba(pipeline, X_te[:, li, :])
-        te_pred = (te_prob >= best_th).astype(int)
+        ood_stats = _evaluate_fixed_threshold(y_te, te_prob, tau=id_stats["tau"])
+
+        te_pred = (te_prob >= id_stats["tau"]).astype(int)
+        macro_f1 = float(f1_score(y_te, te_pred, average="macro"))
+        aupr = float(average_precision_score(y_te, te_prob))
+        auroc = float(roc_auc_score(y_te, te_prob))
+        accuracy = float(accuracy_score(y_te, te_pred))
+
+        drift_score = min(id_stats["tpr"], ood_stats["tpr"]) - lambda_penalty * abs(
+            id_stats["z_all"] - ood_stats["z_all"]
+        )
+
         metrics = {
             "layer_index": int(li + 1),
-            "best_threshold": float(best_th),
-            "macro_f1": float(f1_score(y_te, te_pred, average="macro")),
-            "aupr": float(average_precision_score(y_te, te_prob)),
-            "auroc": float(roc_auc_score(y_te, te_prob)),
-            "accuracy": float(accuracy_score(y_te, te_pred)),
+            "threshold": float(id_stats["tau"]),
+            "tpr_id": float(id_stats["tpr"]),
+            "fpr_id": float(id_stats["fpr"]),
+            "z_id": float(id_stats["z_all"]),
+            "tpr_ood": float(ood_stats["tpr"]),
+            "fpr_ood": float(ood_stats["fpr"]),
+            "z_ood": float(ood_stats["z_all"]),
+            "macro_f1": macro_f1,
+            "aupr": aupr,
+            "auroc": auroc,
+            "accuracy": accuracy,
+            "drift_score": float(drift_score),
+            "train_score_mean": float(train_prob.mean()),
+            "train_score_std": float(train_prob.std()),
         }
 
-        # 记录到 W&B
-        log_metrics_to_wandb(metrics, "holdout_layers")
+        hist_counts, hist_edges = np.histogram(train_prob, bins=50, range=(0.0, 1.0), density=False)
+        metrics["train_score_hist"] = hist_counts.astype(int).tolist()
+        metrics["train_score_bins"] = hist_edges.tolist()
 
+        if bootstrap_samples > 0:
+            rng_seed = seed + li * 10
+            pos_val = val_prob[y_va == 1]
+            neg_val = val_prob[y_va == 0]
+            pos_te = te_prob[y_te == 1]
+            neg_te = te_prob[y_te == 0]
+            if pos_val.size > 0:
+                ci = bootstrap_interval(pos_val, id_stats["tau"], bootstrap_samples, rng_seed)
+                metrics["tpr_id_ci"] = [float(ci[0]), float(ci[1])]
+            if neg_val.size > 0:
+                ci = bootstrap_interval(neg_val, id_stats["tau"], bootstrap_samples, rng_seed + 1)
+                metrics["fpr_id_ci"] = [float(ci[0]), float(ci[1])]
+            if pos_te.size > 0:
+                ci = bootstrap_interval(pos_te, id_stats["tau"], bootstrap_samples, rng_seed + 2)
+                metrics["tpr_ood_ci"] = [float(ci[0]), float(ci[1])]
+            if neg_te.size > 0:
+                ci = bootstrap_interval(neg_te, id_stats["tau"], bootstrap_samples, rng_seed + 3)
+                metrics["fpr_ood_ci"] = [float(ci[0]), float(ci[1])]
+
+        log_metrics_to_wandb(metrics, "holdout_layers")
         results.append(metrics)
-        if best_result is None or metrics["macro_f1"] > best_result["macro_f1"]:
+
+        if best_result is None or metrics["drift_score"] > best_result["drift_score"]:
             best_result = metrics
 
     assert best_result is not None
@@ -567,7 +701,9 @@ def evaluate_holdout_layers(
         "num_layers": int(X_tr.shape[1]),
         "hidden_size": int(X_tr.shape[2]),
         "clf": clf_name,
-        "threshold_step": th_step,
+        "target_fpr": target_fpr,
+        "lambda_penalty": lambda_penalty,
+        "bootstrap_samples": bootstrap_samples,
         "best": best_result,
         "all_layers": results,
     }
@@ -660,12 +796,18 @@ def run_experiment(cfg: TrainConfig) -> Dict:
             X_te=datasets["test"][0],
             y_te=datasets["test"][1],
             clf_name=cfg.clf,
-            th_step=cfg.th_step,
+            target_fpr=cfg.target_fpr,
+            lambda_penalty=cfg.lambda_penalty,
+            bootstrap_samples=cfg.bootstrap_samples,
+            seed=cfg.seed,
             progress=cfg.progress,
         )
         summary.update({
             "mode": "holdout-dir",
             "until_layer": int(cfg.until_layer) if cfg.until_layer is not None else None,
+            "target_fpr": cfg.target_fpr,
+            "lambda_penalty": cfg.lambda_penalty,
+            "bootstrap_samples": cfg.bootstrap_samples,
         })
 
         # 记录图表和摘要
@@ -699,7 +841,10 @@ def run_experiment(cfg: TrainConfig) -> Dict:
                 y=y,
                 clf_name=cfg.clf,
                 n_splits=cfg.n_splits,
-                th_step=cfg.th_step,
+                target_fpr=cfg.target_fpr,
+                lambda_penalty=cfg.lambda_penalty,
+                bootstrap_samples=cfg.bootstrap_samples,
+                seed=cfg.seed,
                 progress=cfg.progress,
             )
 
@@ -725,7 +870,10 @@ def run_experiment(cfg: TrainConfig) -> Dict:
                 X_te=X_layers[test_idx],
                 y_te=y[test_idx],
                 clf_name=cfg.clf,
-                th_step=cfg.th_step,
+                target_fpr=cfg.target_fpr,
+                lambda_penalty=cfg.lambda_penalty,
+                bootstrap_samples=cfg.bootstrap_samples,
+                seed=cfg.seed,
                 progress=cfg.progress,
             )
             summary.update({
@@ -733,6 +881,9 @@ def run_experiment(cfg: TrainConfig) -> Dict:
                 "num_samples": int(len(y)),
                 "val_ratio": cfg.val_ratio,
                 "test_ratio": cfg.test_ratio,
+                "target_fpr": cfg.target_fpr,
+                "lambda_penalty": cfg.lambda_penalty,
+                "bootstrap_samples": cfg.bootstrap_samples,
             })
 
             # 记录图表和摘要
