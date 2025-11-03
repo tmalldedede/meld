@@ -1,0 +1,37 @@
+# Highlights for 使用剪枝语言模型的轻量级安全分类_full_text
+
+====
+
+1 ---
+jim.brown@neudesic.com
+摘要
+在本⽂中，我们介绍了⼀种⽤于⼤型语⾔模型（LLM）内容安全和提⽰注⼊分类的新颖技术。我们的技术，层级
+增强分类（Layer Enhanced Classification, LEC），在LLM的最佳中间Transformer层的隐藏状态上训练⼀个惩罚
+逻辑回归（Penalized Logistic Regression, PLR）分类器。通过将简化的PLR分类器的计算效率与LLM复杂的语⾔
+
+====
+
+2 ---
+摘要
+在本⽂中，我们介绍了⼀种⽤于⼤型语⾔模型（LLM）内容安全和提⽰注⼊分类的新颖技术。我们的技术，层级
+增强分类（Layer Enhanced Classification, LEC），在LLM的最佳中间Transformer层的隐藏状态上训练⼀个惩罚
+逻辑回归（Penalized Logistic Regression, PLR）分类器。通过将简化的PLR分类器的计算效率与LLM复杂的语⾔
+理解能⼒相结合，我们的⽅法提供了卓越的性能，超越了GPT-4o以及为各项任务微调的专⽤模型。我们发现，⼩
+
+====
+
+3 ---
+在本⽂中，我们介绍了⼀种⽤于⼤型语⾔模型（LLM）内容安全和提⽰注⼊分类的新颖技术。我们的技术，层级
+增强分类（Layer Enhanced Classification, LEC），在LLM的最佳中间Transformer层的隐藏状态上训练⼀个惩罚
+逻辑回归（Penalized Logistic Regression, PLR）分类器。通过将简化的PLR分类器的计算效率与LLM复杂的语⾔
+理解能⼒相结合，我们的⽅法提供了卓越的性能，超越了GPT-4o以及为各项任务微调的专⽤模型。我们发现，⼩
+型的通⽤模型（Qwen 2.5 Instruct 0.5B、1.5B和3B版本）以及其他基于Transformer的架构（如DeBERTa v3）是强
+
+====
+
+4 ---
+逻辑回归（Penalized Logistic Regression, PLR）分类器。通过将简化的PLR分类器的计算效率与LLM复杂的语⾔
+理解能⼒相结合，我们的⽅法提供了卓越的性能，超越了GPT-4o以及为各项任务微调的专⽤模型。我们发现，⼩
+型的通⽤模型（Qwen 2.5 Instruct 0.5B、1.5B和3B版本）以及其他基于Transformer的架构（如DeBERTa v3）是强
+⼤的特征提取器，使得简单的分类器可以在少于100个⾼质量样本上进⾏有效训练。重要的是，在两种分类任务
+中，这些模型的中间Transformer层通常⽐最终层表现更优。我们的结果表明，单个通⽤LLM可⽤于分类内容安

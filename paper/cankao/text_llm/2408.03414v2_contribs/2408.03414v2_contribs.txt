@@ -1,0 +1,60 @@
+projectedintothelogitdirections, orwere, buttheircontributionwasswampedbyother
+variance. Examining the learning curves in Figures 2 and C.1 suggests that despite not
+being in the logit directions these features are generally well separated, leading to the
+model learning rapidly with new training instances.
+2.2 Robustness: Omitting instructions from the prompt
+To investigate the role of the instructions for the accuracy of PLR-E we replicate the
+analysis, but now train PLR-E on embeddings found when omitting the surrounding
+instructions from the prompt. Additionally, we train PLR-E models (both on the full
+promptandthesentenceonly)ontheembeddingsfromtwostandardnon-generativesen-
+tence embedding models, bge-large-en-v1.5 and ada-002. Neither embedding model
+is instruction-tuned but both have different sizes and lineages.
+Figure 4 compares the different models and prompts in learning curves for 12 data sets
+with the remaining datasets shown in Figure C.2 in the appendix. First, we observe
+that in most datasets PLR-E on Llama2 embeddings is more accurate when including
+the instructions in the prompt. Second, we find that the sentence embedding models
+bge and ada2 are mostly inferior to PLR-E, particularly at small sample sizes. For both
+sentence embedding models adding the contextualising prompt does not improve, and
+often hurts, the performance.
+Figure 5 summarise the findings from the learning curves. It compares our baseline ap-
+proach (horizontal axis) to PLR-E trained on Llama-2 embeddings without instructions
+11
+(first row) and to PLR-E trained on bge (second row) and ada2 (thrid row) embed-
+dings.
+2.3 Robustness: Choice of prefix and suffix
+At small sample sizes, adding instructions boosts the performance of PLR-E. But are
+the models also sensitive to the wording of the instructions? To test this, we attach
+different prefixes and suffixes, shown in Table 2, to the sentence.
+Figure 6 shows learning curves of PLR-E model for the different prompts in two data
+sets. In both data sets, we observe that those prompts with minimal or no instructions
+(curves5-7)performworse, withaccuraciesbetween0.1and0.2lowerforsmalltraining
+set sizes. For other prompt configurations we do not observe substantial differences in
+their performance (with a spread in accuracies of around 0.05) suggesting that PLR-E is
+robust to the exact prompt specification as long as the instructions are complete.
+Type Prefix Suffix
+Baseline The following sentence contains fi- Does the sentence have (a) positive,
+nancial news (b) negative, (c) neutral sentiment?
+No a,b,c,d The following sentence contains fi- Does the sentence have positive,
+nancial news negative, neutral sentiment? An-
+swer with a single word.
+No prefix – Does the sentence have positive,
+negative, neutral sentiment?
+No choices – What is the sentiment of the sen-
+tence?
+Minimal in- Sentiment of –
+structions
+Distortions The following sentence contains fi- Does the sentence have (a) positive,
+nancial news (b) negative, (c) neutral sentiment?
+X9asd7bV
+No instructions – –
+No instructions – X9asd7bV
++ distortion
+Table 2: Differenttypesofpromptsareshowninacasewherethepossibleanswersarepositive,
+negativeandneutral. ‘X9asd7bV’isanexamplerandomalphanumericstringofthatformwhich
+is inserted into the prompt in that position.
+2.4 Robustness: Model size and quantization
+We test whether our results hold for different generative language models. Specifically,
+we compare the larger Llama2 13B-chat (q4.0) and the smaller, but more recent, Stable
+12
+Clickbait
+2 5 10 20 50 100

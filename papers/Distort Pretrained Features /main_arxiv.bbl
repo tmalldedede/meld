@@ -1,0 +1,543 @@
+\begin{thebibliography}{80}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Aghajanyan et~al.(2021)Aghajanyan, Shrivastava, Gupta, Goyal,
+  Zettlemoyer, and Gupta]{aghajanyan2021finetuning}
+Armen Aghajanyan, Akshat Shrivastava, Anchit Gupta, Naman Goyal, Luke
+  Zettlemoyer, and Sonal Gupta.
+\newblock Better fine-tuning by reducing representational collapse.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2021.
+
+\bibitem[AlBadawy et~al.(2018)AlBadawy, Saha, and
+  Mazurowski]{albadawy2018tumor}
+EA~AlBadawy, A~Saha, and MA~Mazurowski.
+\newblock Deep learning for segmentation of brain tumors: Impact of
+  cross-institutional training and testing.
+\newblock \emph{Med Phys.}, 45, 2018.
+
+\bibitem[Andreassen et~al.(2021)Andreassen, Bahri, Neyshabur, and
+  Roelofs]{andreassen2021evolution}
+Anders Andreassen, Yasaman Bahri, Behnam Neyshabur, and Rebecca Roelofs.
+\newblock The evolution of out-of-distribution robustness throughout
+  fine-tuning.
+\newblock \emph{arXiv}, 2021.
+
+\bibitem[Arora et~al.(2018)Arora, Cohen, and Hazan]{arora2018optimization}
+Sanjeev Arora, Nadav Cohen, and Elad Hazan.
+\newblock On the optimization of deep networks: Implicit acceleration by
+  overparameterization.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, pp.\
+  244--253, 2018.
+
+\bibitem[Ayush et~al.(2020)Ayush, Uzkent, Meng, Tanmay, Burke, Lobell, and
+  Ermon]{ayush2020geography}
+Kumar Ayush, Burak Uzkent, Chenlin Meng, Kumar Tanmay, M.~Burke, D.~Lobell, and
+  Stefano Ermon.
+\newblock Geography-aware self-supervised learning.
+\newblock \emph{arXiv}, 2020.
+
+\bibitem[Bartlett et~al.(2019)Bartlett, Long, Lugosi, and
+  Tsigler]{bartlett2019benign}
+Peter~L. Bartlett, Philip~M. Long, G´abor Lugosi, and Alexander Tsigler.
+\newblock Benign overfitting in linear regression.
+\newblock \emph{arXiv}, 2019.
+
+\bibitem[Belinkov et~al.(2017)Belinkov, Durrani, Dalvi, Sajjad, and
+  Glass]{belinkov2017neural}
+Yonatan Belinkov, Nadir Durrani, Fahim Dalvi, Hassan Sajjad, and James Glass.
+\newblock What do neural machine translation models learn about morphology?
+\newblock In \emph{Association for Computational Linguistics (ACL)}, pp.\
+  861--872, 2017.
+
+\bibitem[Belkin et~al.(2019)Belkin, Hsu, and Xu]{belkin2019two}
+Mikhail Belkin, Daniel Hsu, and Ji~Xu.
+\newblock Two models of double descent for weak features.
+\newblock \emph{arXiv}, 2019.
+
+\bibitem[Bibas et~al.(2019)Bibas, Fogel, and Feder]{bibas2019new}
+Koby Bibas, Yaniv Fogel, and Meir Feder.
+\newblock A new look at an old problem: A universal learning approach to linear
+  regression.
+\newblock In \emph{2019 IEEE International Symposium on Information Theory
+  (ISIT)}, pp.\  2304--2308, 2019.
+
+\bibitem[Cai et~al.(2021)Cai, Gao, Lee, and Lei]{cai2021theory}
+Tianle Cai, Ruiqi Gao, J.~Lee, and Qi~Lei.
+\newblock A theory of label propagation for subpopulation shift.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2021.
+
+\bibitem[Chen et~al.(2020{\natexlab{a}})Chen, Kornblith, Norouzi, and
+  Hinton]{chen2020simclr}
+Ting Chen, Simon Kornblith, Mohammad Norouzi, and Geoffrey Hinton.
+\newblock A simple framework for contrastive learning of visual
+  representations.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, pp.\
+  1597--1607, 2020{\natexlab{a}}.
+
+\bibitem[Chen et~al.(2020{\natexlab{b}})Chen, Fan, Girshick, and
+  He]{chen2020improved}
+Xinlei Chen, Haoqi Fan, Ross~B. Girshick, and Kaiming He.
+\newblock Improved baselines with momentum contrastive learning.
+\newblock \emph{arXiv}, 2020{\natexlab{b}}.
+
+\bibitem[Chen et~al.(2021{\natexlab{a}})Chen, Xie, and He]{chen2021empirical}
+Xinlei Chen, Saining Xie, and Kaiming He.
+\newblock An empirical study of training self-supervised vision transformers.
+\newblock \emph{arXiv preprint arXiv:2104.02057}, 2021{\natexlab{a}}.
+
+\bibitem[Chen et~al.(2021{\natexlab{b}})Chen, Rosenfeld, Sellke, Ma, and
+  Risteski]{chen2021iterative}
+Yining Chen, Elan Rosenfeld, Mark Sellke, Tengyu Ma, and Andrej Risteski.
+\newblock Iterative feature matching: Toward provable domain generalization
+  with logarithmic environments.
+\newblock \emph{arXiv}, 2021{\natexlab{b}}.
+
+\bibitem[Christie et~al.(2018)Christie, Fendley, Wilson, and
+  Mukherjee]{christie2018fmow}
+Gordon Christie, Neil Fendley, James Wilson, and Ryan Mukherjee.
+\newblock Functional map of the world.
+\newblock In \emph{Computer Vision and Pattern Recognition (CVPR)}, 2018.
+
+\bibitem[Chua et~al.(2021)Chua, Lei, and Lee]{chua2021fine}
+Kurtland Chua, Qi~Lei, and Jason~D Lee.
+\newblock How fine-tuning allows for effective meta-learning.
+\newblock \emph{arXiv preprint arXiv:2105.02221}, 2021.
+
+\bibitem[Coates et~al.(2011)Coates, Ng, and Lee]{coates2011stl10}
+Adam Coates, Andrew Ng, and Honlak Lee.
+\newblock An analysis of single-layer networks in unsupervised feature
+  learning.
+\newblock In \emph{Proceedings of the Fourteenth International Conference on
+  Artificial Intelligence and Statistics}, volume~15, pp.\  215--223, 2011.
+
+\bibitem[Du et~al.(2020)Du, Hu, Kakade, Lee, and Lei]{du2020fewshot}
+Simon~S. Du, Wei Hu, Sham~M. Kakade, Jason~D. Lee, and Qi~Lei.
+\newblock Few-shot learning via learning the representation, provably.
+\newblock \emph{arXiv}, 2020.
+
+\bibitem[Du et~al.(2018)Du, Hu, and Lee]{du2018algorithmic}
+Simon~Shaolei Du, Wei Hu, and Jason Lee.
+\newblock Algorithmic regularization in learning deep homogeneous models:
+  Layers are automatically balanced.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2018.
+
+\bibitem[fastai()]{fastaitutorial}
+fastai.
+\newblock fastai tutorial on transfer learning.
+\newblock
+  \url{https://github.com/fastai/course-v3/blob/master/nbs/dl1/lesson1-pets.ipynb}.
+
+\bibitem[French et~al.(2018)French, Mackiewicz, and
+  Fisher]{french2018selfensembling}
+Geoff French, Michal Mackiewicz, and Mark Fisher.
+\newblock Self-ensembling for visual domain adaptation.
+\newblock In \emph{International Conference on Learning Representations}, 2018.
+
+\bibitem[Ge \& Yu(2017)Ge and Yu]{ge2017borrowing}
+Weifeng Ge and Yizhou Yu.
+\newblock Borrowing treasures from the wealthy: Deep transfer learning through
+  selective joint fine-tuning.
+\newblock In \emph{Computer Vision and Pattern Recognition (CVPR)}, 2017.
+
+\bibitem[Gidel et~al.(2019)Gidel, Bach, and Lacoste-Julien]{gidel2019implicit}
+Gauthier Gidel, Francis~R. Bach, and Simon Lacoste-Julien.
+\newblock Implicit regularization of discrete gradient dynamics in deep linear
+  neural networks.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2019.
+
+\bibitem[Glorot \& Bengio(2010)Glorot and Bengio]{glorot2010understanding}
+Xavier Glorot and Yoshua Bengio.
+\newblock Understanding the difficulty of training deep feedforward neural
+  networks.
+\newblock In \emph{International Conference on Artificial Intelligence and
+  Statistics}, 2010.
+
+\bibitem[Golub \& Loan(2013)Golub and Loan]{golub2013matrix}
+Gene~H. Golub and Charles F.~Van Loan.
+\newblock \emph{Matrix Computations}.
+\newblock The Johns Hopkins University Press, 2013.
+
+\bibitem[Gunasekar et~al.(2017)Gunasekar, Woodworth, Bhojanapalli, Neyshabur,
+  and Srebro]{gunasekar2017implicit}
+Suriya Gunasekar, Blake~E Woodworth, Srinadh Bhojanapalli, Behnam Neyshabur,
+  and Nati Srebro.
+\newblock Implicit regularization in matrix factorization.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, pp.\  6151--6159, 2017.
+
+\bibitem[Guo et~al.(2019)Guo, Shi, Kumar, Grauman, Rosing, and
+  Feris]{guo2019spottune}
+Yunhui Guo, Honghui Shi, Abhishek Kumar, Kristen Grauman, Tajana Rosing, and
+  Rogerio Feris.
+\newblock Spottune: Transfer learning through adaptive fine-tuning.
+\newblock In \emph{Computer Vision and Pattern Recognition (CVPR)}, 2019.
+
+\bibitem[Hastie et~al.(2019)Hastie, Montanari, Rosset, and
+  Tibshirani]{hastie2019surprises}
+Trevor Hastie, Andrea Montanari, Saharon Rosset, and Ryan~J Tibshirani.
+\newblock Surprises in high-dimensional ridgeless least squares interpolation.
+\newblock \emph{arXiv preprint arXiv:1903.08560}, 2019.
+
+\bibitem[He et~al.(2020)He, Fan, Wu, Xie, and Girshick]{he2020moco}
+Kaiming He, Haoqi Fan, Yuxin Wu, Saining Xie, and Ross Girshick.
+\newblock Momentum contrast for unsupervised visual representation learning.
+\newblock In \emph{Computer Vision and Pattern Recognition (CVPR)}, 2020.
+
+\bibitem[Hendrycks et~al.(2019{\natexlab{a}})Hendrycks, Lee, and
+  Mazeika]{hendrycks2019pretraining}
+Dan Hendrycks, Kimin Lee, and Mantas Mazeika.
+\newblock Using pre-training can improve model robustness and uncertainty.
+\newblock In \emph{International Conference on Machine Learning (ICML)},
+  2019{\natexlab{a}}.
+
+\bibitem[Hendrycks et~al.(2019{\natexlab{b}})Hendrycks, Zhao, Basart,
+  Steinhardt, and Song]{hendrycks2019natural}
+Dan Hendrycks, Kevin Zhao, Steven Basart, Jacob Steinhardt, and Dawn Song.
+\newblock Natural adversarial examples.
+\newblock \emph{arXiv preprint arXiv:1907.07174}, 2019{\natexlab{b}}.
+
+\bibitem[Hendrycks et~al.(2020)Hendrycks, Basart, Mu, Kadavath, Wang, Dorundo,
+  Desai, Zhu, Parajuli, Guo, Song, Steinhardt, and Gilmer]{hendrycks2020many}
+Dan Hendrycks, Steven Basart, Norman Mu, Saurav Kadavath, Frank Wang, Evan
+  Dorundo, Rahul Desai, Tyler Zhu, Samyak Parajuli, Mike Guo, Dawn Song, Jacob
+  Steinhardt, and Justin Gilmer.
+\newblock The many faces of robustness: A critical analysis of
+  out-of-distribution generalization.
+\newblock \emph{arXiv preprint arXiv:2006.16241}, 2020.
+
+\bibitem[Hewitt \& Manning(2019)Hewitt and Manning]{hewitt2019structural}
+John Hewitt and Christopher~D. Manning.
+\newblock A structural probe for finding syntax in word representations.
+\newblock In \emph{Association for Computational Linguistics (ACL)}, 2019.
+
+\bibitem[Houlsby et~al.(2019)Houlsby, Giurgiu, Jastrzebski, Morrone,
+  de~Laroussilhe, Gesmundo, Attariyan, and Gelly]{houlsby2019parameter}
+Neil Houlsby, Andrei Giurgiu, Stanislaw Jastrzebski, Bruna Morrone, Quentin
+  de~Laroussilhe, Andrea Gesmundo, Mona Attariyan, and Sylvain Gelly.
+\newblock Parameter-efficient transfer learning for {NLP}.
+\newblock \emph{arXiv}, 2019.
+
+\bibitem[Howard \& Ruder(2018)Howard and Ruder]{howard2018universal}
+Jeremy Howard and Sebastian Ruder.
+\newblock Universal language model fine-tuning for text classification.
+\newblock In \emph{Association for Computational Linguistics (ACL)}, 2018.
+
+\bibitem[Jean et~al.(2016)Jean, Burke, Xie, Davis, Lobell, and
+  Ermon]{jean2016combining}
+Neal Jean, Marshall Burke, Michael Xie, W.~Matthew Davis, David~B. Lobell, and
+  Stefano Ermon.
+\newblock Combining satellite imagery and machine learning to predict poverty.
+\newblock \emph{Science}, 353, 2016.
+
+\bibitem[Jiang et~al.(2021)Jiang, He, Chen, Liu, Gao, and Zhao]{jiang2021smart}
+Haoming Jiang, Pengcheng He, Weizhu Chen, Xiaodong Liu, Jianfeng Gao, and Tuo
+  Zhao.
+\newblock Smart: Robust and efficient fine-tuning for pre-trained natural
+  language models through principled regularized optimization.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2021.
+
+\bibitem[Kamath et~al.(2021)Kamath, Tangella, Sutherland, and
+  Srebro]{kamath2021invariant}
+Pritish Kamath, Akilesh Tangella, Danica~J. Sutherland, and Nathan Srebro.
+\newblock Does invariant risk minimization capture invariance?
+\newblock In \emph{Artificial Intelligence and Statistics (AISTATS)}, 2021.
+
+\bibitem[Kanavati \& Tsuneki(2021)Kanavati and
+  Tsuneki]{kanavati2021transfusion}
+Fahdi Kanavati and Masayuki Tsuneki.
+\newblock Partial transfusion: on the expressive influence of trainable batch
+  norm parameters for transfer learning.
+\newblock In \emph{Medical Imaging with Deep Learning}, 2021.
+
+\bibitem[Khani \& Liang(2021)Khani and Liang]{khani2021removing}
+Fereshte Khani and Percy Liang.
+\newblock Removing spurious features can hurt accuracy and affect groups
+  disproportionately.
+\newblock In \emph{ACM Conference on Fairness, Accountability, and Transparency
+  (FAccT)}, 2021.
+
+\bibitem[Koh et~al.(2021)Koh, Sagawa, Marklund, Xie, Zhang, Balsubramani, Hu,
+  Yasunaga, Phillips, Gao, Lee, David, Stavness, Guo, Earnshaw, Haque, Beery,
+  Leskovec, Kundaje, Pierson, Levine, Finn, and Liang]{koh2021wilds}
+Pang~Wei Koh, Shiori Sagawa, Henrik Marklund, Sang~Michael Xie, Marvin Zhang,
+  Akshay Balsubramani, Weihua Hu, Michihiro Yasunaga, Richard~Lanas Phillips,
+  Irena Gao, Tony Lee, Etienne David, Ian Stavness, Wei Guo, Berton~A.
+  Earnshaw, Imran~S. Haque, Sara Beery, Jure Leskovec, Anshul Kundaje, Emma
+  Pierson, Sergey Levine, Chelsea Finn, and Percy Liang.
+\newblock {WILDS}: A benchmark of in-the-wild distribution shifts.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2021.
+
+\bibitem[Kornblith et~al.(2019)Kornblith, Shlens, and Le]{kornblith2019better}
+Simon Kornblith, Jonathon Shlens, and Quoc~V. Le.
+\newblock Do better imagenet models transfer better?
+\newblock In \emph{Computer Vision and Pattern Recognition (CVPR)}, 2019.
+
+\bibitem[Krizhevsky(2009)]{krizhevsky2009learningmultiple}
+Alex Krizhevsky.
+\newblock Learning multiple layers of features from tiny images.
+\newblock Technical report, University of Toronto, 2009.
+
+\bibitem[Laurent \& von Brecht(2018)Laurent and von Brecht]{laurent2018deep}
+Thomas Laurent and James~H. von Brecht.
+\newblock Deep linear neural networks with arbitrary loss: All local minima are
+  global.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2018.
+
+\bibitem[Lester et~al.(2021)Lester, Al-Rfou, and Constant]{lester2021power}
+Brian Lester, Rami Al-Rfou, and Noah Constant.
+\newblock The power of scale for parameter-efficient prompt tuning.
+\newblock \emph{arXiv preprint arXiv:2104.08691}, 2021.
+
+\bibitem[Levine et~al.(2016)Levine, Finn, Darrell, and Abbeel]{levine2016end}
+S.~Levine, Chelsea Finn, Trevor Darrell, and P.~Abbeel.
+\newblock End-to-end training of deep visuomotor policies.
+\newblock \emph{Journal of Machine Learning Research (JMLR)}, 17, 2016.
+
+\bibitem[Li \& Liang(2021)Li and Liang]{li2021prefix}
+Xiang~Lisa Li and Percy Liang.
+\newblock Prefix-tuning: Optimizing continuous prompts for generation.
+\newblock In \emph{Association for Computational Linguistics (ACL)}, 2021.
+
+\bibitem[Li et~al.(2018)Li, Grandvalet, and Davoine]{li2018explicit}
+Xuhong Li, Yves Grandvalet, and Franck Davoine.
+\newblock Explicit inductive bias for transfer learning with convolutional
+  networks.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2018.
+
+\bibitem[Mei \& Montanari(2019)Mei and Montanari]{mei2019generalization}
+Song Mei and Andrea Montanari.
+\newblock The generalization error of random features regression: Precise
+  asymptotics and double descent curve.
+\newblock \emph{arXiv preprint arXiv:1908.05355}, 2019.
+
+\bibitem[Miller et~al.(2021)Miller, Taori, Raghunathan, Sagawa, Koh, Shankar,
+  Liang, Carmon, and Schmidt]{miller2021line}
+John Miller, Rohan Taori, Aditi Raghunathan, Shiori Sagawa, Pang~Wei Koh,
+  Vaishaal Shankar, Percy Liang, Yair Carmon, and Ludwig Schmidt.
+\newblock Accuracy on the line: on the strong correlation between
+  out-of-distribution and in-distribution generalization.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2021.
+
+\bibitem[Muthukumar et~al.(2020)Muthukumar, Vodrahalli, Subramanian, and
+  Sahai]{muthukumar2020harmless}
+Vidya Muthukumar, Kailas Vodrahalli, Vignesh Subramanian, and Anant Sahai.
+\newblock Harmless interpolation of noisy data in regression.
+\newblock \emph{IEEE Journal on Selected Areas in Information Theory},
+  1\penalty0 (1):\penalty0 67--83, 2020.
+
+\bibitem[Neyshabur et~al.(2014)Neyshabur, Tomioka, and
+  Srebro]{neyshabur2014implicit}
+Behnam Neyshabur, Ryota Tomioka, and Nathan Srebro.
+\newblock In search of the real inductive bias: On the role of implicit
+  regularization in deep learning.
+\newblock \emph{arXiv}, 2014.
+
+\bibitem[Peng et~al.(2019)Peng, Bai, Xia, Huang, Saenko, and
+  Wang]{peng2019moment}
+Xingchao Peng, Qinxun Bai, Xide Xia, Zijun Huang, Kate Saenko, and Bo~Wang.
+\newblock Moment matching for multi-source domain adaptation.
+\newblock In \emph{International Conference on Computer Vision (ICCV)}, 2019.
+
+\bibitem[Peters et~al.(2018)Peters, Neumann, Iyyer, Gardner, Clark, Lee, and
+  Zettlemoyer]{peters2018elmo}
+Matthew~E. Peters, Mark Neumann, Mohit Iyyer, Matt Gardner, Christopher Clark,
+  Kenton Lee, and Luke Zettlemoyer.
+\newblock Deep contextualized word representations.
+\newblock In \emph{North American Association for Computational Linguistics
+  (NAACL)}, 2018.
+
+\bibitem[Peters et~al.(2019)Peters, Ruder, and Smith]{peters2019tune}
+Matthew~E Peters, Sebastian Ruder, and Noah~A Smith.
+\newblock To tune or not to tune? adapting pretrained representations to
+  diverse tasks.
+\newblock In \emph{Proceedings of the 4th Workshop on Representation Learning
+  for NLP (RepL4NLP-2019)}, pp.\  7--14, 2019.
+
+\bibitem[Prabhu et~al.(2021)Prabhu, Khare, Karthik, and
+  Hoffman]{prabhu2021sentry}
+Viraj Prabhu, Shivam Khare, Deeksha Karthik, and Judy Hoffman.
+\newblock Selective entropy optimization via committee consistency for
+  unsupervised domain adaptation.
+\newblock In \emph{International Conference on Computer Vision (ICCV)}, 2021.
+
+\bibitem[Radford et~al.(2021)Radford, Kim, Hallacy, Ramesh, Goh, Agarwal,
+  Sastry, Askell, Mishkin, Clark, Krueger, and Sutskever]{radford2021clip}
+Alec Radford, Jong~Wook Kim, Chris Hallacy, Aditya Ramesh, Gabriel Goh,
+  Sandhini Agarwal, Girish Sastry, Amanda Askell, Pamela Mishkin, Jack Clark,
+  Gretchen Krueger, and Ilya Sutskever.
+\newblock Learning transferable visual models from natural language
+  supervision.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, volume
+  139, pp.\  8748--8763, 2021.
+
+\bibitem[Raghunathan et~al.(2020)Raghunathan, Xie, Yang, Duchi, and
+  Liang]{raghunathan2020understanding}
+Aditi Raghunathan, Sang~Michael Xie, Fanny Yang, John~C. Duchi, and Percy
+  Liang.
+\newblock Understanding and mitigating the tradeoff between robustness and
+  accuracy.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2020.
+
+\bibitem[Recht et~al.(2018)Recht, Roelofs, Schmidt, and
+  Shankar]{recht2018cifar}
+Benjamin Recht, Rebecca Roelofs, Ludwig Schmidt, and Vaishaal Shankar.
+\newblock Do {CIFAR}-10 classifiers generalize to {CIFAR}-10?
+\newblock \emph{arXiv}, 2018.
+
+\bibitem[Recht et~al.(2019)Recht, Roelofs, Schmidt, and
+  Shankar]{recht2019doimagenet}
+Benjamin Recht, Rebecca Roelofs, Ludwig Schmidt, and Vaishaal Shankar.
+\newblock Do imagenet classifiers generalize to imagenet?
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2019.
+
+\bibitem[Rosenfeld et~al.(2021)Rosenfeld, Ravikumar, and
+  Risteski]{rosenfeld2021risks}
+Elan Rosenfeld, Pradeep Ravikumar, and Andrej Risteski.
+\newblock The risks of invariant risk minimization.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2021.
+
+\bibitem[Rudelson \& Vershynin(2009)Rudelson and
+  Vershynin]{rudelson2009smallest}
+Mark Rudelson and Roman Vershynin.
+\newblock Smallest singular value of a random rectangular matrix.
+\newblock \emph{Communications on Pure and Applied Mathematics}, 62:\penalty0
+  1707--1739, 2009.
+
+\bibitem[Russakovsky et~al.(2015)Russakovsky, Deng, Su, Krause, Satheesh, Ma,
+  Huang, Karpathy, Khosla, Bernstein, et~al.]{russakovsky2015imagenet}
+Olga Russakovsky, Jia Deng, Hao Su, Jonathan Krause, Sanjeev Satheesh, Sean Ma,
+  Zhiheng Huang, Andrej Karpathy, Aditya Khosla, Michael Bernstein, et~al.
+\newblock {ImageNet} large scale visual recognition challenge.
+\newblock \emph{International Journal of Computer Vision}, 115\penalty0
+  (3):\penalty0 211--252, 2015.
+
+\bibitem[Santurkar et~al.(2020)Santurkar, Tsipras, and
+  Madry]{santurkar2020breeds}
+Shibani Santurkar, Dimitris Tsipras, and Aleksander Madry.
+\newblock Breeds: Benchmarks for subpopulation shift.
+\newblock \emph{arXiv}, 2020.
+
+\bibitem[Saxe et~al.(2014)Saxe, McClelland, and Ganguli]{saxe2014exact}
+Andrew~M. Saxe, James~L. McClelland, and Surya Ganguli.
+\newblock Exact solutions to the nonlinear dynamics of learning in deep linear
+  neural networks.
+\newblock \emph{arXiv}, 2014.
+
+\bibitem[Tan et~al.(2020)Tan, Peng, and Saenko]{tan2020coal}
+Shuhan Tan, Xingchao Peng, and Kate Saenko.
+\newblock Class-imbalanced domain adaptation: An empirical odyssey.
+\newblock \emph{arXiv preprint arXiv:1910.10320}, 2020.
+
+\bibitem[Taori et~al.(2020)Taori, Dave, Shankar, Carlini, Recht, and
+  Schmidt]{taori2020measuring}
+Rohan Taori, Achal Dave, Vaishaal Shankar, Nicholas Carlini, Benjamin Recht,
+  and Ludwig Schmidt.
+\newblock Measuring robustness to natural distribution shifts in image
+  classification.
+\newblock \emph{arXiv preprint arXiv:2007.00644}, 2020.
+
+\bibitem[Tripuraneni et~al.(2020)Tripuraneni, Jordan, and
+  Jin]{tripuraneni2020multitask}
+Nilesh Tripuraneni, Michael~I. Jordan, and Chi Jin.
+\newblock On the theory of transfer learning: The importance of task diversity.
+\newblock \emph{arXiv}, 2020.
+
+\bibitem[Tropp(2015)]{tropp2015introduction}
+Joel~A. Tropp.
+\newblock An introduction to matrix concentration inequalities.
+\newblock \emph{Foundations and Trends in Machine Learning}, 8:\penalty0
+  1--230, 2015.
+
+\bibitem[Utama et~al.(2021)Utama, Moosavi, Sanh, and
+  Gurevych]{utama2021avoiding}
+Prasetya~Ajie Utama, Nafise~Sadat Moosavi, Victor Sanh, and Iryna Gurevych.
+\newblock Avoiding inference heuristics in few-shot prompt-based finetuning.
+\newblock \emph{arXiv preprint arXiv:2109.04144}, 2021.
+
+\bibitem[Wang et~al.(2019)Wang, Ge, Lipton, and Xing]{wang2019learningrobust}
+Haohan Wang, Songwei Ge, Zachary Lipton, and Eric~P Xing.
+\newblock Learning robust global representations by penalizing local predictive
+  power.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2019.
+
+\bibitem[Wortsman et~al.(2021)Wortsman, Ilharco, Li, Kim, Hajishirzi, Farhadi,
+  Namkoong, and Schmidt]{wortsman2021robust}
+Mitchell Wortsman, Gabriel Ilharco, Mike Li, Jong~Wook Kim, Hannaneh
+  Hajishirzi, Ali Farhadi, Hongseok Namkoong, and Ludwig Schmidt.
+\newblock Robust fine-tuning of zero-shot models.
+\newblock \emph{arXiv preprint arXiv:2109.01903}, 2021.
+
+\bibitem[Wu et~al.(2020)Wu, Zhang, and Ré]{wu2020multitask}
+Sen Wu, Hongyang~R. Zhang, and Christopher Ré.
+\newblock Understanding and improving information transfer in multi-task
+  learning.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2020.
+
+\bibitem[Xie et~al.(2021{\natexlab{a}})Xie, Kumar, Jones, Khani, Ma, and
+  Liang]{xie2021innout}
+Sang~Michael Xie, Ananya Kumar, Robbie Jones, Fereshte Khani, Tengyu Ma, and
+  Percy Liang.
+\newblock In-{N}-out: Pre-training and self-training using auxiliary
+  information for out-of-distribution robustness.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2021{\natexlab{a}}.
+
+\bibitem[Xie et~al.(2021{\natexlab{b}})Xie, Ma, and Liang]{xie2021composed}
+Sang~Michael Xie, Tengyu Ma, and Percy Liang.
+\newblock Composed fine-tuning: Freezing pre-trained denoising autoencoders for
+  improved generalization.
+\newblock In \emph{International Conference on Machine Learning (ICML)},
+  2021{\natexlab{b}}.
+
+\bibitem[Yu et~al.(2020)Yu, Chen, Wang, Xian, Chen, Liu, Madhavan, and
+  Darrell]{yu2020bdd}
+Fisher Yu, Haofeng Chen, Xin Wang, Wenqi Xian, Yingying Chen, Fangchen Liu,
+  Vashisht Madhavan, and Trevor Darrell.
+\newblock Bdd100k: A diverse driving dataset for heterogeneous multitask
+  learning.
+\newblock In \emph{Computer Vision and Pattern Recognition (CVPR)}, 2020.
+
+\bibitem[Zhai et~al.(2020)Zhai, Puigcerver, Kolesnikov, Ruyssen, Riquelme,
+  Lucic, Djolonga, Pinto, Neumann, Dosovitskiy, Beyer, Bachem, Tschannen,
+  Michalski, Bousquet, Gelly, and Houlsby]{zhai2020largescale}
+Xiaohua Zhai, Joan Puigcerver, Alexander Kolesnikov, Pierre Ruyssen, Carlos
+  Riquelme, Mario Lucic, Josip Djolonga, Andre~Susano Pinto, Maxim Neumann,
+  Alexey Dosovitskiy, Lucas Beyer, Olivier Bachem, Michael Tschannen, Marcin
+  Michalski, Olivier Bousquet, Sylvain Gelly, and Neil Houlsby.
+\newblock A large-scale study of representation learning with the visual task
+  adaptation benchmark.
+\newblock \emph{arXiv}, 2020.
+
+\bibitem[Zhang et~al.(2020)Zhang, Sax, Zamir, Guibas, and
+  Malik]{zhang2020sidetuning}
+Jeffrey~O Zhang, Alexander Sax, Amir Zamir, Leonidas Guibas, and Jitendra
+  Malik.
+\newblock Side-tuning: A baseline for network adaptation via additive side
+  networks.
+\newblock In \emph{European Conference on Computer Vision (ECCV)}, 2020.
+
+\bibitem[Zhou et~al.(2021)Zhou, Yang, Loy, and Liu]{zhou2021learning}
+Kaiyang Zhou, Jingkang Yang, Chen~Change Loy, and Ziwei Liu.
+\newblock Learning to prompt for vision-language models.
+\newblock \emph{arXiv preprint arXiv:2109.01134}, 2021.
+
+\bibitem[Zhu et~al.(2020)Zhu, Cheng, Gan, Sun, Goldstein, and
+  Liu]{zhu2020freelb}
+Chen Zhu, Yu~Cheng, Zhe Gan, Siqi Sun, Tom Goldstein, and Jingjing Liu.
+\newblock {F}ree{LB}: Enhanced adversarial training for natural language
+  understanding.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2020.
+
+\end{thebibliography}

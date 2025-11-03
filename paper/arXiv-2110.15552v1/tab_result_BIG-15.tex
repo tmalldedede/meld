@@ -1,0 +1,363 @@
+\begin{table*}[t]
+\centering\footnotesize
+\begin{threeparttable}
+\caption{Performance Comparison on BIG-15 Dataset (10-fold cross-validation)}
+\label{tab:BIG15}
+\begin{tabular}{c|c|c|cccc|c|ccc}
+\toprule
+\hline
+\multirow{2}{*}{\textbf{Category}} & \multirow{2}{*}{\textbf{Model}} & \multirow{2}{*}{\textbf{Training Strategy}} & \multicolumn{4}{c|}{\textbf{Classification Performance (\%)}}     & \multirow{2}{*}{\textbf{Train Time (min)}} & \multicolumn{3}{c}{\textbf{Resource Overhead}}                                                          \\ \cline{4-7} \cline{9-11} 
+                                   &                                 &                                             & \textbf{$A$}     & \textbf{$P_{macro}$}     & \textbf{$R_{macro}$}     & \textbf{$F1_{macro}$}    &                                            & \multicolumn{1}{c|}{\textbf{Mem (GB)}} & \multicolumn{1}{c|}{\textbf{GPU.Mem (GB)}} & \textbf{GPU (\%)} \\ \hline
+\multirow{20}{*}{Image}            & \multirow{5}{*}{ResNet-50}      & From Scratch                                & \textbf{98.42} & \textbf{96.57} & \textbf{95.68} & \textbf{96.08} & 60.13                                      & \multicolumn{1}{c|}{36.86}              & \multicolumn{1}{c|}{10.77}                 & 85                \\
+                                   &                                 & 10\% TL                                     & 94.76          & 92.74          & 82.69          & 86.77          & 3.97                                       & \multicolumn{1}{c|}{22.53}              & \multicolumn{1}{c|}{10.56}                 & 3                 \\
+                                   &                                 & 50\% TL                                     & 96.68          & 95.35          & 85.22          & 91.50          & 24.78                                      & \multicolumn{1}{c|}{22.53}              & \multicolumn{1}{c|}{10.56}                 & 3                 \\
+                                   &                                 & 80\% TL                                     & 96.90          & 94.87          & 85.53          & 92.50          & 37.02                                      & \multicolumn{1}{c|}{23.55}              & \multicolumn{1}{c|}{10.56}                 & 3                 \\
+                                   &                                 & 100\% TL                                    & 97.05          & 95.64          & 93.60          & 94.48          & 43.62                                      & \multicolumn{1}{c|}{21.50}              & \multicolumn{1}{c|}{10.56}                 & 4                 \\ \cline{2-11} 
+                                   & \multirow{5}{*}{VGG-16}         & From Scratch                                & 93.94          & 90.32          & 81.89          & 87.28          & 275.52                                     & \multicolumn{1}{c|}{27.65}              & \multicolumn{1}{c|}{10.90}                 & 75                \\
+                                   &                                 & 10\% TL                                     & 89.56          & 78.74          & 76.73          & 77.59          & 0.42                                       & \multicolumn{1}{c|}{19.46}              & \multicolumn{1}{c|}{10.44}                 & 3                 \\
+                                   &                                 & 50\% TL                                     & 95.21          & 89.02          & 83.77          & 87.21          & 11.76                                      & \multicolumn{1}{c|}{21.50}              & \multicolumn{1}{c|}{10.44}                 & 44                \\
+                                   &                                 & 80\% TL                                     & 96.62          & 92.00          & 85.20          & 90.41          & 8.04                                       & \multicolumn{1}{c|}{22.53}              & \multicolumn{1}{c|}{10.44}                 & 71                \\
+                                   &                                 & 100\% TL                                    & \textbf{96.78} & \textbf{93.36} & \textbf{91.78} & \textbf{92.46} & 9.72                                       & \multicolumn{1}{c|}{23.55}              & \multicolumn{1}{c|}{10.44}                 & 70                \\ \cline{2-11} 
+                                   & \multirow{5}{*}{Inception-V3}   & From Scratch                                & \textbf{96.99} & \textbf{93.67} & \textbf{94.46} & \textbf{94.03} & 120                                        & \multicolumn{1}{c|}{36.86}              & \multicolumn{1}{c|}{10.77}                 & 71                \\
+                                   &                                 & 10\% TL                                     & 92.28          & 91.46          & 80.51          & 80.94          & 3.27                                       & \multicolumn{1}{c|}{18.43}              & \multicolumn{1}{c|}{10.56}                 & 4                 \\
+                                   &                                 & 50\% TL                                     & 95.10          & 91.17          & 86.76          & 86.87          & 12.78                                      & \multicolumn{1}{c|}{19.46}              & \multicolumn{1}{c|}{10.56}                 & 8                 \\
+                                   &                                 & 80\% TL                                     & 95.31          & 92.52          & 88.54          & 88.64          & 19.02                                      & \multicolumn{1}{c|}{19.46}              & \multicolumn{1}{c|}{10.56}                 & 8                 \\
+                                   &                                 & 100\% TL                                    & 95.56          & 93.48          & 89.64          & 89.76          & 22.92                                      & \multicolumn{1}{c|}{21.50}              & \multicolumn{1}{c|}{10.56}                 & 17                \\ \cline{2-11} 
+                                   & \multirow{5}{*}{IMCFN}          & From Scratch                                & 97.77          & 95.93          & 94.81          & 95.13          & 52.32                                      & \multicolumn{1}{c|}{58.37}              & \multicolumn{1}{c|}{10.77}                 & 95                \\
+                                   &                                 & 10\% TL                                     & 94.81          & 94.13          & 84.04          & 85.21          & 4.52                                       & \multicolumn{1}{c|}{20.48}              & \multicolumn{1}{c|}{10.44}                 & 25                \\
+                                   &                                 & 50\% TL                                     & 97.38          & 95.25          & 91.90          & 93.15          & 14.13                                      & \multicolumn{1}{c|}{22.53}              & \multicolumn{1}{c|}{10.44}                 & 34                \\
+                                   &                                 & 80\% TL                                     & 97.81          & 96.09          & 93.69          & 94.69          & 21.04                                      & \multicolumn{1}{c|}{28.67}              & \multicolumn{1}{c|}{10.44}                 & 40                \\
+                                   &                                 & 100\% TL                                    & \textbf{98.05} & \textbf{96.18} & \textbf{94.37} & \textbf{95.18} & 21.41                                      & \multicolumn{1}{c|}{32.77}              & \multicolumn{1}{c|}{10.44}                 & 40                \\ \hline
+\multirow{2}{*}{Binary}            & CBOW+MLP                        & -                                           & \textbf{98.41} & \textbf{97.63} & \textbf{96.67} & \textbf{97.12} & 1.46                                       & \multicolumn{1}{c|}{13.31}              & \multicolumn{1}{c|}{10.44}                 & 29                \\
+                                   & MalConv                         & -                                           & 97.02          & 94.34          & 92.62          & 93.33          & 227.40                                     & \multicolumn{1}{c|}{259.07}             & \multicolumn{1}{c|}{10.79$\times$4}               & 37                \\ \hline
+\multirow{3}{*}{Disassembly}       & MAGIC                           & -                                           & 98.05          & \textbf{96.75} & 94.03          & 95.14          & 52.32                                      & \multicolumn{1}{c|}{13.31}              & \multicolumn{1}{c|}{9.88}                  & 73                \\
+                                   & Word2Vec+KNN                    & -                                           & \textbf{98.07} & 96.41          & \textbf{96.51} & \textbf{96.45} & 0.09                                       & \multicolumn{1}{c|}{1.30}               & \multicolumn{1}{c|}{-}                     & -                 \\
+                                   & MCSC                            & -                                           & 97.94          & 95.97          & 96.17          & 96.06          & 3.62                                       & \multicolumn{1}{c|}{3.78}               & \multicolumn{1}{c|}{10.77}                 & 33                \\ \hline \bottomrule
+\end{tabular}
+% \footnotesize
+% $^*$ Physical memory; $^{**}$ GPU memory.
+\end{threeparttable}
+\end{table*}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{comment}
+\begin{table*}[t]
+\centering\footnotesize
+\begin{threeparttable}
+\caption{Comparison of Classification Performance of Various Methods Based on 10-fold Cross-validation on the BIG-15 Dataset}
+\label{tab:BIG15-11}
+\begin{tabular}{c|c|c|cccc|c|ccc}
+\toprule
+\hline
+                                    &                                  &                                              & \multicolumn{4}{c|}{\textbf{Classification Performance (\%)}}                                                             &                                             & \multicolumn{3}{c}{\textbf{Reasource Overhead}}                                                                                   \\ \cline{4-7} \cline{9-11} 
+\multirow{-2}{*}{\textbf{Category}} & \multirow{-2}{*}{\textbf{Model}} & \multirow{-2}{*}{\textbf{Training Strategy}} & \textbf{A}                   & \textbf{P}                   & \textbf{R}                   & \textbf{F1}                  & \multirow{-2}{*}{\textbf{Train Time (min)}} & \multicolumn{1}{c|}{\textbf{Mem* (GB)}}           & \multicolumn{1}{c|}{\textbf{G.Mem** (GB)}}        & \textbf{GPU (\%)}         \\ \hline
+                                    &                                  & From Scratch                                 & \textbf{98.42}               & \textbf{96.57}               & \textbf{95.68}               & \textbf{96.08}               & 60.13                                       & \multicolumn{1}{c|}{36.86}                        & \multicolumn{1}{c|}{10.77}                        & 85                        \\
+                                    &                                  & 10\% TL                                      & 94.76                        & 92.74                        & 82.69                        & 86.77                        & 3.97                                        & \multicolumn{1}{c|}{22.53}                        & \multicolumn{1}{c|}{10.56}                        & 3                         \\
+                                    &                                  & 50\% TL                                      & 96.68                        & 95.35                        & 85.22                        & 91.50                        & 24.78                                       & \multicolumn{1}{c|}{22.53}                        & \multicolumn{1}{c|}{10.56}                        & 3                         \\
+                                    &                                  & 80\% TL                                      & 96.90                        & 94.87                        & 85.53                        & 92.50                        & 37.02                                       & \multicolumn{1}{c|}{23.55}                        & \multicolumn{1}{c|}{10.56}                        & 3                         \\
+                                    & \multirow{-5}{*}{ResNet-50}      & 100\% TL                                     & 97.05                        & 95.64                        & 93.60                        & 94.48                        & 43.62                                       & \multicolumn{1}{c|}{21.50}                        & \multicolumn{1}{c|}{10.56}                        & 4                         \\ \cline{2-11} 
+                                    &                                  & From Scratch                                 & 93.94                        & 90.32                        & 81.89                        & 87.28                        & 275.52                                      & \multicolumn{1}{c|}{27.65}                        & \multicolumn{1}{c|}{10.90}                        & 75                        \\
+                                    &                                  & 10\% TL                                      & 89.56                        & 78.74                        & 76.73                        & 77.59                        & 0.42                                        & \multicolumn{1}{c|}{19.46}                        & \multicolumn{1}{c|}{10.44}                        & 3                         \\
+                                    &                                  & 50\% TL                                      & 95.21                        & 89.02                        & 83.77                        & 87.21                        & 11.76                                       & \multicolumn{1}{c|}{21.50}                        & \multicolumn{1}{c|}{10.44}                        & 44                        \\
+                                    &                                  & 80\% TL                                      & 96.62                        & 92.00                        & 85.20                        & 90.41                        & 8.04                                        & \multicolumn{1}{c|}{22.53}                        & \multicolumn{1}{c|}{10.44}                        & 71                        \\
+                                    & \multirow{-5}{*}{VGG-16}         & 100\% TL                                     & \textbf{96.78}               & \textbf{93.36}               & \textbf{91.78}               & \textbf{92.46}               & 9.72                                        & \multicolumn{1}{c|}{23.55}                        & \multicolumn{1}{c|}{10.44}                        & 70                        \\ \cline{2-11} 
+                                    &                                  & From Scratch                                 & \textbf{96.99}               & \textbf{93.67}               & \textbf{94.46}               & \textbf{94.03}               & 120                                         & \multicolumn{1}{c|}{36.86}                        & \multicolumn{1}{c|}{10.77}                        & 71                        \\
+                                    &                                  & 10\% TL                                      & 92.28                        & 91.46                        & 80.51                        & 80.94                        & 3.27                                        & \multicolumn{1}{c|}{18.43}                        & \multicolumn{1}{c|}{10.56}                        & 4                         \\
+                                    &                                  & 50\% TL                                      & 95.10                        & 91.17                        & 86.76                        & 86.87                        & 12.78                                       & \multicolumn{1}{c|}{19.46}                        & \multicolumn{1}{c|}{10.56}                        & 8                         \\
+                                    &                                  & 80\% TL                                      & 95.31                        & 92.52                        & 88.54                        & 88.64                        & 19.02                                       & \multicolumn{1}{c|}{19.46}                        & \multicolumn{1}{c|}{10.56}                        & 8                         \\
+                                    & \multirow{-5}{*}{Inception-V3}   & 100\% TL                                     & 95.56                        & 93.48                        & 89.64                        & 89.76                        & 22.92                                       & \multicolumn{1}{c|}{21.50}                        & \multicolumn{1}{c|}{10.56}                        & 17                        \\ \cline{2-11} 
+                                    &                                  & From Scratch                                 & 97.77                        & 95.93                        & 94.81                        & 95.13                        & 52.32                                       & \multicolumn{1}{c|}{58.37}                        & \multicolumn{1}{c|}{10.77}                        & 95                        \\ \cline{3-11} 
+                                    &                                  & {\color[HTML]{FE0000} 10\% TL}               & {\color[HTML]{FE0000} 94.81} & {\color[HTML]{FE0000} 94.13} & {\color[HTML]{FE0000} 84.04} & {\color[HTML]{FE0000} 85.21} & {\color[HTML]{FE0000} 4.52}                 & \multicolumn{1}{c|}{{\color[HTML]{FE0000} 20.48}} & \multicolumn{1}{c|}{{\color[HTML]{FE0000} 10.44}} & {\color[HTML]{FE0000} 25} \\
+                                    &                                  & {\color[HTML]{FE0000} 50\% TL}               & {\color[HTML]{FE0000} 97.38} & {\color[HTML]{FE0000} 95.25} & {\color[HTML]{FE0000} 91.90} & {\color[HTML]{FE0000} 93.15} & {\color[HTML]{FE0000} 14.13}                & \multicolumn{1}{c|}{{\color[HTML]{FE0000} 22.53}} & \multicolumn{1}{c|}{{\color[HTML]{FE0000} 10.44}} & {\color[HTML]{FE0000} 34} \\
+                                    &                                  & {\color[HTML]{FE0000} 80\% TL}               & {\color[HTML]{FE0000} 97.81} & {\color[HTML]{FE0000} 96.09} & {\color[HTML]{FE0000} 93.69} & {\color[HTML]{FE0000} 94.69} & {\color[HTML]{FE0000} 21.04}                & \multicolumn{1}{c|}{{\color[HTML]{FE0000} 28.67}} & \multicolumn{1}{c|}{{\color[HTML]{FE0000} 10.44}} & {\color[HTML]{FE0000} 40} \\
+                                    &                                  & {\color[HTML]{FE0000} 100\% TL}              & {\color[HTML]{FE0000} 98.05} & {\color[HTML]{FE0000} 96.18} & {\color[HTML]{FE0000} 94.37} & {\color[HTML]{FE0000} 95.18} & {\color[HTML]{FE0000} 21.41}                & \multicolumn{1}{c|}{{\color[HTML]{FE0000} 32.77}} & \multicolumn{1}{c|}{{\color[HTML]{FE0000} 10.44}} & {\color[HTML]{FE0000} 40} \\ \cline{3-11} 
+                                    &                                  & 10\% TL                                      & 94.80                        & 89.05                        & 82.76                        & 83.77                        & 10.06                                       & \multicolumn{1}{c|}{38.91}                        & \multicolumn{1}{c|}{10.77}                        & 73                        \\
+                                    &                                  & 50\% TL                                      & 97.93                        & 95.43                        & 86.67                        & 93.64                        & 24.63                                       & \multicolumn{1}{c|}{54.27}                        & \multicolumn{1}{c|}{10.77}                        & 89                        \\
+                                    &                                  & 80\% TL                                      & 98.48                        & 96.90                        & 87.31                        & 95.38                        & 68.96                                       & \multicolumn{1}{c|}{56.32}                        & \multicolumn{1}{c|}{10.77}                        & 89                        \\
+\multirow{-24}{*}{Image}            & \multirow{-9}{*}{IMCFN}          & 100\% TL                                     & \textbf{99.17}               & \textbf{98.69}               & \textbf{97.52}               & \textbf{98.07}               & 46.00                                       & \multicolumn{1}{c|}{58.37}                        & \multicolumn{1}{c|}{10.77}                        & 88                        \\ \hline
+                                    & CBOW+MLP                         & -                                            & \textbf{98.41}               & \textbf{97.63}               & \textbf{96.67}               & \textbf{97.12}               & 1.46                                        & \multicolumn{1}{c|}{13.31}                        & \multicolumn{1}{c|}{10.44}                        & 29                      \\
+\multirow{-2}{*}{Binary}            & MalConv                          & -                                            & 97.02                        & 94.34                        & 92.62                        & 93.33                        & 227.40                                      & \multicolumn{1}{c|}{259.07}                       & \multicolumn{1}{c|}{10.79*4}                      & 37                      \\ \hline
+                                    & MAGIC                            & -                                            & 98.05                        & \textbf{96.75}               & 94.03                        & 95.14                        & 52.32                                       & \multicolumn{1}{c|}{13.31}                        & \multicolumn{1}{c|}{9.88}                         & 73                      \\
+                                    & Word2Vec+KNN                     & -                                            & \textbf{98.07}               & 96.41                        & \textbf{96.51}               & \textbf{96.45}               & 0.09                                        & \multicolumn{1}{c|}{1.30}                         & \multicolumn{1}{c|}{-}                            & -                         \\
+\multirow{-3}{*}{Disassembly}       & MCSC                             & -                                            & 97.94                        & 95.97                        & 96.17                        & 96.06                        & 3.62                                        & \multicolumn{1}{c|}{3.78}                         & \multicolumn{1}{c|}{10.77}                        & 33                      \\ \hline
+\bottomrule
+\end{tabular}
+\footnotesize
+$^*$ Physical memory; $^{**}$ GPU memory.
+~\\
+\yx{red data: IMCFN doesn't open the last feature extraction block (setting is consistent with other models). 
+~\\
+black data: IMCFN open the last feature extraction block.
+~\\
+BIG-15 dataset is imbalanced.}
+\end{threeparttable}
+\end{table*}
+\end{comment}
+
+
+
+
+
+
+
+
+\begin{comment}
+\begin{table*}[t]
+\centering\scriptsize
+\begin{threeparttable}
+\caption{Comparison of Classification Performance of Various Methods Based on 10-fold Cross-validation on the BIG-15 Dataset}
+\label{tab:BIG15-2}
+\begin{tabular}{c|c|c|cccc|c|ccc}
+\toprule
+\hline
+\multirow{2}{*}{\textbf{Category}} & \multirow{2}{*}{\textbf{Model}} & \multirow{2}{*}{\textbf{Training Strategy}} & \multicolumn{4}{c|}{\textbf{Classification Performance (\%)}}     & \multirow{2}{*}{\textbf{Train Time (min)}} & \multicolumn{3}{c}{\textbf{Resource Overhead}}                                                           \\ \cline{4-7} \cline{9-11} 
+                                   &                                 &                                             & \textbf{A}     & \textbf{P}     & \textbf{R}     & \textbf{F1}    &                                            & \multicolumn{1}{c|}{\textbf{Mem* (GB)}} & \multicolumn{1}{c|}{\textbf{G.Mem** (MiB)}} & \textbf{GPU (\%)} \\ \hline
+\multirow{20}{*}{Image}            & \multirow{5}{*}{ResNet-50}      & From Scratch                                & \textbf{98.42} & \textbf{96.57} & \textbf{95.68} & \textbf{96.08} & 60.13                                      & \multicolumn{1}{c|}{36.86}              & \multicolumn{1}{c|}{10.77}                  & 85                \\
+                                   &                                 & 10\% TL                                     & 94.76          & 92.74          & 82.69          & 86.77          & 3.97                                       & \multicolumn{1}{c|}{22.53}              & \multicolumn{1}{c|}{10.56}                  & 3                 \\
+                                   &                                 & 50\% TL                                     & 96.68          & 95.35          & 85.22          & 91.50          & 24.78                                      & \multicolumn{1}{c|}{22.53}              & \multicolumn{1}{c|}{10.56}                  & 3                 \\
+                                   &                                 & 80\% TL                                     & 96.90          & 94.87          & 85.53          & 92.50          & 37.02                                      & \multicolumn{1}{c|}{23.55}              & \multicolumn{1}{c|}{10.56}                  & 3                 \\
+                                   &                                 & 100\% TL                                    & 97.05          & 95.64          & 93.60          & 94.48          & 43.62                                      & \multicolumn{1}{c|}{21.50}              & \multicolumn{1}{c|}{10.56}                  & 4                 \\ \cline{2-11} 
+                                   & \multirow{5}{*}{VGG-16}         & From Scratch                                & 93.94          & 90.32          & 81.89          & 87.28          & 275.52                                     & \multicolumn{1}{c|}{27.65}              & \multicolumn{1}{c|}{10.77}                  & 75                \\
+                                   &                                 & 10\% TL                                     & 89.56          & 78.74          & 76.73          & 77.59          & 0.42                                       & \multicolumn{1}{c|}{19.46}              & \multicolumn{1}{c|}{10.44}                  & 3                 \\
+                                   &                                 & 50\% TL                                     & 95.21          & 89.02          & 83.77          & 87.21          & 11.76                                      & \multicolumn{1}{c|}{21.50}              & \multicolumn{1}{c|}{10.44}                  & 44                \\
+                                   &                                 & 80\% TL                                     & 96.62          & 92.00          & 85.20          & 90.41          & 8.04                                       & \multicolumn{1}{c|}{22.53}              & \multicolumn{1}{c|}{10.44}                  & 71                \\
+                                   &                                 & 100\% TL                                    & \textbf{96.78} & \textbf{93.36} & \textbf{91.78} & \textbf{92.46} & 9.72                                       & \multicolumn{1}{c|}{23.55}              & \multicolumn{1}{c|}{10.44}                  & 70                \\ \cline{2-11} 
+                                   & \multirow{5}{*}{Inception-V3}   & From Scratch                                & \textbf{96.99} & \textbf{93.67} & \textbf{94.46} & \textbf{94.03} & 120                                        & \multicolumn{1}{c|}{36.86}              & \multicolumn{1}{c|}{10.77}                  & 71                \\
+                                   &                                 & 10\% TL                                     & 92.28          & 91.46          & 80.51          & 80.94          & 3.27                                       & \multicolumn{1}{c|}{18.43}              & \multicolumn{1}{c|}{10.56}                  & 4                 \\
+                                   &                                 & 50\% TL                                     & 95.10          & 91.17          & 86.76          & 86.87          & 12.78                                      & \multicolumn{1}{c|}{19.46}              & \multicolumn{1}{c|}{10.56}                  & 8                 \\
+                                   &                                 & 80\% TL                                     & 95.31          & 92.52          & 88.54          & 88.64          & 19.02                                      & \multicolumn{1}{c|}{19.46}              & \multicolumn{1}{c|}{10.56}                  & 8                 \\
+                                   &                                 & 100\% TL                                    & 95.56          & 93.48          & 89.64          & 89.76          & 22.92                                      & \multicolumn{1}{c|}{21.50}              & \multicolumn{1}{c|}{10.56}                  & 17                \\ \cline{2-11} 
+                                   & \multirow{5}{*}{IMCFN}          & From Scratch                                & 97.77          & 95.93          & 94.81          & 95.13          & 52.32                                      & \multicolumn{1}{c|}{58.37}              & \multicolumn{1}{c|}{10.77}                  & 95                \\
+                                   &                                 & 10\% TL                                     & 94.80          & 89.05          & 82.76          & 83.77          & 10.06                                      & \multicolumn{1}{c|}{38.91}              & \multicolumn{1}{c|}{10.77}                  & 73                \\
+                                   &                                 & 50\% TL                                     & 97.93          & 95.43          & 86.67          & 93.64          & 24.63                                      & \multicolumn{1}{c|}{54.27}              & \multicolumn{1}{c|}{10.77}                  & 89                \\
+                                   &                                 & 80\% TL                                     & 98.48          & 96.90          & 87.31          & 95.38          & 68.96                                      & \multicolumn{1}{c|}{56.32}              & \multicolumn{1}{c|}{10.77}                  & 89                \\
+                                   &                                 & 100\% TL                                    & \textbf{99.17} & \textbf{98.69} & \textbf{97.52} & \textbf{98.07(\yx{91.41$^\star$})} & 46.00                                      & \multicolumn{1}{c|}{58.37}              & \multicolumn{1}{c|}{10.77}                  & 88                \\ \hline
+\multirow{2}{*}{Binary}            & CBOW+MLP                        & -                                           & \textbf{98.41} & \textbf{97.63} & \textbf{96.67} & \textbf{97.12} & 1.46                                       & \multicolumn{1}{c|}{13.31}              & \multicolumn{1}{c|}{10.44}                  & 29\%              \\
+                                   & MalConv                         & -                                           & 97.02          & 94.34          & 92.62          & 93.33          & 227.40                                     & \multicolumn{1}{c|}{259.07}             & \multicolumn{1}{c|}{10.79$\times$4}          & 37\%              \\ \hline
+\multirow{3}{*}{Disassembly}       & MAGIC                           & -                                           & 98.05          & \textbf{96.75} & 94.03          & 95.14          & 52.32                                      & \multicolumn{1}{c|}{13.31}              & \multicolumn{1}{c|}{9.88}                   & 73\%              \\
+                                   & Word2Vec+KNN                    & -                                           & \textbf{98.07} & 96.41          & \textbf{96.51} & \textbf{96.45} & 0.09                                       & \multicolumn{1}{c|}{1.30}               & \multicolumn{1}{c|}{-}                      & -                 \\
+                                   & MCSC                            & -                                           & 97.94          & 95.97          & 96.17          & 96.06          & 3.62                                       & \multicolumn{1}{c|}{3.78}               & \multicolumn{1}{c|}{10.77}                  & 33\%              \\ \hline
+\bottomrule
+\end{tabular}
+\footnotesize
+$^*$ Physical memory; $^{**}$ GPU memory.
+~\\
+\yx{$^\star$ IMCFN doesn't open the last feature extraction block (setting is consistent with other models). IMCFN is not the best in 100\% TL compared with other models.
+~\\
+BIG-15 dataset is imbalanced.}
+%\begin{tablenotes}
+% \item[*]  Physical memory
+% \item[**] GPU memory
+% \item[***] 4 GPUs are used
+%\item[3] Time: The time includes data pre-processing time and model training time. The data preparation time is average time for processing a sample, and for each method is composed as follows. IMCFN: the time taken to convert a malware sample to a 224*224 size color image; CBOW+MLP: the time to delete the useless bytes from a binary file, and the time to convert the processed file to a 256*256 dimensional ascending vector matrix; MalConv: The time to process a binary file to a 2MB size; MAGIC: The time to extract an ACFG; Word2Vec+KNN: The time to parse a disassembly file into Opcode sequences, and the time to calculate the document distance between a test sample and all training samples; MCSC: The time to extract the Opcode sequence from a disassembly file and convert it to an image based on Simhash. \jj{Move to configuration part if necessary?}
+%\end{tablenotes}
+\end{threeparttable}
+\end{table*}
+\end{comment}
+
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{comment}
+\begin{table*}[t]
+\centering\scriptsize
+\begin{threeparttable}
+\caption{Comparison of Classification Performance of Various Methods Based on 10-fold Cross-validation on the BIG-15 Dataset}
+\label{tab:Compare-BIG-15-early stop epoch}
+\begin{tabular}{c|c|c|cccc|c|c|ccl}
+\toprule
+\hline
+\multirow{2}{*}{\textbf{Category}} & \multirow{2}{*}{\textbf{Model}} & \multirow{2}{*}{\textbf{Training Strategy}} & \multicolumn{4}{c|}{\textbf{Classification Performance (\%)}}     & \multicolumn{2}{c|}{\textbf{Time}}           & \multicolumn{3}{c}{\textbf{Reasource Overhead}}                                                                        \\ \cline{4-12} 
+                                   &                                 &                                             & \textbf{A}     & \textbf{P}     & \textbf{R}     & \textbf{F1}    & \textbf{Pre (s)}      & \textbf{Train (min)} & \multicolumn{1}{c|}{\textbf{V.Mem (GB)}} & \multicolumn{1}{c|}{\textbf{G.Mem (GB)}} & \multicolumn{1}{c}{\textbf{GPU}} \\ \hline
+\multirow{20}{*}{Image}            & \multirow{5}{*}{ResNet-50}      & From Scratch                                & \textbf{98.42} & \textbf{96.57} & \textbf{95.68} & \textbf{96.08} & \multirow{20}{*}{0.7} & 60.13                & \multicolumn{1}{c|}{}                    & \multicolumn{1}{c|}{}                    &                                  \\
+                                   &                                 & 10\%-Transfer                               & 94.76          & 92.74          & 82.69          & 86.77          &                       & 3.97                 & \multicolumn{1}{c|}{}                    & \multicolumn{1}{c|}{}                    &                                  \\
+                                   &                                 & 50\%-Transfer                               & 96.68          & 95.35          & 85.22          & 91.50          &                       & 24.78                & \multicolumn{1}{c|}{}                    & \multicolumn{1}{c|}{}                    &                                  \\
+                                   &                                 & 80\%-Transfer                               & 96.90          & 94.87          & 85.53          & 92.50          &                       & 37.02                & \multicolumn{1}{c|}{}                    & \multicolumn{1}{c|}{}                    &                                  \\
+                                   &                                 & 100\%-Transfer                              & 97.05          & 95.64          & 93.60          & 94.48          &                       & 43.62                & \multicolumn{1}{c|}{}                    & \multicolumn{1}{c|}{}                    &                                  \\ \cline{2-7} \cline{9-12} 
+                                   & \multirow{5}{*}{VGG-16}         & From Scratch                                & 93.94          & 90.32          & 81.89          & 87.28          &                       & 275.52               & \multicolumn{1}{c|}{}                    & \multicolumn{1}{c|}{}                    &                                  \\
+                                   &                                 & 10\%-Transfer                               & 89.56          & 78.74          & 76.73          & 77.59          &                       & 0.42                 & \multicolumn{1}{c|}{}                    & \multicolumn{1}{c|}{}                    &                                  \\
+                                   &                                 & 50\%-Transfer                               & 95.21          & 89.02          & 83.77          & 87.21          &                       & 11.76                & \multicolumn{1}{c|}{}                    & \multicolumn{1}{c|}{}                    &                                  \\
+                                   &                                 & 80\%-Transfer                               & 96.62          & 92.00          & 85.20          & 90.41          &                       & 8.04                 & \multicolumn{1}{c|}{}                    & \multicolumn{1}{c|}{}                    &                                  \\
+                                   &                                 & 100\%-Transfer                              & \textbf{96.78} & \textbf{93.36} & \textbf{91.78} & \textbf{92.46} &                       & 9.72                 & \multicolumn{1}{c|}{}                    & \multicolumn{1}{c|}{}                    &                                  \\ \cline{2-7} \cline{9-12} 
+                                   & \multirow{5}{*}{Inception-V3}   & From Scratch                                & \textbf{96.99} & \textbf{93.67} & \textbf{94.46} & \textbf{94.03} &                       & 120.00                  & \multicolumn{1}{c|}{}                    & \multicolumn{1}{c|}{}                    &                                  \\
+                                   &                                 & 10\%-Transfer                               & 92.28          & 91.46          & 80.51          & 80.94          &                       & 3.27                 & \multicolumn{1}{c|}{}                    & \multicolumn{1}{c|}{}                    &                                  \\
+                                   &                                 & 50\%-Transfer                               & 95.10          & 91.17          & 86.76          & 86.87          &                       & 12.78                & \multicolumn{1}{c|}{}                    & \multicolumn{1}{c|}{}                    &                                  \\
+                                   &                                 & 80\%-Transfer                               & 95.31          & 92.52          & 88.54          & 88.64          &                       & 19.02                & \multicolumn{1}{c|}{}                    & \multicolumn{1}{c|}{}                    &                                  \\
+                                   &                                 & 100\%-Transfer                              & 95.56          & 93.48          & 89.64          & 89.76          &                       & 22.92                & \multicolumn{1}{c|}{}                    & \multicolumn{1}{c|}{}                    &                                  \\ \cline{2-7} \cline{9-12} 
+                                   & \multirow{5}{*}{IMCFN}          & From Scratch                                & 97.70          & 95.49          & 93.70          & 94.44          &                       & 40.64                & \multicolumn{1}{c|}{}                    & \multicolumn{1}{c|}{}                    &                                  \\
+                                   &                                 & 10\%-Transfer                               & 94.80          & 89.05          & 82.76          & 83.77          &                       & 10.06                & \multicolumn{1}{c|}{}                    & \multicolumn{1}{c|}{}                    &                                  \\
+                                   &                                 & 50\%-Transfer                               & 97.93          & 95.43          & 86.67          & 93.64          &                       & 24.63                & \multicolumn{1}{c|}{}                    & \multicolumn{1}{c|}{}                    &                                  \\
+                                   &                                 & 80\%-Transfer                               & 98.48          & 96.90          & 87.31          & 95.38          &                       & 68.96                & \multicolumn{1}{c|}{}                    & \multicolumn{1}{c|}{}                    &                                  \\
+                                   &                                 & 100\%-Transfer                              & \textbf{99.17} & \textbf{98.69} & \textbf{97.52} & \textbf{98.07)} &                       & 46.00                & \multicolumn{1}{c|}{96.14}               & \multicolumn{1}{c|}{10.77}               & \multicolumn{1}{c}{88\%}         \\ \hline
+\multirow{2}{*}{Binary}            & CBOW+MLP                        & -                                           & 98.41          & 97.63          & 96.67          & 97.12          & 6.53                  & 1.46                 & \multicolumn{1}{c|}{54.87}               & \multicolumn{1}{c|}{10.44}               & \multicolumn{1}{c}{29\%}         \\
+                                   & MalConv                         & -                                           & 97.02          & 94.34          & 92.62          & 93.33          & 0.28                  & 227.40               & \multicolumn{1}{c|}{348.16}              & \multicolumn{1}{c|}{10.79*4}             & \multicolumn{1}{c}{37\%}         \\ \hline
+\multirow{3}{*}{Disassembly}       & MAGIC                           & -                                           & 98.05          & 96.75          & 94.03          & 95.14          & 13.87                 & 52.32                & \multicolumn{1}{c|}{42.02}               & \multicolumn{1}{c|}{9.88}                & \multicolumn{1}{c}{73\%}         \\
+                                   & Word2Vec+KNN                    & -                                           & 98.07          & 96.41          & 96.51          & 96.45          & 109.14                & 0.09                 & \multicolumn{1}{c|}{6.63}                & \multicolumn{1}{c|}{-}                   & \multicolumn{1}{c}{-}            \\
+                                   & MCSC                            & -                                           & 97.94          & 95.97          & 96.17          & 96.06          & 4.06                  & 3.62                 & \multicolumn{1}{c|}{45.12}               & \multicolumn{1}{c|}{10.77}               & \multicolumn{1}{c}{33\%}         \\ \hline
+\bottomrule
+\end{tabular}
+\footnotesize
+\begin{tablenotes}
+ \item [1] Average Classification Performance: The prediction results of 10-fold are added up into a large confusion matrix, and Accuracy, Precision, Recall and F1-score are then calculated as a whole.
+ \item[2] Resource Overhead: The resource includes virtual memory (V.Mem), GPU memory (G.Mem), and GPU-util. The V.Mem of the Word2Vec+KNN method has two values, the first one represent the resource consume for data preparation and the second one is for model training.
+ \item[3] Time: The time includes data pre-processing time and model training time. The data preparation time is average time for processing a sample, and for each method is composed as follows. IMCFN: the time taken to convert a malware sample to a 224*224 size color image; CBOW+MLP: the time to delete the useless bytes from a binary file, and the time to convert the processed file to a 256*256 dimensional ascending vector matrix; MalConv: The time to process a binary file to a 2MB size; MAGIC: The time to extract an ACFG; Word2Vec+KNN: The time to parse a disassembly file into Opcode sequences, and the time to calculate the document distance between a test sample and all training samples; MCSC: The time to extract the Opcode sequence from a disassembly file and convert it to an image based on Simhash. \jj{Move to configuration part if necessary?}
+\end{tablenotes}
+\end{threeparttable}
+\end{table*}
+\end{comment}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{comment}
+\begin{table*}[t]
+\centering\scriptsize
+\begin{threeparttable}
+\caption{Comparison of Classification Performance of Various Methods Based on 10-fold Cross-validation on the BIG-15 Dataset}
+\label{tab:Compare-BIG-15-the original epoch}
+\begin{tabular}{l|c|c|cccc|c|c|lll}
+\toprule
+\hline
+\multicolumn{1}{c|}{\multirow{2}{*}{\textbf{Category}}} & \multirow{2}{*}{\textbf{Model}} & \multirow{2}{*}{\textbf{Training Strategy}}  & \multicolumn{4}{c|}{\textbf{Classification Performance (\%)}} & \multicolumn{2}{c|}{\textbf{Time}}                  & \multicolumn{3}{c}{\textbf{Reasource Overhead}}                                                                        \\ \cline{4-12} 
+\multicolumn{1}{c|}{}                                   &                                 &                                              & \textbf{A}      & \textbf{P}      & \textbf{R}      & \textbf{F1}     & \textbf{Pre (s)} & \textbf{Train (min)} & \multicolumn{1}{c|}{\textbf{V.Mem (GB)}} & \multicolumn{1}{c|}{\textbf{G.Mem (GB)}} & \multicolumn{1}{c}{\textbf{GPU}} \\ \hline
+\multirow{20}{*}{Image}                                 & \multirow{5}{*}{ResNet-50}      & Train From Scretch                           & 98.42           & 96.57           & 95.68           & 96.08           & \multirow{20}{*}{}           & 203.70               & \multicolumn{1}{l|}{}                    & \multicolumn{1}{l|}{}                    &                                  \\
+                                                        &                                 & 10\%-Transfer Learning                       & 94.76           & 92.74           & 82.69           & 86.77           &                              & 8.58                 & \multicolumn{1}{l|}{}                    & \multicolumn{1}{l|}{}                    &                                  \\
+                                                        &                                 & 50\%-Transfer Learning                       & 96.68           & 95.35           & 85.22           & 91.50           &                              & 24.78                & \multicolumn{1}{l|}{}                    & \multicolumn{1}{l|}{}                    &                                  \\
+                                                        &                                 & 80\%-Transfer Learning                       & 96.90           & 94.87           & 85.53           & 92.50           &                              & 37.02                & \multicolumn{1}{l|}{}                    & \multicolumn{1}{l|}{}                    &                                  \\
+                                                        &                                 & \multicolumn{1}{l|}{100\%-Transfer Learning} & 97.05           & 95.64           & 93.60           & 94.48           &                              & 43.62                & \multicolumn{1}{l|}{}                    & \multicolumn{1}{l|}{}                    &                                  \\ \cline{2-7} \cline{9-12} 
+                                                        & \multirow{5}{*}{VGG-16}         & Train From Scretch                           & 93.94           & 90.32           & 81.89           & 87.28           &                              & 275.52               & \multicolumn{1}{l|}{}                    & \multicolumn{1}{l|}{}                    &                                  \\
+                                                        &                                 & 10\%-Transfer Learning                       & 89.56           & 78.74           & 76.73           & 77.59           &                              & 1.52                 & \multicolumn{1}{l|}{}                    & \multicolumn{1}{l|}{}                    &                                  \\
+                                                        &                                 & 50\%-Transfer Learning                       & 95.21           & 89.02           & 83.77           & 87.21           &                              & 11.76                & \multicolumn{1}{l|}{}                    & \multicolumn{1}{l|}{}                    &                                  \\
+                                                        &                                 & 80\%-Transfer Learning                       & 96.62           & 92.00           & 85.20           & 90.41           &                              & 8.04                 & \multicolumn{1}{l|}{}                    & \multicolumn{1}{l|}{}                    &                                  \\
+                                                        &                                 & \multicolumn{1}{l|}{100\%-Transfer Learning} & 96.78           & 93.36           & 91.78           & 92.46           &                              & 9.72                 & \multicolumn{1}{l|}{}                    & \multicolumn{1}{l|}{}                    &                                  \\ \cline{2-7}
+                                                        & \multirow{5}{*}{Inception-V3}   & Train From Scretch                           & 96.99           & 93.67           & 94.46           & 94.03           &                              & 150.00               & \multicolumn{1}{l|}{}                    & \multicolumn{1}{l|}{}                    &                                  \\
+                                                        &                                 & 10\%-Transfer Learning                       & 92.28           & 91.46           & 80.51           & 80.94           &                              & 4.44                 & \multicolumn{1}{l|}{}                    & \multicolumn{1}{l|}{}                    &                                  \\
+                                                        &                                 & 50\%-Transfer Learning                       & 95.10           & 91.17           & 86.76           & 86.87           &                              & 12.78                & \multicolumn{1}{l|}{}                    & \multicolumn{1}{l|}{}                    &                                  \\
+                                                        &                                 & 80\%-Transfer Learning                       & 95.31           & 92.52           & 88.54           & 88.64           &                              & 19.02                & \multicolumn{1}{l|}{}                    & \multicolumn{1}{l|}{}                    &                                  \\
+                                                        &                                 & \multicolumn{1}{l|}{100\%-Transfer Learning} & 95.56           & 93.48           & 89.64           & 89.76           &                              & 22.92                & \multicolumn{1}{l|}{}                    & \multicolumn{1}{l|}{}                    &                                  \\ \cline{2-7}
+                                                        & \multirow{5}{*}{IMCFN}          & Train From Scretch                           & 97.70           & 95.49           & 93.70           & 94.44           &                              & 277.08               & \multicolumn{1}{l|}{}                    & \multicolumn{1}{l|}{}                    &                                  \\
+                                                        &                                 & 10\%-Transfer Learning                       & 94.80           & 89.05           & 82.76           & 83.77           &                              & 18.18                & \multicolumn{1}{l|}{}                    & \multicolumn{1}{l|}{}                    &                                  \\
+                                                        &                                 & 50\%-Transfer Learning                       & 97.93           & 95.43           & 86.67           & 93.64           &                              & 53.94                & \multicolumn{1}{l|}{}                    & \multicolumn{1}{l|}{}                    &                                  \\
+                                                        &                                 & 80\%-Transfer Learning                       & 98.48           & 96.90           & 87.31           & 95.38           &                              & 134.34               & \multicolumn{1}{l|}{}                    & \multicolumn{1}{l|}{}                    &                                  \\
+                                                        &                                 & \multicolumn{1}{l|}{100\%-Transfer Learning} & \textbf{99.17}  & \textbf{98.69}  & \textbf{97.52}  & \textbf{98.07}  &                              & 166.68               & \multicolumn{1}{c|}{96.14}               & \multicolumn{1}{c|}{10.77}               & \multicolumn{1}{c}{88\%}         \\ \hline
+\multicolumn{1}{c|}{\multirow{2}{*}{Binary}}            & CBOW+MLP                        & -                                            & 98.41           & 97.63           & 96.67           & 97.12           & 6.53                         & 1.46                 & \multicolumn{1}{c|}{54.87}               & \multicolumn{1}{c|}{10.44}               & \multicolumn{1}{c}{29\%}         \\
+\multicolumn{1}{c|}{}                                   & MalConv                         & -                                            & 97.02           & 94.34           & 92.62           & 93.33           & \textbf{0.28}                & 227.40               & \multicolumn{1}{c|}{348.16}              & \multicolumn{1}{c|}{10.78*4}             & \multicolumn{1}{c}{37\%}         \\ \hline
+\multicolumn{1}{c|}{\multirow{3}{*}{Disassembly}}       & MAGIC                           & -                                            & 98.05           & 96.75           & 94.03           & 95.14           & 13.87                        & 52.32                & \multicolumn{1}{c|}{42.02}               & \multicolumn{1}{c|}{10.61}               & \multicolumn{1}{c}{73\%}         \\
+\multicolumn{1}{c|}{}                                   & Word2Vec+k-NN                   & -                                            & 98.07           & 96.41           & 96.51           & 96.45           & 109.14                       & \textbf{0.09}        & \multicolumn{1}{c|}{\textbf{6.63}}       & \multicolumn{1}{c|}{-}                   & \multicolumn{1}{c}{-}            \\
+\multicolumn{1}{c|}{}                                   & MCSC                            & -                                            & 97.94           & 95.97           & 96.17           & 96.06           & 4.06                         & 3.62                 & \multicolumn{1}{c|}{45.12}               & \multicolumn{1}{c|}{10.77}               & \multicolumn{1}{c}{33\%}         \\ \hline
+\bottomrule
+\end{tabular}
+\footnotesize
+\begin{tablenotes}
+ \item [1] Average Classification Performance: The prediction results of 10-fold are added up into a large confusion matrix, and Accuracy, Precision, Recall and F1-score are then calculated as a whole.
+ \item[2] Resource Overhead: The resource includes virtual memory (V.Mem), GPU memory (G.Mem), and GPU-util. The V.Mem of the Word2Vec+KNN method has two values, the first one represent the resource consume for data preparation and the second one is for model training.
+ \item[3] Time: The time includes data pre-processing time and model training time. The data preparation time is average time for processing a sample, and for each method is composed as follows. IMCFN: the time taken to convert a malware sample to a 224*224 size color image; CBOW+MLP: the time to delete the useless bytes from a binary file, and the time to convert the processed file to a 256*256 dimensional ascending vector matrix; MalConv: The time to process a binary file to a 2MB size; MAGIC: The time to extract an ACFG; Word2Vec+KNN: The time to parse a disassembly file into Opcode sequences, and the time to calculate the document distance between a test sample and all training samples; MCSC: The time to extract the Opcode sequence from a disassembly file and convert it to an image based on Simhash. \jj{Move to configuration part if necessary?}
+\end{tablenotes}
+\end{threeparttable}
+\end{table*}
+\end{comment}
+
+
+
+
+\begin{comment}
+\begin{table*}[t]
+\centering
+\begin{threeparttable}
+\caption{Comparison of Classification Performance of Various Methods Based on 10-fold Cross-validation on BIG-15 Dataset}
+\label{tab:Compare-BIG15-Non-uniform calculation criteria}
+\footnotesize
+\begin{tabular}{ccccccccccc}
+\toprule
+\hline
+\multirow{2}{*}{Category}         & \multirow{2}{*}{Method} & \multicolumn{4}{c}{Average Classification Performance (\%)} & \multicolumn{3}{c}{Resource Overhead} & \multicolumn{2}{c}{Time}      \\
+                                  &                         & A             & P             & R            & F1           & V.Mem (GB)    & G.Mem (GB)   & GPU    & Pre-process (s) & Train (min) \\ \hline
+Image                             & IMCFN                   & 99.03         & 97.63         & 96.03        & 96.60        & 96.14         & 11.30        & 88\%   & 0.74            & 173.40      \\ \hline
+\multirow{2}{*}{Binary}      & CBOW+MLP                & 98.41         & 97.73         & 96.72        & 97.05        & 54.87         & 10.95        & 29\%   & 6.53            & 1.46        \\
+                                  & MalConv                 & 97.02         & 94.76         & 92.56        & 93.14        & 348.16        & 11.31 * 4    & 37\%   & 0.28            & 227.40      \\ \hline
+\multirow{3}{*}{Disassembly} & MAGIC                   & 98.20         & 96.75         & 94.11        & 94.84        & 42.02         & 10.36        & 73\%   & 13.87           & 52.32       \\
+                                  & Word2Vec+KNN           & 98.08         & 96.75         & 96.50        & 96.39        & 6.63   0.34   & -            & -      & 109.14 (13.91)          & 0.09        \\
+                                  & MCSC                    & 97.94         & 96.02         & 96.12        & 96.04        & 45.12         & 11.30        & 33\%   & 4.06            & 3.62        \\ \hline
+\bottomrule
+\end{tabular}
+\footnotesize
+\begin{tablenotes}
+ \item [1] Average Classification Performance: First, the Macro Average Scores (Precision, Recall and F1-score) of each fold are calculated, and then the 10 times results are averaged.
+\end{tablenotes}
+\end{threeparttable}
+\end{table*}
+\end{comment}
+
+
+
+
+\begin{comment}
+\begin{table*}[t]
+\centering
+\begin{threeparttable}
+\caption{Comparison of Classification Performance of Various Methods Based on 10-fold Cross-validation on BIG-15 Dataset }
+\label{tab:Compare-BIG15-Uniform computing standard}
+\footnotesize
+\begin{tabular}{ccccccccccc}
+\toprule
+\hline
+\multirow{2}{*}{Category}    & \multirow{2}{*}{Method} & \multicolumn{4}{c}{Average Classification Performance (\%)} & \multicolumn{3}{c}{Resource Overhead} & \multicolumn{2}{c}{Time}      \\
+                             &                         & A             & P             & R            & F1           & V.Mem (GB)    & G.Mem (GB)   & GPU    & Pre-process (s) & Train (min) \\ \hline
+Image                        & IMCFN                   & 99.17         & 98.69         & 97.52        & 98.07        & 96.14         & 11.30        & 88\%   & 0.74            & 173.40      \\ \hline
+\multirow{2}{*}{Binary}      & CBOW+MLP                & 98.41         & 97.63         & 96.67        & 97.12        & 54.87         & 10.95        & 29\%   & 6.53            & 1.46        \\
+                             & MalConv                 & 97.02         & 94.34         & 92.62        & 93.33        & 348.16        & 11.31 * 4    & 37\%   & 0.28            & 227.40      \\ \hline
+\multirow{3}{*}{Disassembly} & MAGIC                   & 98.05         & 96.75         & 94.03        & 95.14        & 42.02         & 10.36        & 73\%   & 13.87           & 52.32       \\
+                             & Word2Vec+KNN           & 98.07         & 96.41         & 96.51        & 96.45        & 6.63   0.34   & -            & -      & 109.14 (13.91)         & 0.09        \\
+                             & MCSC                    & 97.94         & 95.97         & 96.17        & 96.06        & 45.12         & 11.30        & 33\%   & 4.06            & 3.62        \\ \hline
+\bottomrule
+\end{tabular}
+\footnotesize
+\begin{tablenotes}
+ \item [1] Average Classification Performance: The prediction results of 10-fold are added up into a large confusion matrix, and Accuracy, Precision, Recall and F1-score are then calculated as a whole.
+ \item[2] Resource Overhead: The resource includes virtual memory (V.Mem), GPU memory (G.Mem), and GPU-util. The V.Mem of the Word2Vec+KNN method has two values, the first one represent the resource consume for data preparation and the second one is for model training.
+ \item[3] Time: The time includes data pre-processing time and model training time. The data preparation time is average time for processing a sample, and for each method is composed as follows. IMCFN: the time taken to convert a malware sample to a 224*224 size color image; CBOW+MLP: the time to delete the useless bytes from a binary file, and the time to convert the processed file to a 256*256 dimensional ascending vector matrix; MalConv: The time to process a binary file to a 2MB size; MAGIC: The time to extract an ACFG; Word2Vec+KNN: The time to parse a disassembly file into Opcode sequences, and the time to calculate the document distance between a test sample and all training samples; MCSC: The time to extract the Opcode sequence from a disassembly file and convert it to an image based on Simhash. 
+\end{tablenotes}
+\end{threeparttable}
+\end{table*}
+\end{comment}

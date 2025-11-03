@@ -1,0 +1,305 @@
+https://fanyi.youdao.com/trans/#/home
+MaLAware
+：使用大型语言模型（
+LLMs
+）自动理
+解恶意软件行为
+Bikash Saha, Nanda Rani, Sandeep Kumar Shukla
+Department of Computer Science & Engineering
+Indian Institute of Technology Kanpur
+Kanpur, India
+{bikash,nandarani,sandeeps}@cse.iitk.ac.in
+Abstract—当前的恶意软件（恶意软件）分析工具侧重于检测 MaLAware的简明摘要使团队成员，包括管理人员和法
+和分类，但无法提供关于恶意软件恶性活动的清晰和可操作的叙 律顾问，能够掌握威胁的严重性，而不需要广泛的技术专
+述见解。因此，需要一种工具将原始恶意软件数据转换为人类 长。这促进了更快的决策和协调努力，以减轻风险。通过
+可读的描述。开发这样的工具可以加速事件响应，减少恶意软
+件分析人员的认知负荷，并使技术专业知识有限的个人能够理
+自动化复杂的行为解释，MaLAware弥补了现有工具的关
+解恶意软件的行为。有了这个目标，我们提出了MaLAware，它 键缺陷，提高了网络安全团队的效率，加强了组织的安全
+自动总结了恶意软件可执行文件的全部恶意活动。MaLAware使 性。
+用大型语言模型（llm）处理杜鹃沙盒生成的报告，以关联恶 我们提出的MaLAware 1是一个工具它生成结构化的、
+性活动并生成解释恶意软件行为的简明摘要。我们在五个开
+人类可读的恶意活动描述。该工具通过将Cuckoo Sandbox
+源llm上评估了该工具的性能。评估使用人类编写的恶意软件
+行为描述数据集作为基础事实。该模型的性能使用11个广泛
+[6]分析与llm相结合，以人类可读的文本格式解释和总结
+的性能指标进行测量，这增强了对MaLAware有效性的信心。 恶意软件行为，从而增强了对恶意软件活动的理解。
+该工具的当前版本，即MaLAware，支持Qwen2.5-7B、Llama2- MaLAware通过过滤相关部分来处理杜鹃沙盒报告
+7B、Llama3.1-8B、Mistral-7B和Falcon-7B，以及用于资源受限 （JSON格式）。这些部分被输入到LLM中，LLM分析并
+环境的量化功能。MaLAware为未来恶意软件行为解释的研究奠
+关联恶意软件在执行期间的各种事件和操作，以生成全
+定了基础，其广泛的评估表明llm能够以可操作和全面的方式描
+述恶意软件行为。
+面的文本摘要。最后，后处理脚本细化LLM的输出，以
+生成结构良好且全面的摘要。为了评估模型的效率，我
+Index Terms—LLM, Malware Analysis, Malicious Behavior
+Explanation,LargeLanguageModel,NaturalLanguageProcess-
+们利用我们在恶意软件方面的专业知识并创建了一个数
+ing (NLP) in Cybersecurity, LLM for cybersecurity, Malware 据集详细介绍了133 恶意软件样本的恶意活动。我们使
+Explainer, Cybersecurity 用五种llms （qwen2.5 - 7b [7]、Llama2-7B [8]、Llama3.1-
+8B [9]、Mistral-7B [10]和Falcon-7B [11]）对MaLAware进
+I. 简介 行评估，并通过11 多种指标评估其性能，以进行全面比
+较。当前版本的MaLAware支持所有五种llm，并包含量化
+恶意软件的问题在世界范围内呈指数级增长。虽然恶意 功能，使该工具可以在资源受限的环境中运行。
+软件检测和分类已经得到了广泛的研究 [1]–[4]，但现有 我们公开发布该工具以支持研究社区。该工具连同详细
+的方法往往无法捕获恶意软件的细微行为，并且缺乏结构 的使用说明和样本数据集可在以下链接获得：https://doi.
+化的、可解释的、用于实际使用的这些见解的表示。分析 org/10.5281/zenodo.14809826。
+人员面临着手工分析沙盒报告的负担，这既耗时又费力。 II节展示了我们的工具的潜在应用程序和用例。在III节
+这个繁琐的过程延迟了事件响应，并阻碍了定制补救的实 中，我们将讨论MaLAware的工作流程，包括安装和执行
+现。我们提出MaLAware，一个工具，有效地理解和总结 细节。我们将在IV部分讨论包括数据集在内的评估。当
+成人类可读的文本恶意软件活动的全部频谱。 前版本的限制和我们未来的工作将在V小节中讨论。此
+考虑这样一个场景：网络安全分析师识别出正在渗透公 外，VI部分讨论了当前的文献，并总结了VII部分的贡
+司网络的新恶意软件。传统工具将其归类为恶意软件， 献。
+并分配已知的家族，但只提供技术术语和原始数据。分析
+师需要手动分析复杂的沙箱报告，以了解恶意软件行为的 II. 潜在的应用和用例
+全部范围 [5]。这种方法在认知上要求很高，导致反应延
+通过MaLAware了解和理解恶意软件行为，可以通过提
+迟，增加了组织风险。同时，管理层需要明确的解释，以
+供对对抗策略的更深入的洞察，实现更快的威胁缓解和
+便告知利益相关者并指导行动。
+改进威胁情报，从而显著增强事件响应。它与网络安全
+提出的MaLAware工具简化了这个过程。它通过解析沙
+工作流程的集成加强了恶意软件的分析、检测和归因工
+箱报告和利用大型语言模型（llm），快速生成清晰的、
+作 [12]。安全团队可以使用它进行自动恶意软件分类，其
+人类可读的恶意软件活动摘要。这减少了分析人员的认知
+中MaLAware处理沙箱报告，提取关键行为洞察，并生成
+负荷并加速了事件响应。例如，分析师可以及时报告恶意
+结构化摘要，从而减少分析人员所需的手工工作。在事件
+软件正在通过加密通道泄露客户数据，并建议网络隔离和
+增强安全措施。 1可在以下网址查阅：https://github.com/bikasaha/MaLAware
+响应期间，MaLAware通过提供对恶意软件策略（如数据
+Snippet Summary
+泄露或持久性机制）的简明见解来增强决策。这使团队能
+够通过隔离受损系统或阻止恶意通信通道来快速响应。此 The malware modifies important user
+files, including "important.docx" and
+外，威胁情报团队可以利用MaLAware将观察到的恶意软
+"credentials.txt," suggesting data
+件行为映射到已知的战术和技术，从而丰富安全防御并改 tampering or encryption. It creates
+new files in the user's Roaming and
+进检测规则。在遵从性和报告方面，MaLAware有助于为
+Temp directories, including an
+执行人员、法律团队和监管机构生成清晰、高级的报告， executable (malware.exe) and a
+从而确保更好地沟通安全威胁。 temporary file (tempfile.tmp),
+indicating malicious payload
+在实际应用中，MaLAware可以部署在安全运营中心 deployment and temporary data
+（SOC）2中，简化恶意软件分析，使分析人员能够更 usage.
+有效地应对威胁。托管安全服务提供商（mssp）可以
+将MaLAware集成到他们的服务中，为缺乏内部专业知识 Fig.2. 地面真实数据准备示例
+的客户组织提供有价值的见解。此外，威胁情报平台可以
+利用MaLAware将原始沙箱报告转换为可操作的情报。
+最后，生成的摘要经过后处理步骤，以改进其结构、一
+III. 恶意软件 致性和完整性。这一步骤确保了适当的格式和句子之间的
+逻辑流动。后处理脚本生成一个结构化的、可读的恶意软
+MaLAware的架构包含了几个组件，以确保有效的操
+件恶意行为摘要。
+作，如图1所示。它需要沙箱设置才能在虚拟环境中安
+该工具使用4位量化来减少内存和计算需求，非常适
+全地执行恶意软件样本。这可以通过在虚拟机上配置杜
+合资源受限的环境。它以4位精度存储模型权重，使
+鹃沙盒来实现。有各种指南和博客可以帮助您完成此设置
+用FP16进行计算，在保持性能的同时实现更快的推理。
+[13]–[15]。
+这种方法降低了资源需求，提高了能源效率，并降低了在
+有限的硬件上运行大型模型的成本。
+Malware Sample Malware Execution Reports Pre-processing Post-processing
+IV. 评价
+LLMs
+A. 数据集
+我们从公共存储库MalwareBazaar 3收集恶意软件样本进
+The malware exhibits unusual behavior by attempting to send UDP packets to multiple IP addresses, including the IPv4
+multicast address 224.0.0.252, and the IPv4 broadcast address 192.168.56.255. This behavior suggests a potential 行此实验。从不同的家族中选择样本来评估法学硕士理解
+command and control (C2) relationship with an external entity. Additionally, the malware's PE resource contains foreign
+language text, indicating a potential origin from a non-English speaking country. The malware's file type is identified as a 各种恶意活动的能力。准备地面真相是具有挑战性的，因
+PE32+ executable, which is commonly used for Windows executables.
+Behavioral Analysis:
+为没有现有的数据集可以公开使用这样的工具。利用我们
+The malware's behavior is primarily focused on sending UDP packets to various IP addresses. This suggests that the 的恶意软件专业知识，我们手动分析恶意软件的行为。我
+malware is attempting to establish a connection with an external entity, potentially a command and control (C2) server.
+The malware's ability to send packets to multiple IP addresses, including the IPv4 multicast address 224.0.0.252, and the 们还利用像VirusTotal 4这样的在线分析引擎来获得洞察力
+IPv4 broadcast address 192.168.56.255, indicates a potential for lateral movement and propagation.
+Network Analysis:
+并编写行为描述。图2显示了一个手动叙述的例子。这个
+The malware's network activity is primarily focused on sending UDP packets to various IP addresses. The packets are
+过程的结果是133 人类编写的行为摘要。
+sent to multiple IP addresses, including the IPv4 multicast address 224.0.0.
+B. 评估指标
+Fig.1. MaLAware工作流程概述
+将生成的文本与真实情况进行比较需要多维度评
+杜鹃沙盒在代理-主机系统上运行。代理在虚拟环境中 估，以确保MaLAware的有效性。评估指标选择包括词
+运行，在恶意软件执行期间捕获系统更改和操作。同时， 汇指标（ROUGE [16], BLEU [17]），语义相似度指标
+主机上的另一个实例收集虚拟机代理发送的详细信息。沙 （BERTScore [18]，语义相似度），结构和可读性指标
+盒以JSON格式生成报告，记录所有系统更改和记录的操 （Flesch-Kincaid可读性 [19], Distinct-N [20]），以及内容
+作。 焦点指标（关键词匹配 [21]）。
+这些沙盒报告作为llm的输入。由于报告包含不相关的 词汇指标评估生成文本和参考文本之间的单词和序列重
+详细信息，例如时间戳、文件大小、哈希值和分析持续时 叠，ROUGE评估n-gram重叠，并关注召回以捕获关键信
+间，因此预处理脚本会过滤掉这些无关的信息。这减少了 息并保持对齐。BERTScore使用BERT等预训练模型测量
+报告的文本长度，通过最小化上下文长度和计算复杂性来 上下文相似性，计算标记嵌入的余弦相似性，以获得精
+优化llm。 度、召回率和F1，确保对释义的鲁棒性。结构和可读性指
+经过预处理后，过滤后的报告传递给LLM模型进行分 标评估连贯性、流畅性和独特性，Distinct-N强调n-gram的
+析。LLM提取关键事件，识别模式，并在报告中描述的不 多样性，以确保引人入胜和有意义的摘要。内容焦点度量
+同操作之间建立关系。通过利用其上下文理解，该模型 验证关键信息的准确捕获和保留。
+将连续事件链接起来，检测恶意行为之间的依赖关系，并 总的来说，我们使用11 绩效指标进行综合评估，详细
+推断恶意软件的整体执行流。这种相关性使LLM能够通过 如下：
+数据进行推理，区分因果关系并发现隐藏的攻击策略。最 1) 胭脂-1: 它测量单字重叠，提供对字级内容相关性的
+后，它将这些见解综合到一个结构化的摘要中，概述恶意 基本评估。
+软件的操作及其在执行过程中的影响。
+3https://bazaar.abuse.ch/
+2https://csf.tools/reference/nist-sp-800-53/r5/ir/ir-4/ir-4-14/ 4https://www.virustotal.com/gui/
+TABLEI
+所有五个已实现LLM的性能比较
+Model R-1 R-2 R-L BS-P BS-R BS-F1 SS FKR D-1 D-2 KM
+Qwen2.5-7B-Instruct 0.3876 0.0883 0.1893 0.6305 0.6443 0.6359 0.7568 19.1412 0.7571 0.9503 0.2034
+Llama-2-7b-hf 0.1751 0.0325 0.1147 0.5311 0.4578 0.4906 0.5685 40.1621 0.6259 0.7550 0.1167
+Llama-3.1-8B-Instruct 0.3392 0.0775 0.1787 0.6202 0.5851 0.6016 0.7519 31.1912 0.5690 0.7518 0.1484
+Mistral-7B-Instruct-v0.3 0.3648 0.0952 0.1995 0.6246 0.6040 0.6136 0.7390 35.5210 0.7697 0.9619 0.2333
+falcon-7b 0.1516 0.0294 0.0959 0.5016 0.4613 0.4754 0.5530 19.1068 0.7560 0.8553 0.1458
+R-1: Rogue-1, R-2: Rogue-2, R-L: Rogue-L, BS-P: BERTScore Precision, BS-R: BERTScore Recall,
+BS-F1: BERTScore F1-score, SS: Semantic Similarity, FKR: Flesch-Kincaid Readability,
+D-1: Distinct-1, D-2: Distinct-2, KM: Keyphrase Matching
+2) 胭脂-2: 它测量双字（两个连续的单词）重叠，捕捉 成的摘要不仅准确而且易于阅读和理解。尽管有这
+摘要之间的上下文和顺序对齐。 些优势，但在语义一致性和流畅性方面，它并不优
+3) 胭脂- 1: 它评估最长公共子序列（LCS），重点关注 于Qwen2.5-7B-Instruct。
+文本的结构相似性和流畅性。 与qwen2.5 -7b- directive和mistral -7b- directive -v0.3相
+4) 语义相似度: 它通过计算句子转换器等模型生成的句 比，llama -3.1- 8b - directive和Llama-2-7b-hf表现出较
+子嵌入之间的余弦相似度来评估生成摘要和参考摘要之间 弱的性能。Llama-3.1-8B-Instruct在ROUGE-1（0.3392）
+的语义紧密度。 和ROUGE-2（0.0775）上表现一般，其语义相似度
+5) BERTScore-Precision: 它衡量生成的内容有多少与引 （0.7519）低于顶级模型，表明它在输出中难以保持上
+用相关。 下文相关性。虽然它提供了语义上精确的内容，但它在
+6) 回忆一下: 它衡量生成的内容如何从参考中捕获所有 多样性和连贯性方面落后，这使得它在广泛的应用中不那
+关键点。 么通用。lama-2-7b-hf在大多数指标上表现最差，尤其是
+7) 分数- f1 -分数: 它提供了一个平衡的BERTScore- 在ROUGE和BERTScore中，这表明它在产生有意义和上下
+precision和BERTScore-recall的观点。 文一致的摘要方面的能力有限。
+8) flesch - kinkaid可读性评分: 该指标根据句子长度和 猎 鹰- 7b在D-1和D-2中 表 现 出 色 ， 得 分 分 别
+音节数来评估文本的可读性。分数越高，说明可读性越 为0.7560和0.8553。这显示了它在摘要中使用独特词
+好。它确保摘要适合目标受众。 汇的潜力。然而，它在ROUGE（例如，R-1: 0.1516）
+9) Distinct-1: 它是文本中唯一字母（单词）的比例。 和BERTScore中的得分较低，反映了它无法生成与参考文
+10) 特色-2: 它是文本中唯一双字符（两个单词序列） 本紧密匹配的摘要。这凸显了平衡可读性和语义丰富性的
+的比例。 困难，因为Falcon-7b努力生成详细的、与上下文相关的解
+11) 关键词匹配: 它使用KeyBERT [22]等工具评估生成 释。
+摘要和参考摘要之间的关键短语重叠，以评估核心思想的 综上所述，Qwen2.5-7B-Instruct是表现最好的模型，在
+一致性。 语义和上下文的准确性和流畅性方面表现优异。Mistral-
+上面讨论的指标范围从0到1，除了Flesch-Kincaid可读性评 7B-Instruct-v0.3在生成可读和多样化的摘要方面表现
+分，它的范围从0到100。这些指标的组合提供了总结质量 出色，但在整体对齐方面存在不足。llama -3.1- 8b -
+的整体评估，包括相关性、连贯性、流畅性、多样性和可 directive和Llama-2-7b-hf在语义相似性和多样性方面存在
+读性。这种全面的方法提供了对模型性能的细致理解，支 局限性，而Falcon-7b在平衡可读性和有意义的内容生成方
+持有针对性的改进以获得更好的总结。 面面临挑战。这些发现强调了基于任务特定需求选择模型
+的重要性，无论是语义准确性、可读性还是内容多样性。
+C. 结果
+使用选定的性能指标对准备好的数据集上的模型进行评
+V. 局限性与未来工作
+估，如表I所示。结果显示，模型在生成有效解释和总结
+的能力上存在显著差异。 本工具的当前版本有一些限制，为后续版本的改进提供
+Qwen2.5-7B-Instruct是表现最好的机型。它在ROUGE- 了机会。一个重要的挑战在于与法学硕士合作的高成本和
+1 (0.3876), BERTScore Precision（0.6305）和BERTScore 资源需求，使得评估时间和资源密集。当扩展到更大的数
+F1（0.6359）中获得了最高分，证明了它能够生成连贯 据集或在实时环境中部署模型时，这种复杂性变得更加明
+且上下文准确的文本。该模型在语义相似度（0.7568）方 显。提高计算效率对于减少开销和提高模型在实际应用中
+面表现出色，显示了它在生成与参考文献密切一致的文本 的实用性至关重要。
+方面的优势。这些结果强调了Qwen2.5-7B-Instruct是一个 对开源模型的依赖是另一个限制。虽然像GPT-4、gpt -
+强大的模型，适用于需要高质量、语义相关内容的任务。 40和Claude这样的黑箱替代方案通常提供更好的性能，但
+Mistral-7B-Instruct-v0.3紧 随 其 后 ， 在ROUGE- 它们限制了透明度和自定义。这些模式还带来了额外的服
+2（0.0952） 和ROUGE-L（0.1995） 中 具 有 显 著 的 性 务成本。在评估它们的适用性时，平衡性能收益和财务约
+能。该模型的优势在于其可读性和生成多样化摘要的 束是至关重要的。目前，我们只关注开源模型。在未来的
+能 力 ，Keyphrase Matching得 分 为0.2333，Distance-2得 版本中，我们计划集成黑盒选项，允许用户根据自己的喜
+分 为0.7697。 这 些 分 数 表 明Mistral-7B-Instruct-v0.3生 好选择模型。
+另一个限制是缺乏针对特定下游任务的微调。评估的模 REFERENCES
+型是为一般目的而预先训练的，而不是为恶意软件的解释
+[1] O.Or-Meir,N.Nissim,Y.Elovici,andL.Rokach,“Dynamicmalware
+而定制的，由于缺乏特定领域的理解，表现出不一致的性
+analysisinthemodernera—astateoftheartsurvey,”ACMComputing
+能。我们未来的努力将集中在特定任务的微调上，以提高 Surveys(CSUR),vol.52,no.5,pp.1–48,2019.
+生成解释的准确性、多样性和一致性。 [2] O¨. A. Aslan and R. Samet, “A comprehensive review on malware
+detectionapproaches,”IEEEaccess,vol.8,pp.6249–6271,2020.
+对于未来，我们将关注特定于任务的微调、高效架
+[3] M. Gopinath and S. C. Sethuraman, “A comprehensive survey on
+构和集成黑盒模型。我们还旨在扩展人类编写的地面 deep learning based malware detection techniques,” Computer Science
+事实数据集，以在更大范围内评估未来的版本，增加 Review,vol.47,p.100529,2023.
+对MaLAware有效性的信心。这些步骤增强了模型的解释 [4] N.Rani,S.V.Dhavale,A.Singh,andA.Mehra,“Asurveyonmachine
+learning-based ransomware detection,” in Proceedings of the Seventh
+力、效率和对各种恶意软件分析场景的适应性。这种方法
+InternationalConferenceonMathematicsandComputing:ICMC2021.
+确保了针对各种应用需求量身定制的健壮可靠的恶意软件 Springer,2022,pp.171–186.
+解释系统。 [5] B.Saha,N.Rani,andS.K.Shukla,“Malxcap:Amethodformalware
+capabilityextraction,”inInternationalConferenceonInformationSecu-
+rityPracticeandExperience. Springer,2023,pp.230–249.
+VI. 相关工作 [6] Cuckoo Sandbox, “Cuckoo Sandbox: Open Source Malware Analysis
+现有的恶意软件分析研究通常利用人工智能和语言模型 System,” 2011, accessed: 2024-12-01. [Online]. Available: https:
+//cuckoosandbox.org/index.html
+来完成恶意软件检测或家族分类等任务。基于语言模型的
+[7] B. Hui, J. Yang, Z. Cui, J. Yang, D. Liu, L. Zhang, T. Liu, J. Zhang,
+方法主要关注代码级分析、动态API序列或漏洞识别。然 B. Yu, K. Lu et al., “Qwen2.5-coder technical report,” arXiv preprint
+而，他们的输出经常缺乏清晰度，使得更广泛的受众难以 arXiv:2409.12186,2024.
+[8] H. Touvron, L. Martin, K. Stone, P. Albert, A. Almahairi, Y. Babaei,
+掌握恶意软件的行为和意图。
+N. Bashlykov, S. Batra, P. Bhargava, S. Bhosale et al., “Llama
+Richards [23]探讨了llm的逆向工程恶意软件，展示了它 2: Open foundation and fine-tuned chat models,” arXiv preprint
+们解释反编译代码的能力。这种方法虽然有效，但产生 arXiv:2307.09288,2023.
+[9] A. Dubey, A. Jauhri, A. Pandey, A. Kadian, A. Al-Dahle, A. Letman,
+的技术输出缺乏对非技术受众的用户友好的解释。Yan等
+A. Mathur, A. Schelten, A. Yang, A. Fan et al., “The llama 3 herd of
+人 [24]生成api级解释，并将其输入BERT分类器进行恶意 models,”arXivpreprintarXiv:2407.21783,2024.
+软件检测。虽然有效，但这些方法主要是为了满足恶意软 [10] A. Q. Jiang, A. Sablayrolles, A. Mensch, C. Bamford, D. S. Chaplot,
+D.d.l.Casas,F.Bressand,G.Lengyel,G.Lample,L.Saulnieretal.,
+件检测专家的需求，无法在人类可读的文本中提供行为洞
+“Mistral7b,”arXivpreprintarXiv:2310.06825,2023.
+察。我们的方法通过使用法学硕士来生成清晰、简明的叙 [11] E. Almazrouei, H. Alobeidli, A. Alshamsi, A. Cappelli, R. Cojo-
+述，以人类可以理解的方式解释恶意软件的行为，从而解 caru, M. Debbah, E´. Goffinet, D. Hesslow, J. Launay, Q. Malartic
+et al., “The falcon series of open language models,” arXiv preprint
+决了这些差距。这使得网络安全专业人员和非专家都能有
+arXiv:2311.16867,2023.
+效地理解和应对威胁。 [12] N. Rani, B. Saha, and S. K. Shukla, “A comprehensive survey of
+Pordanesh和Tan[25]强调了法学硕士（如GPT-4）在为二 advanced persistent threat attribution: Taxonomy, methods, challenges
+andopenresearchproblems,”arXivpreprintarXiv:2409.11415,2024.
+进制逆向工程提供详细分析方面的局限性。通过集成上下
+[13] C. S. Team, Cuckoo Sandbox Host Installation, n.d., accessed:
+文感知语言生成，我们的方法超越了静态输出。这种转变 2024-12-02.[Online].Available:https://cuckoo.readthedocs.io/en/latest/
+侧重于行为洞察，使我们的方法在现实世界的网络安全应 installation/host/installation/
+[14] H.Team,“Cuckoosandboxsetup,”n.d.,accessed:2024-12-02.[Online].
+用中更加实用。
+Available:https://hatching.io/blog/cuckoo-sandbox-setup/
+我们的工作通过提供可操作的、可访问的和上下文准确 [15] B. Hacking, “How to set up your own malware
+的解释，促进了对恶意软件行为的理解。这种方法使具有 analysis box - cuckoo sandbox,” 2022, accessed: 2024-
+12-02. [Online]. Available: https://beginninghacking.net/2022/11/16/
+不同技术专长的用户能够在应对网络威胁时做出明智的决
+how-to-setup-your-own-malware-analysis-box-cuckoo-sandbox/
+定。通过弥合现有研究的差距，我们的方法标志着在利用 [16] C.-Y.Lin,“Rouge:Apackageforautomaticevaluationofsummaries,”
+法学硕士网络安全应用方面迈出了重要的一步。 in Text Summarization Branches Out. Barcelona, Spain: Association
+forComputationalLinguistics,2004,pp.74–81,accessed:2024-12-02.
+VII. 结论 [Online].Available:https://aclanthology.org/W04-1013
+[17] K. Papineni, S. Roukos, T. Ward, and W.-J. Zhu, “Bleu: a method for
+在这项研究中，我们提出了一个llm驱动的框架，以自 automatic evaluation of machine translation,” in Proceedings of the
+40th Annual Meeting of the Association for Computational Linguistics
+动理解恶意软件在其行为方面所采取的恶性行为。我们
+(ACL). Philadelphia, PA, USA: Association for Computational
+在此框架的基础上构建了一个名为MaLAware的工具。我 Linguistics, 2002, pp. 311–318, accessed: 2024-12-02. [Online].
+们还评估了最先进的语言模型在生成恶意软件行为解释 Available:https://aclanthology.org/P02-1040
+方面的有效性，强调了上下文准确性、可读性和多样性的 [18] T.Zhang,V.Kishore,F.Wu,K.Q.Weinberger,andY.Artzi,“Bertscore:
+Evaluatingtextgenerationwithbert,”inProceedingsoftheInternational
+重要性。我们的研究结果表明，Qwen2.5-7B-Instruct表现 ConferenceonLearningRepresentations(ICLR),2020,accessed:2024-
+最好，在ROUGE和BERTScore指标上表现出色。它生成流 12-02.[Online].Available:https://arxiv.org/abs/1904.09675
+畅、相关且语义准确的摘要。Mistral-7B-Instruct-v0.3紧随 [19] R.Flesch,“Anewreadabilityyardstick,”pp.221–233,1948.
+[20] J. Li, M. Galley, C. Brockett, J. Gao, and B. Dolan, “A diversity-
+其后，在可读性和多样性方面表现良好。这项工作强调了
+promoting objective function for neural conversation models,” in
+利用高级语言模型来增强对网络安全的理解的不断增长的 Proceedings of the 2016 Conference of the North American Chapter
+潜力，特别是在帮助分析师理解和解释复杂的恶意软件行 of the Association for Computational Linguistics: Human Language
+Technologies (NAACL-HLT). San Diego, CA, USA: Association for
+为方面。在未来的工作中，我们的目标是通过微调、高效
+Computational Linguistics, 2016, pp. 110–119, accessed: 2024-12-02.
+架构、黑盒模型集成和扩展数据集来增强恶意软件分析。 [Online].Available:https://aclanthology.org/N16-1014
+这些努力将解决现有的差距，使系统的开发能够提供可操 [21] S. Rose, D. Engel, N. Cramer, and W. Cowley, “Automatic keyword
+extraction from individual documents,” Text Mining: Applications and
+作的见解，并加强网络安全弹性。
+Theory,pp.1–20,2010.
+[22] M. Grootendorst, “Keybert: Minimal keyword extraction with bert.”
+2020.[Online].Available:https://doi.org/10.5281/zenodo.4461265
+[23] J. Richards, “Harnessing large language models for
+malware reverse engineering,” 2023, secTor 2023. [On-
+line]. Available: https://i.blackhat.com/SecTor-2023/Presentations/
+Sector-23-JeremyRichards-Harnessing-Large-Language-Models.pdf
+[24] P. Yan, S. Tan, M. Wang, and J. Huang, “Prompt engineering-
+assisted malware dynamic analysis using gpt-4,” arXiv preprint
+arXiv:2312.08317,2023.
+[25] S. Pordanesh and B. Tan, “Exploring the efficacy of large lan-
+guage models (gpt-4) in binary reverse engineering,” arXiv preprint
+arXiv:2406.06637,2024.

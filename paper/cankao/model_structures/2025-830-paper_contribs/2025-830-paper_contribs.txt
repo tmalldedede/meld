@@ -1,0 +1,60 @@
+families might enable the algorithm to predict one family Contributions. This paper has three main contributions.
+exceptionally well, even when trained on another, an issue
+similar to the temporal bias issue studied in [36]. In one of • We introduce a novel model training method based on
+the most used Big-15 benchmarks [37], the distance between CFG and DA to address the concept drift problem in
+malware samples from different families is strikingly small. Windows malware classification. Our method fits in both
+In this paper, we advocate for assessing the extent to which closed and open-set scenarios.
+malware characteristics have changed within the dataset. We • We highlight the limitations of previous work that con-
+do so in all our experiments and provide distinct cluster ducted evaluations on research datasets without verifying
+2
+actual drift occurrences. We propose a new graph-based graphs from the target. We formulate our research problem
+clusteringmethodthatcomputesstatisticallydistinctmal- as a closed-set prediction task where the source and target
+ware clusters to eliminate bias. havethesamelabelspace.Inthiswork,wealsoshowthatour
+• We extensively evaluate many previously proposed meth- approachcanbeextendedtofitintheopen-setscenariowhere
+ods for model updating to determine the most effective the target may have new malware classes not in the source
+solution—encompassingbothmalwarerepresentationand (see Section VII-B for details).
+training methods—against malware drift, an area that
+has not been studied before. The results demonstrate B. Overview
+significant improvements over previous work. We have
+Figure 1 illustrates the design of our approach, which is
+releasedthecodeanddatatosupportfutureresearch,with
+composed of three key components: CFG Construction from
+details provided in the Artifact Appendix.
+ASM Files, Vertex Feature Extraction, and Shift Adaptation.
+Initially,wedisassemblethemalwarebinarytoextracttheCFG
+II. METHODOLOGY
+from the assembly code. Each node in the graph represents
+Weleveragetheinformationfromexistinglabeledmalware a basic block in the assembly code, while edges represent
+samples (source data1) to aid in the classification of partially jumps in the control flow. Moving to the second component,
+labeled new malware samples (target data2). In this section, we employ a pre-trained language model to generate high-
+we first formally define the research problem and introduce quality node embeddings. After that, we train our model
+the notations used throughout the rest of the paper. Next, we with source data and limited target data (see Figure 2). The
+demonstratehowoursuggestedapproacheffectivelyaddresses modelcomprisestwomaincomponents:thedomainprediction
+the challenges outlined in Section I. component, consisting of a generator and a discriminator,
+and the classification component, composed of a generator
+and a classifier. During the optimization process, the shared
+A. Problem definition
+generator can learn features that combine class distinctiveness
+Given a binary, we use its representation as a control anddomaininvariance.Thisempowerstheclassifiertoclassify
+flow graph (CFG). A CFG is a directed graph where ver- datainthetargetdomainwiththeassistanceofthesourcedata
+tices represent sequences of assembly instructions, and edges and only a limited set of labeled target data. Once the model
+represent the execution flow. Each vertex represents a basic has been trained, we deploy it for prediction. In what follows,
+block; in what follows, we use the terms “basic block” and we introduce the approach for constructing CFGs, followed
+“node” interchangeably. Figure 1 shows a binary code snippet by the vertex feature extraction process. Finally, we present
+alongsideitscorrespondingCFG.Eachinstructionisconverted our method for training a graph neural network (GNN) with
+to a vector. We average the instruction embeddings to obtain adversarial DA for drift malware adaptation.
+the node attribute.
+C. CFG construction from disassembly
+The source data is represented as Gs = {Gs} =
+i
+{(X i s,As i ,Y i s)}, where X i s ∈ Rns i ×ms is the node attribute WefirstdisassemblebinaryfilesusingIDAPro.Weusethe
+matrixforGswithnsbeingthenumberofnodesandmsbeing open-source code from MAGIC [51] for CFG extraction. The
+i i
+the number of node attributes in the source data. Additionally, algorithm employs a two-pass traversal methodology. Initially,
+As i ∈ Rns i ×ns i is the adjacency matrix with As i (p,q) denoting the file is processed to create a mapping from addresses to
+the number of edges between node p and q, and Ys is the instructions. Instructions are associated with four tags, i.e.,
+i
+one-hot encoding of the classification label for Gs. {start, branchTo, fallThrough, return}, which are
+i
+used by the second pass. In the first pass, each instruction is
+Similarly, the target data is represented as Gt = {Gt} =

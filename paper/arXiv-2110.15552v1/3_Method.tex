@@ -1,0 +1,200 @@
+\vspace{-1mm}
+\section{Design of Empirical Study}
+\label{sec:method}
+
+
+
+%In this section, we introduce the design details of the empirical study. We first present the research questions that motivate our work  (Sec.~\ref{subsec:rq}). Based on the research questions, we then  discuss the studied representative methods (Sec.~\ref{subsec:techniques}) and datasets (Sec.~\ref{subsec:datasets}) adopted in our experiment. Finally, we present the experimental environment and configurations for different methods in detail (Sec.~\ref{subsec:config}).
+
+% In this section, we first introduce the overall design of the experiments, then we discuss the methods adopted for the experiments, and lastly, present the research questions our work aims to answer. 
+% \ls{We need a figure to show the overview of our approach. }
+% \jj{This section may include the following sub-sections: 1) Representative methods studied, 2) Datasets for evaluation, 3) Environment and configuration, 4) Research questions. The next section presents the results and analysis.}
+
+\subsection{Research Questions}
+\label{subsec:rq}
+
+\noindent\textbf{RQ1: How do different PE malware family classification methods perform on different datasets?} 
+Although a large number of learning-based approaches are proposed to solve the malware family classification task, they are only evaluated independently with some specific dataset, e.g., public dataset BIG-15~\cite{big20152018microsoft}, some manually crafted dataset~\cite{singh2019malware} or dataset provided by their industry partners which are not public available~\cite{raff2017malware}. There is a lack of systematic study to evaluate the performance of different approaches consistently on the same experiment settings with multiple datasets. 
+
+%\jj{Explain why? The rationale? Such as existing studies typically evaluate each method independently, there is no systematic study to explore the performance of difference methods in a same scenario. The other rqs are similar.}
+
+\noindent\textbf{RQ2: How is the classification performance of various models affected by malware concept drift?} 
+Concept drift~\cite{Usenix17Transcent}, which is the change in the statistical properties of an object in 
+unforeseen ways, is a realistic and critical issue in the PE malware family classification task. It is thus important to evaluate the performance of different approaches in the  application scenario of concept drift. 
+
+\noindent\textbf{RQ3: What factors hinder the current learning-based PE malware classification approaches from being deployed in industry and the corresponding improvement directions?}
+With the gaps identified by the previous research questions, our ultimate goal is to provide suggestions on how to make the current learning-based PE malware classification approaches applicable in real industry scenarios. 
+%the suitable application scenarios for different methods. 
+
+
+\subsection{Studied Methods }
+\label{subsec:techniques}
+In order to systematically study the performance of different techniques, we select \methods state-of-the-art  learning-based PE malware family classification methods, which cover image-based, binary-based and disassembly-based techniques, for our empirical study.\update{ Since learning-based methods adopt different machine learning models, which in turn could be adopted by various different methods. We use the corresponding machine learning models, which achieve state-of-the-art performance, as the target of our study to simplify the mapping work. }{}
+%All of the selected models have been shown to achieve the state-of-the-art performance in prior studies. 
+Table~\ref{tab:methods} lists the details of all methods adopted.\update{including the category of the model, the related work adopting the model, the input formats required by the model and the datasets used for evaluation in the corresponding study. }{}
+% \jj{Meta comments: the studied methods should be introduced from the perspective of malware classification, how do these methods work well, how is the performance improved? Some thing like better data transformation in preparation, or overcoming some drawbacks of other approaches or challenges. The current version mainly introduce the structure of the model. If the features can be interpreted as the reason of the improvement or the superiority of the approach, it can be better.}
+
+% In this work, \ls{6 or \methods} representative family classification works are selected, as shown in Table~\ref{tab:methods}. 
+% The reason that we select these methods are three folds. First, they achieve state-of-the-art performance on the PE malware family classification task in the category they belong to. Second, there are little or no feature engineering required in the selected approaches, and thus no domain knowledge is required to apply these approaches. Last, the selected methods represent the mainstream approaches on learning-based PE malware family classification. 
+% %No or little domain knowledge is required in these works. Besides, they are basically covers the whole field of static family classification of PE malware.
+
+%\ls{For the following methods, we should use consistent formats to introduce them: model structure and the advantage of the model to solve the task.}
+
+\subsubsection{Image-Based}
+
+%The work~\cite{vasan2020imcfn} is a relatively new general work of image-based classification technology. 
+%We select 4 representative approaches~\cite{vasan2020imcfn,singh2019malware, rezende2017malicious,bhodia2019transfer} in this category, 
+%and the corresponding deep learning models are VGG-16, ResNet-50, Inception-V3 and IMCFN, respectively.
+
+% We select 4 representative image classification models, i.e., VGG-16~\cite{vasan2020imcfn}, ResNet-50~\cite{vasan2020imcfn, singh2019malware, rezende2017malicious, bhodia2019transfer},  Inception-V3~\cite{vasan2020imcfn} and IMCFN~\cite{vasan2020imcfn}, which are used for the PE malware classification task.  
+
+
+\vspace{1mm}
+\noindent\textbf{VGG-16:} 
+%VGGNet~\cite{vgg2014very} has smaller convolution kernels (commonly 3*3, and very rarely 1*1) and pooling kernels (2*2). 
+%The basic modules of VGGNet include the convolution layer (Conv), the pooling layer (Pool)  and the fully connected layer (FC). Conv aims to extract different local features of the input image. Pool further reduces the dimension of the features extracted by Conv, and it can also strengthen the invariant of the image features, which includes translation, rotation and scale. Finally, FC maps the "distributed feature representation" learned from Conv and Pool to the sample label space. 
+VGGNet~\cite{vgg2014very} was proposed to reduce the number of parameters in the convolution layers (with smaller convolution kernels) and improve on training time.
+VGG-16 is the most popular network architecture in the VGGNet family. The standard VGG-16 contains 13 Convolution layers (CONV), 5 max Pooling layers (Pool) and 3 Fully connected layers ($4096\times4096\times N$, where N is decided by the number of predicted classes). All hidden layers use the Rectified Linear Unit (ReLU). For the output layer, softmax is used. The advantages of VGG-16 are its simple structure and its high fitting capability due to the large number of parameters. 
+
+
+\noindent\textbf{ResNet-50:} ResNet~\cite{resnet2016deep} is proposed to solve the problems of information loss, vanishing gradient and  gradient explosion which commonly exist in the information transmission of traditional CNN networks when the network layers are deep. 
+It protects the integrity of information by taking the input directly to the output in a structure called \textit{skip connection (shortcut)}.
+Resnet-50 is a typical network in ResNet family. Because of the design of \textit{shortcut}, ResNet-50 can train a deeper network which contains 50 hidden layers. ResNet-50 finally uses the global average Pool, and then uses softmax for the final prediction layer. ResNet-50 is more efficient than VGG-16 because it has far fewer parameters. 
+
+\noindent\textbf{Inception-V3:} InceptionNet~\cite{inception-v1, inception-v2, inception-v32016rethinking, inception-v4} aims to figure out how to use a dense component to approximate or replace an optimal locally sparse convolution structure.
+Four versions of InceptionNet have been developed, in which Inception-V3~\cite{inception-v32016rethinking} is the most representative one. It contains both symmetric and asymmetric building blocks, including CONV, average Pool, max Pool, Concatenation, dropout and FCs. Batch-normalization is widely used throughout the model. Like ResNet-50, Inception-V3 also ends up using a global average Pool, and then uses softmax for the final prediction layer. Inception-V3 was a first runner up in the ImageNet Large Visual Recognition Challenge (LVRC) where it outperformed VGGNet on error rate~\cite{lvrc}. It is more effective compared to VGG-16 and it has a even smaller number of parameters than ResNet-50. 
+
+\noindent\textbf{IMCFN:} 
+IMCFN stands for Image-based Malware Classification using Fine-tuned Convolutional Neural Network, which is customized to the task of malware family classification. It is a variant of VGG-16 that reduces the neurons in the first two FCs from 4,096 to 2,048, and adds a dropout layer to reduce the effect of overfitting. 
+
+%The inputs to these models are 224*224 size RGB images converted from malware raw binaries. Transfer learning is used during the training process. The weights of pre-trained model are initialed with ImageNet Dataset, and then fine-tuned with malware image data. For the IMCFN model, only the later layers are fine-tuned while the other models are fully re-trained (from top to bottom).  Besides, to restrain the influence of imbalanced data, all the models are trained with augmented image data. 
+%\ls{For each model, add a few words to describe why the model was adopted by those approaches for the PE malware classification task.} \yx{Done}
+
+\input{datasets}
+
+\vspace{-3mm}
+\subsubsection{Binary-Based}
+
+% We selected 2 representative binary-based methods in our study, both of which use embedding techniques to extract valid features in byte sequences of binary files and then combine them with shallow neural network for classification. 
+% They differ in feature representation of binary files, the classifiers and the training method of the model. 
+
+% In the aspect of binary file feature extraction based technologies, we select two works~\cite{qiao2020malware}~\cite{raff2017malware}.
+% Both of these two efforts use embedding techniques to extract valid features in byte sequences of binary files and combine them with shallow neural network for classification.
+% However, they are not the same in the feature representation of binary files, the classifier used and the training method of the model.
+\vspace{1mm}
+\noindent\textbf{Word2Vec+MLP: }
+% \noindent\textbf{Continuous Bag-of-Word Model (CBOW)} \textbf{and Multi-layer Perceptron (MLP)}
+This approach combines Word2Vec and the Muli-Layer Perception (MLP) model for malware family classification~\cite{qiao2020malware}. 
+% become a combination to address malware family classification problem. 
+The key idea of this method is that the relationship of bytes in samples from the same family is similar, and is distinctly different from those samples of different families. Therefore, the vector matrix of raw bytes is a valid feature for malware classification. 
+The raw binary is first pre-processed, removing 5 or more consecutive 0x00 or 0xCC (meaningless bytes). Each file is then taken as a corpus, which is considered to be composed of 256 words from 0x00 to 0xFF. The Continuous Bag-of-Word Model (CBOW)  in  Word2Vec~\cite{word2vec2013efficient} is used to obtain embedding vectors of 256 bytes in the file, and each file is represented as a byte vector ascending matrix. MLP takes these matrices as inputs and outputs the corresponding family categories.
+MLP consists of 3 FCs ($512\times512\times N$, where N is decided by the number of predicted classes), and for the first two FCs, a dropout layer is added. MLP is the most intuitive and simplest deep neural network. Similar to VGG-16, although its structure is relatively simple, it has many parameters and can fit the training data well. 
+
+\vspace{1mm}
+\noindent\textbf{MalConv:} 
+This is the first end-to-end malware detection model that allows the entire malware to be taken as input. 
+MalConv~\cite{raff2017malware} first uses an embedding layer to map the raw bytes to a fixed 8 dimensional vector. 
+%rather than perform convolutions on the raw byte values (0-255). 
+In this way, it can captures high level location invariance in raw binaries by considering both local and global contexts. Then, MalConv use a shallow CNN with a large filter width of 500 bytes combined with an aggressive stride of 500. This allowed the model to better balance computational workload in a data-parallel manner using PyTorch~\cite{pytorch} and thus can relieve the problem of the GPU memory consumption in the first convolution layer. 
+As a shallow CNN architecture,  MalConv conquers one of the primary practical limitations that reading the whole malware bytes is memory consuming, it also captures global  location invariance in raw binaries. It allows the embedding layer to be trained jointly with the convolution layer for better feature extraction. 
+%, which allows even a shallow network to activate for a wider breadth of input patterns. 
+%\ls{This is too abstract. Not sure what the model structure is.} \yx{Done}
+
+\vspace{-2mm}
+\subsubsection{Disassembly-Based}
+% There are three representative works~\cite{yan2019classifying,awad2018modeling,sun2018deep} 
+% of disassembly file feature extraction based technologies. These works basically summarize the different techniques in this field.
+
+\vspace{1mm}
+\noindent\textbf{MAGIC: } This is an end-to-end malware detection method that classifies malware programs represented by Attributed Control Flow Graph (ACFG) using Deep Graph Convolutional Neural Network (DGCNN)~\cite{dgcnn2018end}. It first to convert the ACFG, which abstracts the vertices of the Control Flow Graph (CFG) as discrete numerical value vectors, extracted from malware disassembly file into a numerical vector. 
+%ACFG abstracts the statistics of each vertex of the Control Flow Graph (CFG) as vertex attributes. These attributes usually summarize code characteristics of the basic block as numerical values, e.g., the number of various instructions in basic block, the out degree of the basic block, etc. 
+DGCNN then transforms these un-ordered ACFGs of varying sizes to tensors of fixed size and order for malware family classification. 
+%MAGIC is deployable in a variety of operational environments. 
+%Because it works on CFG-represented malware programs which can be extracted from different formats of malware code, such as binary executable files, exploit code discovered in network traffic, emulated malware, and attack code chained together from gadgets in return-oriented programming attacks.
+
+\vspace{1mm}
+\noindent\textbf{Word2Vec+KNN: } 
+% \noindent\textbf{Word2Vec and K-NearestNeighbor (KNN)} 
+This method models malware disassembly file as a malware language, extracts the opcode sequence of it as malware document and uses the Word2Vec model to generate a computational representation of such document. This work choose Word Mover’s Distance (WMD)~\cite{wmd2015word} as the measure of semantic closeness between documents for KNN classification, which computes the cost of transporting all embedded words of document $A$ to all embedded words of document $B$.
+
+
+\vspace{1mm}
+\noindent\textbf{MCSC: }
+% \noindent\textbf{malware classification using SimHash and CNN (MCSC)}~\cite{ni2018malware}
+It first extracts opcode sequences from disassembly files and encodes them to equal length based on  SimHash~\cite{simhash2007detecting}. Then, it takes each SimHash value as a binary pixel and converts the SimHash bits to grayscale images. It trains a CNN structure modified from LeNet-5~\cite{lenet1989backpropagation} to classify these grayscale images. When training the CNN classifier, muti-hash and bilinear interpolation are used to improve the accuracy of the model, and major block selection is used to decrease the image generation time.
+
+
+
+
+\subsection{Experimental Datasets}
+\label{subsec:datasets}
+
+
+We employ four different datasets for evaluation, i.e., BIG-15~\cite{big20152018microsoft}, Malimg~\cite{Nataraj2011malware}, MalwareBazaar and MalwareDrift, respectively. The first two datasets are adopted from prior approaches, while the last two are newly constructed for our study. BIG-15 and Malimg are commonly used by previous research work. They are open-source and well-maintained with a large number of diverse families of malware. 
+MalwareBazaar is constructed due to the reason that   %\jj{to finish} \yx{Done.} 
+currently the only public available dataset to measure all methods discussed in Sec.~\ref{subsec:techniques} is BIG-15, which was released in 2015 and could have been dated. Therefore, we build a new dataset with the latest occurred malware to eliminate the experimental bias caused by using a single dataset; 
+%2) to present an method for collecting tagged malware.
+MalwareDrift is used to evaluate the effectiveness of existing approaches when facing the scenario of concept drift. We publish all above datasets used in the study for future research in this direction.
+%We introduce each of them in detail as follows.
+
+% We conduct our experiments with four datasets, the details of which are described below. \yx{add datasets that we didn't use and why} Other data sets in the area of PE Malware Family Classification are not used because: (1) the distribution was stopped due to the aging of the dataset, like Malicia~\cite{malicia2015malicia} (2) many of the self-constructed datasets are hard to get hold of, coming from awesome virus sharing sites like Virusshare\footnote{https://virusshare.com/}, VxHeaven\footnote{ https://vx-underground.org/archive/VxHeaven/index.html}, and Virustotal\footnote{https://www.virustotal.com/gui/} (3) dataset is a private dataset and is closed source, like the dataset used in~\cite{raff2017malware, krvcal2018deep}.
+
+\vspace{1mm}
+\noindent \textbf{BIG-15}~\cite{big20152018microsoft} is first released in the Malware Classification Challenge on Kaggle by Microsoft in 2015. This public dataset contains 10,868 labeled PE malware samples from 9 families. The raw malware are converted to binary and disassembly files for safety concerns. 
+
+\vspace{1mm}
+\noindent \textbf{Malimg}~\cite{Nataraj2011malware} comprises of 9,435 malware collected from 25 families  in 2011. This dataset only contains the greyscale images converted from the malware binary files and is widely used by image-based malware classification approaches.  
+
+
+
+
+%\ls{We can release the dataset on GitHub and put the url here.}
+\vspace{1mm}
+\noindent \textbf{MalwareBazaar} is a new dataset we constructed according to the MalwareBazaar website~\cite{malwarebazaar}, which provides free and unrestricted download services for malware samples. 
+%To make available some of data collection method that would be appealing to the deep learning community, we present an idea for collecting tagged malware. 
+%We built this dataset through MalwareBazaar~\cite{MalwareBazaar}, a free and unrestricted download service for malware samples, and each malware is labeled with a family tag, which fits well with our research task.
+%The specific construction process is as follows. 
+We first choose the top-6 malware families from the data released in 2020, and then  download the most recently uploaded 1,000 malware samples for each family. Then, we filter out samples that are not in PE format and further leverage Joe Security~\cite{joesecurity} and AVClass~\cite{avclass} to check the label of each sample to remove noise samples, which different website give inconsistent labels. As a result, we obtain a dataset with 3,971 PE malware samples from 6 families, which is summarized in Table~\ref{tab:new-dataset}.
+% First, 6 malware families are  selected from the list of top malware families released by the website.
+% Then, we download the hash list file provided by the website that contains all  recently uploaded malware samples' information, get the SHA\_256 hash values of the samples contained in the selected 6 families (1,000 per family), and download these samples from the site using the applied API key. We select all of the PE format files from the downloaded samples.
+% \yx{add how do we know that these labels provided by website are correct} Malwarebazaar provides a family label for each malware, which could contain noises. So, last but not least, to determine whether the labels provided by the website are correct, we further obtain the labels of these samples based on the Joe Security\footnote{https://www.joesecurity.org/} and the AVClass\footnote{https://github.com/malicialab/avclass} respectively. After removing samples with multiple labels, we construct the MalwareBazaar dataset.
+% %First, we use the image-based static classification method to classify the currently obtained data set, and export the SHA\_256 values of the wrongly predicted files.
+% %Then, using the Joe Security~\cite{joesecurity}, an online malware analysis website, we query all the exported SHA\_256 in the history database for their labels.
+% %If a malware sample is not in the database, the sample is tested using the VirusTotal~\cite{virustotal} online detection site and labeled based on the majority votes of each threat intelligence vendors (if 3 or more vendors detect it as a certain family, the sample is considered to belong to that family).
+% The distribution of this dataset is shown in Table~\ref{tab:new-dataset}, which consists of 3,971 PE malware samples from 6 families. 
+% %\yx{add explanations of the malware type and differences with families} 
+% \ls{We need to justify why there are less than 1,000 samples in each family in Table~\ref{tab:new-dataset}} \yx{Done}. 
+To Make the dataset conform to different approaches, we further used IDA Pro~\cite{ida} to convert the malware into binary and disassembly files. 
+Please note that since MalwareBazaar is constructed from the latest malware samples, it can better reflect the tendency of the latest malware, which may provide a different perspective and complement with previous datasets, such as BIG-15. 
+
+\vspace{1mm}
+\noindent \textbf{MalwareDrift} is constructed based on the conclusions by  Wadkar et al.~\cite{drift2020detecting}. Their experiments confirmed that code changes appear as sharp spikes in the $\chi^2$ timeline statistic, which quantifies the weight differences in Support Vector Machine (SVM) trained with PE malware features over the sliding time windows. Code changes can also be understood as the evolution or drift of a malware family. 
+%We obtain a dataset and their corresponding $\chi^2$ timeline statistic graph from the authors upon request. 
+We adopt the dataset used in~\cite{drift2020detecting} as well as the corresponding $\chi^2$ timeline statistic graph, based on which we can decide the evolution time period of each malware family according to the spikes, and divide samples of each family into the  pre-drift and post-drift parts. After eliminating families without obvious sharp spikes and families of small sample size, we finally obtain the drift dataset, including 3,125 samples from 7 families, as is shown in Table~\ref{tab:drift-dataset}. 
+% The dataset is used to test how different approaches perform in the situation of concept drift. 
+
+
+\input{configure}
+
+
+
+
+
+% \subsection{Research questions}
+
+% %Based on the goal described above, we defined the following research questions:
+
+% \noindent\textbf{RQ1:} How do different PE malware family classification models perform, both within a category and cross categories, on different datasets?
+
+% %\noindent \textbf{RQ2:} Under the same model structure, what are the advantages of using transfer learning techniques for malware classification as opposed to training from scratch?
+
+% %\noindent\textbf{RQ3:} How do the various classification models based on intermediate representations perform on different datasets?
+
+% %\noindent\textbf{RQ5:} How is the classification performance of various models affected by code obfuscation? 
+
+% \noindent\textbf{RQ2:} How is the classification performance of various models affected by malware concept drift? \jj{conception vs concept}
+
+% \noindent\textbf{RQ3:} What scenarios are different methods suitable for? 
+
+% % \subsection{Research method}
+% % None

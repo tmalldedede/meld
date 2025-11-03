@@ -1,0 +1,37 @@
+# Highlights for han2021_1_16_中文_20250801153224_full_text
+
+====
+
+1 ---
+握目标网络入侵检测系统（NIDS）的所有信息，包括已
+使用的特征和机器学习模型的
+0733-8716(c)2021IEEE。允许个人使用，但重新出版/重新分发需获得IEEE许可。更多信息请参见http://www.ieee.org/publications_standards/publications/ri-
+ghts/index.html。
+授权许可使用范围限于：中国吉林大学。下载于2021年6月30日12：21：22（UTC）从IEEEXplore获取，适用相关限制条款。
+
+====
+
+2 ---
+学习技术搜索位于ML模型决策边界上的特征。
+法无法直接套用。
+0733-8716(c)2021IEEE。允许个人使用，但重新出版/重新分发需要IEEEt许s/可in。de更x.h多tm信l息。请参见http://www.ieee.org/publications_standards/publications/righ-
+授权许可使用范围限于：中国吉林大学。下载于2021年6月30日12：21：22UTC，来源IEEEXplore。适用限制条款。
+本文已被本期刊的未来一期接受发表，但尚未完全编辑。内容在最终发表前可能会发生变化。引用信息：DOI10.1109/JSAC.2021.3087242，IEEEjournal
+
+====
+
+3 ---
+获流量数据，接着从原始流量中提取特征集并进行筛选，
+最终输入机器学习分类器进行训练或检测。需要特别说明
+0733-8716(c)2021IEEE。允许个人使用，但重新出版/重新分发需获得IgEhEtEs许/in可d。ex更.h多tm信l。息请参见http://www.ieee.org/publications_standards/publications/ri-
+授权许可使用范围限于：中国吉林大学。下载于2021年6月30日12：21：22（UTC）从IEEEXplore获取，受限制条款约束。
+本文已被本期刊的未来一期接受发表，但尚未完全编辑。内容在最终发表前可能会发生变化。引用信息：DOI10.1109/JSAC.2021.3087242，IEEEjournal
+
+====
+
+4 ---
+和人工特征提取，而不能完全依赖机器学习模型直接运
+行。
+0733-8716(c)2021IEEE。允许个人使用，但重新出版/重新分发需获得IgEhEtEs许/in可d。ex更.h多tm信l。息请参见http://www.ieee.org/publications_standards/publications/ri-
+授权许可使用范围限于：中国吉林大学。下载于2021年6月30日12：21：22（UTC）从IEEEXplore获取，受限制条款约束。
+本文已被本期刊的未来一期接受发表，但尚未完全编辑。内容在最终发表前可能会发生变化。引用信息：DOI10.1109/JSAC.2021.3087242，IEEEjournal

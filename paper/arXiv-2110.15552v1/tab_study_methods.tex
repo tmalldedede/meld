@@ -1,0 +1,39 @@
+\begin{table*}[t]
+\setlength{\abovecaptionskip}{0.15cm}
+\centering
+\footnotesize
+\begin{threeparttable}
+\caption{The Malware Family Classification Methods Studied}
+\label{tab:methods}
+\small
+\begin{tabular}{lllll}
+\toprule
+
+\hline
+\textbf{Category}                           & \textbf{Model}                        & \textbf{Related Work}  & \textbf{Input Format for Model} & \textbf{PE Dataset for Evaluation}               \\ \hline
+                                            & VGG-16                                & Vasan et al.~\cite{vasan2020imcfn}   & color image                     & Malimg                            \\
+                                            & ResNet-50                             & Vasan et al.~\cite{vasan2020imcfn}   & color image                     & Malimg                            \\
+                                            &                                       & Singh et al.~\cite{singh2019malware}   & color image                     & Self-constructed dataset$^*$      \\
+                                            &                                       & Rezende et al.~\cite{rezende2017malicious} & color image                     & Malimg                            \\
+                                            &                                       & Bhodia et al.~\cite{bhodia2019transfer}  & grayscale image                 & Malicia, Malimg                   \\
+                                            & Inception-V3                          & Vasan et al.~\cite{vasan2020imcfn}   & color image                     & Malimg                            \\
+\multirow{-7}{*}{\textbf{Image-based}}            & IMCFN                                 & Vasan et al.~\cite{vasan2020imcfn}   & grayscale image, color image    & Malimg                            \\ \hline
+                                            & {\color[HTML]{000000} CBOW+MLP} & Qiao et al.~\cite{qiao2020malware}    & byte embedding ascending matrix & BIG-15                            \\
+                                            & MalConv Related                       & Raff et al.~\cite{raff2017malware}    & raw byte values                 & Closed dataset$^\star$                    \\
+\multirow{-3}{*}{\textbf{Binary-based}}      &                                       & Krcál et al.~\cite{krvcal2018deep}   & raw byte values                 & Closed dataset$^\star$                    \\ \hline
+                                            & MAGIC                                 & Yan et al.~\cite{yan2019classifying}     & attribute control flow graph    & BIG-15, YANCFG                    \\
+                                            & Word2Vec+KNN                       & Awad et al.~\cite{awad2018modeling}    & opcode sequences                & BIG-15                            \\
+                                            &                                       & Chandak et al.~\cite{chandak2021comparison} & 20 most frequent opcodes        & Malicia, Self-constructed dataset$^*$ \\
+                                            & MCSC                         & Ni et al.~\cite{ni2018malware}      & opcode sequences Simhash image  & BIG-15                            \\
+\multirow{-5}{*}{\textbf{Disassembly-based}} &                                       & Kwon et al.~\cite{kwon2020malware}    & opcode sequences Simhash image  & BIG-15                            \\ \hline
+
+\bottomrule
+\end{tabular}
+\small
+\begin{tablenotes}
+  \item[$*$] The malware samples of self-constructed dataset comes from various open source data release websites.
+  \item[$\star$] The dataset was provided by an anti-virus industry partner with whom the authors work, which cannot be accessed publicly.
+\end{tablenotes}
+\vspace{-4mm}
+\end{threeparttable}
+\end{table*}

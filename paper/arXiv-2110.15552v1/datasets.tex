@@ -1,0 +1,55 @@
+\begin{table}[t]
+\setlength{\abovecaptionskip}{0.15cm}
+\centering
+\footnotesize
+\begin{threeparttable}
+\setlength\tabcolsep{20pt}
+\caption{Details of MalwareBazaar dataset}
+\label{tab:new-dataset}
+\begin{tabular}{cc}
+\toprule
+\hline
+Family Name & Number of Samples \\ \hline
+Gozi        & 767               \\
+GuLoader    & 589               \\
+Heodo       & 214               \\
+IcedID      & 578               \\
+njrat       & 942               \\
+Trickbot    & 881               \\ \hline
+Total       & 3,971              \\ \hline
+\bottomrule
+\end{tabular}
+\vspace{-2mm}
+% 1,000 samples are downloaded per family, which include malicious samples in all formats, we only report number of the PE format samples. \ls{Explain what is malware type and its difference with family.}
+\end{threeparttable}
+\end{table}
+
+\begin{table}[t]
+\setlength{\abovecaptionskip}{0.15cm}
+\centering
+\footnotesize
+\begin{threeparttable}
+\caption{Details of MalwareDrift dataset}
+% \ls{Keep all tables in the same format.}}
+\label{tab:drift-dataset}
+\begin{tabular}{ccc}
+\toprule
+\hline
+% \multirow{2}{*}{Family Name} & \multicolumn{2}{c}{Number of Samples} \\
+Family Name & Samples of Pre-drift        & Samples of Post-drift        \\ \hline
+Bifrose                      & 171              & 107                \\
+Ceeinject                    & 90               & 458                \\
+Obfuscator                   & 143              & 61                 \\
+Vbinject                     & 379              & 653                \\
+Vobfus                       & 64               & 218                \\
+Winwebsec                    & 218              & 269                \\
+Zegost                       & 180              & 114                \\ \hline
+Total & 1,245 & 1,880
+\\ \hline
+\bottomrule
+ \end{tabular}
+\end{threeparttable}
+\vspace{-5mm}
+\end{table}
+
+

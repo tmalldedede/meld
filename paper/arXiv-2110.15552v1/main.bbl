@@ -1,0 +1,1010 @@
+%%% -*-BibTeX-*-
+%%% Do NOT edit. File created by BibTeX with style
+%%% ACM-Reference-Format-Journals [18-Jan-2012].
+
+\begin{thebibliography}{66}
+
+%%% ====================================================================
+%%% NOTE TO THE USER: you can override these defaults by providing
+%%% customized versions of any of these macros before the \bibliography
+%%% command.  Each of them MUST provide its own final punctuation,
+%%% except for \shownote{}, \showDOI{}, and \showURL{}.  The latter two
+%%% do not use final punctuation, in order to avoid confusing it with
+%%% the Web address.
+%%%
+%%% To suppress output of a particular field, define its macro to expand
+%%% to an empty string, or better, \unskip, like this:
+%%%
+%%% \newcommand{\showDOI}[1]{\unskip}   % LaTeX syntax
+%%%
+%%% \def \showDOI #1{\unskip}           % plain TeX syntax
+%%%
+%%% ====================================================================
+
+\ifx \showCODEN    \undefined \def \showCODEN     #1{\unskip}     \fi
+\ifx \showDOI      \undefined \def \showDOI       #1{#1}\fi
+\ifx \showISBNx    \undefined \def \showISBNx     #1{\unskip}     \fi
+\ifx \showISBNxiii \undefined \def \showISBNxiii  #1{\unskip}     \fi
+\ifx \showISSN     \undefined \def \showISSN      #1{\unskip}     \fi
+\ifx \showLCCN     \undefined \def \showLCCN      #1{\unskip}     \fi
+\ifx \shownote     \undefined \def \shownote      #1{#1}          \fi
+\ifx \showarticletitle \undefined \def \showarticletitle #1{#1}   \fi
+\ifx \showURL      \undefined \def \showURL       {\relax}        \fi
+% The following commands are used for tagged output and should be
+% invisible to TeX
+\providecommand\bibfield[2]{#2}
+\providecommand\bibinfo[2]{#2}
+\providecommand\natexlab[1]{#1}
+\providecommand\showeprint[2][]{arXiv:#2}
+
+\bibitem[\protect\citeauthoryear{??}{has}{2009}]%
+        {hash}
+ \bibinfo{year}{2009}\natexlab{}.
+\newblock \bibinfo{booktitle}{\emph{Secure hash and message digest algorithm
+  library}}.
+\newblock
+\urldef\tempurl%
+\url{https://pypi.org/project/hashlib/}
+\showURL{%
+Retrieved March 2, 2021 from \tempurl}
+
+
+\bibitem[\protect\citeauthoryear{??}{ida}{2017}]%
+        {ida}
+ \bibinfo{year}{2017}\natexlab{}.
+\newblock \bibinfo{booktitle}{\emph{IDA 7.0}}.
+\newblock
+\urldef\tempurl%
+\url{https://www.hex-rays.com/products/ida/news/}
+\showURL{%
+Retrieved March 2, 2021 from \tempurl}
+
+
+\bibitem[\protect\citeauthoryear{??}{pyt}{2020}]%
+        {pytorch}
+ \bibinfo{year}{2020}\natexlab{}.
+\newblock \bibinfo{booktitle}{\emph{PyTorch}}.
+\newblock
+\urldef\tempurl%
+\url{https://pytorch.org/}
+\showURL{%
+Retrieved April 20, 2021 from \tempurl}
+
+
+\bibitem[\protect\citeauthoryear{??}{mal}{2021a}]%
+        {malwarebazaar}
+ \bibinfo{year}{2021}\natexlab{a}.
+\newblock \bibinfo{booktitle}{\emph{MalwareBazaar}}.
+\newblock
+\urldef\tempurl%
+\url{https://bazaar.abuse.ch/}
+\showURL{%
+Retrieved May 1, 2021 from \tempurl}
+
+
+\bibitem[\protect\citeauthoryear{??}{cov}{2021}]%
+        {covid-19}
+ \bibinfo{year}{2021}\natexlab{}.
+\newblock \bibinfo{booktitle}{\emph{March 1st – Threat Intelligence Report}}.
+\newblock
+\urldef\tempurl%
+\url{https://research.checkpoint.com/2021/march-1st-threat-intelligence-report/}
+\showURL{%
+Retrieved April 20, 2021 from \tempurl}
+
+
+\bibitem[\protect\citeauthoryear{??}{sed}{2021}]%
+        {sed}
+ \bibinfo{year}{2021}\natexlab{}.
+\newblock \bibinfo{booktitle}{\emph{sed, a stream editor}}.
+\newblock
+\urldef\tempurl%
+\url{https://www.gnu.org/software/sed/manual/sed.html}
+\showURL{%
+Retrieved March 2, 2021 from \tempurl}
+
+
+\bibitem[\protect\citeauthoryear{??}{mal}{2021b}]%
+        {malbazaar-stastic}
+ \bibinfo{year}{2021}\natexlab{b}.
+\newblock \bibinfo{booktitle}{\emph{Top File Types | Statistics of
+  MalwareBazaar}}.
+\newblock
+\urldef\tempurl%
+\url{https://bazaar.abuse.ch/statistics/}
+\showURL{%
+Retrieved May 1, 2021 from \tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Ahmadi, Ulyanov, Semenov, Trofimov, and
+  Giacinto}{Ahmadi et~al\mbox{.}}{2016}]%
+        {LBP2016novel}
+\bibfield{author}{\bibinfo{person}{Mansour Ahmadi}, \bibinfo{person}{Dmitry
+  Ulyanov}, \bibinfo{person}{Stanislav Semenov}, \bibinfo{person}{Mikhail
+  Trofimov}, {and} \bibinfo{person}{Giorgio Giacinto}.}
+  \bibinfo{year}{2016}\natexlab{}.
+\newblock \showarticletitle{Novel Feature Extraction, Selection and Fusion for
+  Effective Malware Family Classification}. In
+  \bibinfo{booktitle}{\emph{Proceedings of the Sixth {ACM} on Conference on
+  Data and Application Security and Privacy, {CODASPY} 2016, New Orleans, LA,
+  USA, March 9-11, 2016}}, \bibfield{editor}{\bibinfo{person}{Elisa Bertino},
+  \bibinfo{person}{Ravi~S. Sandhu}, {and} \bibinfo{person}{Alexander
+  Pretschner}} (Eds.). \bibinfo{publisher}{{ACM}}, \bibinfo{pages}{183--194}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1145/2857705.2857713}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{AV-TEST}{AV-TEST}{2021}]%
+        {avtest}
+\bibfield{author}{\bibinfo{person}{AV-TEST}.} \bibinfo{year}{2021}\natexlab{}.
+\newblock \bibinfo{booktitle}{\emph{Malware Statistics and Trends Report by
+  AV-TEST}}.
+\newblock
+\urldef\tempurl%
+\url{https://www.av-test.org/en/statistics/malware/}
+\showURL{%
+Retrieved March 2, 2021 from \tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Awad, Nassar, and Safa}{Awad
+  et~al\mbox{.}}{2018}]%
+        {awad2018modeling}
+\bibfield{author}{\bibinfo{person}{Yara Awad}, \bibinfo{person}{Mohamed
+  Nassar}, {and} \bibinfo{person}{Ha{\"{\i}}dar Safa}.}
+  \bibinfo{year}{2018}\natexlab{}.
+\newblock \showarticletitle{Modeling Malware as a Language}. In
+  \bibinfo{booktitle}{\emph{2018 {IEEE} International Conference on
+  Communications, {ICC} 2018, Kansas City, MO, USA, May 20-24, 2018}}.
+  \bibinfo{publisher}{{IEEE}}, \bibinfo{pages}{1--6}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1109/ICC.2018.8422083}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Bhodia., Prajapati., {Di Troia}., and
+  Stamp.}{Bhodia. et~al\mbox{.}}{2019}]%
+        {bhodia2019transfer}
+\bibfield{author}{\bibinfo{person}{Niket Bhodia.}, \bibinfo{person}{Pratikkumar
+  Prajapati.}, \bibinfo{person}{Fabio {Di Troia}.}, {and} \bibinfo{person}{Mark
+  Stamp.}} \bibinfo{year}{2019}\natexlab{}.
+\newblock \showarticletitle{Transfer Learning for Image-based Malware
+  Classification}. In \bibinfo{booktitle}{\emph{Proceedings of the 5th
+  International Conference on Information Systems Security and Privacy - Volume
+  1: ForSE,}}. INSTICC, \bibinfo{publisher}{SciTePress},
+  \bibinfo{pages}{719--726}.
+\newblock
+\showISBNx{978-989-758-359-9}
+\urldef\tempurl%
+\url{https://doi.org/10.5220/0007701407190726}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Broder}{Broder}{1997}]%
+        {minhash1997resemblance}
+\bibfield{author}{\bibinfo{person}{Andrei~Z. Broder}.}
+  \bibinfo{year}{1997}\natexlab{}.
+\newblock \showarticletitle{On the resemblance and containment of documents}.
+  In \bibinfo{booktitle}{\emph{Compression and Complexity of {SEQUENCES} 1997,
+  Positano, Amalfitan Coast, Salerno, Italy, June 11-13, 1997, Proceedings}},
+  \bibfield{editor}{\bibinfo{person}{Bruno Carpentieri},
+  \bibinfo{person}{Alfredo~De Santis}, \bibinfo{person}{Ugo Vaccaro}, {and}
+  \bibinfo{person}{James~A. Storer}} (Eds.). \bibinfo{publisher}{{IEEE}},
+  \bibinfo{pages}{21--29}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1109/SEQUEN.1997.666900}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Chandak, Lee, and Stamp}{Chandak
+  et~al\mbox{.}}{2021}]%
+        {chandak2021comparison}
+\bibfield{author}{\bibinfo{person}{Aniket Chandak}, \bibinfo{person}{Wendy
+  Lee}, {and} \bibinfo{person}{Mark Stamp}.} \bibinfo{year}{2021}\natexlab{}.
+\newblock \showarticletitle{A Comparison of Word2Vec, HMM2Vec, and PCA2Vec for
+  Malware Classification}.
+\newblock In \bibinfo{booktitle}{\emph{Malware Analysis Using Artificial
+  Intelligence and Deep Learning}}. \bibinfo{pages}{287--320}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1007/978-3-030-62582-5_11}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Chang, Yu, Han, Chang, and Park}{Chang
+  et~al\mbox{.}}{2017}]%
+        {lvrc}
+\bibfield{author}{\bibinfo{person}{Jongwon Chang}, \bibinfo{person}{Jisang Yu},
+  \bibinfo{person}{Taehwa Han}, \bibinfo{person}{Hyukjae Chang}, {and}
+  \bibinfo{person}{Eunjeong Park}.} \bibinfo{year}{2017}\natexlab{}.
+\newblock \showarticletitle{A method for classifying medical images using
+  transfer learning: {A} pilot study on histopathology of breast cancer}. In
+  \bibinfo{booktitle}{\emph{19th {IEEE} International Conference on e-Health
+  Networking, Applications and Services, Healthcom 2017, Dalian, China, October
+  12-15, 2017}}. \bibinfo{publisher}{{IEEE}}, \bibinfo{pages}{1--4}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1109/HealthCom.2017.8210843}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Deng, Dong, Socher, Li, Li, and Li}{Deng
+  et~al\mbox{.}}{2009}]%
+        {imagenet2009imagenet}
+\bibfield{author}{\bibinfo{person}{Jia Deng}, \bibinfo{person}{Wei Dong},
+  \bibinfo{person}{Richard Socher}, \bibinfo{person}{Li{-}Jia Li},
+  \bibinfo{person}{Kai Li}, {and} \bibinfo{person}{Fei{-}Fei Li}.}
+  \bibinfo{year}{2009}\natexlab{}.
+\newblock \showarticletitle{ImageNet: {A} large-scale hierarchical image
+  database}. In \bibinfo{booktitle}{\emph{2009 {IEEE} Computer Society
+  Conference on Computer Vision and Pattern Recognition {(CVPR} 2009), 20-25
+  June 2009, Miami, Florida, {USA}}}. \bibinfo{publisher}{{IEEE} Computer
+  Society}, \bibinfo{pages}{248--255}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1109/CVPR.2009.5206848}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Freund and Schapire}{Freund and
+  Schapire}{1997}]%
+        {adaboost1997decision}
+\bibfield{author}{\bibinfo{person}{Yoav Freund} {and} \bibinfo{person}{Robert~E
+  Schapire}.} \bibinfo{year}{1997}\natexlab{}.
+\newblock \showarticletitle{A decision-theoretic generalization of on-line
+  learning and an application to boosting}.
+\newblock \bibinfo{journal}{\emph{Journal of computer and system sciences}}
+  \bibinfo{volume}{55}, \bibinfo{number}{1} (\bibinfo{year}{1997}),
+  \bibinfo{pages}{119--139}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1006/jcss.1997.1504}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Gibert, Mateu, and Planes}{Gibert
+  et~al\mbox{.}}{2020}]%
+        {gibert2020rise}
+\bibfield{author}{\bibinfo{person}{Daniel Gibert}, \bibinfo{person}{Carles
+  Mateu}, {and} \bibinfo{person}{Jordi Planes}.}
+  \bibinfo{year}{2020}\natexlab{}.
+\newblock \showarticletitle{The rise of machine learning for detection and
+  classification of malware: Research developments, trends and challenges}.
+\newblock \bibinfo{journal}{\emph{Journal of Network and Computer
+  Applications}}  \bibinfo{volume}{153} (\bibinfo{year}{2020}),
+  \bibinfo{pages}{102526}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1016/j.jnca.2019.102526}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Gibert, Mateu, Planes, and Vicens}{Gibert
+  et~al\mbox{.}}{2019}]%
+        {Gibert2019using}
+\bibfield{author}{\bibinfo{person}{Daniel Gibert}, \bibinfo{person}{Carles
+  Mateu}, \bibinfo{person}{Jordi Planes}, {and} \bibinfo{person}{Ramon
+  Vicens}.} \bibinfo{year}{2019}\natexlab{}.
+\newblock \showarticletitle{Using convolutional neural networks for
+  classification of malware represented as images}.
+\newblock \bibinfo{journal}{\emph{Journal of Computer Virology and Hacking
+  Techniques}} \bibinfo{volume}{15}, \bibinfo{number}{1}
+  (\bibinfo{year}{2019}), \bibinfo{pages}{15--28}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1007/s11416-018-0323-0}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Hahn}{Hahn}{2014}]%
+        {portex2014robust}
+\bibfield{author}{\bibinfo{person}{Katja Hahn}.}
+  \bibinfo{year}{2014}\natexlab{}.
+\newblock \showarticletitle{Robust static analysis of portable executable
+  malware}.
+\newblock \bibinfo{journal}{\emph{HTWK Leipzig}} (\bibinfo{year}{2014}),
+  \bibinfo{pages}{134}.
+\newblock
+
+
+\bibitem[\protect\citeauthoryear{Hassen and Chan}{Hassen and Chan}{2017}]%
+        {hassen2017scalable}
+\bibfield{author}{\bibinfo{person}{Mehadi Hassen} {and}
+  \bibinfo{person}{Philip~K. Chan}.} \bibinfo{year}{2017}\natexlab{}.
+\newblock \showarticletitle{Scalable Function Call Graph-based Malware
+  Classification}. In \bibinfo{booktitle}{\emph{Proceedings of the Seventh
+  {ACM} Conference on Data and Application Security and Privacy, {CODASPY}
+  2017, Scottsdale, AZ, USA, March 22-24, 2017}},
+  \bibfield{editor}{\bibinfo{person}{Gail{-}Joon Ahn},
+  \bibinfo{person}{Alexander Pretschner}, {and} \bibinfo{person}{Gabriel
+  Ghinita}} (Eds.). \bibinfo{publisher}{{ACM}}, \bibinfo{pages}{239--248}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1145/3029806.3029824}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{He, Zhang, Ren, and Sun}{He
+  et~al\mbox{.}}{2016}]%
+        {resnet2016deep}
+\bibfield{author}{\bibinfo{person}{Kaiming He}, \bibinfo{person}{Xiangyu
+  Zhang}, \bibinfo{person}{Shaoqing Ren}, {and} \bibinfo{person}{Jian Sun}.}
+  \bibinfo{year}{2016}\natexlab{}.
+\newblock \showarticletitle{Deep Residual Learning for Image Recognition}. In
+  \bibinfo{booktitle}{\emph{2016 IEEE Conference on Computer Vision and Pattern
+  Recognition (CVPR)}}. \bibinfo{pages}{770--778}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1109/CVPR.2016.90}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{{Howard}, {Pfeffer}, {Dalai}, and
+  {Reposa}}{{Howard} et~al\mbox{.}}{2017}]%
+        {importance}
+\bibfield{author}{\bibinfo{person}{M. {Howard}}, \bibinfo{person}{A.
+  {Pfeffer}}, \bibinfo{person}{M. {Dalai}}, {and} \bibinfo{person}{M.
+  {Reposa}}.} \bibinfo{year}{2017}\natexlab{}.
+\newblock \showarticletitle{Predicting signatures of future malware variants}.
+  In \bibinfo{booktitle}{\emph{2017 12th International Conference on Malicious
+  and Unwanted Software (MALWARE)}}. \bibinfo{pages}{126--132}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1109/MALWARE.2017.8323965}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Iadarola., Martinelli., Mercaldo., and
+  Santone.}{Iadarola. et~al\mbox{.}}{2020}]%
+        {iadarola2020image}
+\bibfield{author}{\bibinfo{person}{Giacomo Iadarola.}, \bibinfo{person}{Fabio
+  Martinelli.}, \bibinfo{person}{Francesco Mercaldo.}, {and}
+  \bibinfo{person}{Antonella Santone.}} \bibinfo{year}{2020}\natexlab{}.
+\newblock \showarticletitle{Image-based Malware Family Detection: An Assessment
+  between Feature Extraction and Classification Techniques}. In
+  \bibinfo{booktitle}{\emph{Proceedings of the 5th International Conference on
+  Internet of Things, Big Data and Security - AI4EIoTs ,}}. INSTICC,
+  \bibinfo{publisher}{SciTePress}, \bibinfo{pages}{499--506}.
+\newblock
+\showISBNx{978-989-758-426-8}
+\showISSN{2184-4976}
+\urldef\tempurl%
+\url{https://doi.org/10.5220/0009817804990506}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Ioffe and Szegedy}{Ioffe and Szegedy}{2015}]%
+        {inception-v2}
+\bibfield{author}{\bibinfo{person}{Sergey Ioffe} {and}
+  \bibinfo{person}{Christian Szegedy}.} \bibinfo{year}{2015}\natexlab{}.
+\newblock \showarticletitle{Batch Normalization: Accelerating Deep Network
+  Training by Reducing Internal Covariate Shift}. In
+  \bibinfo{booktitle}{\emph{Proceedings of the 32nd International Conference on
+  Machine Learning}} \emph{(\bibinfo{series}{Proceedings of Machine Learning
+  Research}, Vol.~\bibinfo{volume}{37})},
+  \bibfield{editor}{\bibinfo{person}{Francis Bach} {and} \bibinfo{person}{David
+  Blei}} (Eds.). \bibinfo{publisher}{PMLR}, \bibinfo{pages}{448--456}.
+\newblock
+
+
+\bibitem[\protect\citeauthoryear{Jain, Andreopoulos, and Stamp}{Jain
+  et~al\mbox{.}}{2020}]%
+        {extrmeML2020convolutional}
+\bibfield{author}{\bibinfo{person}{Mugdha Jain}, \bibinfo{person}{William
+  Andreopoulos}, {and} \bibinfo{person}{Mark Stamp}.}
+  \bibinfo{year}{2020}\natexlab{}.
+\newblock \showarticletitle{Convolutional neural networks and extreme learning
+  machines for malware classification}.
+\newblock \bibinfo{journal}{\emph{Journal of Computer Virology and Hacking
+  Techniques}} \bibinfo{volume}{16}, \bibinfo{number}{3}
+  (\bibinfo{year}{2020}), \bibinfo{pages}{229--244}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1007/s11416-020-00354-y}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Jain and Meena}{Jain and Meena}{2011}]%
+        {jain2011byte}
+\bibfield{author}{\bibinfo{person}{Sachin Jain} {and}
+  \bibinfo{person}{Yogesh~Kumar Meena}.} \bibinfo{year}{2011}\natexlab{}.
+\newblock \showarticletitle{Byte level n--gram analysis for malware detection}.
+  In \bibinfo{booktitle}{\emph{International Conference on Information
+  Processing}}. Springer, \bibinfo{pages}{51--59}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1007/978-3-642-22786-8_6}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Jiaheng, Xiaowei, Benhui, and Dengqi}{Jiaheng
+  et~al\mbox{.}}{2017}]%
+        {dhash2017comparative}
+\bibfield{author}{\bibinfo{person}{Huang Jiaheng}, \bibinfo{person}{Li
+  Xiaowei}, \bibinfo{person}{Chen Benhui}, {and} \bibinfo{person}{Yang
+  Dengqi}.} \bibinfo{year}{2017}\natexlab{}.
+\newblock \showarticletitle{A comparative study on image similarity algorithms
+  based on hash}.
+\newblock \bibinfo{journal}{\emph{Journal of Dali University}}
+  \bibinfo{volume}{2}, \bibinfo{number}{12}, Article \bibinfo{articleno}{32}
+  (\bibinfo{year}{2017}), \bibinfo{numpages}{32--37}~pages.
+\newblock
+
+
+\bibitem[\protect\citeauthoryear{Jordaney, Sharad, Dash, Wang, Papini,
+  Nouretdinov, and Cavallaro}{Jordaney et~al\mbox{.}}{2017}]%
+        {Usenix17Transcent}
+\bibfield{author}{\bibinfo{person}{Roberto Jordaney}, \bibinfo{person}{Kumar
+  Sharad}, \bibinfo{person}{Santanu~K. Dash}, \bibinfo{person}{Zhi Wang},
+  \bibinfo{person}{Davide Papini}, \bibinfo{person}{Ilia Nouretdinov}, {and}
+  \bibinfo{person}{Lorenzo Cavallaro}.} \bibinfo{year}{2017}\natexlab{}.
+\newblock \showarticletitle{Transcend: Detecting Concept Drift in Malware
+  Classification Models}. In \bibinfo{booktitle}{\emph{26th {USENIX} Security
+  Symposium ({USENIX} Security 17)}}. \bibinfo{publisher}{{USENIX}
+  Association}, \bibinfo{address}{Vancouver, BC}, \bibinfo{pages}{625--642}.
+\newblock
+\showISBNx{978-1-931971-40-9}
+
+
+\bibitem[\protect\citeauthoryear{Kalash, Rochan, Mohammed, Bruce, Wang, and
+  Iqbal}{Kalash et~al\mbox{.}}{2018}]%
+        {kalash2018malware}
+\bibfield{author}{\bibinfo{person}{Mahmoud Kalash}, \bibinfo{person}{Mrigank
+  Rochan}, \bibinfo{person}{Noman Mohammed}, \bibinfo{person}{Neil~DB Bruce},
+  \bibinfo{person}{Yang Wang}, {and} \bibinfo{person}{Farkhund Iqbal}.}
+  \bibinfo{year}{2018}\natexlab{}.
+\newblock \showarticletitle{Malware classification with deep convolutional
+  neural networks}. In \bibinfo{booktitle}{\emph{2018 9th IFIP international
+  conference on new technologies, mobility and security (NTMS)}}. IEEE,
+  \bibinfo{pages}{1--5}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1109/NTMS.2018.8328749}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Kinable and Kostakis}{Kinable and
+  Kostakis}{2011}]%
+        {kinable2011malware}
+\bibfield{author}{\bibinfo{person}{Joris Kinable} {and}
+  \bibinfo{person}{Orestis Kostakis}.} \bibinfo{year}{2011}\natexlab{}.
+\newblock \showarticletitle{Malware classification based on call graph
+  clustering}.
+\newblock \bibinfo{journal}{\emph{Journal in computer virology}}
+  \bibinfo{volume}{7}, \bibinfo{number}{4} (\bibinfo{year}{2011}),
+  \bibinfo{pages}{233--245}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1007/s11416-011-0151-y}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Kong and Yan}{Kong and Yan}{2013}]%
+        {kong2013discriminant}
+\bibfield{author}{\bibinfo{person}{Deguang Kong} {and} \bibinfo{person}{Guanhua
+  Yan}.} \bibinfo{year}{2013}\natexlab{}.
+\newblock \showarticletitle{Discriminant malware distance learning on
+  structural information for automated malware classification}. In
+  \bibinfo{booktitle}{\emph{Proceedings of the 19th ACM SIGKDD international
+  conference on Knowledge discovery and data mining}}.
+  \bibinfo{pages}{1357--1365}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1145/2487575.2488219}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Kr{\v{c}}{\'a}l, {\v{S}}vec, B{\'a}lek, and
+  Ja{\v{s}}ek}{Kr{\v{c}}{\'a}l et~al\mbox{.}}{2018}]%
+        {krvcal2018deep}
+\bibfield{author}{\bibinfo{person}{Marek Kr{\v{c}}{\'a}l},
+  \bibinfo{person}{Ond{\v{r}}ej {\v{S}}vec}, \bibinfo{person}{Martin
+  B{\'a}lek}, {and} \bibinfo{person}{Otakar Ja{\v{s}}ek}.}
+  \bibinfo{year}{2018}\natexlab{}.
+\newblock \showarticletitle{Deep convolutional malware classifiers can learn
+  from raw executables and labels only}.
+\newblock  (\bibinfo{year}{2018}).
+\newblock
+
+
+\bibitem[\protect\citeauthoryear{Kusner, Sun, Kolkin, and Weinberger}{Kusner
+  et~al\mbox{.}}{2015}]%
+        {wmd2015word}
+\bibfield{author}{\bibinfo{person}{Matt Kusner}, \bibinfo{person}{Yu Sun},
+  \bibinfo{person}{Nicholas Kolkin}, {and} \bibinfo{person}{Kilian
+  Weinberger}.} \bibinfo{year}{2015}\natexlab{}.
+\newblock \showarticletitle{From word embeddings to document distances}. In
+  \bibinfo{booktitle}{\emph{International conference on machine learning}}
+  \emph{(\bibinfo{series}{Proceedings of Machine Learning Research},
+  Vol.~\bibinfo{volume}{37})}. \bibinfo{publisher}{PMLR},
+  \bibinfo{address}{Lille, France}, \bibinfo{pages}{957--966}.
+\newblock
+\urldef\tempurl%
+\url{http://proceedings.mlr.press/v37/kusnerb15.html}
+\showURL{%
+\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Kwon, An, Lim, Cho, and Gal}{Kwon
+  et~al\mbox{.}}{2020}]%
+        {kwon2020malware}
+\bibfield{author}{\bibinfo{person}{Young-Man Kwon}, \bibinfo{person}{Jae-Ju
+  An}, \bibinfo{person}{Myung-Jae Lim}, \bibinfo{person}{Seongsoo Cho}, {and}
+  \bibinfo{person}{Won-Mo Gal}.} \bibinfo{year}{2020}\natexlab{}.
+\newblock \showarticletitle{Malware Classification Using Simhash Encoding and
+  PCA (MCSP)}.
+\newblock \bibinfo{journal}{\emph{Symmetry}} \bibinfo{volume}{12},
+  \bibinfo{number}{5} (\bibinfo{year}{2020}), \bibinfo{pages}{830}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.3390/sym12050830}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{LeCun, Boser, Denker, Henderson, Howard,
+  Hubbard, and Jackel}{LeCun et~al\mbox{.}}{1989}]%
+        {lenet1989backpropagation}
+\bibfield{author}{\bibinfo{person}{Yann LeCun}, \bibinfo{person}{Bernhard
+  Boser}, \bibinfo{person}{John~S Denker}, \bibinfo{person}{Donnie Henderson},
+  \bibinfo{person}{Richard~E Howard}, \bibinfo{person}{Wayne Hubbard}, {and}
+  \bibinfo{person}{Lawrence~D Jackel}.} \bibinfo{year}{1989}\natexlab{}.
+\newblock \showarticletitle{Backpropagation applied to handwritten zip code
+  recognition}.
+\newblock \bibinfo{journal}{\emph{Neural computation}} \bibinfo{volume}{1},
+  \bibinfo{number}{4} (\bibinfo{year}{1989}), \bibinfo{pages}{541--551}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1162/neco.1989.1.4.541}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{LLC}{LLC}{2011}]%
+        {joesecurity}
+\bibfield{author}{\bibinfo{person}{Joe~Security LLC}.}
+  \bibinfo{year}{2011}\natexlab{}.
+\newblock \bibinfo{booktitle}{\emph{Joe Security}}.
+\newblock
+\urldef\tempurl%
+\url{https://www.joesecurity.org/}
+\showURL{%
+Retrieved May 1, 2021 from \tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Manku, Jain, and Das~Sarma}{Manku
+  et~al\mbox{.}}{2007}]%
+        {simhash2007detecting}
+\bibfield{author}{\bibinfo{person}{Gurmeet~Singh Manku},
+  \bibinfo{person}{Arvind Jain}, {and} \bibinfo{person}{Anish Das~Sarma}.}
+  \bibinfo{year}{2007}\natexlab{}.
+\newblock \showarticletitle{Detecting near-duplicates for web crawling}. In
+  \bibinfo{booktitle}{\emph{Proceedings of the 16th international conference on
+  World Wide Web}}. \bibinfo{pages}{141--150}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1145/1242572.1242592}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Mikolov, Chen, Corrado, and Dean}{Mikolov
+  et~al\mbox{.}}{2013}]%
+        {word2vec2013efficient}
+\bibfield{author}{\bibinfo{person}{Tomas Mikolov}, \bibinfo{person}{Kai Chen},
+  \bibinfo{person}{Greg Corrado}, {and} \bibinfo{person}{Jeffrey Dean}.}
+  \bibinfo{year}{2013}\natexlab{}.
+\newblock \showarticletitle{Efficient estimation of word representations in
+  vector space}.
+\newblock \bibinfo{journal}{\emph{arXiv preprint arXiv:1301.3781}}
+  (\bibinfo{year}{2013}).
+\newblock
+
+
+\bibitem[\protect\citeauthoryear{Narayanan, Djaneye-Boundjou, and
+  Kebede}{Narayanan et~al\mbox{.}}{2016}]%
+        {PCA2016performance}
+\bibfield{author}{\bibinfo{person}{Barath~Narayanan Narayanan},
+  \bibinfo{person}{Ouboti Djaneye-Boundjou}, {and} \bibinfo{person}{Temesguen~M
+  Kebede}.} \bibinfo{year}{2016}\natexlab{}.
+\newblock \showarticletitle{Performance analysis of machine learning and
+  pattern recognition algorithms for malware classification}. In
+  \bibinfo{booktitle}{\emph{2016 IEEE National Aerospace and Electronics
+  Conference (NAECON) and Ohio Innovation Summit (OIS)}}. IEEE,
+  \bibinfo{pages}{338--342}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1109/NAECON.2016.7856826}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Nataraj, Karthikeyan, Jacob, and
+  Manjunath}{Nataraj et~al\mbox{.}}{2011}]%
+        {Nataraj2011malware}
+\bibfield{author}{\bibinfo{person}{Lakshmanan Nataraj},
+  \bibinfo{person}{Sreejith Karthikeyan}, \bibinfo{person}{Gregoire Jacob},
+  {and} \bibinfo{person}{Bangalore~S Manjunath}.}
+  \bibinfo{year}{2011}\natexlab{}.
+\newblock \showarticletitle{Malware images: visualization and automatic
+  classification}. In \bibinfo{booktitle}{\emph{Proceedings of the 8th
+  international symposium on visualization for cyber security}}.
+  \bibinfo{pages}{1--7}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1145/2016904.2016908}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Ni, Qian, and Zhang}{Ni et~al\mbox{.}}{2018}]%
+        {ni2018malware}
+\bibfield{author}{\bibinfo{person}{Sang Ni}, \bibinfo{person}{Quan Qian}, {and}
+  \bibinfo{person}{Rui Zhang}.} \bibinfo{year}{2018}\natexlab{}.
+\newblock \showarticletitle{Malware identification using visualization images
+  and deep learning}.
+\newblock \bibinfo{journal}{\emph{Computers \& Security}}  \bibinfo{volume}{77}
+  (\bibinfo{year}{2018}), \bibinfo{pages}{871--885}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1016/j.cose.2018.04.005}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Parker, Kenyon, and Troxel}{Parker
+  et~al\mbox{.}}{1983}]%
+        {nearest1983comparison}
+\bibfield{author}{\bibinfo{person}{J~Anthony Parker}, \bibinfo{person}{Robert~V
+  Kenyon}, {and} \bibinfo{person}{Donald~E Troxel}.}
+  \bibinfo{year}{1983}\natexlab{}.
+\newblock \showarticletitle{Comparison of interpolating methods for image
+  resampling}.
+\newblock \bibinfo{journal}{\emph{IEEE Transactions on medical imaging}}
+  \bibinfo{volume}{2}, \bibinfo{number}{1} (\bibinfo{year}{1983}),
+  \bibinfo{pages}{31--39}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1109/TMI.1983.4307610}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Qiao, Zhang, and Zhang}{Qiao
+  et~al\mbox{.}}{2020}]%
+        {qiao2020malware}
+\bibfield{author}{\bibinfo{person}{Yanchen Qiao}, \bibinfo{person}{Bin Zhang},
+  {and} \bibinfo{person}{Weizhe Zhang}.} \bibinfo{year}{2020}\natexlab{}.
+\newblock \showarticletitle{Malware Classification Method Based on Word Vector
+  of Bytes and Multilayer Perception}. In \bibinfo{booktitle}{\emph{ICC
+  2020-2020 IEEE International Conference on Communications (ICC)}}. IEEE,
+  \bibinfo{pages}{1--6}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1109/ICC40277.2020.9149143}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Raff, Barker, Sylvester, Brandon, Catanzaro,
+  and Nicholas}{Raff et~al\mbox{.}}{2017a}]%
+        {raff2017malware}
+\bibfield{author}{\bibinfo{person}{Edward Raff}, \bibinfo{person}{Jon Barker},
+  \bibinfo{person}{Jared Sylvester}, \bibinfo{person}{Robert Brandon},
+  \bibinfo{person}{Bryan Catanzaro}, {and} \bibinfo{person}{Charles Nicholas}.}
+  \bibinfo{year}{2017}\natexlab{a}.
+\newblock \showarticletitle{Malware detection by eating a whole exe}.
+\newblock \bibinfo{journal}{\emph{arXiv preprint arXiv:1710.09435}}
+  (\bibinfo{year}{2017}).
+\newblock
+
+
+\bibitem[\protect\citeauthoryear{Raff and Nicholas}{Raff and Nicholas}{2020}]%
+        {raff2020survey}
+\bibfield{author}{\bibinfo{person}{Edward Raff} {and} \bibinfo{person}{Charles
+  Nicholas}.} \bibinfo{year}{2020}\natexlab{}.
+\newblock \showarticletitle{A Survey of Machine Learning Methods and Challenges
+  for Windows Malware Classification}.
+\newblock \bibinfo{journal}{\emph{arXiv preprint arXiv:2006.09271}}
+  (\bibinfo{year}{2020}).
+\newblock
+
+
+\bibitem[\protect\citeauthoryear{Raff, Sylvester, and Nicholas}{Raff
+  et~al\mbox{.}}{2017b}]%
+        {raff2017learning}
+\bibfield{author}{\bibinfo{person}{Edward Raff}, \bibinfo{person}{Jared
+  Sylvester}, {and} \bibinfo{person}{Charles Nicholas}.}
+  \bibinfo{year}{2017}\natexlab{b}.
+\newblock \showarticletitle{Learning the pe header, malware detection with
+  minimal domain knowledge}. In \bibinfo{booktitle}{\emph{Proceedings of the
+  10th ACM Workshop on Artificial Intelligence and Security}}.
+  \bibinfo{pages}{121--132}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1145/3128572.3140442}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Rehurek}{Rehurek}{2020}]%
+        {gensim}
+\bibfield{author}{\bibinfo{person}{Radim Rehurek}.}
+  \bibinfo{year}{2020}\natexlab{}.
+\newblock \bibinfo{booktitle}{\emph{gensim 3.8.3}}.
+\newblock
+\urldef\tempurl%
+\url{https://pypi.org/project/gensim/}
+\showURL{%
+Retrieved March 2, 2021 from \tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Rezende, Ruppert, Carvalho, Ramos, and
+  De~Geus}{Rezende et~al\mbox{.}}{2017}]%
+        {rezende2017malicious}
+\bibfield{author}{\bibinfo{person}{Edmar Rezende}, \bibinfo{person}{Guilherme
+  Ruppert}, \bibinfo{person}{Tiago Carvalho}, \bibinfo{person}{Fabio Ramos},
+  {and} \bibinfo{person}{Paulo De~Geus}.} \bibinfo{year}{2017}\natexlab{}.
+\newblock \showarticletitle{Malicious software classification using transfer
+  learning of resnet-50 deep neural network}. In \bibinfo{booktitle}{\emph{2017
+  16th IEEE International Conference on Machine Learning and Applications
+  (ICMLA)}}. IEEE, \bibinfo{pages}{1011--1014}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1109/ICMLA.2017.00-19}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Rish et~al\mbox{.}}{Rish
+  et~al\mbox{.}}{2001}]%
+        {naivebayes2001empirical}
+\bibfield{author}{\bibinfo{person}{Irina Rish} {et~al\mbox{.}}}
+  \bibinfo{year}{2001}\natexlab{}.
+\newblock \showarticletitle{An empirical study of the naive Bayes classifier}.
+  In \bibinfo{booktitle}{\emph{IJCAI 2001 workshop on empirical methods in
+  artificial intelligence}}, Vol.~\bibinfo{volume}{3}. \bibinfo{pages}{41--46}.
+\newblock
+
+
+\bibitem[\protect\citeauthoryear{Ronen, Radu, Feuerstein, Yom-Tov, and
+  Ahmadi}{Ronen et~al\mbox{.}}{2018}]%
+        {big20152018microsoft}
+\bibfield{author}{\bibinfo{person}{Royi Ronen}, \bibinfo{person}{Marian Radu},
+  \bibinfo{person}{Corina Feuerstein}, \bibinfo{person}{Elad Yom-Tov}, {and}
+  \bibinfo{person}{Mansour Ahmadi}.} \bibinfo{year}{2018}\natexlab{}.
+\newblock \showarticletitle{Microsoft malware classification challenge}.
+\newblock \bibinfo{journal}{\emph{arXiv preprint arXiv:1802.10135}}
+  (\bibinfo{year}{2018}).
+\newblock
+
+
+\bibitem[\protect\citeauthoryear{Santos, Brezo, Ugarte-Pedrero, and
+  Bringas}{Santos et~al\mbox{.}}{2013}]%
+        {santos2013opcode}
+\bibfield{author}{\bibinfo{person}{Igor Santos}, \bibinfo{person}{Felix Brezo},
+  \bibinfo{person}{Xabier Ugarte-Pedrero}, {and} \bibinfo{person}{Pablo~G
+  Bringas}.} \bibinfo{year}{2013}\natexlab{}.
+\newblock \showarticletitle{Opcode sequences as representation of executables
+  for data-mining-based unknown malware detection}.
+\newblock \bibinfo{journal}{\emph{Information Sciences}}  \bibinfo{volume}{231}
+  (\bibinfo{year}{2013}), \bibinfo{pages}{64--82}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1016/j.ins.2011.08.020}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Sebasti{\'{a}}n, Rivera, Kotzias, and
+  Caballero}{Sebasti{\'{a}}n et~al\mbox{.}}{2016}]%
+        {avclass}
+\bibfield{author}{\bibinfo{person}{Marcos Sebasti{\'{a}}n},
+  \bibinfo{person}{Richard Rivera}, \bibinfo{person}{Platon Kotzias}, {and}
+  \bibinfo{person}{Juan Caballero}.} \bibinfo{year}{2016}\natexlab{}.
+\newblock \showarticletitle{AVclass: {A} Tool for Massive Malware Labeling}. In
+  \bibinfo{booktitle}{\emph{Research in Attacks, Intrusions, and Defenses -
+  19th International Symposium, {RAID} 2016, Paris, France, September 19-21,
+  2016, Proceedings}}. \bibinfo{pages}{230--253}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1007/978-3-319-45719-2\_11}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Simonyan and Zisserman}{Simonyan and
+  Zisserman}{2014}]%
+        {vgg2014very}
+\bibfield{author}{\bibinfo{person}{Karen Simonyan} {and}
+  \bibinfo{person}{Andrew Zisserman}.} \bibinfo{year}{2014}\natexlab{}.
+\newblock \showarticletitle{Very deep convolutional networks for large-scale
+  image recognition}.
+\newblock \bibinfo{journal}{\emph{arXiv preprint arXiv:1409.1556}}
+  (\bibinfo{year}{2014}).
+\newblock
+
+
+\bibitem[\protect\citeauthoryear{Singh, Handa, Kumar, and Shukla}{Singh
+  et~al\mbox{.}}{2019}]%
+        {singh2019malware}
+\bibfield{author}{\bibinfo{person}{Ajay Singh}, \bibinfo{person}{Anand Handa},
+  \bibinfo{person}{Nitesh Kumar}, {and} \bibinfo{person}{Sandeep~Kumar
+  Shukla}.} \bibinfo{year}{2019}\natexlab{}.
+\newblock \showarticletitle{Malware classification using image representation}.
+  In \bibinfo{booktitle}{\emph{International Symposium on Cyber Security
+  Cryptography and Machine Learning}}. Springer, \bibinfo{pages}{75--92}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1007/978-3-030-20951-3_6}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{SonicWall}{SonicWall}{2020}]%
+        {sonicwall}
+\bibfield{author}{\bibinfo{person}{SonicWall}.}
+  \bibinfo{year}{2020}\natexlab{}.
+\newblock \bibinfo{booktitle}{\emph{2020 SonicWall Cyber Threat Report}}.
+\newblock
+\urldef\tempurl%
+\url{https://www.sonicwall.com/medialibrary/en/infographic/infographic-2020-sonicwall-mid-year-cyber-threat-report.pdf}
+\showURL{%
+Retrieved March 2, 2021 from \tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Souri and Hosseini}{Souri and
+  Hosseini}{2018}]%
+        {souri2018state}
+\bibfield{author}{\bibinfo{person}{Alireza Souri} {and} \bibinfo{person}{Rahil
+  Hosseini}.} \bibinfo{year}{2018}\natexlab{}.
+\newblock \showarticletitle{A state-of-the-art survey of malware detection
+  approaches using data mining techniques}.
+\newblock \bibinfo{journal}{\emph{Human-centric Computing and Information
+  Sciences}} \bibinfo{volume}{8}, \bibinfo{number}{1} (\bibinfo{year}{2018}),
+  \bibinfo{pages}{1--22}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1186/s13673-018-0125-x}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Sun and Qian}{Sun and Qian}{2018}]%
+        {sun2018deep}
+\bibfield{author}{\bibinfo{person}{Guosong Sun} {and} \bibinfo{person}{Quan
+  Qian}.} \bibinfo{year}{2018}\natexlab{}.
+\newblock \showarticletitle{Deep learning and visualization for identifying
+  malware families}.
+\newblock \bibinfo{journal}{\emph{IEEE Transactions on Dependable and Secure
+  Computing}} (\bibinfo{year}{2018}).
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1109/TDSC.2018.2884928}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Szegedy, Ioffe, Vanhoucke, and Alemi}{Szegedy
+  et~al\mbox{.}}{2017}]%
+        {inception-v4}
+\bibfield{author}{\bibinfo{person}{Christian Szegedy}, \bibinfo{person}{Sergey
+  Ioffe}, \bibinfo{person}{Vincent Vanhoucke}, {and}
+  \bibinfo{person}{Alexander~A. Alemi}.} \bibinfo{year}{2017}\natexlab{}.
+\newblock \showarticletitle{Inception-v4, Inception-ResNet and the Impact of
+  Residual Connections on Learning}. In \bibinfo{booktitle}{\emph{Proceedings
+  of the Thirty-First {AAAI} Conference on Artificial Intelligence, February
+  4-9, 2017, San Francisco, California, {USA}}}. \bibinfo{pages}{4278--4284}.
+\newblock
+
+
+\bibitem[\protect\citeauthoryear{Szegedy, Liu, Jia, Sermanet, Reed, Anguelov,
+  Erhan, Vanhoucke, and Rabinovich}{Szegedy et~al\mbox{.}}{2015}]%
+        {inception-v1}
+\bibfield{author}{\bibinfo{person}{Christian Szegedy}, \bibinfo{person}{Wei
+  Liu}, \bibinfo{person}{Yangqing Jia}, \bibinfo{person}{Pierre Sermanet},
+  \bibinfo{person}{Scott~E. Reed}, \bibinfo{person}{Dragomir Anguelov},
+  \bibinfo{person}{Dumitru Erhan}, \bibinfo{person}{Vincent Vanhoucke}, {and}
+  \bibinfo{person}{Andrew Rabinovich}.} \bibinfo{year}{2015}\natexlab{}.
+\newblock \showarticletitle{Going deeper with convolutions}. In
+  \bibinfo{booktitle}{\emph{{IEEE} Conference on Computer Vision and Pattern
+  Recognition, {CVPR} 2015, Boston, MA, USA, June 7-12, 2015}}.
+  \bibinfo{pages}{1--9}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1109/CVPR.2015.7298594}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Szegedy, Vanhoucke, Ioffe, Shlens, and
+  Wojna}{Szegedy et~al\mbox{.}}{2016}]%
+        {inception-v32016rethinking}
+\bibfield{author}{\bibinfo{person}{Christian Szegedy}, \bibinfo{person}{Vincent
+  Vanhoucke}, \bibinfo{person}{Sergey Ioffe}, \bibinfo{person}{Jon Shlens},
+  {and} \bibinfo{person}{Zbigniew Wojna}.} \bibinfo{year}{2016}\natexlab{}.
+\newblock \showarticletitle{Rethinking the inception architecture for computer
+  vision}. In \bibinfo{booktitle}{\emph{Proceedings of the IEEE conference on
+  computer vision and pattern recognition}}. \bibinfo{pages}{2818--2826}.
+\newblock
+
+
+\bibitem[\protect\citeauthoryear{Ucci, Aniello, and Baldoni}{Ucci
+  et~al\mbox{.}}{2019}]%
+        {ucci2019survey}
+\bibfield{author}{\bibinfo{person}{Daniele Ucci}, \bibinfo{person}{Leonardo
+  Aniello}, {and} \bibinfo{person}{Roberto Baldoni}.}
+  \bibinfo{year}{2019}\natexlab{}.
+\newblock \showarticletitle{Survey of machine learning techniques for malware
+  analysis}.
+\newblock \bibinfo{journal}{\emph{Computers \& Security}}  \bibinfo{volume}{81}
+  (\bibinfo{year}{2019}), \bibinfo{pages}{123--147}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1016/j.cose.2018.11.001}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Vasan, Alazab, Wassan, Naeem, Safaei, and
+  Zheng}{Vasan et~al\mbox{.}}{2020a}]%
+        {vasan2020imcfn}
+\bibfield{author}{\bibinfo{person}{Danish Vasan}, \bibinfo{person}{Mamoun
+  Alazab}, \bibinfo{person}{Sobia Wassan}, \bibinfo{person}{Hamad Naeem},
+  \bibinfo{person}{Babak Safaei}, {and} \bibinfo{person}{Qin Zheng}.}
+  \bibinfo{year}{2020}\natexlab{a}.
+\newblock \showarticletitle{IMCFN: Image-based malware classification using
+  fine-tuned convolutional neural network architecture}.
+\newblock \bibinfo{journal}{\emph{Computer Networks}}  \bibinfo{volume}{171}
+  (\bibinfo{year}{2020}), \bibinfo{pages}{107138}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1016/j.comnet.2020.107138}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Vasan, Alazab, Wassan, Safaei, and
+  Zheng}{Vasan et~al\mbox{.}}{2020b}]%
+        {vasan2020imcec}
+\bibfield{author}{\bibinfo{person}{Danish Vasan}, \bibinfo{person}{Mamoun
+  Alazab}, \bibinfo{person}{Sobia Wassan}, \bibinfo{person}{Babak Safaei},
+  {and} \bibinfo{person}{Qin Zheng}.} \bibinfo{year}{2020}\natexlab{b}.
+\newblock \showarticletitle{Image-Based malware classification using ensemble
+  of CNN architectures (IMCEC)}.
+\newblock \bibinfo{journal}{\emph{Computers \& Security}}  \bibinfo{volume}{92}
+  (\bibinfo{year}{2020}), \bibinfo{pages}{101748}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1016/j.cose.2020.101748}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Wadkar, Di~Troia, and Stamp}{Wadkar
+  et~al\mbox{.}}{2020}]%
+        {drift2020detecting}
+\bibfield{author}{\bibinfo{person}{Mayuri Wadkar}, \bibinfo{person}{Fabio
+  Di~Troia}, {and} \bibinfo{person}{Mark Stamp}.}
+  \bibinfo{year}{2020}\natexlab{}.
+\newblock \showarticletitle{Detecting malware evolution using support vector
+  machines}.
+\newblock \bibinfo{journal}{\emph{Expert Systems with Applications}}
+  \bibinfo{volume}{143} (\bibinfo{year}{2020}), \bibinfo{pages}{113022}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1016/j.eswa.2019.113022}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Yan, Yan, and Jin}{Yan et~al\mbox{.}}{2019}]%
+        {yan2019classifying}
+\bibfield{author}{\bibinfo{person}{Jiaqi Yan}, \bibinfo{person}{Guanhua Yan},
+  {and} \bibinfo{person}{Dong Jin}.} \bibinfo{year}{2019}\natexlab{}.
+\newblock \showarticletitle{Classifying malware represented as control flow
+  graphs using deep graph convolutional neural network}. In
+  \bibinfo{booktitle}{\emph{2019 49th Annual IEEE/IFIP International Conference
+  on Dependable Systems and Networks (DSN)}}. IEEE, \bibinfo{pages}{52--63}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1109/DSN.2019.00020}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Zhang, Cui, Neumann, and Chen}{Zhang
+  et~al\mbox{.}}{2018}]%
+        {dgcnn2018end}
+\bibfield{author}{\bibinfo{person}{Muhan Zhang}, \bibinfo{person}{Zhicheng
+  Cui}, \bibinfo{person}{Marion Neumann}, {and} \bibinfo{person}{Yixin Chen}.}
+  \bibinfo{year}{2018}\natexlab{}.
+\newblock \showarticletitle{An end-to-end deep learning architecture for graph
+  classification}. In \bibinfo{booktitle}{\emph{Proceedings of the AAAI
+  Conference on Artificial Intelligence}}, Vol.~\bibinfo{volume}{32}.
+\newblock
+
+
+\end{thebibliography}

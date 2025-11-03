@@ -1,0 +1,107 @@
+\section{Related Work}
+\label{sec:relatedwork}
+% Existing static-based family classification works of PE malware rely heavily on machine learning or deep learning models.
+% Using these models, we can automatically extract good family characteristics of malware, and use these valid features to classify malware into its corresponding family.
+% These features can be extracted from visualized images of the binary file, from the binary file byte-code itself, or from the disassembly file.
+% Based on the object from which features come, we divide existing works into three categories.
+
+
+\input{tab_study_methods}
+
+%A large number of learning-based approaches are proposed for the PE malware family classification task. These approaches can be categorised into three categories based on the input formats, i.e., image files, binary files and disassembly files. \jj{can be removed to save space.}
+
+\subsection{Image-Based Techniques}
+Image-based Techniques first transform the malware binary files into either grayscale or color images, and then adopt image classification models for malware family classification. 
+%Malware binary files are visualized into images representation, then the classification problem of malware family is transformed into the image classification problem which applies to a wider range of applications.
+
+Nataraj et al.~\cite{Nataraj2011malware} propose to transform malware binary files into grayscale images, and employ K-Nearest Neighbor (KNN) model for malware classification via leveraging the texture features of images. This is also the first work that visualizes malware files into images for classification purposes.
+% extract GIST (the "gist" of a scene or global scene information) image texture features from the images. Then the k-nearest neighbor (KNN) measured with Euclidean distance is adopted for family classification. That was the first time that malware files are visualized into images for classification. 
+Since then, many approaches have been proposed to further improve it. For example, Ahmadi et al.~\cite{LBP2016novel} adopt boosting tree classifiers to better capture multiple novel features, such as Haralick and Local Binary Patterns (LBP).
+% a malware classification system that weighs the classification results of multiple novel features, including both Haralick and Local Binary Pattern (LBP) image texture features, using boosting tree classifiers. 
+Narayanan et al.~\cite{PCA2016performance} study the performance of various machine learning models with texture features extracted via Principal Component Analysis.
+% to extract texture features from visualized images for 
+% and study the performance of various machine learning models based on the extracted features.
+% 
+However, those methods are typically inefficient due to the high overhead of extracting complex texture features.
+% require high cost to extract complex texture features and thus are inefficient when applied to large data sets.
+
+%Subsequently, instead of relying on hand-engineered feature extractors to gather relevant information about the gray scale image, 
+With the recent advances of deep learning models in image classification tasks, they also attract attention in the security community, and have been employed for malware family classification. For example, Convolutional Neural Networks (CNN) have been widely adopted by many approaches~\cite{Gibert2019using, vasan2020imcfn, vasan2020imcec, extrmeML2020convolutional, kalash2018malware}, 
+% Many approaches~\cite{Gibert2019using, vasan2020imcfn, vasan2020imcec, extrmeML2020convolutional, kalash2018malware} adopt Convolutional Neural Networks (CNN), 
+% which is an end-to-end model that performs both feature extraction and classification automatically, 
+and have shown better performance compared to traditional machine learning approaches~\cite{Gibert2019using}.
+% by Gibert et al.~\cite{Gibert2019using}.
+%
+Vasan et al.~\cite{vasan2020imcfn} propose to adopt transfer learning, which fine-tune a CNN network pre-trained with the ImageNet dataset~\cite{imagenet2009imagenet}, with the images of malware files to better conform the malware family classification task.
+% Danish Vasan et al. ~\cite{vasan2020imcfn} propose to use transfer learning to pre-train a CNN-based deep learning architecture with the ImageNet dataset~\cite{imagenet2009imagenet}, and then fine-tune the model with data-augmented color images that are transformed from the malware binary files. 
+The empirical results show that their architecture stands out among several deep learning models. 
+
+Image-based approaches require no domain-specific knowledge, and many existing well-developed image classification models can be used directly.
+% By transforming the malware family classification task into image classification task, they can directly apply the well-developed image representation methods and deep convolutional neural network models. 
+However, they also have drawbacks. For example, transforming malware into images introduces new hyper-parameters (e.g., image width) and imposes non-existing spatial correlations between pixels in different rows which might be  false~\cite{gibert2020rise}. 
+%Second, they are vulnerable to code obfuscation, encryption and compression since these evade detection techniques can completely change the content of binary files, resulting in changes to converted images.
+
+
+\subsection{Binary-Based Techniques}
+Binary-based approaches take the binary code of malware as input, which is considered as sequential information. Therefore, existing sequential models, especially from the Natural Language Processing (NLP) domain, are usually adopted for classification. 
+% The features are extracted directly from raw byte sequences of malware. 
+% Currently there exists a common approach without domain knowledge, that is to use natural language processing techniques, such as n-gram, embedding, etc., to extract the byte features.
+
+Jain et al.~\cite{jain2011byte} propose to extract n–grams from the raw byte sequences as features, and leverage several basic machine learning models like Na\"ive Bayes~\cite{naivebayes2001empirical} and AdaBoost~\cite{adaboost1997decision} for malware detection. However, with the increase of n, the computation cost increases exponentially. Raff et al.~\cite{raff2017malware} propose the first end-to-end shallow CNN model 
+% Convolutional Neural Network
+that directly takes the entire binary file as input for malware classification. 
+%detection. 
+%Because of the need to "eat" all of the malware's bytes, this model consumes a lot of frame buffer, making it impossible to handle large files. 
+As a result, it will requires large memory for large malware files, and thus has limited processing capability. 
+% Since the entire file is taken as input, which requires large memory, the work cannot process large malware files. 
+To solve the problem, the approach that focuses only on the PE-header of binaries~\cite{raff2017learning} is proposed. It selects 328 bytes from the PE-header as inputs, and thus is not affected by the size of malware files. It is also shown to perform better than the compared approach that depends on domain knowledge features extracted by
+% this approach performs even better than a domain knowledge approach applied in this work that extracts 115 explicit domain features using the
+PortEX library~\cite{portex2014robust}. 
+Qiao et al.~\cite{qiao2020malware} treat each malware binary file as a corpus of 256 words (0x00-0xFF), adopt the Word2Vec model~\cite{word2vec2013efficient} to obtain the word embeddings, then represent the malware as a word embedding matrix in byte ascending order, and finally classify malware using Multi-Layer Perception (MLP).
+
+%\yx{add some disadvantages of binary-based methods}
+Binary-based approaches do not require domain knowledge and  consider the contextual information in malware binaries. However, representing a malware sample as a sequence of bytes may present some challenges compared to other category of methods. 
+First, by treating each byte as a unit in a byte sequence, the size of the malware byte sequences may reach several million time steps~\cite{raff2017malware}, which is rather resource consuming. 
+Second, adjacent bytes are expected be correlated spatially, which may not always hold due to jumps and function calls,
+% but, due to jumps and function calls, this correlation may not always hold, 
+and thus there might be discontinuities in the information within the binary files.
+%Therefore, when designing a model to detect malware from a sequence of bytes, (1) its ability to scale well with sequence length and (2) its ability to consider both local and global context while examining an entire file must be taken into account.
+
+
+\vspace{-1mm}
+\subsection{Disassembly-Based Techniques}
+Disassembly-based approaches first disassemble binary files into assembly code, and perform malware classification based on features such as Function Call Graph (FCG) and Control Flow Graph (CFG), that are extracted from assembly code.
+% There is another category of approaches which disassemble binary files into assembly code, with tools such as IDA Pro~\cite{ida}, and then conduct classification with the assembly code or structures derived from the assembly code as input. The function call graph (FCG) or control flow graph (CFG) are common structures used in those approaches. 
+% Graph structures can provide a static and effective approximation of the dynamic behaviors, and as a structured representation of the malware, it is more robust to code confusion which is a common trick for malware to interfere detection~\cite{} \yx{Chinese Journal}.
+
+%Binaries are further disassembled using tools such as IDA Pro~\cite{ida} to obtain the assembly code of malware, from which valid features for family classification are extracted.
+
+%Part of works use structural information in disassembly files, extract features from function call graph (FCG) or control flow graph (CFG). 
+
+
+
+
+Kinable et al.~\cite{kinable2011malware} propose to calculate the similarity score between two FCGs through existing graph matching techniques and use it as the distance metric for malware clustering. 
+Kong et al.~\cite{kong2013discriminant} present a generic framework that can first abstract malware into Attribute Function Call Graphs (AFCGs) and then further learn discriminant malware distance metrics to evaluate the similarity between two AFCGs. 
+The above approaches are computation-intensive while calculating the similarity between graphs, which will bring huge performance overhead and cannot generalize well. 
+%In order to solve these problems, people began to abstract graph into a vector representation. 
+Recently, Hassen et al.~\cite{hassen2017scalable} propose to cluster similar functions of FCGs by using Minhash~\cite{minhash1997resemblance}, and then represent the graphs as vectors for classification via leveraging deep learning models.
+% Recently, deep learning models are widely adopted to solve the malware family classification problem, which eliminate the computation overhead to some extend. 
+% Mehadi Hassen et al.~\cite{hassen2017scalable} propose to cluster similar functions (vertices) of FCG by using Minhash~\cite{minhash1997resemblance} and then convert the raw FCG to a new graph where the vertices are clusters and the edges are calls made from functions in one cluster to a function in another cluster, or in the same cluster, finally, they convert this clustered graph to a vector representation for classification.
+Similarly, Yan et al.~\cite{yan2019classifying} employ Deep Graph Convolution Neural Network (DGCNN)~\cite{dgcnn2018end} to aggregate the attributes on the AFCGs extracted from disassembly files, which is the first attempt for DGCNN on malware classification tasks.
+% extract attribute CFG (ACFG) from disassembly file and employ Deep Graph Convolution Neural Network (DGCNN)~\cite{dgcnn2018end} to aggregate these attributes over all the vertices in ACFG into a vector with fixed size. This effort is a relatively new method for applying graph convolution technique to solve the  malware family classification problem. 
+
+There are also some approaches which extract features directly from assembly code. Specifically, the opcode sequence is usually adopted. 
+%It is not necessary to use all the assembly code, just the Opcode sequence is enough.
+Santos et al.~\cite{santos2013opcode} propose a feature representation method based on the frequency of the appearance of opcode sequence.
+Awad et al.~\cite{awad2018modeling} treat opcode sequences of each disassembly file as a document and apply the Word2Vec model~\cite{word2vec2013efficient} to generate a computation representation of the document. Finally, they use the Word Mover’s Distance (WMD)~\cite{wmd2015word} metric and K-Nearest Neighbour (KNN) to classify these documents.
+SimHash~\cite{ni2018malware} and MinHash~\cite{sun2018deep} adopt Hash projections to convert opcode sequences into vectors, which are then visualized into images for classification. 
+
+The disassembly-based techniques can better capture the code structure features compared to other methods, but they usually require domain knowledge, such as assembly language and its corresponding analysis methods.  
+%\jj{What domain knowledge? I did not find.} \yx{Done.} some knowledge of assembly language analysis.
+% like binary disassembly. 
+
+
+
+
+%\ls{For each subsection, add a few sentences to summarize the pro/con of that type of methods.} \yx{Done.}

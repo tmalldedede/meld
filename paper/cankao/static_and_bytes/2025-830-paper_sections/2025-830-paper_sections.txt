@@ -1,0 +1,6 @@
+=== Introduction ===
+I. INTRODUCTION
+model updating strategies in active learning. The first strategy,
+
+============================================================
+

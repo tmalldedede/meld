@@ -1,0 +1,7 @@
+%-------------------------------------------------------------------------------
+%\begin{abstract}
+%-------------------------------------------------------------------------------
+
+Dynamic malware defense must sustain sub-1\% false-positive rates while adversaries continually mutate their tooling. Sandboxes such as CAPE capture rich behavioral evidence, yet existing pipelines either overfit transient artifacts or rely on fully fine-tuned large language models (LLMs) whose generative heads drift rapidly. We present Malware Evidence Layered Detection (MELD), an ``LLM-inside-the-sandbox'' framework that textualizes CAPE logs, probes every layer of a frozen Qwen3-0.6B encoder, and trains calibrated linear probes on the most drift-resistant representation. MELD couples evidence-preserving textualization, per-layer embedding caches, quantile-based threshold calibration with bootstrap confidence intervals, and score-distribution monitoring that triggers recalibration or layer reselection without updating backbone weights. On the MELD-DS-448 corpus, the selected layer achieves a 99.7\% true-positive rate at a 1\% false-positive budget, maintains $>$99\% detection under six-month temporal drift, and preserves $>$97\% true-positive rate in leave-one-family-out tests. By decoupling semantic extraction from classification, MELD delivers production-grade calibration and resilience without the maintenance burden of continual fine-tuning.
+
+%\end{abstract}

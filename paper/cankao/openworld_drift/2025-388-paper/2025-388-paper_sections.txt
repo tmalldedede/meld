@@ -1,0 +1,12 @@
+=== Introduction ===
+I. INTRODUCTION first automated tools for this purpose called YURASCANNER.
+
+============================================================
+
+=== Related Work ===
+ment of the attack surface discovered and its characterization, II. BACKGROUND
+and an assessment of the vulnerability detection benefits of
+In this section, we first introduce web application scanners
+
+============================================================
+

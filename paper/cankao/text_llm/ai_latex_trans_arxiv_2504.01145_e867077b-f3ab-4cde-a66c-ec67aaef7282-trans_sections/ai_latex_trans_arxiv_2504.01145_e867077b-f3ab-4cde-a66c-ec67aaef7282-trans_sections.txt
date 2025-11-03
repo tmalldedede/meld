@@ -1,0 +1,30 @@
+=== Related Work ===
+VI. 相关工作 [6] Cuckoo Sandbox, “Cuckoo Sandbox: Open Source Malware Analysis
+现有的恶意软件分析研究通常利用人工智能和语言模型 System,” 2011, accessed: 2024-12-01. [Online]. Available: https:
+//cuckoosandbox.org/index.html
+来完成恶意软件检测或家族分类等任务。基于语言模型的
+[7] B. Hui, J. Yang, Z. Cui, J. Yang, D. Liu, L. Zhang, T. Liu, J. Zhang,
+方法主要关注代码级分析、动态API序列或漏洞识别。然 B. Yu, K. Lu et al., “Qwen2.5-coder technical report,” arXiv preprint
+而，他们的输出经常缺乏清晰度，使得更广泛的受众难以 arXiv:2409.12186,2024.
+[8] H. Touvron, L. Martin, K. Stone, P. Albert, A. Almahairi, Y. Babaei,
+掌握恶意软件的行为和意图。
+N. Bashlykov, S. Batra, P. Bhargava, S. Bhosale et al., “Llama
+Richards [23]探讨了llm的逆向工程恶意软件，展示了它 2: Open foundation and fine-tuned chat models,” arXiv preprint
+们解释反编译代码的能力。这种方法虽然有效，但产生 arXiv:2307.09288,2023.
+[9] A. Dubey, A. Jauhri, A. Pandey, A. Kadian, A. Al-Dahle, A. Letman,
+的技术输出缺乏对非技术受众的用户友好的解释。Yan等
+A. Mathur, A. Schelten, A. Yang, A. Fan et al., “The llama 3 herd of
+人 [24]生成api级解释，并将其输入BERT分类器进行恶意 models,”arXivpreprintarXiv:2407.21783,2024.
+软件检测。虽然有效，但这些方法主要是为了满足恶意软 [10] A. Q. Jiang, A. Sablayrolles, A. Mensch, C. Bamford, D. S. Chaplot,
+D.d.l.Casas,F.Bressand,G.Lengyel,G.Lample,L.Saulnieretal.,
+件检测专家的需求，无法在人类可读的文本中提供行为洞
+“Mistral7b,”arXivpreprintarXiv:2310.06825,2023.
+察。我们的方法通过使用法学硕士来生成清晰、简明的叙 [11] E. Almazrouei, H. Alobeidli, A. Alshamsi, A. Cappelli, R. Cojo-
+述，以人类可以理解的方式解释恶意软件的行为，从而解 caru, M. Debbah, E´. Goffinet, D. Hesslow, J. Launay, Q. Malartic
+et al., “The falcon series of open language models,” arXiv preprint
+决了这些差距。这使得网络安全专业人员和非专家都能有
+arXiv:2311.16867,2023.
+效地理解和应对威胁。 [12] N. Rani, B. Saha, and S. K. Shukla, “A comprehensive survey of
+
+============================================================
+

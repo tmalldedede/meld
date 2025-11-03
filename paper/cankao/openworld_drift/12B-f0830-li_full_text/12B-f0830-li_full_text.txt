@@ -1,0 +1,213 @@
+Revisiting Concept Drift in Windows
+Malware Detection: Adaptation to Real
+Drifted Malware with Minimal Samples
+Adrian Shuai Li, Arun Iyengar, Ashish Kundu, Elisa Bertino
+Presented by
+#NDSS2025
+Classic ML Pipeline
+Construct Training Set Train/Update Models
+Expanding the training set is time-consuming, costly, and sometimes impractical
+due to analysts’ limited capacity for daily malware sample labeling
+Presented by
+1
+Active Learning Pipeline
+Construct Training Set Train/Update Models
+Expands Test Samples
+Label Samples Select Samples
+Selection methods: uncertainty sampling [1] , utilizing rejection-thresholds [2] , using
+contrastive learning [3]
+Presented by [1] Y. Chen, Z. Ding, and D. Wagner, Continuous learning for android malware detection. USENIX Security 23.
+[2] F. Barbero, F. Pendlebury, F. Pierazzi, and L. Cavallaro, Transcending transcend: Revisiting malware classification in the
+presence of concept drift. S & P. 2022.
+[3] L. Yang et al. CADE: Detecting and explaining concept drift samples for security applications. USENIX Security 21.
+2
+Train/Update Models
+• Past approaches have predominantly used basic retraining techniques for model update [1]
+• Cold-start learning, involves training a fresh model each time new labels are introduced
+• Warm-start learning, continue training an existing model with new samples
+• Our study indicates that neither strategy yields optimal performance when only a few new samples
+are available
+• Our Goal:
+Propose a new solution for model retraining, that surpasses the above two model
+update strategies, when only a small number of new labels are available
+• Core idea
+An adaptive model should acquire knowledge of common characteristics shared
+by a broad range of malware
+Presented by [1] Y. Chen, Z. Ding, and D. Wagner, Continuous learning for android malware detection. USENIX Security 23.
+3
+Framework Overview
+Binary Collection ASM Files Collection CFG Construction Vertex Feature Extraction Shift Adaptation & Prediction
+Addr_1: mov ecx, 10 (0.30, ... , 0.22)
+Domain adaptation
+on graphs
+Pretrained Assembly
+Addr_1: mov ecx, 10 Addr_2: cmp ecx, 0 (0.02, ... , 0.04)
+Disassembling Addr_2: cmp ecx, 0 Addr_3: je Addr_6 Language Model (0.55, ... , 0.76)
+Addr_3: je Addr_6
+Addr_4: dec ecx
+Addr_5: jmp Add_2 Addr_4: dec ecx (0.58, ... , 0.99)
+Addr_6: mov eax, 1
+Addr_5: jmp Add_2 (0.55, ... , 0.76)
+Addr_7: int 0x80
+Prediction with the
+Addr_6: mov eax, 1 (0.02, ... , 0.04) trained model
+Addr_7: int 0x80 (0.55, ... , 0.76)
+Disassemble the malware binary to extract the CFG from the assembly code
+Presented by
+4
+Framework Overview
+Binary Collection ASM Files Collection CFG Construction Vertex Feature Extraction Shift Adaptation & Prediction
+Addr_1: mov ecx, 10 (0.30, ... , 0.22)
+Domain adaptation
+on graphs
+Pretrained Assembly
+Addr_1: mov ecx, 10 Addr_2: cmp ecx, 0 (0.02, ... , 0.04)
+Disassembling Addr_2: cmp ecx, 0 Addr_3: je Addr_6 Language Model (0.55, ... , 0.76)
+Addr_3: je Addr_6
+Addr_4: dec ecx
+Addr_5: jmp Add_2 Addr_4: dec ecx (0.58, ... , 0.99)
+Addr_6: mov eax, 1
+Addr_5: jmp Add_2 (0.55, ... , 0.76)
+Addr_7: int 0x80
+Prediction with the
+Addr_6: mov eax, 1 (0.02, ... , 0.04) trained model
+Addr_7: int 0x80 (0.55, ... , 0.76)
+Convert the raw instructions in each basic block of the CFG into feature vectors
+Using a pre-trained assembly language model PalmTree[4] to generate instruction embeddings
+Presented by [4] X. Li, Y. Qu, and H. Yin, Palmtree: Learning an assembly language model for instruction embedding. CCS 2021
+5
+Framework Overview
+Binary Collection ASM Files Collection CFG Construction Vertex Feature Extraction Shift Adaptation & Prediction
+Addr_1: mov ecx, 10 (0.30, ... , 0.22)
+Domain adaptation
+on graphs
+Pretrained Assembly
+Addr_1: mov ecx, 10 Addr_2: cmp ecx, 0 (0.02, ... , 0.04)
+Disassembling Addr_2: cmp ecx, 0 Addr_3: je Addr_6 Language Model (0.55, ... , 0.76)
+Addr_3: je Addr_6
+Addr_4: dec ecx
+Addr_5: jmp Add_2 Addr_4: dec ecx (0.58, ... , 0.99)
+Addr_6: mov eax, 1
+Addr_5: jmp Add_2 (0.55, ... , 0.76)
+Addr_7: int 0x80
+Prediction with the
+Addr_6: mov eax, 1 (0.02, ... , 0.04) trained model
+Addr_7: int 0x80 (0.55, ... , 0.76)
+The drift adaptation model directly learns from existing and drifted malware CFGs
+Presented by
+6
+Shift Adaptation: Model Design
+Goal: Learn an intermediate representation containing information that remains consistent before and
+after the drift while still being sufficient to make a good classification
+• Propose a graph-based domain adaptation (DA) method to address malware drift
+• Label Prediction (LP) task, based on the Graph Isomorphism Network (GIN)
+𝑁𝑠 𝑁𝑡
+ℒ = −෍𝑌𝑠 ⋅𝑙𝑜𝑔𝑌 ෢𝑠 −𝜆෍𝑌𝑡 ⋅𝑙𝑜𝑔𝑌 ෢𝑡 Shared Generator Discriminator
+𝒸 𝑖 𝑖 𝑖 𝑖
+𝑖=1 𝑖=1
+e e e Domain
+GIN GIN n s n s n s
+D e D e D e Prediction
+• Adversarial Training (AT) task, involving training
+of two networks through minimax optimization
+Classifier
+to predict the input domain (pre-drift or post-drift) e e e Label
+GIN GIN n s n s n s
+D e D e D e Prediction
+𝑁𝑠+𝑁𝑡
+ℒ = − ෍ 1−𝑑 𝑙𝑜𝑔𝑑෡ +𝑑 𝑙𝑜𝑔 1−𝑑෡
+ℊ 𝑖 𝑖 𝑖 𝑖
+𝑖=1
+𝑁𝑠+𝑁𝑡 𝑚𝑖𝑛
+θ ,θ
+{γℒ
+ℊ
++ℒ
+𝒸
+}
+𝑓 𝑐
+ℒ = − ෍ 𝑑 𝑙𝑜𝑔𝑑෡ + 1−𝑑 𝑙𝑜𝑔 1−𝑑෡
+𝒹 𝑖 𝑖 𝑖 𝑖 𝑚𝑖𝑛 {ℒ }
+• θ 𝒹
+𝑑
+𝑖=1
+Presented by
+•
+7
+•
+Generating Drifted Malware Clusters
+Motivations: Leave-one-out evaluation of malware detectors can overestimate accuracy by not
+verifying actual concept drift. Success with related families can mask a lack of true drift adaptation
+Using Graph Auto-Encoder + Consensus Clustering to generate statistically distinct malware
+clusters
+• Using the GAE to learn graph representations that could reconstruct the input CFG
+• Using a weighted consensus clustering approach that leverages multiple clustering algorithms and
+assigns more weight to predictors that yield better clustering results
+Presented by
+8
+Evaluation on Research Dataset
+Original Labels New Cluster Labels
+Fig 4. Visualization of the graph feature vector with their labels. The left Fig 3. Given a set of fixed target training labels, we compute the accuracy of
+part of the figure shows the data with the original labels from Big 15[5], and the target testing data for different baseline techniques and our method. The
+the right one shows the newly learned clusters. The legend represents the left diagram reports the averaged accuracy based on the original label set of
+mapping between labels and colors. Big-15, and the right one reports results based on the cluster label assignment.
+• DA methods yield the highest performance, with warm-start learning trailing behind the DA methods
+and cold-start learning producing the lowest outcomes
+• Our method experienced the smallest accuracy drop of 0.5% on average
+Presented by [5] R. Ronen, M. Radu, C. Feuerstein, E. Yom-Tov, and M. Ah- madi, Microsoft malware classification challenge, arXiv preprint.
+9
+Impact of Malware Representations
+• Our shift adaptation component consistently
+has the highest accuracy across all feature
+representations
+• Combining the adaptation approach with our
+graph representations achieve the best result
+Presented by
+10
+Real World Malware Dataset
+Fig. 7. The averaged accuracy on the target testing data using the
+Target Target Target Target
+Source MW Source MW
+train MW test MW train MW test MW experimental setup described in Fig.
+2024 2024
+Mar April May July Aug Mar April May Aug Sep
+Our approach achieves the same
+Task (a) Task (b)
+prediction accuracy as labeling 75% of
+Fig 6. Source and target malware datasets setup for the monthly model update the data (e.g., 1209/1613 in August and
+in July 2024 (Task (a)) and August 2024 (Task (b)).
+1002/1337 in September) with just 200
+labeled samples per month. A warm-
+start strategy achieves the same result
+with 500 samples
+Presented by
+11
+Multi-family Classification
+Fig 3. Accuracy on post-drift data using 10-45 labeled data
+from each post-drift family.
+Fig 9. Visualization of the decision function learned by the outlier detection
+Our method improved family-level classification module: the new family observations are outside the learned frontier.
+by 9 − 14% over the baselines with just 10 new
+The evasion rate for new malware families
+samples per family
+remains consistently low (below 5%)
+Presented by
+12
+Conclusion
+• We address the classification of drifted malware and the challenge of adapting models with limited labels
+• We introduce domain adaptation to train graph-based malware detectors
+• Our approach outperforms strong baselines in three distinct adaptation tasks with increasing adaptation
+complexity:
+• Research datasets
+• Latest real-world malware samples
+• Classification of multiple malware families
+• We highlight the importance of validating actual drift occurrences in research datasets
+• We show in the Big-15 dataset malware from different families exhibit highly similar characteristics
+• Evaluation relying on those family labels is likely to overestimate the accuracy of the prediction
+Presented by
+13
+Q&A
+• Code: https://github.com/gloryer/malware-detection-concept-drift
+• Email: li3944@purdue.edu
+Presented by
+14

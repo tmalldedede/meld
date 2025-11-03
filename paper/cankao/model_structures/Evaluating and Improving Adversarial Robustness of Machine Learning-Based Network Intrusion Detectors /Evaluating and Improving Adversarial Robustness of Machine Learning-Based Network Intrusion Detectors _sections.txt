@@ -1,0 +1,68 @@
+=== Introduction ===
+2003.Proceedings.,pp.374–383,IEEE,2003. [55] I. Guyon and A. Elisseeff, “An introduction to variable and feature
+selection,” Journal of machine learning research, vol. 3, no. Mar,
+[32] K.M.Tan,K.S.Killourhy,andR.A.Maxion,“Underminingananomaly-
+pp.1157–1182,2003.
+basedintrusiondetectionsystemusingcommonexploits,”inInternational
+[56] I.Sharafaldin,A.H.Lashkari,andA.A.Ghorbani,“TowardGeneratinga
+SymposiumonRecentAdvancesinIntrusionDetection(RAID),pp.54–73,
+NewIntrusionDetectionDatasetandIntrusionTrafficCharacterization.,”
+Springer,2002.
+inProceedingsofthe2ndinternationalconferenceoninformationsystems
+[33] H.G.KayacikandA.N.Zincir-Heywood,“Mimicryattacksdemystified:
+securityandprivacy(ICISSP),pp.108–116,2018.
+What can attackers do to evade detection?,” in 2008 Sixth Annual
+[57] A. Qayyum, M. Islam, and M. Jamil, “Taxonomy of statistical based
+ConferenceonPrivacy,SecurityandTrust,pp.213–223,IEEE,2008.
+anomalydetectiontechniquesforintrusiondetection,”inProceedingsof
+[34] H.G.Kayacik,A.N.Zincir-Heywood,M.I.Heywood,andS.Burschka,
+theIEEESymposiumonEmergingTechnologies,2005.,pp.270–276,
+“Generatingmimicryattacksusinggeneticprogramming:abenchmarking
+IEEE,2005.
+study,”in2009IEEESymposiumonComputationalIntelligenceinCyber
+[58] A.Sperotto,G.Schaffrath,R.Sadre,C.Morariu,A.Pras,andB.Stiller,
+Security,pp.136–143,IEEE,2009.
+“Anoverviewofipflow-basedintrusiondetection,”IEEEcommunications
+[35] P. Fogla, M. I. Sharif, R. Perdisci, O. M. Kolesnikov, and W. Lee,
+surveys&tutorials,vol.12,no.3,pp.343–356,2010.
+“PolymorphicBlendingAttacks,”inUSENIXSecuritySymposium,2006.
+[59] N. Papernot, P. McDaniel, I. Goodfellow, S. Jha, Z. B. Celik, and
+[36] P. Fogla and W. Lee, “Evading network anomaly detection systems:
+A. Swami, “Practical black-box attacks against machine learning,” in
+formal reasoning and practical techniques,” in ACM Conference on
+Proceedings of the 2017 ACM on Asia conference on computer and
+ComputerandCommunicationsSecurity(CCS),2006.
+communicationssecurity,pp.506–519,2017.
+[37] S.-M. Moosavi-Dezfooli, A. Fawzi, and P. Frossard, “DeepFool: A
+[60] A. Kerckhoffs, “La cryptographic militaire,” Journal des sciences
+
+============================================================
+
+=== Related Work ===
+(e.g.,dstIP)areaffected.Thus,theimpactofbackgroundtraffic vol.15,pp.4–6,2011.
+[11] C. Szegedy, W. Zaremba, I. Sutskever, J. Bruna, D. Erhan, I. J.
+is extremely limited (e.g., Kitsune has no features extracted
+Goodfellow,andR.Fergus,“Intriguingpropertiesofneuralnetworks,”
+only by destination). InternationalConferenceonLearningRepresentations(ICLR),2014.
+Improving the attack effect. In this paper, we pay more [12] N.CarliniandD.A.Wagner,“TowardsEvaluatingtheRobustnessof
+Neural Networks,” IEEE Symposium on Security and Privacy (S&P),
+attention to explore a more practical attack rather than try our
+pp.39–57,2017.
+best to improve the evasion rate. For one thing, we only use [13] I.J.Goodfellow,J.Shlens,andC.Szegedy,“ExplainingandHarness-
+
+============================================================
+
+=== Motivation ===
+low-confidence region of the surrogate model. Based on the model and problem statement, as well as motivation and
+transferable property [27] of adversarial attacks, the attack overview of our attack framework. Section V and Section
+effect can be transferable to other ML models (addressing VI elaborate two steps in our attack. The defense schemes are
+limited knowledge and model generality challenges). In the provided in Section VII. Experimental results and findings are
+second step, we propose a heuristic packet crafting framework showninSectionVIII.Wemakediscussionsonlimitationsand
+to automatically mutate malicious traffic. Based on domain improvements in Section IX. Section X concludes this study.
+knowledge of feature extraction in ML-based NIDSs, we
+presentseveraltrafficmutationoperatorswhichcaninfluenceall
+II. RELATEDWORK
+summarized features without breaking malicious functionality
+
+============================================================
+

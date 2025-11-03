@@ -1,0 +1,57 @@
+\section{Introduction}
+\label{sec:intro}
+Pretraining a model on a large dataset before transferring to a downstream task's training data substantially improves accuracy over training from scratch---for example, pretraining a ResNet-50 on unlabeled ImageNet boosts accuracy on CIFAR-10 from 94\% to 98\%~\citep{chen2020simclr, chen2020improved}. Achieving high in-distribution accuracy is not enough: high-stakes applications such as poverty mapping in under-resourced countries~\citep{jean2016combining}, self-driving cars~\citep{yu2020bdd}, and medical diagnosis~\citep{albadawy2018tumor}, require models that also generalize to circumstances not seen in the training distribution. In addition to testing on data drawn from the downstream task's training distribution (in-distribution; ID), it is increasingly important to test on data distributions unseen during training (out-of-distribution; OOD). OOD accuracy can be much lower than ID accuracy; for example, an ImageNet pretrained ResNet-50 fine-tuned on CIFAR-10 gets 98\% accuracy on CIFAR-10 (ID) but 82\% on STL (OOD).
+
+After initializing with a pretrained model, two popular transfer methods are fine-tuning (running gradient descent on all the model parameters), and linear probing (tuning the head but freezing lower layers).
+In the ID setting, it is well known that fine-tuning leads to better accuracy than linear probing~\citep{kornblith2019better,zhai2020largescale,he2020moco},\footnote{Probing is commonly used but usually for interpretability or assessing feature quality.} and even when testing OOD, prior work usually fine-tunes all parameters of their model~\citep{hendrycks2019pretraining, miller2021line,andreassen2021evolution}.
+Intuitively, fine-tuning all layers of a network can improve pretrained features by adapting them to the specific task, while linear probing simply inherits the frozen pretrained features.
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.76\textwidth]{figures/compressed_exec_10_datasets}
+    \caption{
+      Given a good feature extractor (top-left), a randomly initialized head is
+      added to map features to outputs and we can (a) fine-tune all the model
+      parameters or (b) linear-probe, which freezes the feature extractor and trains only
+      the head. We run experiments on ten distribution shifts.
+      Fine-tuning does well when the test example is sampled from the
+      fine-tuning distribution (ID), but can underperform on test examples sampled
+      from OOD distributions (when the distribution shift is large).
+      (c) Our theory indicates that fine-tuning can distort the
+      pretrained feature extractor and lead to poor OOD accuracy, but
+      initializing with a linear probed head can fix this---empirically LP-FT
+      gets better accuracies both ID and OOD.
+    }
+    \label{fig:lp_vs_ft_executive}
+\end{figure}
+
+In this work, we investigate the OOD accuracy of fine-tuning and linear probing and find that surprisingly, fine-tuning can do \emph{worse} than linear probing in the presence of large distribution shift.
+We experiment on ten distribution shift benchmarks (Breeds Living17, Breeds Entity30, DomainNet, CIFAR $\to$ STL, CIFAR10.1, FMoW geo-shift, ImageNetV2, ImageNet-R, ImageNet-A, ImageNet-Sketch), initializing with good pretrained features from MoCo-v2~\citep{chen2020improved} and CLIP~\citep{radford2021clip}.
+While both methods offer gains over training from scratch, fine-tuning improves the average ID accuracy relative to linear probing from $\lpiderrSimple\%$ to $\ftiderrSimple\%$ but brings down the OOD accuracy from $\lpooderrSimple\%$ to $\ftooderrSimple\%$ (Figure~\ref{fig:lp_vs_ft_executive}).
+
+Under what conditions does fine-tuning underperform linear probing?
+We theoretically consider fine-tuning a two-layer linear network in an overparameterized regression setting where the feature extractor layer has been pretrained to map high-dimensional inputs to useful, lower-dimensional, features.
+  We prove that fine-tuning is worse than linear probing on directions outside the span of the training data when using ``good'' pretrained features.
+Even with an infinitesimally small learning rate, fine-tuning distorts pretrained features---the features of ID training data are updated while those of OOD data change less.
+Since the head and feature extractor are simultaneously optimized during fine-tuning to a configuration that works well on ID training data, the head only accomodates the distorted features of ID points and performs poorly (relative to linear probing) on the less changed features of OOD points.
+Interestingly, we show that this feature distortion issue cannot be simply fixed by early stopping---throughout the entire process of fine-tuning, we never pass through parameters that do well OOD (relative to linear probing).
+On the other hand, given ``good'' features, linear-probing extrapolates better OOD because it preserves pretrained features, but does not do as well as fine-tuning ID because linear probing cannot adapt the features to the downstream task.
+
+\textbf{Technical challenges.}
+Existing theoretical work on transfer learning focuses on linear probing~\citep{wu2020multitask, tripuraneni2020multitask, du2020fewshot}.
+In contrast, analyses of fine-tuning is scarce and challenging because it requires understanding the training dynamics, instead of only the loss function and its global minimizers. In fact, fine-tuning and training from scratch optimize the \textit{same} training loss and only differ in their initializations (pretrained vs random).
+A mathematical analysis that distinguishes them needs to capture properties of the different minima that these algorithms converge to, a phenomenon that is sometimes theoretically referred to as the implicit regularization effect of initialization~\citep{neyshabur2014implicit}.  
+Accordingly, our analysis reasons about the parameters that gradient methods pass through starting from the pretrained initialization, which is challenging because this is a non-convex optimization problem and there is no known closed form for this trajectory.
+Two-layer linear networks are widely studied in the literature on implicit regularization~\citep{saxe2014exact, gunasekar2017implicit,gidel2019implicit, arora2018optimization}.
+However, they analyze random and often small initializations, which don't capture pretraining.
+
+\textbf{Algorithmic implications.}
+Our theory shows that fine-tuning underpeforms because when trying to fit ID training data with a randomly initialized head, the feature extractor changes significantly for ID examples, making features for ID and OOD examples largely inconsistent.
+This can be fixed by initializing with a good head that does not need to be updated much during fine-tuning, reducing how much the feature extractor changes. This suggests a simple two-step strategy of first linear-probing to find a good head and then full fine-tuning (LP-FT). \emph{Empirically, LP-FT outperforms fine-tuning and linear-probing, both ID and OOD}.
+Even on CIFAR-10.1 (small distribution shift), where fine-tuning is better for both ID and OOD, we find LP-FT outperforms fine-tuning on both metrics.
+ LP-FT and vanilla fine-tuning use similar amounts of compute because the first step of linear probing is relatively very cheap.
+Prior work has used LP-FT~\citep{levine2016end,kanavati2021transfusion} (or variants such as layerwise fine-tuning~\citep{howard2018universal} or larger learning rates for the head layer~\citep{prabhu2021sentry})---however it has not been used for robustness / OOD accuracy, and we show that it addresses the ID-OOD tradeoff theoretically and empirically.
+Note that LP-FT is not meant to be a SOTA method but a simple, principled way to get good ID and OOD accuracy---we hope our analysis inspires even better methods for robust fine-tuning.
+
+\textbf{Empirical validation.}
+Finally, we check whether fine-tuning underperforms and LP-FT works, for the reasons predicted by our feature distortion theory.
+As predicted by the theory, we find that: (1) fine-tuning indeed never matches the OOD accuracy of linear probing throughout the course of training (if the pretrained features are good, and OOD shift is large); (2) fine-tuning changes the features for ID examples more than for OOD examples, leading to distortions; (3) LP-FT indeed changes both ID and OOD features $10\times-100\times$ less than fine-tuning does; (4) fine-tuning can do better than linear probing OOD if the pretrained features are not very high quality (MoCo-v1 instead of MoCo-v2) or the ID and OOD datasets are very close (e.g., CIFAR-10 and CIFAR-10.1); and (5) LP-FT gets the best of both worlds, better accuracies than fine-tuning and linear probing, both ID and OOD (Figure~\ref{fig:lp_vs_ft_executive}).

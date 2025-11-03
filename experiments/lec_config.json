@@ -1,0 +1,17 @@
+{
+  "model_dir": "./models/qwen3-0.6b",
+  "md_dir": "./experiments/data",
+  "split_mode": "cv",
+  "n_splits": 5,
+  "clf": "logreg",
+  "max_tokens": 1024,
+  "stride": 256,
+  "seed": 42,
+  "use_wandb": true,
+  "wandb_project": "malware-detection-lec",
+  "wandb_api_key": "79cbeacc4b8cd73b87c75b8916a1d2f14c6980c0",
+  "progress": true,
+  "cache_dir": "./cache/features",
+  "run_tag": "malwaredrift-v1",
+  "out": "./experiments/results/results.json"
+}

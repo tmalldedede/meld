@@ -1,0 +1,186 @@
+%\documentclass[10pt,conference]{IEEEtran}
+%\IEEEoverridecommandlockouts
+\documentclass[sigconf,screen]{acmart}
+\pdfoutput=1
+\settopmatter{printacmref=false} % Removes citation information below abstract
+\renewcommand\footnotetextcopyrightpermission[1]{} % removes footnote with conference information in first column
+\pagestyle{plain} % removes running headers
+
+\AtBeginDocument{%
+  \providecommand\BibTeX{{%
+    \normalfont B\kern-0.5em{\scshape i\kern-0.25em b}\kern-0.8em\TeX}}}
+    
+%\acmConference[ESEC/FSE 2021]{The 29th ACM Joint European Software Engineering Conference and Symposium on the Foundations of Software Engineering}{23 - 27 August, 2021}{Athens, Greece}
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+
+
+%%% The following is specific to ESEC/FSE '21-IND and the paper
+%%% 'A Comprehensive Study on Learning-Based PE Malware Family Classification Methods'
+%%% by Yixuan Ma, Shuang Liu, Jiajun Jiang, Guanhong Chen, and Keqiu Li.
+%%%
+
+
+
+   
+%\usepackage{cite}
+\let\Bbbk\relax
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{multirow}
+\usepackage{colortbl}
+% \usepackage[table,xcdraw]{xcolor}
+% \usepackage{fancyhdr}
+\usepackage{threeparttable}
+\usepackage{tikz}
+% \usepackage{ctable}
+\usepackage{subcaption}
+\usepackage{verbatim}
+\usepackage[many]{tcolorbox}
+\usepackage[keeplastbox]{flushend} 
+% \usepackage{ulem}
+% \pagestyle{empty}
+
+
+\newcommand{\ls}[1]{\textcolor{red}{LS:#1}}
+\newcommand{\yx}[1]{\textcolor{blue}{yx:#1}}
+\newcommand{\methods}{9\space}
+\newcommand{\jj}[1]{\textcolor{orange}{JJ: #1}}
+\newcommand{\jjcmt}[1]{\textcolor{red}{#1}}
+\renewcommand{\jjcmt}[1]{}
+\newcommand{\update}[2]{\textcolor{blue}{#2}}
+
+\newtcolorbox{shadedbox}{
+    drop shadow southeast,
+    breakable,
+    enhanced jigsaw,
+    colback=white,
+}
+
+\newcounter{finding}
+% \newcommand{\finding}[1]{\refstepcounter{finding}
+%     \begin{shadedbox}
+%         \textbf{Finding \arabic{finding}. } \textit{#1}
+%     \end{shadedbox}
+% }
+
+\newcommand{\finding}[1]{\refstepcounter{finding}
+    \vspace{2pt}
+    \noindent
+    \fbox{
+        \begin{minipage}{0.455\textwidth}
+            \textbf{Finding \arabic{finding}. } \emph{#1}
+        \end{minipage}
+    }
+}
+
+
+%\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+%    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+    
+\begin{document}
+
+\title{A Comprehensive Study on Learning-Based PE Malware Family Classification Methods}
+
+
+% authors
+\author{Yixuan Ma}
+\affiliation{%
+  \institution{State Key Laboratory of Communication Content Cognition}
+  \city{Tianjin}
+  \country{China}}
+\affiliation{%
+  \institution{College of Intelligence and Computing, Tianjin University}
+  \city{Tianjin}
+  \country{China}}
+\email{yixuan212@tju.edu.cn}
+
+\author{Shuang Liu}
+\authornote{Corresponding author}
+\affiliation{%
+  \institution{College of Intelligence and Computing, Tianjin University}
+  \city{Tianjin}
+  \country{China}}
+\email{shuang.liu@tju.edu.cn}
+
+\author{Jiajun Jiang}
+\affiliation{%
+  \institution{College of Intelligence and Computing, Tianjin University}
+  \city{Tianjin}
+  \country{China}}
+\email{jiangjiajun@tju.edu.cn}
+
+\author{Guanhong Chen}
+\affiliation{%
+  \institution{College of Intelligence and Computing, Tianjin University}
+  \city{Tianjin}
+  \country{China}}
+\email{chenguanhong@tju.edu.cn}
+
+\author{Keqiu Li}
+\affiliation{%
+  \institution{College of Intelligence and Computing, Tianjin University}
+  \city{Tianjin}
+  \country{China}}
+\email{keqiu@tju.edu.cn}
+
+
+\begin{abstract}
+Driven by the high profit, Portable Executable (PE) malware has been consistently evolving in terms of both volume and sophistication. 
+PE malware family classification has gained great attention and a large number of approaches have been proposed. With the rapid development of machine learning techniques and the exciting results they achieved on various tasks, machine learning algorithms have also gained popularity in the PE malware family classification task. Three mainstream approaches that use learning based algorithms, as categorized by the input format the methods take, are image-based, binary-based and disassembly-based approaches. 
+Although a large number of approaches are published, there is no consistent comparisons on those approaches, especially from the practical industry adoption perspective. Moreover, there is no comparison in the scenario of concept drift, which is a fact for the malware classification task due to the fast evolving nature of malware. 
+In this work, we conduct a thorough empirical study on learning-based PE malware classification approaches on 4 different datasets and consistent experiment settings. Based on the experiment results and an interview with our industry partners, we find that (1) there is no individual class of methods that significantly outperforms the others; (2) All classes of methods show performance degradation on concept drift (by an average F1-score of 32.23\%); and (3) the prediction time and high memory consumption hinder existing approaches from being adopted for industry usage. 
+%We report the empirical results, provide guidance for suitable scenarios for different methods and suggest potential research directions. \jj{If there is any interesting finding, we may also highlight it here.}
+\end{abstract}
+
+
+
+%%
+%% The code below is generated by the tool at http://dl.acm.org/ccs.cfm
+%% Please copy and paste the code instead of the example below.
+%%
+\vspace{-2mm}
+\begin{CCSXML}
+<ccs2012>
+   <concept>
+       <concept_id>10002978.10002997.10002998</concept_id>
+       <concept_desc>Security and privacy~Malware and its mitigation</concept_desc>
+       <concept_significance>500</concept_significance>
+       </concept>
+ </ccs2012>
+\end{CCSXML}
+
+\ccsdesc[500]{Security and privacy~Malware and its mitigation}
+
+
+\keywords{Malware Classification, Deep Learning, Concept Drift}
+
+
+
+
+
+\maketitle
+
+\input{1_Introduction}
+\input{2_RelatedWork}
+\input{3_Method}
+\input{4_Results}
+
+
+
+
+
+% balance the last page
+\balance
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{Reference}
+
+%\bibliographystyle{IEEEtran}
+%\bibliography{Reference}
+
+
+\end{document}
+\endinut

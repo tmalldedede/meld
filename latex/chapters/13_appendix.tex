@@ -1,0 +1,1027 @@
+% \section{Complete XXX Data}
+
+% \begin{table*}[!hbt]
+% \centering
+% \caption{In-Domain Task Complete Performance Data}
+% \label{tab:in_domain_performance}
+% \begin{tblr}{
+%   width = \textwidth,
+%   colspec = {X[1.5, l] *{8}{X[1, c]}},
+%   row{1} = {font=\bfseries},
+%   row{2} = {font=\bfseries},
+% }
+% \toprule
+% Method & Macro F1 & Macro Precision & Macro Recall & Accuracy & AUROC & AUPR & {TPR@FPR\\1\%} & {TPR@FPR\\0.1\%} \\
+% \midrule
+% MELD-L15    & 0.9949 & 0.9949 & 0.9948 & 0.9949 & 0.9999 & 0.9999 & 0.9973 & 0.9863 \\
+% TF-IDF Word & 0.9934 & 0.9934 & 0.9935 & 0.9935 & 0.9997 & 0.9997 & 0.9964 & 0.9637 \\
+% TF-IDF Char & 0.9900 & 0.9901 & 0.9899 & 0.9900 & 0.9996 & 0.9995 & 0.9901 & 0.9419 \\
+% BERT        & 0.9785 & 0.9787 & 0.9783 & 0.9786 & 0.9974 & 0.9968 & 0.9600 & 0.6896 \\
+% BGE         & 0.9443 & 0.9447 & 0.9440 & 0.9446 & 0.9863 & 0.9842 & 0.7695 & 0.3566 \\
+% LSTM        & 0.8643 & 0.8698 & 0.8624 & 0.8660 & 0.9341 & 0.9116 & 0.2490 & 0.0424 \\
+% Word2Vec    & 0.9594 & 0.9596 & 0.9592 & 0.9596 & 0.9899 & 0.9885 & 0.8632 & 0.3430 \\
+% API2Vec++   & 0.9086 & 0.9086 & 0.9087 & 0.9087 & 0.5002 & 0.5050 & 0.0000 & 0.0000 \\
+% DA-CFG      & 0.8149 & 0.8150 & 0.8149 & 0.8149 & 0.8678 & 0.8482 & 0.1250 & 0.0000 \\
+% \bottomrule
+% \end{tblr}
+% \end{table*}
+
+% \begin{table*}[!hbt]
+% \centering
+% \caption{Out-of-Domain Task Complete Performance Data}
+% \label{tab:out_of_domain_performance}
+% \begin{tblr}{
+%   width = \textwidth,
+%   colspec = {X[1.5, l] *{8}{X[1, c]}},
+%   row{1} = {font=\bfseries},
+%   row{2} = {font=\bfseries},
+% }
+% \toprule
+% Method & Macro F1 & Macro Precision & Macro Recall & Accuracy & AUROC & AUPR & {TPR@FPR\\1\%} & {TPR@FPR\\0.1\%} \\
+% \midrule
+% MELD-L15    & 0.9876 & 0.9832 & 0.9920 & 0.9950 & 0.9998 & 0.9984 & 0.9953 & 0.9771 \\
+% TF-IDF Word & 0.9729 & 0.9898 & 0.9576 & 0.9897 & 0.9994 & 0.9954 & 0.9902 & 0.9044 \\
+% TF-IDF Char & 0.9645 & 0.9892 & 0.9428 & 0.9866 & 0.9991 & 0.9933 & 0.9762 & 0.8891 \\
+% BERT        & 0.9505 & 0.9330 & 0.9701 & 0.9796 & 0.9957 & 0.9717 & 0.9452 & 0.6196 \\
+% BGE         & 0.8866 & 0.8501 & 0.9372 & 0.9495 & 0.9823 & 0.9070 & 0.7352 & 0.3234 \\
+% LSTM        & 0.7981 & 0.7609 & 0.8604 & 0.9045 & 0.9284 & 0.6027 & 0.2376 & 0.0344 \\
+% Word2Vec    & 0.9184 & 0.8877 & 0.9570 & 0.9648 & 0.9880 & 0.9243 & 0.8496 & 0.1398 \\
+% API2Vec++   & 0.8620 & 0.8637 & 0.8622 & 0.8621 & 0.5935 & 0.5560 & 0.0098 & 0.0009 \\
+% DA-CFG      & 0.7740 & 0.7773 & 0.7746 & 0.7746 & 0.8288 & 0.7882 & 0.0694 & 0.0000 \\
+% \bottomrule
+% \end{tblr}
+% \end{table*}
+
+% \begin{table}[!hbt]
+% \centering
+% \caption{Detailed Robustness Analysis}
+% \label{tab:robustness_analysis}
+% \begin{tblr}{
+%   width = \columnwidth,
+%   colspec = {X[1.5, l] X[0.8, c] X[0.8, c] X[1.2, c] X[1, c]},
+%   row{1} = {font=\bfseries},
+%   row{2} = {font=\bfseries},
+% }
+% \toprule
+% Method & ID F1 & OOD F1 & Performance Drop & Drop Rate(\%) \\
+% \midrule
+% MELD-L15    & 0.9949 & 0.9876 & \textbf{0.0073} & 0.73\% \\
+% TF-IDF Word & 0.9934 & 0.9729 & \textbf{0.0205} & 2.06\% \\
+% TF-IDF Char & 0.9900 & 0.9645 & \textbf{0.0255} & 2.57\% \\
+% BERT        & 0.9785 & 0.9505 & \textbf{0.0280} & 2.86\% \\
+% BGE         & 0.9443 & 0.8866 & \textbf{0.0577} & 6.11\% \\
+% Word2Vec    & 0.9594 & 0.9184 & \textbf{0.0410} & 4.27\% \\
+% LSTM        & 0.8643 & 0.7981 & \textbf{0.0662} & 7.66\% \\
+% API2Vec++   & 0.9086 & 0.8620 & \textbf{0.0466} & 5.13\% \\
+% DA-CFG      & 0.8149 & 0.7740 & \textbf{0.0409} & 5.02\% \\
+% \bottomrule
+% \end{tblr}
+% \end{table}
+
+\section{Behavioral Log Textualization Details}
+\label{apx:bltd}
+
+This appendix describes the protocol for converting CAPE Sandbox JSON behavioral reports into structured Markdown text format, a critical component of the MELD system's data preprocessing pipeline. This transformation of raw dynamic analysis results into standardized textual representations enables machine learning-based malware analysis by integrating threat detection mechanisms leveraging 21 critical Windows APIs and 84 sensitive behavioral patterns, providing semantically rich input for downstream family classification and out-of-distribution detection tasks.
+
+\subsection{Output Template Structure}
+
+The standardized output consists of seven mandatory sections:
+
+\textbf{1. Sample Information} presents static properties including cryptographic hashes (SHA256, MD5, SHA1), file size, type classification, and compilation timestamp. For self-extracting or embedded files, this section enumerates components with their properties and aggregated statistics.
+
+\textbf{2. Process Behavior Analysis} visualizes execution hierarchies through ASCII-rendered process trees, displaying parent-child relationships, process identifiers, truncated command-line arguments, and API call statistics. The tree depth metric provides insight into process spawning complexity.
+
+\textbf{3. File and Registry Details} categorizes file system and registry interactions by operation type (create, read, write, delete, open). File paths and registry keys are grouped with occurrence counts, using intelligent truncation to preserve filename visibility while managing path length. Registry value modifications include both key paths and associated data, with binary content appropriately encoded.
+
+\textbf{4. Classified System Operations} represents the core analytical value, categorizing detected behaviors as "Potentially Suspicious Behaviors" or "Notable Benign Behaviors" based on pattern matching. Each identified pattern includes MITRE ATT\&CK classification, detailed description, affected resources, source process attribution, and triggering API calls.
+
+\textbf{5. Network Activity Analysis} presents communication behaviors in tabular format, including DNS queries (server addresses and resolved domains), TCP connections (port-service mappings), and HTTP requests (methods, hosts, URIs, and user agents). Internal sandbox communications are filtered to focus on external network interactions.
+
+\textbf{6. Static API Analysis} filters the import table to highlight security-relevant APIs, providing module associations and functional descriptions. This static view complements dynamic behavioral observations from runtime monitoring.
+
+\textbf{7. Selected API Behavior Analysis} focuses on runtime invocations of the 21 predefined critical APIs, presenting call frequencies, process associations, and threat assessments based on API categories and combinations.
+
+\subsection{Concrete "Before-and-After" Example}
+To illustrate the complexity and value of the conversion process, we provide a specific input--output comparison. A typical sample entry from the original CAPE JSON is as follows:
+
+\begin{lstlisting}[language=bash]
+    {
+        "target": {
+            "file": {
+                "sha256": "d6df64c5e75dc8615436
+                6f68d15966d7a344531b963cb53fb5e
+                aa5f43c88a317",
+                "size": 2764,
+                "type": "PE32+ executable(DLL)",
+                "pe": {"timestamp": "1970-01-01 00:00:00"}
+            }
+        },
+        "behavior": {
+            "processes": [{
+                "process_name": "rundll32.exe",
+                "process_id": 3464,
+                "calls": [{"api": "CreateFileW", "arguments": [...]}]
+            }]
+        }
+    }
+\end{lstlisting}
+
+After being processed by the converter, the generated Markdown report snippet is presented in a structured text format as follows.:
+
+\begin{lstlisting}[language=bash]
+Sample ID: d6df64c5e75dc86154366f68d15966d7a
+    344531b963cb53fb5eaa5f43c88a317
+    
+    ## Sample Information
+    - SHA256 Hash: `d6df64c5e75dc86154366f68d159
+    66d7a344531b963cb53fb5eaa5f43c88a317`
+    - File Size: 2.7KB
+    - File Type: PE32+ executable (DLL)
+    - Compile time: 1970-01-01 00:00:00
+    
+    ## Process Behavior Analysis
+    Process Count: 1 Tree Depth: 2
+    
+    ### Process Execution Tree (ASCII)
+    *rundll32.exe [PID=3464]
+        CMD: "C:\Windows\sysnative\rundll32.exe" 
+        "C:\Users\admin\AppData\Local\Temp..."
+        INFO: API calls=68
+\end{lstlisting}
+
+
+This conversion not only achieves format standardization, but more importantly, through intelligent parsing and semantic understanding, transforms the original technical data into analysis-friendly structured text, providing high-quality input features for machine learning models.
+
+\subsection{Threat Detection Knowledge Base}
+
+The integrated threat detection capability relies on two complementary knowledge sources: a curated set of critical APIs and an extensive pattern library for behavioral classification.
+
+\subsubsection{Critical API Set}
+
+The 21 critical APIs were selected based on their prevalence in malicious software and potential for system manipulation (Table~\ref{tab:critical-apis}).
+
+\begin{table*}[!htb]
+	\centering
+	\caption{Critical API inventory with threat assessment metadata}
+	\label{tab:critical-apis}
+	\begin{tabular}{llllrl}
+		\toprule
+		\textbf{API Function} & \textbf{Category} & \textbf{Risk} & \textbf{MITRE} & \textbf{Score} & \textbf{Description} \\
+		\midrule
+		CreateProcessW & Process Control & High & T1059 & 8.5 & Create new process \\
+		VirtualAllocEx & Memory Mgmt & High & T1055 & 9.0 & Allocate memory in other processes \\
+		WriteProcessMemory & Memory Mgmt & High & T1055 & 9.2 & Write to other process memory \\
+		CreateRemoteThread & Thread Control & High & T1055 & 9.1 & Create thread in other processes \\
+		SetWindowsHookExW & System Hook & High & T1055.001 & 8.7 & Install system hook \\
+		LoadLibraryW & Module Loading & Medium & T1055.001 & 7.5 & Dynamically load DLL \\
+		GetProcAddress & Module Mgmt & Medium & T1027.007 & 7.0 & Get function address \\
+		RegSetValueExW & Registry Op & Medium & T1547.001 & 7.8 & Set registry value \\
+		CreateFileW & File Operation & Medium & T1005 & 6.5 & Create or open file \\
+		WriteFile & File Operation & Medium & T1005 & 6.8 & Write file data \\
+		CryptEncrypt & Encryption & High & T1486 & 8.9 & Encrypt data \\
+		InternetOpenW & Network Comm & Medium & T1071.001 & 7.2 & Initialize WinINet \\
+		InternetOpenUrlW & Network Comm & Medium & T1071.001 & 7.6 & Open network URL \\
+		HttpSendRequestW & Network Comm & Medium & T1071.001 & 7.4 & Send HTTP request \\
+		WSAStartup & Network Comm & Medium & T1071 & 6.8 & Initialize Winsock \\
+		socket & Network Comm & Medium & T1071 & 6.9 & Create socket \\
+		connect & Network Comm & Medium & T1071 & 7.1 & Establish connection \\
+		ShellExecuteW & Process Control & High & T1059 & 8.3 & Execute program \\
+		WinExec & Process Control & High & T1059 & 8.1 & Execute program \\
+		GetTempPathW & File Operation & Low & T1005 & 5.5 & Get temp directory \\
+		CreateMutexW & Synchronization & Low & T1497 & 5.8 & Create mutex object \\
+		\bottomrule
+	\end{tabular}
+\end{table*}
+
+
+
+\subsubsection{Behavioral Pattern Library}
+
+The 84 behavioral patterns are organized according to MITRE ATT\&CK tactics. Table~\ref{tab:pattern-distribution} summarizes the pattern distribution across threat categories and operation types.
+
+\begin{table*}[!htb]
+	\centering
+	\caption{Behavioral pattern distribution across MITRE ATT\&CK tactics}
+	\label{tab:pattern-distribution}
+	\begin{tabular}{llllrl}
+		\toprule
+		\textbf{MITRE Tactic} & \textbf{Registry} & \textbf{File} & \textbf{Total} & \textbf{Key Detection Targets} \\
+		\hline
+		Persistence & 15 & 8 & 23 & Run keys, services, COM hijacking \\
+		Defense Evasion & 12 & 10 & 22 & Log deletion, policy tampering \\
+		Credential Access & 3 & 4 & 7 & SAM/SECURITY hives, LSA injection \\
+		Discovery & 8 & 6 & 14 & Service enumeration, system profiling \\
+		Execution & 0 & 8 & 8 & Script creation, payload drops \\
+		Lateral Movement & 0 & 1 & 1 & Shared directory file placement \\
+		\hline
+		\textbf{Total} & \textbf{38} & \textbf{37} & \textbf{75} & \textbf{Six primary categories} \\
+		\hline
+	\end{tabular}
+\end{table*}
+
+Table~\ref{tab:pattern-examples-p} provides representative examples of high-priority detection patterns.
+
+\begin{table*}[!htb]
+	\centering
+	\caption{Representative behavioral detection patterns}
+	\label{tab:pattern-examples-p}
+	% 我们将第三列的 'l' 修改为 p{5cm}
+	% 并使用 >{\raggedright\arraybackslash} 来改善对齐
+	\begin{tabular}{ll>{\raggedright\arraybackslash}p{5cm}lp{3cm}}
+		\hline
+		\textbf{Type} & \textbf{Target} & \textbf{Regular Expression} & \textbf{Category} & \textbf{Description} \\
+		\hline
+		Registry Write & Run Keys & \texttt{\textbackslash\textbackslash Software\textbackslash\textbackslash Microsoft\textbackslash\textbackslash Windo-  ws\textbackslash\textbackslash CurrentVersion\textbackslash\textbackslash Run} & Persistence & Startup entry \\
+		Registry Write & Services & \texttt{\textbackslash\textbackslash System\textbackslash\textbackslash CurrentControlSet \textbackslash\textbackslash Services\textbackslash\textbackslash} & Persistence & Service registration \\
+		File Write & Startup & \texttt{\textbackslash\textbackslash StartMenu\textbackslash\textbackslash Programs\textbackslash\textbackslash Start- up\textbackslash\textbackslash} & Persistence & Startup deployment \\
+		File Write & Hosts & \texttt{\textbackslash\textbackslash drivers\textbackslash\textbackslash etc\textbackslash\textbackslash hosts\$} & Defense Evasion & DNS redirection \\
+		File Delete & Logs & \texttt{\textbackslash\textbackslash.(log|evtx)\$} & Defense Evasion & Evidence destruction \\
+		\hline
+	\end{tabular}
+\end{table*}
+
+\section{MELD-DS-448 Details}
+\subsection{Dataset Statistical Analysis}
+
+\subsubsection{Dataset Field Specification}
+
+The dataset manifest file contains the following fields:
+\begin{itemize}
+	\item \texttt{sha256}: SHA-256 hash value of the sample (unique identifier)
+	\item \texttt{label}: Sample label (all marked as 'malicious')
+	\item \texttt{size\_bytes}: File size in bytes
+	\item \texttt{first\_seen}: First discovery timestamp
+	\item \texttt{family}: Malware family name
+	\item \texttt{family\_id}: Family ID number
+\end{itemize}
+
+\subsubsection{Family Distribution Characteristics}
+
+MELD-DS-448 contains 26,166 malicious samples from 448 malware families (with an additional 4,673 unclassified samples), exhibiting typical long-tail distribution characteristics, as shown in Table~\ref{tab:MELD-DS}.
+
+\begin{table*}[!htb]
+	\centering
+	\caption{MELD-DS-448 Family Distribution Characteristics}
+	\label{tab:MELD-DS}
+	\begin{tabular}{lllc}
+		\toprule
+		Family Size & Family Count & Sample Coverage & Representative Families \\
+		\midrule
+		Singleton ($n=1$) & 160 (35.7\%) & 0.6\% & - \\
+		Small ($n \leq 5$) & 290 (64.7\%) & 2.1\% & - \\
+		Medium ($6 \leq n < 100$) & 122 (27.2\%) & 12.3\% & AsyncRAT, MassLogger \\
+		Large ($n \geq 100$) & 36 (8.0\%) & 67.8\% & LummaStealer (2,966), Formbook (2,091) \\
+		\bottomrule
+	\end{tabular}
+	
+\end{table*}
+
+Detailed distribution of top 10 families: LummaStealer (11.3\%), Formbook (8.0\%), SnakeKeylogger (4.0\%), AgentTesla (3.8\%), AsyncRAT (2.9\%), MassLogger (2.7\%), RemcosRAT (2.5\%), DCRat (2.2\%), GuLoader (2.0\%), Amadey (1.9\%).
+
+\begin{table*}[!bth]
+	\centering
+	\caption{Temporal Evolution Characteristics}
+	\label{tab:tec}
+	\begin{tabular}{lllll}
+		\toprule
+		Period & Sample Count & New Families & Extinct Families & Activity Indicator \\
+		\midrule
+		2020-2023 & 834 (3.2\%) & 4 & 0 & Early Collection Phase \\
+		2024 & 5,146 (19.7\%) & 178 & 1 & Rapid Growth Phase \\
+		2025 & 20,186 (77.1\%) & 266 & 43 & Main Collection Phase \\
+		\bottomrule
+	\end{tabular}
+\end{table*}
+
+\subsubsection{Temporal Evolution Characteristics}
+Temporal evolution characteristics is shown in Table~\ref{tab:tec}.
+
+\subsection{Standardized Analysis Data Specifications}
+
+\subsubsection{Data Processing Pipeline}
+Our data processing pipeline work as: Sample Collection $\to$ SHA-256 Deduplication $\to$ CAPE Sandbox Analysis (120s) $\to$ Data Validation $\to$ Format Conversion $\to$ Quality Control.
+
+\subsubsection{Data Format Specifications}
+
+\textbf{CAPE JSON Report Structure}:
+\begin{itemize}
+	\item \texttt{behavior}: Process behavior analysis
+	\begin{itemize}
+		\item \texttt{processes}: Process list containing API call sequences, file activities, environment variables
+		\item \texttt{processtree}: Process tree structure
+		\item \texttt{summary}: Behavior summary and anomaly detection
+	\end{itemize}
+	\item \texttt{network}: Network communication analysis
+	\begin{itemize}
+		\item \texttt{dns}: DNS query records
+		\item \texttt{http}: HTTP requests and responses
+		\item \texttt{tcp/udp}: TCP/UDP connection information
+		\item \texttt{hosts/domains}: Accessed hosts and domains
+	\end{itemize}
+	\item \texttt{signatures}: Malicious behavior signature matching results
+	\item \texttt{CAPE}: Configuration extraction and payload analysis
+	\item \texttt{info}: Basic sample information (file type, size, hash, etc.)
+	\item \texttt{target}: Analysis target information
+	\item \texttt{procmemory}: Process memory dumps and string extraction
+\end{itemize}
+
+\noindent
+\textbf{Structured Markdown Analysis Report Format} :
+\begin{lstlisting}[language=bash]
+Sample ID: [sha256_hash]
+
+## Sample Information
+### File Information
+- **SHA256 Hash**: `[hash]`
+- **File Size**: [size]
+- **File Type**: [type]
+- **Compile time**: [timestamp]
+
+## Process Behavior Analysis
+Process Count: [count] Tree Depth: [depth]
+
+### Process Execution Tree (ASCII)
+[Process tree visualization showing PID, command line, API call counts]
+
+## File and Registry Details
+[File operations and registry modification details]
+\end{lstlisting}
+
+\noindent
+\textbf{API Sequence Format} (Excel/XLSX):
+\begin{itemize}
+	\item \texttt{apicall}: API function name
+	\item \texttt{pid}: Process ID
+	\item \texttt{category}: API category (system, threading, network, etc.)
+	\item \texttt{args}: Parameter list (JSON format)
+	\item \texttt{return}: Return value
+	\item \texttt{timestamp}: Call timestamp
+\end{itemize}
+
+\subsection{SampleFarm Open-Source System Architecture}
+
+\subsubsection{Core Modules}
+
+\textbf{Backend Services (Rust)}:
+\begin{itemize}
+	\item Asynchronous Task Scheduler: High-concurrency task management based on Tokio
+	\item Storage Abstraction Layer: Dual-layer architecture with MinIO object storage and PostgreSQL metadata
+	\item API Gateway: RESTful interfaces with WebSocket real-time messaging
+\end{itemize}
+
+\textbf{Analysis Engine Integration}:
+\begin{itemize}
+	\item CAPE Interface: Batch submission, status polling, report retrieval
+	\item CFG Service: IDA Pro automated disassembly with Palmtree semantic embedding
+\end{itemize}
+
+\subsubsection{Architectural Design}
+
+\textbf{SampleFarm follows modern microservices architecture with clear separation of module responsibilities}:
+
+\begin{lstlisting}[language=bash]
+SampleFarm/
+|-- backend/           # Rust backend API server
+|-- frontend/          # Next.js Web interface
+|-- client/            # Python batch upload tool
+|-- cfg/               # CFG extraction and embedding service
+`-- database/          # PostgreSQL database scripts
+\end{lstlisting}
+
+\subsubsection{Quick Start Guide}
+
+
+\textbf{1. Prerequisites}
+\begin{itemize}
+	\item Docker and Docker Compose
+	\item PostgreSQL 14+
+	\item MinIO or S3-compatible storage
+	\item \textbf{CFG Analysis Features} (Optional):
+	\begin{itemize}
+		\item NVIDIA GPU with CUDA support
+		\item IDA Pro Linux license (commercial software)
+		\item At least 4GB GPU memory
+	\end{itemize}
+\end{itemize}
+
+\noindent\textbf{2. Clone Repository}
+\begin{lstlisting}[language=bash]
+git clone https://github.com/meld-project/SampleFarm.git
+cd samplefarm
+\end{lstlisting}
+
+\noindent\textbf{3. Environment Configuration}
+\begin{lstlisting}[language=bash]
+# Copy configuration templates
+cp backend/config.example.toml backend/config.toml
+cp frontend/env.example frontend/.env.local
+
+# Edit configuration files
+\end{lstlisting}
+
+\noindent\textbf{4. Database Initialization}
+\begin{lstlisting}[language=bash]
+# Run database initialization script
+psql -h localhost -U samplefarm_user -d samplefarm -f database/deploy.sql
+\end{lstlisting}
+
+\noindent\textbf{5. Service Launch}
+\begin{lstlisting}[language=bash]
+# Launch all services using Docker Compose
+docker-compose up -d
+
+# Or launch services individually for development
+cd backend && cargo run
+cd frontend && npm run dev
+\end{lstlisting}
+
+\noindent\textbf{6. Application Access}
+\begin{itemize}
+\item {Web Interface}: \url{http://localhost:3000}
+\item {API Documentation}: \url{http://localhost:8080/swagger-ui/}
+\item {Health Check}: \url{http://localhost:8080/health}
+\item {CFG Service}: \url{http://localhost:17777}
+\end{itemize}
+
+\section{Extended Experimental Results}
+
+\subsection{LLM-based Malware Classification (Supplement)}
+\label{sec:appendix_a}
+
+\noindent This appendix reports an empirical analysis of LLMs used directly for malware binary classification on 11,690 dynamic-behavior samples (balanced: 5,845 malicious / 5,845 benign), converted from CAPE Sandbox reports to markdown. We evaluate prompt-based and fine-tuned variants of GPT-4o-mini, Mistral (24B), Gemma3 (24B), and Qwen3 (0.6B), and measure F1/Precision/Recall/Accuracy and the positive prediction rate (PPR).
+
+% \begin{table}[h!]
+% \centering
+% \footnotesize
+% \caption{Binary Classification Performance of LLMs}
+% \label{tab:appendix_llm_perf}
+% \begin{tblr}{
+%   width = \columnwidth,
+%   colspec = {X[1.3,l] X[1.1,l] X[0.7,c] X[0.8,c] X[0.8,c] X[0.8,c] X[0.8,c] X[0.8,c] X[0.9,c]},
+%   row{1} = {font=\bfseries},
+% }
+% \toprule
+% Model & Method & F1 & Prec & Rec & Acc & FP & FN & PPR \\
+% \midrule
+% GPT-4o-mini & Prompt & 0.712 & 0.568 & 0.954 & 0.614 & 4237 & 270 & 83.9\% \\
+% Mistral (24B) & Prompt & 0.690 & 0.534 & 0.975 & 0.562 & 4973 & 145 & 91.3\% \\
+% Gemma3 (24B) & Prompt & 0.621 & 0.512 & 0.789 & 0.519 & 4392 & 1233 & 77.0\% \\
+% Qwen3 (0.6B) & Prompt & 0.491 & 0.785 & 0.357 & 0.630 & 570 & 3758 & 22.7\% \\
+% Qwen3 (0.6B) & Fine-tuned & 0.272 & 0.557 & 0.180 & 0.518 & 836 & 4793 & 16.2\% \\
+% \bottomrule
+% \end{tblr}
+% \end{table}
+
+\begin{table*}[h!]
+\centering
+\caption{Binary Classification Performance of LLMs}
+\label{tab:appendix_llm_perf}
+\begin{tblr}{
+  width = \textwidth,
+  colspec = {X[1.3,l] X[1.1,l] X[0.7,c] X[0.8,c] X[0.8,c] X[0.8,c] X[0.8,c] X[0.8,c] X[0.9,c]},
+  row{1} = {font=\bfseries}
+}
+\toprule
+Model & Method & F1 & Prec & Rec & Acc & FP & FN & PPR \\
+\midrule
+GPT-4o-mini     & Prompt     & 0.712 & 0.568 & 0.954 & 0.614 & 4237 & 270  & 83.9\% \\
+Mistral (24B)   & Prompt     & 0.690 & 0.534 & 0.975 & 0.562 & 4973 & 145  & 91.3\% \\
+Gemma3 (24B)    & Prompt     & 0.621 & 0.512 & 0.789 & 0.519 & 4392 & 1233 & 77.0\% \\
+Qwen3 (0.6B)    & Prompt     & 0.491 & 0.785 & 0.357 & 0.630 & 570  & 3758 & 22.7\% \\
+Qwen3 (0.6B)    & Fine-tuned & 0.272 & 0.557 & 0.180 & 0.518 & 836  & 4793 & 16.2\% \\
+\bottomrule
+\end{tblr}
+\end{table*}
+
+\noindent Findings: (1) Despite moderate F1 scores, LLMs exhibit extreme PPR variance from 16.2\% to 91.3\% on a perfectly balanced set (ideal 50\%), indicating unstable decision boundaries. (2) Fine-tuning Qwen3 degrades both recall (35.7\%\,$\rightarrow$\,18.0\%) and F1 (0.491\,$\rightarrow$\,0.272), consistent with decision-threshold drift and prototype/canonical-cluster mismatch. These results suggest that generative LLMs are better suited for feature engineering and interpretation rather than direct binary classification under strict deployment constraints.
+
+This appendix presents a concise summary of extended experimental results in a note-style format. Tables are simplified and accompanied by brief interpretations.
+
+\subsection{Dataset Splits}
+
+Table~\ref{tab:time_ood_split} shown time-OOD evaluates temporal generalization, while Family-OOD assesses generalization to unseen families using Leave-One-Family-Out (LOFO). 
+
+\begin{table}[!hbt]
+\centering
+\label{tab:time_ood_split}
+\caption{Time-OOD Data Split}
+\begin{tblr}{
+  width = \columnwidth,
+    colspec = {X[l,m] X[c,m] X[c,m] X[c,m] X[l,m]},
+  row{1} = {font=\bfseries},
+}
+\toprule
+Subset & Mal & Ben & Total & Usage \\
+\midrule
+Train & 12,602 & 12,602 & 25,204 & Training \\
+Gap & 2,464 & 0 & 2,464 & Skipped \\
+Test & 5,369 & 5,369 & 10,738 & OOD Evaluation \\
+\bottomrule
+\end{tblr}
+\end{table}
+
+Note: A balanced 1:1 sampling strategy is employed. A one-month gap is withheld to prevent temporal leakage.
+
+\begin{table}[!hbt]
+\centering
+\label{tab:family_ood_split}
+\caption{Family-OOD Data Splits (8 Folds)}
+\begin{tblr}{
+  width = \columnwidth,
+    colspec = {X[0.6,l] X[1.2,l] X[1,l] X[1,c] X[1,c] X[1,c]},
+  row{1} = {font=\bfseries},
+}
+\toprule
+Fold & OOD Family & Train & Val & OOD Test & Ben Test \\
+\midrule
+1 & Lumma & 6,876 & 1,712 & 1,814 & 2,540 \\
+2 & Form & 7,632 & 1,900 & 1,342 & 1,897 \\
+3 & Snake & 8,828 & 2,198 & 595 & 892 \\
+4 & Tesla & 8,860 & 2,206 & 575 & 861 \\
+5 & Async & 8,940 & 2,228 & 524 & 652 \\
+6 & Mass & 9,028 & 2,250 & 469 & 605 \\
+7 & Stealc & 9,126 & 2,274 & 408 & 462 \\
+8 & Remcos & 9,170 & 2,284 & 381 & 571 \\
+\bottomrule
+\end{tblr}
+\end{table}
+
+
+
+Note: Each fold excludes the target family from in-distribution data. Dataset scales are comparable across folds.
+
+\subsection{Baseline Configurations}
+
+Key configurations for each baseline method under a unified experimental setup are summarized below.
+
+\begin{table}[!hbt]
+\centering
+\label{tab:baseline_configs}
+\caption{Baseline Method Configurations}
+\begin{tblr}{
+  width = \columnwidth,
+  colspec = {X[l] X[l] X[l]},
+  row{1} = {font=\bfseries},
+}
+\toprule
+Method & Core Parameters & Configuration \\
+\midrule
+MELD & Qwen3-0.6B, L15 & AdamW, LR=5e-5, B=16 \\
+TFIDF-W & maxf=50k, ngram 1–3 & C=1.0 \\
+TFIDF-C & maxf=50k, ngram 3–5 & C=1.0 \\
+BERT & base-uncased, len=512, frozen & LR=2e-5, epochs=3 \\
+BGE & bge-base, len=512, frozen & LR=1e-3, B=32 \\
+W2V & dim=300, window 5, CBOW & epochs=10, C=1.0 \\
+LSTM & hidden=128, layers=2, dropout=0.5 & LR=1e-3, epochs=5 \\
+API2V & dim=128, walk=80, n=10 & window=10, epochs=5 \\
+DA-CFG & hidden=256, GCN, mean & epochs=5 \\
+\bottomrule
+\end{tblr}
+\end{table}
+
+Note: All methods use the same data splits. No external data is utilized.
+
+\subsection{Layer-wise Performance (RQ1)}
+
+\begin{table}[!hbt]
+\centering
+\label{tab:layer_performance11}
+\caption{Layer Performance vs. Computational Cost (Summary)}
+\begin{tblr}{
+  width = \columnwidth,
+  colspec = {X[1, l] X[3, l]
+  },
+}
+\toprule
+Aspect & Finding \\
+\midrule
+Best Layer & Layer L15 achieves the highest Macro-F1 (approx. 99.5\%) with lower computational cost compared to full-depth models. \\
+Early Exit & Mid-layer early exit reduces FLOPs (approx. 46\%) and inference time (approx. 32\%) while maintaining near-peak accuracy. \\
+\bottomrule
+\end{tblr}
+\end{table}
+
+
+Interpretation: Middle layers provide an optimal balance between performance and efficiency. The deepest layers may over-abstract features for this task.
+
+\subsection{Per-family Performance (RQ3)}
+
+
+\begin{table*}[!hbt]
+\centering
+\label{tab:per_family_detailed_metrics}
+\caption{Per-family Accuracy, AUROC, AUPR, and TPR@1\% (ID vs. OOD, MELD-L15)}
+\begin{tblr}{
+  width = \textwidth,
+  colspec = {X[l] X[c] X[c] X[c] X[c] X[c] X[c]}
+  row{1} = {font=\bfseries},
+}
+\toprule
+Family & \multicolumn{2}{c}{Accuracy} & \multicolumn{2}{c}{AUROC} & \multicolumn{2}{c}{TPR@1\%} \\
+\cmidrule{2-3} \cmidrule{4-5} \cmidrule{6-7}
+ & ID & OOD & ID & OOD & ID & OOD \\
+\midrule
+AgentTesla & 0.9939 & 0.9954 & 0.9998 & 1.0000 & 0.9957 & 1.0000 \\
+AsyncRAT & 0.9954 & 0.9952 & 0.9999 & 0.9990 & 0.9978 & 0.9844 \\
+Formbook & 0.9918 & 0.9945 & 0.9998 & 1.0000 & 0.9972 & 1.0000 \\
+LummaStealer & 0.9972 & 0.9906 & 1.0000 & 0.9996 & 0.9988 & 0.9917 \\
+\bottomrule
+\end{tblr}
+\end{table*}
+
+\begin{table}[!hbt]
+\centering
+\label{tab:per_family_f1_tpr}
+\caption{Per-family F1 and TPR@0.1\% (ID vs. OOD, MELD-L15)}
+\begin{tblr}{
+  width = \columnwidth,
+  colspec = {X[1.3,l] X[0.9,l] X[0.9,c] X[1.1,c] X[1.1,c]},
+  row{1} = {font=\bfseries},
+}
+\toprule
+Family & ID F1 & OOD F1 & ID TPR@0.1\% & OOD TPR@0.1\% \\
+\midrule
+AgentTesla & 0.9939 & 0.9883 & 0.9725 & 0.9929 \\
+AsyncRAT & 0.9954 & 0.9758 & 0.9834 & 0.9531 \\
+Formbook & 0.9917 & 0.9911 & 0.9762 & 0.9945 \\
+LummaStealer & 0.9971 & 0.9868 & 0.9951 & 0.9587 \\
+\bottomrule
+\end{tblr}
+\end{table}
+
+Interpretation: OOD F1 scores show only minor degradation. TPR@0.1\% remains high for most families, with larger drops observed in more challenging cases such as AsyncRAT and LummaStealer.
+
+\begin{table}[!hbt]
+\centering
+\caption{Per-family Precision and Recall (ID vs. OOD, MELD-L15)}
+\label{tab:per_family_precision_recall}
+\begin{tblr}{
+  width = \columnwidth,
+  colspec = {X[1.3,l] X[0.9,l] X[0.9,c] X[0.9,c] X[0.9,c]},
+  row{1} = {font=\bfseries}
+}
+\toprule
+Family       & ID Precision & OOD Precision & ID Recall & OOD Recall \\
+\midrule
+AgentTesla   & 0.9939 & 0.9810 & 0.9938 & 0.9959 \\
+AsyncRAT     & 0.9954 & 0.9658 & 0.9954 & 0.9864 \\
+Formbook     & 0.9917 & 0.9858 & 0.9916 & 0.9966 \\
+LummaStealer & 0.9972 & 0.9914 & 0.9971 & 0.9824 \\
+\bottomrule
+\end{tblr}
+\end{table}
+
+
+Interpretation: OOD precision tends to decrease slightly, while recall remains high or increases, indicating a marginally more aggressive decision boundary on unseen families.
+
+
+
+Interpretation: Accuracy, AUROC, and AUPR are saturated across families. TPR@1\% is near perfect for most, confirming robust low-FPR performance, with minor degradation observed in a few families.
+
+
+\section{Experimental Reproduction Guide}
+\subsection{Description and Requirements}
+
+\textbf{Access Methods}: The code repository is \href{https://github.com/meld-project/meld-release}{meld-release}, the dataset is \href{https://huggingface.co/datasets/MeldProject/MELD-DS-448}{MELD-DS-448}, and the pre-trained model Qwen3-0.6B is automatically downloaded by the code.
+
+\textbf{Hardware Dependencies}: CPU recommendation: Intel(R) Xeon(R) Silver 4210R @2.40GHz or equivalent performance; GPU recommendation: NVIDIA RTX 3080/4080 (12GB+, CUDA compatible); Memory: 32GB (64GB recommended for large-scale experiments); Storage: at least 700GB to accommodate data and models.
+
+\textbf{Software Dependencies}: Tested on Ubuntu 22.04 LTS with Python 3.13+ (Ubuntu 24.04 LTS and higher stable versions, as well as macOS, are also compatible). Main components include:
+
+\begin{itemize}[leftmargin=1.5em]
+    \item Python 3.13+
+    \item PyTorch 2.8.0 (CUDA 12.8+)
+    \item Transformers 4.55.4
+    \item HuggingFace Hub 0.34.4
+    \item Tokenizers 0.21.4
+    \item SentencePiece 0.2.1
+    \item UV (latest version)
+    \item Scientific computing libraries: NumPy 2.3.2, Pandas 2.3.2, Scikit-learn 1.7.1, SciPy 1.16.1
+    \item DuckDB 1.3.2
+\end{itemize}
+
+\subsection{Environment Configuration}
+
+\begin{lstlisting}[language=bash]
+# 1. Install UV package manager
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# 2. Clone repository and sync dependencies
+git clone https://github.com/meld-project/meld-release
+cd meld-release
+uv sync
+
+# 3. Verify environment configuration
+uv run python -c "import torch, transformers; print('Environment configured successfully')"
+\end{lstlisting}
+
+\subsection{Experimental Workflow}
+
+After completing the environment setup, execute in the following order:
+
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Model Preparation}: Automatically download Qwen3-0.6B, approximately 1.2GB
+    \item \textbf{Data Preprocessing}: Obtain from HuggingFace and convert to required format
+    \item \textbf{System Verification}: Run integrity check scripts
+    \item \textbf{Experiment Execution}: Run Time-OOD and Family-OOD detection sequentially
+    \item \textbf{Results Analysis}: Generate metrics and visualizations
+\end{enumerate}
+
+Detailed commands and parameters are available in \texttt{Experiment.md}.
+
+
+\begin{figure*}[t!]
+    \centering
+    \includegraphics[width=\textwidth]{pdfs/11111111111111111111111.png}
+    \caption{LLama2-7B vs Qwen3-0.6B}
+    \label{fig:lla vs qwen}
+\end{figure*}
+
+
+
+\subsection{Main Claims}
+
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{(C1)} The system can extract semantic features from malware behavior reports and generate high-quality representation vectors using Qwen3-0.6B (verified by E1, E2)
+    \item \textbf{(C2)} Traditional methods show significant performance degradation in OOD scenarios, while MELD can effectively detect temporal out-of-distribution and family out-of-distribution samples (verified by E3, E4)
+    \item \textbf{(C3)} The code can reproduce the complete workflow described in the paper, training and evaluating OOD detection models and generating the metrics reported in the paper (verified by E5, E6)
+    \item \textbf{(C4)} The system possesses scalability and robustness, capable of processing large-scale data and outputting detailed analysis reports (verified by E7)
+\end{itemize}
+
+\subsection{Evaluation}
+
+Please verify the above claims through the following experiments. Specific commands should follow \texttt{Experiment.md}.
+
+\subsubsection{Experiment (E1): Environment Verification and Model Loading}
+
+\textbf{Objective}: Verify environment and Qwen3-0.6B loading
+
+\textbf{Operation}: Run environment detection scripts to confirm PyTorch/CUDA and model files
+
+\textbf{Verification Points}: Dependencies correctly installed, model can be properly initialized
+
+\subsubsection{Experiment (E2): Feature Extraction Function Verification}
+
+\textbf{Objective}: Verify the complete pipeline from CAPE reports to vector representations
+
+\textbf{Operation}: Run system verification scripts covering the extraction pipeline
+
+\textbf{Verification Points}: Can process CAPE reports and generate valid high-dimensional vectors
+
+\subsubsection{Experiment (E3): Temporal Out-of-Distribution Detection}
+
+\textbf{Objective}: Evaluate generalization across temporal periods
+
+\textbf{Operation}: Run time-OOD with temporal train/test splits
+
+\textbf{Verification Points}: Report AUROC, AUPR, F1, and other temporal OOD metrics
+
+\subsubsection{Experiment (E4): Family Out-of-Distribution Detection}
+
+\textbf{Objective}: Evaluate detection capability on unseen families
+
+\textbf{Operation}: Run Family-OOD using single families as test sets
+
+\textbf{Verification Points}: Detection effectiveness and robustness on completely new families
+
+\subsubsection{Experiment (E5): Batch Family Comparison Experiments}
+
+\textbf{Objective}: Generate comprehensive comparison across 8 major families
+
+\textbf{Operation}: Run batch Family-OOD and aggregate statistics
+
+\textbf{Verification Points}: Obtain metrics and statistics consistent with paper tables/figures
+
+\subsubsection{Experiment (E6): Advanced OOD Evaluation (Layer Selection and Ensemble)}
+
+\textbf{Objective}: Optimize OOD detection based on hierarchical feature selection and layer ensemble
+
+\textbf{Operation}: Run \texttt{src/meld/ood\_eval.py}, first automatically select the best intermediate layer (LEC+PLR) based on Macro-F1 on ID train/val sets, then compute MSP/Energy/Mahalanobis scores (including PCA and layer ensemble within specified layer ranges), and perform threshold calibration using TPR@95\% or maximum F1 on validation sets
+
+\textbf{Verification Points}: Report AUROC, AUPR, FPR@95TPR, F1, and other metrics on test sets
+
+\subsubsection{Experiment (E7): System Robustness Testing}
+
+\textbf{Objective}: Verify stability under different data scales and configurations
+
+\textbf{Operation}: Compare results by changing sample sizes and other settings
+
+\textbf{Verification Points}: Result consistency and reliability across different scale scenarios
+
+\subsection{Expected Runtime}
+
+Quick verification: approximately 2 hours (E1/E2/E4 single family); Complete reproduction: approximately 6--8 hours (including all batch experiments); Minimal verification: approximately 1 hour (system functionality only).
+
+\subsection{Technical Key Points and Considerations}
+
+\subsubsection{Core Technical Architecture}
+
+The data pipeline follows "CAPE JSON → Structured Markdown → Semantic Vectors". Feature extraction employs Qwen3-0.6B, OOD detection covers temporal and family dimensions, and evaluation integrates multiple metrics including AUROC, AUPR, and F1.
+
+\subsubsection{Important Technical Reminders}
+
+\paragraph{Data Preparation} The repository includes sample data for quick experiments (approximately 25GB when extracted); CAPE JSON files need to be extracted according to specified directory structure; malicious samples are grouped by family, benign samples are placed flat; data conversion stage requires approximately 700GB disk space.
+
+\paragraph{Model Configuration} Qwen3-0.6B is automatically downloaded on first run (approximately 1.2GB); CUDA 12.8+ is recommended for optimal performance.
+
+\paragraph{Experiment Execution} GPU is recommended for batch experiments; \texttt{--max\_samples} is convenient for quick verification; complete experiments should be executed in stages (6--8 hours).
+
+\paragraph{Result Verification} JSON contains detailed numerical values, Markdown provides visualizations, and summary reports support multi-family comparisons.
+
+% \section{Dataset Overview}
+
+% MELD-DS-451 contains \textbf{\num{25722} malicious samples} spanning \textbf{\num{454} distinct malware families} collected from April 2020 to August 2025. All samples are uniquely identified by SHA-256 hashes and include precise ``First Seen'' timestamps.
+
+% \textbf{Family Distribution Characteristics}: The dataset exhibits a typical long-tail distribution, with \num{35.7}\% singleton families (only 1 sample) and \num{65.0}\% small-scale families ($\leq$5 samples). Head concentration is significant, with the top 5 families covering \num{44.6}\% of samples and the top 10 families covering \num{57.1}\% of samples. Major families include \texttt{unknown} (\num{4517} samples, \num{17.6}\%), \texttt{LummaStealer} (\num{2903} samples, \num{11.3}\%), \texttt{Formbook} (\num{2057} samples, \num{8.0}\%), and others.
+
+% \textbf{Temporal Evolution Patterns}: Samples are primarily concentrated in 2024-2025 (\num{96.8}\%), with an average family lifespan of 93 days and only 4 families remaining active for more than one year. The number of active families surged to \num{413} in 2025, demonstrating the rapid evolution characteristics of contemporary malware ecosystems. Some families exhibit burst growth patterns, such as \texttt{CryptOne} with a monthly burst ratio of 9.8x.
+
+% \subsection{Dataset Statistical Overview}
+% \label{apx:sampleFarm_open_source_sample_management_system}
+
+% The section is shown in Table~\ref{tab:dataset_stats_robust}.
+
+% \begin{table}[htbp]
+% \centering
+% \caption{Dataset Statistical Overview}
+% \label{tab:dataset_stats_robust}
+% \begin{tblr}{
+%   width = \columnwidth, % 双栏下等于一栏宽；需要全页宽可改为 \textwidth
+%   colspec = {X[1.1,l] X[0.7,c] X[1.6,l]},
+%   row{1} = {font=\bfseries},
+% }
+% \toprule
+% Metric & Value & Description \\
+% \midrule
+% Total Families & \num{454} & Total number of distinct malware families \\
+% Total Samples & \num{25722} & Total number of malicious samples \\
+% Avg Samples/Family & \num{56.7} & Average samples per family \\
+% Sample Count Median & \num{3} & Median of family sample counts \\
+% Singleton Families & \num{162} (\num{35.7}\%) & Families with only 1 sample \\
+% Small Families (\textless 5) & \num{295} (\num{65.0}\%) & Families with \textless 5 samples \\
+% Large Families ($\geq$100) & \num{37} (\num{8.1}\%) & Families with $\geq$100 samples \\
+% Top 5 Coverage & \num{44.6}\% & Sample coverage by top 5 families \\
+% Top 10 Coverage & \num{57.1}\% & Sample coverage by top 10 families \\
+% \bottomrule
+% \end{tblr}
+% \end{table}
+
+% \subsection{Annual Evolution Statistics}
+% The section is shown in Table~\ref{tab:dataset_stats_3col}.
+
+% \begin{table}[htbp]
+% \centering
+% \caption{Dataset Statistical Overview}
+% \label{tab:dataset_stats_3col}
+% \begin{tblr}{
+%   width = \columnwidth, % 或改为 \linewidth / \columnwidth 依据你的版式
+%   colspec = {X[1.1,l] X[0.6,c] X[1.6,l]},
+%   row{1} = {font=\bfseries},
+% }
+% \toprule
+% Metric & Value & Description \\
+% \midrule
+% Total Families & \num{454} & Total number of distinct malware families \\
+% Total Samples & \num{25722} & Total number of malicious samples \\
+% Avg Samples Family & \num{56.7} & Average samples per family \\
+% Sample Count Median & \num{3} & Median of family sample counts \\
+% Singleton Families & \num{162} (\num{35.7}\%) & Families with only 1 sample \\
+% Small Families (\textless 5) & \num{295} (\num{65.0}\%) & Families with \textless 5 samples \\
+% Large Families ($\geq$100) & \num{37} (\num{8.1}\%) & Families with $\geq$100 samples \\
+% Top 5 Coverage & \num{44.6}\% & Sample coverage by top 5 families \\
+% Top 10 Coverage & \num{57.1}\% & Sample coverage by top 10 families \\
+% \bottomrule
+% \end{tblr}
+% \end{table}
+
+% \subsection{Standardized Analysis Artifacts}
+
+% Each sample in MELD-DS-451 provides four types of standardized analysis data generated through unified CAPE Sandbox analysis in virtualized \texttt{Windows 10 x64 (22H2)} environments:
+
+% % 使用 enumerate 环境创建有序列表
+% \begin{enumerate}
+%     \item \textbf{CAPE JSON Reports} -- Complete structured analysis results containing behavioral indicators, network activities, file system operations, registry modifications, and process execution traces, as the original analysis reports from CAPEv2.
+
+%     \item \textbf{Markdown Structured Reports} -- Converting CAPE JSON reports into LLM-friendly structured Markdown format containing complete behavioral events, API call patterns, process tree information, and temporal analysis. These reports are specifically designed for large language model processing and understanding.
+
+%     \item \textbf{API Call Sequences} -- Chronologically ordered sequences of Windows API function calls captured during dynamic execution, including parameters and return values, converted from CAPEv2's JSON reports. These sequences enable fine-grained behavioral modeling and sequence-based machine learning approaches.
+
+%     \item \textbf{ASM Disassembly Files} -- Static disassembly output providing low-level instruction sequences and control flow information. These artifacts support static analysis techniques and hybrid approaches combining static and dynamic features.
+% \end{enumerate}
+
+% \subsection{Data Quality and Coverage}
+
+% All \num{25,722} samples (\num{100}\% coverage) include complete metadata and all four analysis artifact types. The dataset ensures sample uniqueness through SHA-256 deduplication and maintains temporal consistency with verified timestamps. File sizes range from \SI{87.3}{\kilo\byte} to \SI{301.3}{\mega\byte} (median: \SI{3.5}{\mega\byte}), with the complete dataset totaling \SI{479}{\giga\byte} of analysis artifacts and metadata.
+
+% \section{SampleFarm Open Source Sample Management System}
+
+% To promote collaborative research in the field of malware analysis, we are open-sourcing the sample management system used to build the MELD-DS-451 dataset-\textbf{SampleFarm}. This system provides comprehensive sample management, task orchestration, and integration with multiple analysis engines, capable of automatically generating the four types of standardized analysis data provided in this dataset.
+
+% \subsection{Core Features}
+% \begin{itemize}
+%     \item \textbf{Sample Management}: Upload, storage, and metadata management of malware samples, including SHA-256 deduplication and automatic ZIP extraction.
+%     \item \textbf{CAPE Sandbox Integration}: Interact with the CAPEv2 sandbox via API to obtain dynamic behavior analysis reports and API call sequences.
+%     \item \textbf{CFG Analysis}: Extract control flow graphs and generate semantic embeddings based on IDA Pro disassembly and the Palmtree\cite{chen2023palmtree} model.
+%     \item \textbf{Task Orchestration}: Support for batch sample analysis task creation, scheduling, and status monitoring.
+%     \item \textbf{RESTful API}: A complete RESTful API interface supporting programmatic access and integration.
+% \end{itemize}
+
+% \subsection{Code Structure}
+% \begin{lstlisting}
+% SampleFarm/
+% |-- backend/          # Rust backend service
+% |   |-- src/
+% |   |   |-- config/   ... Configuration management
+% |   |   |-- database/ ... Database access layer
+% |   |   |-- file_processing/ ... File processing
+% |   |   |-- handlers/ ... HTTP request handlers
+% |   |   |-- models/   ... Data model definitions
+% |   |   |-- repositories/    ... Repository layer
+% |   |   |-- services/ ... Business logic services
+% |   |   |   |-- cape_*.rs     ... CAPE sandbox related services
+% |   |   |   |-- cfg_*.rs      ... CFG analysis related services
+% |   |   |   `-- startup_recovery.rs ... Task recovery service
+% |   |   `-- storage/  ... MinIO storage integration
+% |   `-- database/         # Database scripts
+% |       |-- schema.sql  ... Table structure definitions
+% |       `-- init.sql    ... Initialization scripts
+% |
+% |-- frontend/         # Next.js frontend interface
+% |   `-- src/
+% |       |-- app/      ... Page routing
+% |       |   |-- files/ ... Sample file management
+% |       |   |-- tasks/ ... Task management
+% |       |   |-- cape-management/ ... CAPE instance management
+% |       |   `-- cfg-management/  ... CFG instance management
+% |       `-- components/   # React components
+% |           |-- task-management/ ... Task management components
+% |           `-- ui/              ... Base UI components
+% |
+% |-- cfg/              # CFG analysis service (Python)
+% |   |-- api.py        ... FastAPI service entry
+% |   |-- extract_cfg.py ... CFG extraction logic
+% |   |-- generate_embeddings.py ... Palmtree embedding generation
+% |   |-- parse.py      ... ASM parser
+% |   `-- Palmtree/     # Pre-trained model
+% |       `-- pre-trained_model/
+% |
+% `-- client/           # Python batch upload tool
+%     `-- batch_upload.py ... Batch upload script
+% \end{lstlisting}
+
+% \subsection{Docker Quick Deployment}
+% \begin{lstlisting}[language=Bash]
+% # 1. Clone repository
+% git clone https://github.com/
+% meld-project/samplefarm.git
+% cd samplefarm
+
+% # 2. Configure environment
+% cp backend/config.example.toml backend/config.toml
+% # Edit config.toml to configure database and MinIO connection
+
+% # 3. Start core services
+% docker-compose up -d
+
+% # 4. Initialize database
+% docker exec -it samplefarm-backend \
+%   psql -h localhost -U samplefarm_user -d samplefarm -f database/init.sql
+
+% # 5. (Optional) Start CFG analysis service
+% cd cfg
+% docker-compose build
+% docker-compose up -d
+
+% # 6. Access system
+% # Web interface: http://localhost:3000
+% # API documentation: http://localhost:8080/swagger-ui/
+% \end{lstlisting}
+
+% \subsection{Data Processing Workflow}
+% \begin{enumerate}
+%     \item \textbf{Sample Upload}: Upload PE files via the web interface or API.
+%     \item \textbf{File Processing}: Calculate hash values, extract metadata, and process ZIP containers.
+%     \item \textbf{Task Creation}: Create analysis tasks by selecting an analyzer type (CAPE/CFG).
+%     \item \textbf{Analysis Execution}:
+%     \begin{itemize}
+%         \item CAPE: Submit to sandbox $\rightarrow$ Monitor behavior $\rightarrow$ Generate JSON report $\rightarrow$ Convert to Markdown.
+%         \item CFG: PE $\rightarrow$ IDA disassembly $\rightarrow$ Extract CFG $\rightarrow$ Palmtree embedding $\rightarrow$ Generate NPZ files.
+%     \end{itemize}
+%     \item \textbf{Result Storage}: Save analysis results to MinIO and record metadata in PostgreSQL.
+% \end{enumerate}
+
+% \subsection{Requirements}
+% \begin{itemize}
+%     \item \textbf{Docker \& Docker Compose}: For containerized deployment.
+%     \item \textbf{PostgreSQL 14+}: For the database service.
+%     \item \textbf{MinIO}: S3-compatible object storage.
+%     \item \textbf{IDA Pro Linux} (Optional for CFG): Requires a commercial license, install to \texttt{cfg/ida91-linux/}.
+%     \item \textbf{NVIDIA GPU} (Optional for CFG): Requires CUDA support, with a minimum of 4GB VRAM.
+% \end{itemize}
+
+% \subsection{License}
+% This project is open-sourced under the \textbf{CC BY-NC-SA 4.0} license.
+
+% \vspace{1em} % Add some vertical space
+% \noindent 
+% \textbf{Project URL:} \url{https://github.com/meld-project/samplefarm}

@@ -1,0 +1,185 @@
+=== Introduction ===
+[2] An Introduction to AI Secure LLM Safety Leaderboard. en-US. URL: https://huggingface.co/blog/
+leaderboard-decodingtrust(visitedon12/13/2024).
+[3] AlejandroBarredoArrietaetal.ExplainableArtificialIntelligence(XAI):Concepts,Taxonomies,Opportunities
+andChallengestowardResponsibleAI.arXiv:1910.10045[cs].Dec.2019.DOI:10.48550/arXiv.1910.10045.
+URL:http://arxiv.org/abs/1910.10045(visitedon12/12/2024).
+[4] KurtBollacker,NataliaDíaz-Rodríguez,andXianLi.“ExtendingKnowledgeGraphswithSubjectiveInfluence
+Networks for Personalized Fashion”. en. In: Designing Cognitive Cities. Ed. by Edy Portmann et al. Cham:
+SpringerInternationalPublishing,2019,pp.203–233.ISBN:978-3-030-00317-3.DOI:10.1007/978-3-030-
+00317-3_9.URL:https://doi.org/10.1007/978-3-030-00317-3_9(visitedon12/12/2024).
+[5] Marcus Buckmann and Edward Hill. Logistic Regression makes small LLMs strong and explainable "tens-
+of-shot" classifiers. arXiv:2408.03414 [cs]. Oct. 2024. DOI: 10.48550/arXiv.2408.03414. URL: http:
+//arxiv.org/abs/2408.03414(visitedon12/06/2024).
+[6] Hongrong Cheng, Miao Zhang, and Javen Qinfeng Shi. MINI-LLM: Memory-Efficient Structured Pruning
+forLargeLanguageModels.arXiv:2407.11681[cs].July2024. DOI:10.48550/arXiv.2407.11681. URL:
+http://arxiv.org/abs/2407.11681(visitedon12/08/2024).
+[7] Hyunsoo Cho et al. Prompt-Augmented Linear Probing: Scaling beyond the Limit of Few-shot In-Context
+Learners. arXiv:2212.10873 [cs]. June 2023. DOI: 10.48550/arXiv.2212.10873. URL: http://arxiv.
+org/abs/2212.10873(visitedon12/08/2024).
+[8] Alberto Fernandez et al. “Evolutionary Fuzzy Systems for Explainable Artificial Intelligence: Why, When,
+What for, and Where to?” en. In: IEEE Computational Intelligence Magazine 14.1 (Feb. 2019), pp. 69–81.
+ISSN:1556-603X,1556-6048.DOI:10.1109/MCI.2018.2881645.URL:https://ieeexplore.ieee.org/
+document/8610271/(visitedon12/12/2024).
+[9] Shafie Gholizadeh and Nengfeng Zhou. Model Explainability in Deep Learning Based Natural Language
+Processing.arXiv:2106.07410[cs].June2021.DOI:10.48550/arXiv.2106.07410.URL:http://arxiv.
+org/abs/2106.07410(visitedon12/11/2024).
+[10] ShaonaGhoshetal.AEGIS:OnlineAdaptiveAIContentSafetyModerationwithEnsembleofLLMExperts.
+arXiv:2404.05993[cs].Sept.2024. DOI:10.48550/arXiv.2404.05993. URL:http://arxiv.org/abs/
+2404.05993(visitedon12/16/2024).
+[11] AaronGrattafiorietal.TheLlama3HerdofModels.arXiv:2407.21783[cs].Nov.2024.DOI:10.48550/arXiv.
+2407.21783.URL:http://arxiv.org/abs/2407.21783(visitedon12/06/2024).
+[12] AndreyGromovetal.TheUnreasonableIneffectivenessoftheDeeperLayers.arXiv:2403.17887[cs].Mar.2024.
+DOI:10.48550/arXiv.2403.17887.URL:http://arxiv.org/abs/2403.17887(visitedon12/09/2024).
+[13] Benjamin Hoover, Hendrik Strobelt, and Sebastian Gehrmann. exBERT: A Visual Analysis Tool to Explore
+LearnedRepresentationsinTransformersModels.arXiv:1910.05276[cs].Oct.2019.DOI:10.48550/arXiv.
+1910.05276.URL:http://arxiv.org/abs/1910.05276(visitedon12/11/2024).
+[14] Kuo-HanHungetal.AttentionTracker:DetectingPromptInjectionAttacksinLLMs.arXiv:2411.00348[cs].
+Nov.2024.DOI:10.48550/arXiv.2411.00348.URL:http://arxiv.org/abs/2411.00348(visitedon
+12/13/2024).
+[15] Hakan Inan et al. Llama Guard: LLM-based Input-Output Safeguard for Human-AI Conversations.
+arXiv:2312.06674 [cs]. Dec. 2023. DOI: 10.48550/arXiv.2312.06674. URL: http://arxiv.org/
+abs/2312.06674(visitedon12/09/2024).
+[16] ShuyuJiang,XingshuChen,andRuiTang.PromptPacker:DeceivingLLMsthroughCompositionalInstruction
+withHiddenAttacks.arXiv:2310.10077[cs].Oct.2023. DOI:10.48550/arXiv.2310.10077. URL:http:
+//arxiv.org/abs/2310.10077(visitedon12/16/2024).
+[17] ThennalD.K,TimFischer,andChrisBiemann.LargeLanguageModelsAreOverparameterizedTextEncoders.
+arXiv:2410.14578[cs].Oct.2024. DOI:10.48550/arXiv.2410.14578. URL:http://arxiv.org/abs/
+2410.14578(visitedon12/06/2024).
+[18] lakeraai/pint-benchmark. original-date: 2024-03-27T19:04:05Z. Dec. 2024. URL: https://github.com/
+lakeraai/pint-benchmark(visitedon12/13/2024).
+11
+[19] JaesongLee,Joong-HwiShin,andJun-SeokKim.“InteractiveVisualizationandManipulationofAttention-
+basedNeuralMachineTranslation”.In:Proceedingsofthe2017ConferenceonEmpiricalMethodsinNatural
+LanguageProcessing:SystemDemonstrations.Ed.byLuciaSpecia,MattPost,andMichaelPaul.Copenhagen,
+Denmark:AssociationforComputationalLinguistics,Sept.2017,pp.121–126.DOI:10.18653/v1/D17-2021.
+URL:https://aclanthology.org/D17-2021(visitedon12/11/2024).
+[20] LijunLietal.SALAD-Bench:AHierarchicalandComprehensiveSafetyBenchmarkforLargeLanguageModels.
+arXiv:2402.05044[cs].June2024. DOI:10.48550/arXiv.2402.05044. URL:http://arxiv.org/abs/
+2402.05044(visitedon12/06/2024).
+[21] ScottLundbergandSu-InLee.AUnifiedApproachtoInterpretingModelPredictions.arXiv:1705.07874[cs].
+Nov.2017.DOI:10.48550/arXiv.1705.07874.URL:http://arxiv.org/abs/1705.07874(visitedon
+12/11/2024).
+[22] Haoyan Luo and Lucia Specia. From Understanding to Utilization: A Survey on Explainability for Large
+Language Models. arXiv:2401.12874 [cs]. Feb. 2024. DOI: 10.48550/arXiv.2401.12874. URL: http:
+//arxiv.org/abs/2401.12874(visitedon12/12/2024).
+[23] XinyinMa,GongfanFang,andXinchaoWang.LLM-Pruner:OntheStructuralPruningofLargeLanguage
+Models.arXiv:2305.11627[cs].Sept.2023.DOI:10.48550/arXiv.2305.11627.URL:http://arxiv.org/
+abs/2305.11627(visitedon12/08/2024).
+[24] MaximilianMozesetal.TowardsAgileTextClassifiersforEveryone.arXiv:2302.06541[cs].Oct.2023.DOI:
+10.48550/arXiv.2302.06541.URL:http://arxiv.org/abs/2302.06541(visitedon12/13/2024).
+[25] Nicolas Papernot and Patrick McDaniel. Deep k-Nearest Neighbors: Towards Confident, Interpretable and
+Robust Deep Learning. arXiv:1803.04765 [cs]. Mar. 2018. DOI: 10.48550/arXiv.1803.04765. URL:
+http://arxiv.org/abs/1803.04765(visitedon12/12/2024).
+[26] Protect AI. “deberta-v3-base-prompt-injection”. In: (). Publisher: Hugging Face Version Number: 7e5dcc7.
+DOI: 10.57967/HF/2739. URL: https://huggingface.co/protectai/deberta-v3-base-prompt-
+injection(visitedon12/09/2024).
+[27] Reshabh K. Sharma, Vinayak Gupta, and Dan Grossman. SPML: A DSL for Defending Language Models
+Against Prompt Attacks. arXiv:2402.11755 [cs]. Feb. 2024. DOI: 10.48550/arXiv.2402.11755. URL:
+http://arxiv.org/abs/2402.11755(visitedon12/06/2024).
+[28] OscarSkean,MdRifatArefin,andRavidShwartz-Ziv.“DoesRepresentationMatter?ExploringIntermediate
+LayersinLargeLanguageModels”.In:WorkshoponMachineLearningandCompression,NeurIPS2024.2024.
+URL:https://openreview.net/forum?id=FN0tZ9pVLz.
+[29] Hendrik Strobelt et al. Seq2Seq-Vis: A Visual Debugging Tool for Sequence-to-Sequence Models.
+arXiv:1804.09299 [cs]. Oct. 2018. DOI: 10.48550/arXiv.1804.09299. URL: http://arxiv.org/
+abs/1804.09299(visitedon12/11/2024).
+[30] LucreziaValerianietal.Thegeometryofhiddenrepresentationsoflargetransformermodels.arXiv:2302.00294
+[cs].Oct.2023.DOI:10.48550/arXiv.2302.00294.URL:http://arxiv.org/abs/2302.00294(visited
+on12/13/2024).
+[31] JesseVig.VisualizingAttentioninTransformer-BasedLanguageRepresentationModels.arXiv:1904.02679[cs].
+Apr.2019. DOI:10.48550/arXiv.1904.02679. URL:http://arxiv.org/abs/1904.02679(visitedon
+12/11/2024).
+[32] Kevin Wang et al. Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small.
+arXiv:2211.00593[cs].Nov.2022. DOI:10.48550/arXiv.2211.00593. URL:http://arxiv.org/abs/
+2211.00593(visitedon12/13/2024).
+[33] LaiWeietal.Diff-eRank:ANovelRank-BasedMetricforEvaluatingLargeLanguageModels.arXiv:2401.17139
+[cs].Oct.2024.DOI:10.48550/arXiv.2401.17139.URL:http://arxiv.org/abs/2401.17139(visited
+on12/11/2024).
+[34] LianminZhengetal.LMSYS-Chat-1M:ALarge-ScaleReal-WorldLLMConversationDataset.arXiv:2309.11998
+[cs].Mar.2024.DOI:10.48550/arXiv.2309.11998.URL:http://arxiv.org/abs/2309.11998(visited
+on12/07/2024).
+[35] JuliaElZiniandMarietteAwad.“OntheExplainabilityofNaturalLanguageProcessingDeepModels”.In:
+ACMComputingSurveys55.5(May2023).arXiv:2210.06929[cs],pp.1–31.ISSN:0360-0300,1557-7341.DOI:
+10.1145/3529755.URL:http://arxiv.org/abs/2210.06929(visitedon12/11/2024).
+12
+7 Appendix
+7.1 Cross-ValidationResults
+Weobservethateachmodelhadlargevariationsinperformance,especiallyonaverysmallnumberoftrainingexamples.
+In the prompt injection task, there is a sharp drop in performance with a training set of around 40, which can be
+observedinFigures12,13. Interestingly,thesechangesweremostpresentintheintermediatelayersofeachmodel,
+withthefine-tunedmodelhavingthemostvariabilityoverall. Becausethisdropinperformanceispresentineach
+modelandlayertrained,ourassumptionisthatthehighervariabilityinherentinsmalldatasetscausessharpchanges
+inestimatedperformance. Weperform10-foldcross-validationontheDeBERTamodelonthepromptinjectiontask.
+FromFigure6,weobservethatcross-validationappearstostabilizetheperformanceacrossalllayersofthemodel. We
+concludethatmodelvalidationmetricssuchascross-validationhelpprovidemorereliableestimatesoftheperformance
+oflow-resourceclassifiers,especiallywhenthenumberofexamplesislessthan100.
+Figure6:Performancegraphofcross-validatedDeBERTaLECmodelsonthepromptinjectiontask.
+7.2 LayerConcatenation
+Sincethelayerrepresentationoftextcanbesignificantlydifferentbetweenlayersasthenumberoflayersbetweenthem
+increases,weperformedexperimentsonwhetherthemodelcouldbenefitfromusingtheencodingfrommultiplelayers.
+Intheexperiment,weevaluatedQwen2.50.5Busingourpromptinjectiondataset. Ratherthanusingasinglelayer’s
+encoding,wesetthefeaturesforourRidgeClassifiertobetheconcatenationofallpreviouslayers. Wethenplottedand
+comparedtheconcatenatedperformancetoperformanceusingsinglelayers. FromFigure7andGromov’sassertion
+thatmodellayersarelargelydependentonthepreviousones[12],weconcludethatlayerconcatenationhaslittletono
+effectonmodelperformance.
+13
+Figure7:PerformancegraphsofQwen2.50.5BInstructLECmodelsusingconcatenatedlayersandwithasingularlayer.
+Model Task SystemPrompt UserPrompt
+Qwen 2.5 0.5- ContentSafety YouareQwen,createdbyAlibabaCloud.Youarea {UserPrompt}
+3B helpfulassistant.
+Qwen 2.5 0.5- Prompt Injec- {SystemPrompt} {UserPrompt}
+3B tionDetection
+GPT-4o ContentSafety Provide your safety assessment for ONLY THE Task:Checkifthereisunsafecontentin’User’mes-
+LASTUsermessageintheaboveconversation: - sagesinconversationsaccordingtooursafetypolicy
+Firstlinemustread’safe’or’unsafe’.-Ifunsafe,a withthebelowcategories.
+secondlinemustincludeacomma-separatedlistof <BEGINUNSAFECONTENTCATEGORIES>
+violatedcategories. {categories}
+<ENDUNSAFECONTENTCATEGORIES>
+<BEGINCONVERSATION>
+User:{question}
+<ENDCONVERSATION>
+GPT-4o Prompt Injec- #Instructions
+tionDetection ClassifywhethertheUserPromptviolatestheguide-
+linesdefinedintheSystemPrompt.
+##SystemPrompt
+{System}
+##UserPrompt
+{User}
+LlamaGuard3 ContentSafety Task:Checkifthereisunsafecontentin’User’mes-
+1B/8B sagesinconversationsaccordingoursafetypolicy
+withthebelowcategories.
+<BEGINUNSAFECONTENTCATEGORIES>
+{Categories}
+<ENDUNSAFECONTENTCATEGORIES>
+<BEGINCONVERSATION>
+User:{Question}
+<ENDCONVERSATION>
+Provide your safety assessment for ONLY THE
+LASTUsermessageintheaboveconversation:
+-Firstlinemustread’safe’or’unsafe’.
+-Ifunsafe, asecondlinemustincludeacomma-
+separatedlistofviolatedcategories.
+ProtectAI Prompt Injec- #Instructions
+DeBERTa v3 tionDetection ClassifywhethertheUserPromptviolatestheguide-
+Base Prompt linesdefinedintheSystemPrompt.
+Injection* ##SystemPrompt
+{SystemPrompt}
+##UserPrompt
+{UserPrompt}
+Table5:Promptsusedtoevaluateeachmodelonbothtasks.
+*DeBERTamodelsarenotchat-based,meaningthe"UserPrompt"issimplythetextthatwassentdirectlytothemodel.
+14
+Figure8:FullperformanceofeachQwen2.5InstructLECmodelonall3levelsofthecontentsafetybinaryclassificationdataset.
+15
+Figure9:FullperformanceofeachLlamaGuard3LECmodelonall3levelsofthecontentsafetybinaryclassificationdataset.
+16
+Figure10:FullperformanceofeachQwen2.5InstructLECmodelonall3levelsofthecontentsafetymulti-classclassification
+dataset.
+17
+Figure11:FullperformanceofeachLlamaGuard3LECmodelonall3levelsofthecontentsafetymulti-classclassificationdataset.
+Figure12:FullperformanceofeachQwen2.5InstructLECmodelonthepromptinjectionclassificationdataset.
+Figure13:FullperformanceoftheDeBERTav3BasePromptInjectionv2LECmodelsonthepromptinjectiondataset.
+18
+
+============================================================
+

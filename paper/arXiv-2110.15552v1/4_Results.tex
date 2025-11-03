@@ -1,0 +1,476 @@
+\section{Experimental Result and Analysis}
+\label{sec:results}
+%In this section, we report our experimental results in detail in terms of the research questions listed in Section~\ref{subsec:rq}.
+%\input{tab_result_transfer}
+\input{tab_result_transfer_three_datasets}
+
+\subsection{RQ1: Performance Comparison}
+\label{subsec:RQ1}
+% \subsection{Experimental Results}
+%\noindent\textbf{RQ1:} \textit{How do different PE malware family classification models perform, both within a category and cross categories, on different datasets?}
+
+%\ls{Main results: (1) IMCFN and CBOW+MLP show consistent good performance on all datasets. (2) Transfer learning improves the performance of IMCFN}
+
+
+
+
+
+% \input{tab_result_Malimg}
+% \input{tab_result_MalwareBazaar}
+
+
+
+%In this section, we compare the performance of different methods both cross categories and within categories.  
+Table~\ref{tab:three_datasets} shows the experimental results of all adopted models on the three studied datasets. Particularly, Malimg was only used for image-based models as the original malware file is unavailable. 
+
+
+
+From the table we can see that the method with CBOW+MLP model achieves the best performance in terms of F1-score compared with all the others on both BIG-15 and MalwareBazaar datasets, indicating the generalizability of it to conform different datasets. On the other hand, when considering the performance of different categories, there is no individual category that always outperforms the others. For example, for binary-based methods,  though the CBOW+MLP model performs best, the MalConv model is not always better than the other methods. Base on this result, we can conclude that the data format of malware should not be a critical factor that impacts the classification performance, which is more likely decided by the model itself. 
+Besides, by comparing the experimental results across different datasets for each model, most of models can achieve stable performance except VGG-16 and MAGIC, whose F1-scores vary greatly on the BIG-15 and MalwareBazzar datasets. We further analyze the results and observe that imbalanced data is a major reason for VGG-16. For example, it performs much worse on BIG-15 compared with other datasets, because there are only 42 samples belonging to the Simda family, 
+%among more than 10 thousand PE malware instances
+which only accounts for 1.43\%-10.55\% of the other families and less than 0.4\% of the total dataset. Therefore, VGG-16 can hardly learn the deep semantics from such limited samples as it has the largest number of parameters (see Table~\ref{tab:model-deployment}). While for MAGIC, the reason is that it has large runtime GPU memory consumption, especially when the input file size is large. For BIG-15, the largest disassembly file is 140MB, while for MalwareBazaar, the file size can exceed 1GB. We can only set the batch size to 1 when processing the MalwareBazaar dataset due to the limitations of our GPU memory. The small batch size could affect the performance of the method. 
+%\jj{add reason here.} \yx{that some of the disassembly files in the MalwareBazaar dataset are too large (more than 1GB), while the largest disassembly file in the BIG-15 dataset is only 140MB. Since the GPU memory is limited, we can only reduce the batch size to 1 to avoid the error of out of GPU memory caused by large files, which could be a major factor in MAGIC's performance decrease.}
+
+\input{tab_result_model_deployment}
+
+Considering each individual category, though IMCFN in general achieves the best performance (average F1-score: 96.81\%) compared with the other image-based methods, there is no evidence 
+%to support that it statistically 
+that it significantly outperforms the others. Similar to CBOW+MLP (average F1-score: 97.56\%) and MCSC (average F1-score: 95.38\%) for the binary-based and disassembly-based methods. The overall performance within each category is relatively close to each other.
+
+\finding{The binary-based model CBOW+MLP performs the best across different datasets among all methods, while no individual category significantly outperforms the others. }
+
+
+
+\jjcmt{The F1-score for image-based methods ranges from 87.28\% to 97.84\% on all the studied datasets, while it ranges from 93.33\% to 98.00\% for binary-based and from 87.45\% to 96.45\% for disassembly-based methods. Therefore, in general binary-based methods have the best stability.}
+
+
+\jjcmt{The F1-score for the image-based methods, which train the models from scratch, on BIG-15, Malimg and MalwareBazzar datasets are 93.13\%, 96.17\% and 96.65\%, respectively.
+The F1-score for the binary-based and disassembly-based methods on BIG-15 dataset are 95.23\% and 97.1\%, and the values on the MalwareBazzar dataset are 95.55\% and 91.98\%, respectively. 
+We can observe that the binary-based approaches achieve consistent good performance as compared with  the other kinds of methods on both BIG-15 and MalwareBazzar datasets.  
+The disassembly-based methods show unstable performance, which is the best on the BIG-15 dataset, yet the worst on the MalwareBazzar dataset. \ls{The potential reason for the unstable performance of the disassemble-based methods.} 
+The image-based methods show a performance in-between the other two kinds of methods. }
+
+
+\jjcmt{Particularly, VGG-16 achieves a  F1-score of 87.28\% on the BIG-15 dataset, which is the worst among all methods. However, VGG-16 shows good performances on the other two datasets. 
+%\ls{The reason why VGG-16 shows inconsistent performance on different datasets.} 
+By a close look into the classification results of the BIG-15 dataset, we find that the decrease of performance is mainly caused by the Simda family, which has only 42 samples and is only 1.43\%-10.55\% of the size of other families. Since VGG-16 has the largest number of parameters among all models, as is shown in Table~\ref{tab:model-deployment}, it requires more samples to fully train the model parameters. Therefore, VGG-16 does not learn enough feature of the Simda family, which further affects the overall performance. 
+% \yx{VGG-16 has the largest number of parameters (can be seen from the saved weights size in Table~\ref{tab:model-deployment}), so it needs a large number of consistent malware images to adequately train its parameters. The Malimg dataset and MalwareBazaar dataset have more advantages in this respect.
+% Firstly, compared to the BIG-15 dataset, the other two datasets are more simple (for example, converted color images of each family are more consistent when viewed by the naked eye). However, the color images of BIG-15 have more texture shapes and thus more complex. 
+% Secondly, one family named Simda in the BIG-15 dataset has very imbalanced number of samples. It has only 42 samples that are only 1.43\%-10.55\% of the other families. This results in very low F1-Score of this family, which seriously affects the overall performance of VGG-16.
+% Thus, VGG-16 with the largest number of parameters among four image-based models, can not be well fitted on the BIG-15 dataset.}
+% \textbf{The IMCFN and CBOW+MLP methods show consistent good performance among all methods on all available datasets. } 
+%
+The good performance of IMCFN is related to its model structure. IMCFN has nearly 85M parameters, while ResNet-50 and Inception-V3 only have less than 25M parameters. Under training from scratch strategy, a large number of parameters allow it to fit the malware image very well. Besides, compared to VGG-16, the addition of a dropout layer and fewer nodes in fully connected layers can effectively prevent overfitting.}
+
+
+It has been demonstrated above that insufficient training data for large-scale networks (e.g., VGG-16) may cause big performance drop.   Transfer learning has been widely adopted in the image processing domain to tackle similar issues and obtained good performance, and thus we also investigate its impact on PE malware classification task in this work. We utilize the pre-trained model on ImageNet~\cite{imagenet2009imagenet} and use the corresponding malware image data to fine tune the last fully-connected layer. 
+The experimental results are shown in Table~\ref{tab:transfer_three_datasets}. Specifically, VGG-16, which did not perform well due to insufficient training data, was significantly improved from 87.28\% to 92.46\% on BIG-15 through transfer learning. However, according to the results, the impact of transfer learning was still limited and the performance may largely drop for some cases, e.g., IMCFN. 
+As a result, we further employ a more aggressive strategy that permits to update the connection weights in the last representation layer during fine-tuning. Figure~\ref{fig:IMCFNtransfer} shows results of the IMCFN model. From the figure, we can observe that opening both the fully connected layer and the convolution layers in general leads to better performance, especially on Malimg. We also measure the cost of fine-tuning the last fully-connected layer only and the aggressive strategy, where we find that the latter causes 1.5x-3x training time (less than 1 hour) compared with the former, yet gains an average of 4.14\% performance increase in terms of F1-score. More importantly, the aggressive strategy exactly advances  the classification performance, in terms of F1-score , by  0.51\%-2.94\% compared with training from scratch, except the Malimg dataset: 97.59\% (aggressive) and 97.84\% (from scratch).
+
+\jjcmt{Transfer learning, which is widely adopted in the image processing domain, does not show consistent performance gain in most models on all datasets. In particular, VGG-16 shows 5.18\% F1-score increase and IMCFN shows 0.05\% F1-score increase on the BIG-15 dataset, and ResNet-50 shows 0.89\% F1-score increase on the Malimage dataset, with all data used for transfer learning. On all the other cases, transfer learning shows no performance gain. }
+
+\jjcmt{Since the current transfer learning setting is fine-tuning the network parameters with only the fully connected layers opened for update with the malware image data, we would like to observe the performance of transfer learning when we open some layers in the representation part of the network. The results are shown in Figure~\ref{fig:IMCFNtransfer}. We can observe that opening both the fully connected layer and the convolution layers in general shows better performance than only open the fully connected layer for fine-turning. The performance gain is rather large on the Malimg dataset. We also measure on the training cost of those two settings, and opening both the fully connected layer and the convolution layers for fine-tuning consumes 1.5-3 times training time compared with only open the fully connected layer for fine-tuning, which is within 1 hour and is acceptable as a one-time cost. } 
+%
+The results indicate that converted malware images are different, in terms of image features, from typical images in ImageNet. Therefore, the features trained with ImageNet are not directly applicable to malware images, and thus we need to open the feature extraction layers (i.e., the convolution layers in the models we studied) in the fine-tuning process for a better performance. 
+
+\begin{figure}[t]
+    \centering
+    \vbox to 2.2cm{
+    \includegraphics[width=.48\textwidth]{fig1-embeded.pdf}
+    }
+    \caption{The F1-score of only open fully-connected layers (FC) vs. the aggressive strategy (FC+Conv) of IMCFN. } 
+    \label{fig:IMCFNtransfer}
+    \vspace{-5mm}
+\end{figure}
+
+%\vspace{2mm}
+\finding{Transfer learning can potentially further improve the effectiveness of image-based PE malware classification methods, and  internal feature extraction layers of the model should be opened for fine-tuning to achieve better transfer-learning performance.}
+
+% \vspace{1mm}
+% \noindent\textbf{a. IMCFN and CBOW+MLP show consistent good performance on all datasets.}
+% \vspace{1mm}
+
+%From the perspective of classification performance, IMCFN and CBOW+MLP show consistent good performance on all three datasets. On the BIG-15 dataset, IMCFN achieved the best $F1_{macro}$ with 98.07\%, followed by CBOW+MLP with 97.12\%. On the Malimg dataset, IMCFN perfroms best among four image-based models. On the MalwareBazaar dataset,  CBOW+MLP comes out as the best model with 98.00\%, while IMCFN comes in second by a narrow margin of 0.02\%.
+
+%From the perspective of the cost of training, CBOW+MLP is also very competitive. The training time of CBOW+MLP is only around 1 min in both the BIG-15 dataset and MalwareBazaar dataset. 
+
+
+% \vspace{1mm}
+% \noindent\textbf{b. Transfer learning improves the performance of IMCFN when the later convolution layers are fine-tuned with malware data.}
+% \vspace{1mm}
+
+
+
+%\yx{In transfer learning strategy, if we only open the last three fully connected layers of IMCFN for fine-tuning with malware data, it can be seen that IMCFN performs worst or only flat compared to training from scratch strategy. This indicates that there are still differences between the natural images and the malware images, the convolution parameters trained on the ImageNet, a large open source natural image dataset, cannot extract the advanced features of the malware well. So in this case, transfer learning has no effect on IMCFN.
+%However, when we only open the later convolution layers (the last convolution block), IMCFN using transfer learning strategy performs better than that using training from scratch strategy. Transfer learning helps convolution layers better extract the advanced family features of malware and thus improves the performance of IMCFN.}
+
+Besides effectiveness, another important factor that impacts the practicality of PE malware classification methods in industrial scenarios is the efficiency and requirement of hardware environment since some methods may be required to work on resource-critical devices, such as a network gateway device with limited computing resources.  
+Table~\ref{tab:three_datasets} and Table~\ref{tab:transfer_three_datasets} show the time and consumption of resources in detail for each method during training of the corresponding models, and the average runtime resource consumption of each method is shown in Table~\ref{tab:model-deployment}. 
+From the tables we can see that image-based methods are CPU intensive compared to the other categories, while transfer learning is a possible solution as it can help to reduce 28.49\%$\sim$96.47\% training time. In addition, according to  Table~\ref{tab:model-deployment}, image-based methods take very small pre-process and prediction overhead. The model sizes are relatively larger than the other methods. Disassembly-based methods take relatively longer pre-processing time, due to the time-consuming disassemble process. Particularly, the prediction time for the Word2Vec+KNN method is much longer, because it requires computing the distances between the given input data with all samples in the training set, all such factors indeed 
+restrict the application of existing methods in the industry, and should be taken into consideration in future research.
+
+% \yx{ It is noteworthy that, we create more detailed figure analysis for Table~\ref{tab:three_datasets} and Table~\ref{tab:transfer_three_datasets} on our open-source repository in order to make their raw information easier to digest}.
+
+\jjcmt{From the perspective of efficiency, the training resource consumption of each method on each dataset is shown in Table~\ref{tab:BIG15}-Table~\ref{tab:MalwareBazaar}, respectively, and the average runtime resource consumption of each method is shown in Table~\ref{tab:model-deployment}. We can observe that the training time of different methods vary from a few minutes to more than four hours. The memory consumption varies from a few GB to 259 GB for different models and different dataset. The GPU memory assumption is almost all around 10-11 GB due to the reasons that the GPU in our server has 11 GB memory and the platform attempts to request as many memory as possible. The image-based methods tends to consume more CPU as compared to other kinds approaches. In general, transfer learning reduces the training time by a factor of 28.49\% $-$ 96.47\%. As the resource consumption is one-time effort, the different approaches do not show significant difference if a standard server is available. }
+
+\jjcmt{We can also observe from Table~\ref{tab:model-deployment} that image-based methods takes very small pre-process and prediction overhead. The model sizes are relatively larger than the other methods. Disassembly-based methods take relatively longer pre-processing time, due to the  time-consuming disassemble process. The prediction time for the Word2Vec+KNN method is long, due to the reason that it requires computing the distances between the given input data with all samples in the training set. }
+
+%\yx{Transfer learning settings: In training by transfer learning setting, we only fine-tuned the top layers (classification layers) of ResNet-50, VGG-16 and Inception-V3, but as for IMCFN, we also fine-tuned the later convolution layers (feature extraction layers).}
+
+
+%As shown in Table~\ref{tab:BIG15}, when using transfer learning, the F1-Score of the IMCFN model improves by 4.59$\%$ compared with training from scratch. 
+%However, some other models such as ResNet-50 and Inception-V3 perform no better than those trained from scratch.
+%This suggests that only open the fully connected layer (to update) may not fully use the capability of transfer learning.  
+%In order to better extract the features of malware images, we need to open the later convolution layers for retraining, which accoridng to the results of IMCFN, may improve the classification accuracy, yet will also increase the training time accordingly. 
+
+%1) If only classification performance is considered, IMCFN performed best on both BIG-15 dataset and Malimg dataset among the four image-based classification models.
+
+%2) But IMCFN is not the best choice from a time point of view. On BIG-15 dataset, IMCFN improves its F1-score by 3.59$\%$ by losing 20 hours compared to ResNet-50. Also, on Malimg dataset, IMCFN trades 12 hours for 1.17$\%$ classification performance compared to VGG-16.
+
+%3) Compared to the results on BIG-15 dataset, all four models have better (in most cases) or comparable performance on Malimg dataset.
+
+%We can observe from the results that (1) the IMCFN model performs the best in most cases among different experiment settings; (2) Transfer learning with the full domain dataset shows improvement on the ov  
+
+%These results indicate that models behave differently in different datasets. When selecting a model on the same data set, it is necessary to consider the actual application scenarios, weigh the trade-off of time cost and classification performance.
+
+\jjcmt{
+\finding{In general, IMCFN and CBOW+MLP consistently show the best performance across different datasets.  Feature extraction layers should be opened for fine-turning to achieve better transfer-learning performance.}
+}
+
+
+% \vspace{1mm}
+% \noindent\textbf{c. The performance of ResNet-50 under the 10\% transfer learning strategy is consistently stable and good on three datasets.}
+% \vspace{1mm}
+% For ResNet-50, on three datasets, the gap of classification performance between transfer learning strategy with 10\% training data and from scratch strategy with 100\% training data is within 10\%. \ls{Seems not exciting if we do not give the reason from the model structure perspective. }
+
+
+
+%Compared to the traditional deep learning training method -- training from scratch, the use of transfer learning can achieve good classification performance with very little labeled data and training time which can save resources and time costs.
+%Therefore, in the field of malware analysis with fewer labeled samples and faster sample evolution, transfer learning technology has a competitive edge.
+
+
+% ~\\
+% \setlength{\fboxsep}{10pt}
+% \fbox{%
+%   \parbox{0.446\textwidth}{%
+%       \textbf{RQ1 Summary. }In practical application, if the requirements for classification performance are greater than the time cost, IMCFN model trained by transfer learning can be selected.
+%       If there is such a need to trade off time and performance, we can choose ResNet-50 or VGG-16 trained by transfer learning.
+%   }%
+% }
+
+
+
+%\yx{Performance under Different Learning Strategies}
+
+%1) Using transfer learning can save time and train a good malware classification model with less time when the number of training samples is the same.
+
+%In Table~\ref{tab:image-big15}, the classification performance of VGG-16 and IMCFN trained by transfer learning (using 100$\%$ training data) perform better than those models trained from scratch. Significantly, however, the training time has been reduced exponentially by 96$\%$ and 40$\%$ since the use of transfer learning can accelerate the convergence of the model.
+%ResNet-50 and Inception-V3 can also achieve performance comparable to those models trained from scratch in less time.
+%In Table~\ref{tab:image-malimg}, ResNet-50 trained by transfer learning (using 100$\%$ training data) has better results than that trained from scratch, but the training time was reduced by 60$\%$.
+%The performance of VGG-16, Inception-V3 and IMCFN is slightly lower than those trained from scratch, but the training time is also significantly reduced by 94$\%$, 93$\%$ and 38$\%$.
+
+%2) Using transfer learning can save resources overhead and enable the model to achieve classification performance comparable to that of a model trained from scratch with all training data, while using only a small amount of malware samples.
+
+%As shown in Table~\ref{tab:image-big15} and Table~\ref{tab:image-malimg}, models trained from scratch have the same structures as those trained by transfer learning. Transfer learning uses 10$\%$, 50$\%$, 80$\%$ and 100$\%$ of the training data for training respectively while training from scratch strategy needs to use all of the training samples.
+%In Table~\ref{tab:image-big15}, the F1-Score of VGG-16 model trained by transfer learning (using 50$\%$ training data) is only 0.07$\%$ less than that of the model trained from scratch.
+%The F1-Score of the IMCFN model trained by transfer learning (using 50$\%$ training data) is even 0.16$\%$ higher than that of the model trained from scratch.
+%This can also be seen in Table~\ref{tab:image-malimg}, the F1-Score of ResNet-50 trained by transfer learning (using 80$\%$ training data) is even 1.08$\%$ higher than that trained from scratch.
+%The F1-Score of the IMCFN model trained by transfer learning (using 80$\%$ training data) is only 0.42$\%$ less than that trained from scratch. The F1-Score of all models trained with only 10$\%$ data can reach more than 85$\%$.
+
+%3) The classification performance obtained by transfer learning is not necessarily better than that obtained by training from scratch.
+
+%In training by transfer learning setting, we only fine-tuned the top layers (classification layers) of ResNet-50, VGG-16 and Inception-V3, but as for IMCFN, we also fine-tuned the later convolution layers (feature extraction layers).
+%As shown in Table~\ref{tab:image-big15}, when using transfer learning, the F1-Score of the IMCFN model improves by 4.59$\%$ compared with training from scratch. 
+%However, some other models such as ResNet-50 and Inception-V3 perform no better than those trained from scratch.
+%This suggests that transfer learning may not be good at extracting advanced features of malware. In order to better extract the features of malware images, we need to open the later convolution layers to participate in retraining, which will also increase the cost of training time accordingly. 
+
+
+% ~\\
+% \setlength{\fboxsep}{10pt}
+% \fbox{%
+%   \parbox{0.446\textwidth}{%
+%       \textbf{RQ2 Summary. } Compared to the traditional deep learning training method -- training from scratch, the use of transfer learning can achieve good classification performance with very little labeled data and training time which can save resources and time costs.
+%       Therefore, in the field of malware analysis with fewer labeled samples and faster sample evolution, transfer learning technology has a competitive edge. It is noteworthy that we should consider the balance of training time and classification performance when fine-tuning on the basis of transfer learning.
+%   }%
+% }
+
+
+%\yx{Performance under different methods and different datasets}
+
+%Table~\ref{tab:Compare-BIG15} and Table~\ref{tab:Compare-new} show the average classification performance (namely cross-validation scores), resource overhead which includes virtual memory occupancy, GPU memory usage and GPU-util if the GPU is used, average training time which consists of data processing time and training time.
+
+%1) As shown in Table~\ref{tab:Compare-BIG15}, among the various classification methods on the BIG-15 dataset, CBOW+MLP method based on malware binary files has the best classification performance, with the F1-score reaching 97.05$\%$, and followed by IMCFN with 96.60$\%$.
+%And compared to IMCFN, CBOW+MLP requires less resource overhead. Because CBOW+MLP represents each malicious sample as a 256*256 dimensional matrix, its virtual memory occupancy is 43$\%$ less than IMCFN which represents each malware as a 224*224 dimensional color image. Similarly, it also takes up less GPU memory than IMCFN.
+%CBOW+MLP is also very competitive in terms of the training time. When training the model, CBOW+MLP only needs to process the binary file to a 224*224 dimension vector matrix as input, and train an MLP classifier with simple structure and fewer parameters to classify malware. Therefore, it takes less time to prepare data and train the model. The training time of about 10 minutes makes online deployment possible.
+
+%Although the classification performance of IMCFN is also very good, the virtual memory occupied by IMCFN when training the model is up to 96GB, and because it trains a deep image classification model with more parameters, each training needs up to 3 hours.
+
+%The classification performance of MalConv is poor among various methods.
+%Since the model needs to "eat" all the bytes of a binary file, the model will necessarily occupy a lot of memory and therefore could not handle large files, so we intercepted or padded all the files to 2MB. Actually, 61$\%$ of the binary files of BIG-15 dataset are larger than 2MB, so most of the malware family characteristics may be discarded during the interception process, resulting in poor overall classification performance.
+%And even though we limited the file size to 2MB per binary file (that is, the model's first convolution layer input size is about 2 million time steps), the resource overhead for training MalConv is still huge.
+%What is especially shocking is that it takes up nearly 350GB of virtual memory, which is a huge need of hardware.
+%Moreover, though we set the batchsize of MalConv to 32, we can conduct the experiment only by using multi-GPU data parallelism (4 GPUs). And as can be seen, the memory of each GPU is almost fully occupied, but the utilization rate of GPU is not high, only about 35$\%$ on average.
+%During training, since the first convolution layer of MalConv needs to receive a input of 2 million time steps, this model has many parameters and results in a training time of nearly 4 hours. So, We prefer to use this method to classify small malware (less than 2MB), and this method does not require any domain knowledge at all, just obtain the bytes file for classification.
+
+%Compared with image-based methods and binary-based methods, the disassembly-based methods are at the middle level in classification performance.
+%However, these three methods have great differences in data preparation time and training time.
+%When preprocessing the malware, MAGIC needs to extract the adjacency matrix of the CFG graph in a sample. This process is very time-consuming, with an average time of 69.54s for each sample. And MAGIC needs to train a deep graph convolution neural network, which takes nearly 1 hour. 
+%It is worth noting that word2vec+KNN does not require the use of GPU. But when a new malware sample occurs, it needs to recalculate the document distance between this new sample and all known label samples. Specifically, it takes an average time of 95.24s to calculate the document distance between a test sample and all training samples (6893). But it only takes 5s to train the KNN to classify malware. 
+%In contrast, the data preparation time and the training time of MCSC are much less. Only the opcode sequence of each disassembly file is extracted and converted to gray image based on SimHash, which consumes almost no time. In addition, training an approximate structure of LeNet-5 to classify 32*32 gray images also saves a lot of time compared to IMCFN methods.
+
+%2) As shown in Table~\ref{tab:Compare-new}, however, there are some interesting changes in the performance of various methods on the latest real-world malware dataset we've built. 
+
+%Firstly, the classification performance of both the image-based approaches and the binary-based approaches have improved compared to the BIG-15 dataset.
+%IMCFN and CBOW+MLP still have the best classification performance which improved by 1.64$\%$ and 0.95$\%$ respectively. 
+%Interestingly, MalConv shows the largest performance improvement, at 3.07$\%$. This is because MalConv needs to limit the size of binaries to 2MB to prevent GPU memory explosion, 61$\%$ of the binaries in BIG-15 dataset are larger than 2MB, so most of the samples are truncated down to 2MB, losing a lot of original information including family characteristics. 
+%However, only 9$\%$ of the binaries in new dataSet are larger than 2MB, so there is no need to intercept too many files, most of the samples keep the original information, so MalConv can learn more about the family characteristics of each malware sample.
+%This indicates that MalConv is more suitable for the malware classification of less than 2MB.
+
+%We found that when using MAGIC on the new dataSet, there would always be a hint of GPU out of memory, which had never appeared in the BIG-15 dataset.
+%After checking, we found that 42 disassembly files in Gozi family are over 300MB (13 of them are over 1GB), 23 disassembly files in IcedID family are over 300MB. But in the BIG-15, the largest disassembly file is only 140MB.
+%Too large a disassembly file indicates that the malware's ACFG is large, resulting in too large an adjacency matrix extracted from the ACFG and can not be convoluted in limited memory.
+%So, we removed 64 samples (malware disassembly files more than 300MB) from the new dataset. 
+%This also shows that MAGIC is not suitable for handling disassembly files that are too large.
+
+%The remaining two disassembly-based methods both show a reduction in classification performance which both extract the Opcode sequences. 
+%The performance of Word2Vec+KNN declined because 2804 of the 3971 disassembly files did not extract any opcode from the .text section when extracting the opcode sequence, resulting in the parsed opcode sequence files being empty and unable to be used for classification.
+%Similarly, in MCSC, 909 files (nearly a quarter) were skipped because the .text section did not have any opcode instruction.
+%As a result, a large number of training data are reduced, which is the main reason for the decline of classification performance.
+%This shows that methods of extracting Opcode sequences based on disassembly files have certain limitations on the latest real-life malware.
+
+%3) Taken together from Table~\ref{tab:Compare-BIG15} and Table~\ref{tab:Compare-new}, we can sum up the following points.
+
+%From the point of view of specific methods:
+%1) IMCFN (image-based) and CBOW+MLP (binary-based) have the best classification performance on both data sets.
+%But, CBOW+MLP has less resource overhead and shorter training time when train a model, which makes it more competitive under the limited hardware sources and model update time conditions.
+%2) Malconv (binary-based) is more suitable for classifying small malware smaller than 2MB. However, it is extremely hardware demanding, requiring high virtual memory and multiple GPUs.
+%If there is sufficient hardware support, this method can be considered in the classification of small malicious samples, because it does not require any domain knowledge and can directly classify a real-life malware online.
+%3) MAGIC (disassembly-based) is not suitable for processing too large disassembly files, and the time of data preprocessing and model training is much longer.
+%4) Word2vec+KNN has low hardware requirements which do not need GPU, and can retrain the model in limited time, however, when a new malware sample occurs, it may take quite a long time to calculate.
+%5) MCSC is competitive in processing data and retraining models.
+
+%From the point of different intermediate representations:
+%In general, classification methods based on image and binary files are more flexible, can process a variety of data, and the classification performance is relatively better.
+%However, the classification method based on disassembly files is relatively limited to data sets, which cannot be well classified in some scenarios (for example, the disassembly file is too large or the Opcodes cannot be extracted).
+
+
+% ~\\
+% \setlength{\fboxsep}{10pt}
+% \fbox{%
+%   \parbox{0.446\textwidth}{%
+%       \textbf{RQ3 Summary. } 
+%   }%
+% }
+
+
+
+
+
+
+\subsection{RQ2: Performance under Concept Drift}
+\label{subsec:RQ2}
+%\noindent \textbf{RQ2: How is the classification performance of various models affected by malware concept drift?} 
+
+\input{tab_result_drift_whole}
+
+
+Table~\ref{tab:drity whole} shows the evaluation results of different methods in the concept drift scenario. In particular, we choose the IMCFN as a representation of the image-based approaches as it shows the best overall performance (highest average F1-score) from the previous research question. In the table, we visualize the impact of concept drift for different methods with gradient color, the deeper the red color is, the higher the score drops. 
+% For each method, we report the results of the accuracy, precision, recall, and F1-score on the pre-drift dataset, post-drift data set as well as the performance decrease due to concept drift. Recall that we use the whole post-drift dataset as a testing dataset while load the model trained with the pre-drift dataset to mimic the real industrial scenario of concept drift. 
+
+From Table~\ref{tab:drity whole}, we can observe that all existing methods suffer from a large performance drop while confronting the concept drift in real industry scenarios, where the reduction of F1-score is up to 27.07\%-69.62\%. The F1-scores for all methods on the post-drift dataset are no more than 45\%, reflecting that existing methods fail to consider the scenario of concept drift and there is still much improvement space. By comparing the results on concept-drift and non-concept-drift datasets, we can see that it is vital to take concept drift scenario into consideration for method evaluation.% in the future research.
+
+\finding{All existing methods suffer from poor performance when facing concept drift from real industrial scenarios, and thus they should be seriously considered when evaluating PE malware family classification methods.}
+
+
+According to the results, the stability of different methods also varies greatly. The method of CBOW+MLP, though performs best when used in the common machine learning scenario, has the sharpest decrease in the concept drift scenario, which is mainly due to its simple structure. On the contrary, MCSC and Word2Vec+KNN show the least decrease ratios. The reason is that both of them extract Opcode sequences from disassembly files, and focus on the local context connection of Opcode sequences which tends to be retained during malware evolving and thus those methods show stable performance on concept drift. An interesting finding is that though Word2Vec+KNN  also has simple structures, it performs better than CBOW+MLP under concept drift, which credits to the KNN algorithm that computes the similarity distances between the coming sample with all others. As a result, it typically requires a much longer prediction time (see Table~\ref{tab:model-deployment}).
+
+% Word2Vec+KNN shows the best overall performance after concept drift. CBOW+MLP, though is among the best when used in the common machine learning scenario, has the sharpest decrease in the concept drift scenario. MCSC shows the least decrease ratio in the concept drift. IMCFN also decrease by around 50\% due to concept drift. 
+% %\ls{Analyze the reason from model structure.}
+% %
+% By a detailed analysis on the experiment data, we observe that both Word2Vec+KNN and MCSC extract Opcode sequences from disassembly files, and they both focus on the local context connection of Opcode sequences. 
+% \ls{Why MAGIC performs bad on concept drift?} 
+% The local context information tends to be retained during malware evolving and thus those methods show stable performance on concept drift. 
+
+\begin{figure}[ht]
+    \centering
+    \vspace{-2mm}
+    \vbox to 4.5cm{
+    \includegraphics[width=.45\textwidth]{fig2-embeded.pdf}
+    }
+    \caption{The F1-score box-plot of the Pre-drift and the Post-drift samples for all methods on the MalwareDrift dataset.} 
+    \label{drift-7-faimily}
+\end{figure}
+
+\vspace{-3mm}
+
+\begin{figure}[htb]
+\setlength{\abovecaptionskip}{0.cm}
+\setlength{\belowcaptionskip}{-0.cm}
+\vspace{-2mm}
+    \begin{minipage}[t]{0.5\linewidth}
+        \centering
+        {\footnotesize  
+         \vbox to 1.9cm{
+         \includegraphics[width=0.8\textwidth]{Vbinject_pre.pdf}
+        }
+        }
+        \subcaption{Vbinject pre-drift}
+        \label{fig:Vbinject_pre}
+    \end{minipage}%
+    \begin{minipage}[t]{0.5\linewidth}
+        \centering
+        \vbox to 1.83cm{
+        \includegraphics[width=0.9\textwidth]{Vbinject_post.pdf}
+        }
+        \subcaption{Vbinject post-drift}
+        \label{fig:Vbinject_post}
+    \end{minipage}%
+    
+    \begin{minipage}[t]{0.5\linewidth}
+        \centering
+        \vbox to 1.1cm{
+        \includegraphics[width=0.26\textwidth]{Bifrose_pre.pdf}
+        }
+        \subcaption{Bifrose pre-drift}
+        \label{fig:Bifrose_pre}
+    \end{minipage}%
+    \begin{minipage}[t]{0.5\linewidth}
+        \centering
+        \vbox to 1.1cm{
+        \includegraphics[width=1.0\textwidth]{Bifrose_post.pdf}
+        }
+        \subcaption{Bifrose post-drift}
+        \label{fig:Bifrose_post}
+    \end{minipage}
+\caption{The visualized images of the Pre-drift and Post-drift samples on the Vbinject and Bifrose family}
+\label{fig:images}
+\vspace{-4mm}
+\end{figure}
+
+%\vspace{-0.5mm}
+
+%\begin{figure}
+%    \centering
+%    \includegraphics[width=.43\textwidth]{graph/images.eps}
+%    \caption{The visualized images comparison of pre-drift and post-drift samples on the Vbinject and Bifrose family.} 
+%    \label{fig:drift_image}
+%\end{figure}
+
+%\yx{From the perspective of features extracted by the model, both Word2Vec+KNN and MCSC extract Opcode sequences from disassembly files, they focus on the local context connection of Opcode sequences.
+%In the concept drift scenario, both of these two methods perform better on the post-drift dataset, around 44\%, while most of the other methods are below 40\%.
+%This indicates that the Opcode sequences extracted from disassembly files are more robust to concept drift.
+%When there is a significant change in malware code, the assembly instructions of Opcode sequences can still retain previous local context connections.}
+
+\jjcmt{
+Another interesting result is that CBOW+MLP, as one of the best in previous common machine learning scenarios, shows the sharpest decrease of nearly 70\%, and the classification performance on the post-drift dataset is only 10.88\%. 
+%Again from the point of view of the extracted features, 
+CBOW+MLP extracts byte sequences from binary files, and focuses on the local context connection of byte sequences. However, unlike Opcode sequences, when concept drift occurs, the original byte sequence changes significantly with the changes of malware code, and thus previous local context connections almost no longer exist.}
+%However, MalConv, which also extracts byte sequences for embedding and convolution, is more robust.
+%Because MalConv convolves on the embedding vector matrix of all bytes, while CBOW+MLP simply convolves on the embedding vector matrix consisting of 256 bytes (0x00~0xFF).
+
+\jjcmt{Results show that MCSC is the most robust to concept drift, with the least decrease by 27.07\% .
+MCSC has two steps of feature extraction. After hashing the Opcode sequences to SimHash sequences, MCSC uses a convolution neural network to extract the key features of images converted from the SimHash sequences. %Images generated by malware from the same family have similar fingerprints in some areas. 
+Therefore, MCSC can potentially capture the fingerprints of similar families from the images based on Opcode sequences. 
+%which are robust against concept drift.
+Recall that CBOW+MLP also extracts Opcode sequence features, and IMCFN extracts image features based on original bytes, however, they are not robust to concept drift like MCSC.
+%This indicates that neither Opcode sequence features alone nor  byte-based image features are robust unless they are used in combination. 
+Opcode sequences are robust to changes and it is more accurate to extract features from the image format. Therefore, the combination of the two steps shows the most robust performance against concept drift.}
+
+\vspace{3mm}
+\finding{CBOW+MLP shows the worst performance to concept drift, while MCSC is the most robust to concept drift. Results indicate that Opcode sequence preserves the family feature of PE malware and thus are effective and robust features for classification under concept drift.}
+% \finding{CBOW+MLP shows the worst performance to concept drift, while MCSC is the most robust to concept drift. Opcode sequence preserves the family feature and image format feature, it is thus effective to combine both in feature representation.}
+
+
+In order to investigate whether there is a significant difference on different PE malware families, we present the results in Figure~\ref{drift-7-faimily}. We can observe that all methods tend to perform consistently on pre-drift dataset, with an exception of Obfuscator due to code obfuscations, which disturbs the feature extraction and prediction performance of different methods. 
+However, different methods show diverse performance on the post-drift dataset and this is especially obvious for the Ceeinject and Vobfus families. Moreover, all methods show consistent small performance drop on Vbinject. By a close look into the data, we find the major reason is that samples after concept drift in Vbinject do not show sharp changes compared to other families. For example, Figures~\ref{fig:Vbinject_pre} and~\ref{fig:Vbinject_post} show the visualized image of samples before and after the concept drift from Vbinject (named Group-1), while Figures~\ref{fig:Bifrose_pre} and~\ref{fig:Bifrose_post} show the samples from Bifrose (named Group-2), which obtains the largest performance drop. Comparing the images, we can observe that the impact of concept drift is relatively smaller in Group-1 than in Group-2. We further use the difference Hash similarity~\cite{dhash2017comparative} to measure the similarity between images before and after concept drift. The smaller the similarity value is, the more similar the images are. Finally, they are 26 and 32, respectively for Group-1 and Group-2, which indeed causes the big performance difference on different families.
+
+
+% By a close check on the samples of Bifrose, we find that the samples after concept drift differ greatly from the samples before the concept drift in this family, as can be seen in Figure~\ref{fig:Bifrose_pre} and Figure~\ref{fig:Bifrose_post}.   
+% \yx{The difference hash algorithm is used to calculate the similarity of two images. The average hash similarity value of the Vbinject family is 26, while it is 32 of the Bifrose family. Note that the smaller the value is, the more similar the two images are.}
+
+% The box plot of the average F1-score on different families in the MalwareBazzar dataset is shown in Figure~\ref{drift-7-faimily}. We can observe that all methods tend to perform consistently on pre-drift dataset, with an exception of the Obfuscator family. 
+% This family contains code obfuscations, which disturb the feature extraction and prediction performance of different methods. 
+% However, different methods show diverse performance on the post-drift dataset and this is especially obvious for the Ceeinject and the Vobfus families. Moreover, all methods show consistent small performance drop on the Vbinject family, the reasons are as follows. First, the number of pre-drift samples 
+% in the Vbinject family is the largest, and thus the models are better trained to learn the representative features of this family. 
+%, and work well when deployed on the post-drift dataset. 
+% Second, the samples after concept drift in the Vbinject family do not show sharp changes as compared to other families. Figure~\ref{fig:Vbinject_pre} and Figure~\ref{fig:Vbinject_post} show the visualized image of samples before and after the concept drift from the Vbinject family. Bifrose shows the largest performance drop on concept drift. By a close check on the samples of Bifrose, we find that the samples after concept drift differ greatly from the samples before the concept drift in this family, as can be seen in Figure~\ref{fig:Bifrose_pre} and Figure~\ref{fig:Bifrose_post}.   
+% \yx{The difference hash algorithm is used to calculate the similarity of two images. The average hash similarity value of the Vbinject family is 26, while it is 32 of the Bifrose family. Note that the smaller the value is, the more similar the two images are.}
+
+
+
+
+% ~\\
+% \setlength{\fboxsep}{10pt}
+% \fbox{%
+%   \parbox{0.446\textwidth}{%
+%       \textbf{RQ2 Summary. } 
+%   }%
+% }
+
+\subsection{RQ3: Factors that Affect the Industry Usage of the Current Approaches}
+\label{subsec:RQ3}
+%\noindent \textbf{RQ3: What scenarios are different methods suitable for?} 
+The ultimate goal of our work is to encourage deployment of the research models in real industry scenarios. Therefore, we conduct an interview with our industry partner, who is in charge of the virus detection product of a security company. In particular, we ask the following questions based on our study results. 
+\begin{itemize}
+    \item What classification methods are currently adopted in the company and why.
+    \item What are the factors that affect choosing the suitable methods in real applicable scenario? 
+    \item Is concept drift common in real application scenarios and what are the current status of handling concept drift? 
+\end{itemize}
+
+Currently, \textbf{two mainstream approaches are adopted in industry application scenario, i.e., the sandbox and the pattern based approaches.} Sandbox can be described as a virtual environment which execute the malware and extract runtime feature for classification. It is accurate yet is time and resource consuming. For instance, the sandbox can process around 5-10 samples per minute, which can be tolerated due to its high accuracy. Pattern based approaches are static detection methods which are based on the pattern/feature database. It is efficient in terms of time and resource consumption, yet is fragile to noises, obfuscation and concept drift.  
+
+\textbf{Industry usage of the PE malware classification methods are mainly limited by three factors, i.e., the prediction precision and recall, the predicting time as well as the resource consumption, and the main resource concerns are runtime memory and CPU usage.} The first two factors decide the user experience and thus whether the corresponding method can be adopted, and the resource consumption decides what kind of devices can the methods be deployed on. As a concrete example, in one of their product which contains the learning-based malware classification model, they require the runtime memory to be below 1GB, which cannot be met by all of our studied methods. 
+Another requirement is to be able to predict a malware within 0.1s with an accuracy above 93\%, which fillters out most of the binary-based and disassembly-based methods.  
+
+\textbf{Concept drift usually happens due to malware evolving}, e.g., in scenarios where existing malware wants to escape detection, and there could be new non-kernel functionalities such as the communication and message passing techniques being changed. This happens frequently and raises challenges to malware family classification. There is a lack of specific mechanism to handle this case and current practice usually use the sandbox methods for such scenarios. 
+%
+Another observation is that in addition to concept drift, they also need to tackle with the challenge of the fast evolving new malware families and features. 
+%
+Except for the fine-grained family classification as defined by the existing academic datasets such as BIG-15, our industry partners are more interested in the detection of malware families based on their malicious behaviors, i.e., Trojan, Rootkit or Ransomware. However, there is a lack of research on this direction, highly likely due to the fact that there is no such datasets available. 
+
+\finding{Real industry application scenario requires the classification methods to be able to tackle the challenges brought by the fast evolving of malware families. Moreover, there should be a trade-off between the resource consumption and prediction accuracy in consideration of the deployment environment and customer feedback. Therefore, the future research should focus more on (1) how to handle the fast evolving of malware family rather than only evaluate with one or a few dataset; (2) a more light-weight model with high prediction accuracy, and (3) malware family classification from the malicious behavior perspective.} 
+
+
+
+\section{Threats to Validity}
+\label{sec:threats}
+
+%\jj{Considering the following three kinds of threats to validity: (1) Threats to internal validity, (2) Threats to external validity, and (3) Threats to construction validity.} \yx{Done.}
+
+\textbf{Threats to internal validity} mainly lie in the implementation of different methods. In order to compare the results fairly, we employ the reported best configurations for each model if available, while for others we report the best results we have obtained after an intensive manual tuning process. We believe this strategy will mitigate the bias involved by different model settings.
+
+Besides, due to the limit of physical memory, we set the batch size to 32 (originally 256) when training MalConv model, which may affect the results. However, we argue that it is reasonable and acceptable, especially in real application scenarios, where resources are critical according to the feedback from industry. In addition, we publish all our experimental data for replication and boosting future research.
+
+
+
+\textbf{Threats to external validity} mainly lie in the selection bias of methods and datasets studied. In order to perform a systematic comparison, we have adopted 9 different methods, covering the mainstream image-based, binary-based and disassembly-based techniques. To alleviate the impact of datasets, we employ two commonly-used datasets (i.e., BIG-15 and Malimg), and  further construct two new datasets to reflect the latest progress of PE malware (MalwareBazaar) and the concept drift issue (MalwareDrift) from real industry practice.
+
+
+
+\textbf{Threats to construction validity} mainly lie in the randomness and measurements in our experiment. To reduce the impact of randomness, we applied a 10-fold cross-validation in our comparing experiments on BIG-15, Malimg and MalwareBazaar datasets, and used 5-fold cross-validation in studying the effects of concept drift on various classification methods, rather than repeating each experiment several times. Macro-average is widely adopted to measure the performance of multi-class classification. 
+
+
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+PE malware family classification has gained great attention and a large number of approaches have been proposed. 
+In this paper, we first identify the gap of applying learning-based PE malware classification approaches in industry through a systematic empirical study, where we employ 9 different methods, covering the mainstream image-based, binary-based and disassembly-based techniques, and 4 different datasets for the experiment. Based on the obtained quantitative evaluation results in Section~\ref{subsec:RQ1},~\ref{subsec:RQ2}, and the requirements from industry (Section \ref{subsec:RQ3}), we conclude that: (1) There is no individual class of methods significantly outperforms the others; (2) All class of methods show performance degradation on concept drift, which is vital important in practice; (3) The prediction time and high memory consumption hinder existing approaches from being adopted for industry usage.
+We further provide actionable guidance on future applied research: (1) focus more on how to handle the fast evolving of malware family; (2) explore light-weight models with high prediction accuracy; (3) take into account the malicious behavior features for malware family classification. 
+
+
+
+
+
+\section*{Acknowledgments}
+This work is partially supported by 
+the National Key Research and Development Program of China No. 2019QY1302; 
+the NSFC-General Technology Basic Research Joint Funds under Grant U1836214; 
+The NSFC Youth Funds under Grant 61802275;  
+State Key Laboratory of Communication Content Cognition fund No. A32001. 
+
+
+
+
+
+

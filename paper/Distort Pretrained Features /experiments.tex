@@ -1,0 +1,152 @@
+\section{Experiments}
+\label{sec:experiments}
+
+We run experiments on ten distribution shifts to see if our theoretical predictions on the relative performance of linear probing (LP), fine-tuning (FT), and LP-FT, generalize to deep neural networks on real datasets.
+As expected, given good pretrained features, fine-tuning (FT) does better ID but worse on large OOD shifts than linear probing (LP).
+In particular, ID and OOD accuracy are not correlated, unlike~\citet{recht2018cifar} but like~\citet{xie2021innout}. 
+As predicted by the theory, we find that LP-FT does better than both methods ID and OOD and gets around this tradeoff.
+Our theory also predicts that \emph{the reason} for these trends is that fine-tuning distorts features, and we see that this distortion indeed happens in practice.
+For more details on datasets, pretraining models, and experiment protocols, see Appendix~\ref{sec:app_experiments}.
+The datasets we use are:
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{DomainNet}~\citep{peng2019moment} is a standard domain adaptation dataset. Here, our ID dataset contains ``sketch'' images (e.g., drawings of apples, elephants, etc), and the OOD dataset contains ``real'', ``clipart'', and ``painting'' images of the same categories. We use the version of the dataset from~\citet{tan2020coal}.
+  \item \textbf{Living-17} and \textbf{Entity-30} are sub-population shift datasets from the BREEDS benchmark~\citep{santurkar2020breeds}. In Living-17 the goal is to classify an image as one of 17 animal categories such as ``bear''---for example, the ID dataset contains images of black bears and sloth bears and the OOD dataset has images of brown bears and polar bears. In Entity-30 the goal is to classify an image as one of 30 entities such as ``fruit'' or ``insect''.
+  \item \textbf{FMoW Geo-shift} is adapted from the satellite remote sensing dataset \emph{Functional Map of the World}~\citep{christie2018fmow, koh2021wilds}. The goal is to classify a satellite image into one of 62 categories such as ``impoverished settlement'' or ``hospital''. Our ID dataset contains images from North America, and the OOD dataset contains images from Africa and Europe.
+  \item \textbf{CIFAR-10 $\to$ STL} is a standard domain adaptation dataset~\citep{french2018selfensembling}, where the ID is CIFAR-10~\citep{krizhevsky2009learningmultiple}, and the OOD is STL~\citep{coates2011stl10}. The task is to classify an image into one of 10 categories such as ``dog'', ``cat'', or ``airplane''---as usual, we remove the ``monkey'' class in STL since CIFAR-10 has no ``monkey'' images.
+  \item \textbf{CIFAR-10 $\rightarrow$ CIFAR-10.1}~\citep{recht2018cifar} is a dataset collected using a very similar protocol to CIFAR-10, and the authors describe it as ``a minute distributional shift''. The hope is that a classifier trained on CIFAR-10 gets high accuracy on CIFAR-10.1.
+  \item \textbf{ImageNet}-1K~\citep{russakovsky2015imagenet} is a large scale dataset containing over a million images, where the goal is to classify an image into one of 1000 categories such as ``Yorkshire terrier'', ``Labrador retriever'', ``acoustic guitar'', ``library'', ``school bus'', etc. We fine-tune on ImageNet as the ID dataset, and evaluate on four standard OOD datasets: \textbf{ImageNetV2}~\citep{recht2019doimagenet}, \textbf{ImageNet-R}~\citep{hendrycks2020many}, \textbf{ImageNet-A}~\citep{hendrycks2019natural}, and \textbf{ImageNet-Sketch}~\citep{wang2019learningrobust}.
+\end{itemize}
+
+\textbf{Pretraining and models.}
+We use a CLIP pretrained ViT-B/16 for ImageNet.
+For the other datasets we use a ResNet-50 architecture and consider a diverse range of pretraining methods and datasets: MoCo-v2~\citep{chen2020improved}, CLIP~\citep{radford2021clip}, and MoCo-TP~\citep{ayush2020geography}.
+In Appendix~\ref{sec:app_experiments}, we also show results for a CLIP-ViT-B/16 and more fine-tuning baselines on Living-17.
+
+\subsection{Linear probing vs. fine-tuning}
+\label{sec:lp_vs_ft}
+
+\textbf{Experiment protocols.}
+We initialize with the pretrained model, and fine-tune or linear probe on ID training examples. For fine-tuning on each dataset we swept over 6 learning rates, using a cosine learning rate schedule and batch size of 64.
+We early stop and choose the best learning rate using ID validation accuracy. 
+For linear probing we train an $\ell_2$-regularized logistic regression classifier on frozen features from the penultimate layer of the pretrained model, selecting the best $\ell_2$-regularization hyperparameter based on ID validation accuracy.
+For all methods, we run each hyperparameter configuration 3 times (with different random seeds), and take the average accuracy.
+We used a slightly different protocol for ImageNet because the dataset is much larger and running these experiments involves more computational resources: we used a batch size of 128, swept over 3 learning rates for both fine-tuning and linear probing (we did not sweep over $\ell_2$-regularization), and ran each hyperparameter configuration once.
+In all cases, OOD data was only used for evaluation.
+
+\textbf{Results.}
+Fine-tuning does better than linear probing on 5 out of 6 ID datasets (average accuracy of \ftiderr{}\% for fine-tuning vs. \lpiderr{}\% for linear probing, see Table~\ref{tab:id_results}).
+This is consistent with prior work and intuitions.
+However, linear-probing does better on 8 out of 10 OOD datasets (average accuracy of \lpooderr\% for linear probing vs. \ftooderr\% for fine-tuning, see Table~\ref{tab:ood_results})---linear probing does better on all datasets except CIFAR-10.1 and ImageNetV2, where the OOD is designed to closely replicate the ID dataset.
+This matches our theoretical predictions, which says that linear probing does better than fine-tuning when the ID and OOD are very different (and the pretrained features are ``good'').
+Our training datasets vary in size from 20K examples to over a million examples, so linear probing does not appear to perform better than fine-tuning simply because of a small training set.
+
+\begin{table*}[t]
+\caption{
+\textbf{ID accuracies} with 90\% confidence intervals over 3 runs---fine-tuning does better than linear probing on all datasets except DomainNet (which could be because the version of the DomainNet training dataset from~\citet{tan2020coal} is fairly small, with around 20K examples).
+LP-FT does the best on all except FMoW where it is in between linear probing and fine-tuning.
+}
+\label{tab:id_results}
+\vskip 0.15in
+\begin{center}
+% Keeping the 2 decimal places version in comments for reference.
+% \begin{tabular}{ccccccc}
+% \multicolumn{1}{l}{} & CIFAR-10              & Entity-30             & Living-17             & DomainNet             & FMoW Geo              & Average       \\
+% FT                   & \textbf{97.33 (0.19)} & \textbf{93.56 (0.21)} & {\underline 97.12 (0.15)}    & 84.52 (0.60)          & \textbf{56.45 (0.34)} & {\underline 85.8}    \\
+% LP                   & 91.82 (0.01)          & 90.61 (0.22)          & 96.47 (0.15)          & {\underline 89.40 (0.10)}    & 49.11 (0.02)          & 83.5          \\
+% LP-FT                & \textbf{97.46 (0.06)} & \textbf{93.74 (0.14)} & \textbf{97.76 (0.15)} & \textbf{91.57 (0.02)} & {\underline 51.79 (0.24)}    & \textbf{86.5}
+% \end{tabular}
+\begin{tabular}{ccccccc|c}
+\toprule
+\multicolumn{1}{l}{} & CIFAR-10              & Ent-30             & Liv-17             & DomainNet             & FMoW              &    ImageNet    &    Average       \\
+\midrule
+FT                   & \textbf{97.3 (0.2)} & \textbf{93.6 (0.2)} & {97.1 (0.2)}    & 84.5 (0.6)          & \textbf{56.5 (0.3)} &   \textbf{81.7 (-)}   & \ftiderr{}    \\
+LP                   & 91.8 (0.0)          & 90.6 (0.2)          & 96.5 (0.2)          & {89.4 (0.1)}    & 49.1 (0.0)          &   79.7 (-)   & \lpiderr{}         \\
+LP-FT                & \textbf{97.5 (0.1)} & \textbf{93.7 (0.1)} & \textbf{97.8 (0.2)} & \textbf{91.6 (0.0)} & {51.8 (0.2)}    &   \textbf{81.7 (-)}   & \textbf{\lpftiderr{}} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vskip -0.1in
+\end{table*}
+
+\begin{table*}[t]
+\caption{
+\textbf{OOD accuracies} with 90\% confidence intervals over 3 runs.
+Linear probing does better than fine-tuning on all datasets except CIFAR-10.1 and ImageNetV2, where the ID and OOD are very similar (this is consistent with our theory).
+LP-FT matches or exceeds fine-tuning and linear probing on all 10 datasets.
+}
+\label{tab:ood_results}
+\vskip 0.15in
+\begin{center}
+% Keeping the 2 decimal places version in comments for reference.
+% \begin{tabular}{cccccccc}
+% \multicolumn{1}{l}{} & STL                   & CIFAR-10.1                  & Entity-30             & Living-17             & DomainNet                   & FMoW Geo              & Average       \\
+% FT                   & \textbf{82.38 (0.40)} & \underline{\textbf{92.27 (0.36)}} & \underline{60.70 (0.15)}    & 77.75 (0.72)          & \textbf{55.49 (2.15)}       & \underline{31.99 (3.51)}    & 66.8          \\
+% \underline{LP}             & \underline{85.10 (0.19)}    & 82.67 (0.22)                & \textbf{63.22 (1.33)} & \underline{82.18 (0.24)}    & \underline{79.65 (0.58)}          & \textbf{36.55 (0.02)} & \underline{71.6}    \\
+% LP-FT                & \textbf{90.70 (0.27)} & \textbf{93.50 (0.07)}       & \textbf{62.34 (0.94)} & \textbf{82.57 (0.28)} & \underline{\textbf{80.74 (0.90)}} & \textbf{36.76 (1.26)} & \textbf{74.4}
+% \end{tabular}
+\begin{tabular}{ccccccc}
+\toprule
+\multicolumn{1}{l}{} & STL                   & CIFAR-10.1                  & Ent-30             & Liv-17             & DomainNet                   & FMoW \\
+\midrule
+FT      & 82.4 (0.4) & 92.3 (0.4) & {60.7 (0.2)}    & 77.8 (0.7)          & 55.5 (2.2)       & {32.0 (3.5)}  \\
+LP     & {85.1 (0.2)}    & 82.7 (0.2)                & \textbf{63.2 (1.3)} & {82.2 (0.2)}    & {79.7 (0.6)}          & \textbf{36.6 (0.0)} \\
+LP-FT   & \textbf{90.7 (0.3)} & \textbf{93.5 (0.1)}       & \textbf{62.3 (0.9)} & \textbf{82.6 (0.3)} & {\textbf{80.7 (0.9)}} & \textbf{36.8 (1.3)} \\
+\bottomrule
+\end{tabular}
+\vspace{1.2mm}
+\newline
+\begin{tabular}{ccccc|c}
+\toprule
+\multicolumn{1}{l}{} & ImNetV2 & ImNet-R & ImNet-Sk & ImNet-A & Average      \\
+\midrule 
+FT & \textbf{71.5 (-)}   & 52.4 (-)   & 40.5 (-)   & 27.8 (-)  &   \ftooderr{}        \\
+LP & 69.7 (-)    & 70.6 (-)   & 46.4 (-)    & 45.7 (-)  &   \lpooderr{}             \\
+LP-FT & \textbf{71.6 (-)}    & \textbf{72.9 (-)}   & \textbf{48.4 (-)}    & \textbf{49.1 (-)}  & \textbf{\lpftooderr{}}        \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vskip -0.1in
+\end{table*}
+
+\subsection{Linear probing then fine-tuning (LP-FT)}
+
+\textbf{Experiment protocols.}
+For LP-FT, we initialize the neural network head using the linear probed solution, and then fine-tune the model.
+LP-FT and fine-tuning use similar compute because the linear probing step is much faster than fine-tuning.
+As with fine-tuning, we swept over 6 learning rates, early stopping using ID validation accuracy.
+For the ImageNet experiments we swept over 3 learning rates, and explicitly ensured that LP-FT and fine-tuning use exactly the same compute (we ran each stage of LP-FT for half as many epochs as we ran vanilla fine-tuning).
+
+\textbf{Results.}
+We find that LP-FT gets the best accuracy ID (average: \lpftiderr{}\%) and OOD (average: \lpftooderr{}\%).
+This is true for 5/6 ID and 10/10 OOD datasets---every dataset except FMoW ID, where LP-FT is better than linear probing but worse than fine-tuning.
+Since the ID accuracy on FMoW is low (56.5\%), this could be because the pretrained features are not good.
+
+\subsection{Examining the feature distortion theory}
+
+\textbf{Early stopping does not mitigate feature distortion.}
+One might think that fine-tuning is simply overfitting ID, and so early stopping on OOD data (if it were available) might match linear probing OOD.
+However, our theory predicts that fine-tuning can do worse OOD (than linear probing) throughout the process of fine-tuning, and not just at the end.
+To test this, we early stop each fine-tuning method and choose the best learning rate based on OOD test accuracy (OOD data was not used except for this ablation).
+As expected, fine-tuning does improve a little, but linear probing (average accuracy: \lpooderrEarlyStop{}\%) is still better than fine-tuning (average accuracy: \ftooderrEarlyStop{}\%).
+See Appendix~\ref{sec:app_experiments} for per-dataset results.
+
+\textbf{ID-OOD features get distorted from fine-tuning.}
+The feature distortion theory predicts that fine-tuning changes features for ID examples more than for OOD examples, which is why fitting a head on ID examples performs poorly OOD.
+To test this, for each example $x$ in Living-17 (results for other datasets are in Appendix~\ref{sec:app_experiments}), we took the Euclidean distance of the ResNet-50 features before and after fine-tuning: $\|g_B(x) - g_{B_0}(x)\|_2$.
+As expected, the average distance for ID examples ($0.0188 \pm 0.0001$) is more than for OOD examples ($0.0167 \pm 0.0001$).
+The theory also predicts that LP-FT changes features less than fine-tuning does.
+As expected, the average distance changed by LP-FT both ID ($0.0011 \pm 0.0001$) and OOD ($0.0009 \pm 0.0001$) is $20 \times$ smaller than for fine-tuning.
+
+\textbf{Pretrained features must be good, ID-OOD far apart.}
+Our theory gives \emph{conditions} under which linear probing can do better than fine-tuning OOD.
+Specifically, we require that the ID distribution $\Pid$ and OOD distribution $\Pood$ are quite different, and the pretrained features are good ($\Binit$ is close to $\Bstar$)---otherwise fine-tuning can do better OOD by adjusting the feature extractor ID.
+Here we test that these conditions are essential---when they are violated fine-tuning can do better than linear probing OOD.
+
+\emph{Feature quality}: We use a checkpoint of MoCo-v1 that got 10\% worse accuracy (on ImageNet) and compare linear probing and fine-tuning on Living-17.
+With worse features, both methods do worse, but fine-tuning (96\% ID, 71\% OOD) does better than linear probing (92\% ID, 66\% OOD).
+
+\emph{ID $\approx$ OOD}:
+We fine-tune / linear probe on CIFAR-10, and test on CIFAR-10.1, a dataset collected using a similar protocol to CIFAR-10.
+As expected, fine-tuning (92.3\%) outperforms linear probing OOD (82.7\%).
+Even in this case, where we have no tradeoffs, LP-FT does the best (93.5\%).

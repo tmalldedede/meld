@@ -1,0 +1,34 @@
+# Highlights for 12B-f0830-li_full_text
+
+====
+
+1 ---
+Revisiting Concept Drift in Windows
+Malware Detection: Adaptation to Real
+Drifted Malware with Minimal Samples
+
+====
+
+2 ---
+Revisiting Concept Drift in Windows
+Malware Detection: Adaptation to Real
+Drifted Malware with Minimal Samples
+Adrian Shuai Li, Arun Iyengar, Ashish Kundu, Elisa Bertino
+
+====
+
+3 ---
+Malware Detection: Adaptation to Real
+Drifted Malware with Minimal Samples
+Adrian Shuai Li, Arun Iyengar, Ashish Kundu, Elisa Bertino
+Presented by
+#NDSS2025
+
+====
+
+4 ---
+#NDSS2025
+Classic ML Pipeline
+Construct Training Set Train/Update Models
+Expanding the training set is time-consuming, costly, and sometimes impractical
+due to analysts’ limited capacity for daily malware sample labeling

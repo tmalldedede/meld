@@ -1,0 +1,12 @@
+\section{Setup}
+\label{sec:setup}
+\textbf{Task and evaluation.} Given training examples sampled from some distribution $\Pid$, our goal is to learn a predictor $f: \R^d \to \cY$ to map inputs $x \in \R^d$ to outputs $y \in \cY$.
+We evaluate predictors on their standard ``in-distribution'' (ID) performance $\Lidemp$ on new test samples drawn from $\Pid$ that the training data is also sampled from. We also evaluate classifiers on their ``out-of-distribution'' (OOD) performance $\Lood$ on test samples drawn from a new distribution $\Pood$ that is different from $\Pid$. Formally, for some loss function $\ell$, we evaluate classifiers on:
+\begin{align}
+\Lidemp(f) = \E_{(x, y) \sim \Pid} [\ell(f(x), y)]~~\text{and}~~\Lood(f) = \E_{(x, y) \sim \Pood} [\ell(f(x), y)].
+\end{align}
+
+\textbf{Models.} In this work, we focus on predictors that leverage pretrained representations. We parameterize the final predictor $f$ as follows: given features $g_B(x) \in \R^k$ for some feature extractor parameters $B \in \mathcal{B}$, and a linear ``head'' $v \in \mathcal{V}$, we have $f_{v, B}(x) = v^\top g_B(x)$.
+In our experiments (Section~\ref{sec:experiments}), $g_B$ is a deep network and in our theory (Section~\ref{sec:theory}), $g_B$ is a linear projection.
+
+We assume access to some initial pretrained feature extractor $B_0$ that is obtained by training on potentially large amounts of data from a distribution that contains unlabeled or weakly supervised $x$ inputs from $\Pid$ and $\Pood$. We focus on two popular methods to learn a predictor $f_{v, B}$ given training data from $\Pid$: (i) linear probing where $B = B_0$ and the linear head is obtained by minimizing some loss (e.g., logistic loss for classification, squared loss for regression) on the training data, and (ii) fine-tuning where both $v$ and $B$ are updated by performing gradient descent on some loss on the training data with $B$ initialized at $B_0$. 

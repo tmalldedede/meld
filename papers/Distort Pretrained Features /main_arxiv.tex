@@ -1,0 +1,122 @@
+
+\def\usearxivstyle{1}
+
+\documentclass[11pt]{article}
+\usepackage{fullpage}
+% \usepackage[colorlinks=true,allcolors=mydarkblue]{hyperref}
+%%% New version of \caption puts things in smaller type, single-spaced 
+%%% and indents them to set them off more from the text.
+\makeatletter
+\long\def\@makecaption#1#2{
+  \vskip 0.8ex
+  \setbox\@tempboxa\hbox{\small {\bf #1:} #2}
+  \parindent 1.5em  %% How can we use the global value of this???
+  \dimen0=\hsize
+  \advance\dimen0 by -3em
+  \ifdim \wd\@tempboxa >\dimen0
+  \hbox to \hsize{
+    \parindent 0em
+    \hfil 
+    \parbox{\dimen0}{\def\baselinestretch{0.96}\small
+      {\bf #1.} #2
+      %%\unhbox\@tempboxa
+    } 
+    \hfil}
+  \else \hbox to \hsize{\hfil \box\@tempboxa \hfil}
+  \fi
+}
+\makeatother
+
+% Recommended, but optional, packages for figures and better typesetting:
+\usepackage{times,enumitem,hyperref,booktabs,multicol,blindtext,url,parskip}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{amssymb}
+\usepackage{caption}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{natbib}
+\usepackage{fancyhdr}
+\usepackage{color}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{forloop}
+\input{macros.tex}
+
+\setlength{\parindent}{0em}
+\setlength{\parskip}{1em}
+
+\def\shownotes{0}  %set 1 to show author notes
+\ifnum\shownotes=1
+\newcommand{\authnote}[2]{[#1: #2]}
+\else
+\newcommand{\authnote}[2]{}
+\fi
+\newcommand{\tnote}[1]{{\color{blue}\authnote{TM}{#1}}}
+\newcommand{\ar}[1]{{\color{orange}\authnote{AR}{#1}}}
+\newcommand{\ak}[1]{{\color{green}\authnote{AK}{#1}}}
+\newcommand{\pl}[1]{{\color{red}\authnote{PL}{#1}}}
+
+
+% hyperref makes hyperlinks in the resulting PDF.
+% If your build breaks (sometimes temporarily if a hyperlink spans a page)
+% please comment out the following usepackage line and replace
+% \usepackage{icml2020} with \usepackage[nohyperref]{icml2020} above.
+\usepackage{hyperref}
+
+% Attempt to make hyperref and algorithmic work together better:
+% \newcommand{\theHalgorithm}{\arabic{algorithm}}
+
+
+\begin{document}
+
+% Control whitespace around equations
+\abovedisplayskip=8pt plus0pt minus3pt
+\belowdisplayskip=8pt plus0pt minus3pt
+
+\begin{center}
+  \vspace*{-1cm}
+  {\LARGE Fine-Tuning can Distort Pretrained Features and Underperform \\
+  \vspace{0.12cm}
+   Out-of-Distribution} \\
+  \vspace{.4cm}
+  {\Large Ananya Kumar ~~~~ Aditi Raghunathan ~~~~ Robbie Jones \\
+  \vspace{0.12cm}
+  Tengyu Ma ~~~~ Percy Liang} \\
+  \vspace{.4cm}
+  {\large Stanford University} \\
+  \vspace{.05cm}
+  Department of Computer Science \\
+  \vspace{.4cm}
+  \texttt{\{ananya,\,aditir,\,rmjones,\,tengyuma,\,pliang\}@cs.stanford.edu}
+  \vspace{.2cm}
+\end{center}
+
+\input{abstract}
+
+\input{intro}
+
+\input{setup}
+
+\input{theory}
+
+\input{experiments}
+
+\input{related}
+
+\newpage
+
+\bibliography{refdb/all.bib,iclr2022_conference}
+\bibliographystyle{iclr2022_conference}
+
+\newpage
+
+\appendix
+
+\input{appendix_theory}
+\input{appendix_experiments}
+\input{app-related}
+
+\end{document}

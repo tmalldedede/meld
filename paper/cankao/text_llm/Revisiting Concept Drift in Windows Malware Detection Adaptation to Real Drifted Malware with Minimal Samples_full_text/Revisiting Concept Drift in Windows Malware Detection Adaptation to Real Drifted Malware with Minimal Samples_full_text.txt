@@ -1,0 +1,1863 @@
+Revisiting Concept Drift in Windows
+Malware Detection: Adaptation to Real
+Drifted Malware with Minimal Samples
+Adrian Shuai Li∗, Arun Iyengar†, Ashish Kundu‡, Elisa Bertino∗
+∗Purdue University, †Intelligent Data Management and Analytics, LLC, ‡Cisco Research
+∗{li3944, bertino}@purdue.edu, †aki@akiyengar.com, ‡ashkundu@cisco.com
+Abstract—In applying deep learning for malware classifica- injection of dummy code. With the development of generative
+tion, it is crucial to account for the prevalence of malware AI,researchhasshownthattheattackcanevenjailbreaklarge
+evolution, which can cause trained classifiers to fail on drifted language models for malicious code generation [34], [48].
+malware. Existing solutions to address concept drift use active
+learning. They select new samples for analysts to label and then Traditional methods to handle concept drift in malware
+retrain the classifier with the new labels. Our key finding is classification involve labeling new samples and retraining
+that the current retraining techniques do not achieve optimal the model. However, this process is time-consuming, costly,
+results. These techniques overlook that updating the model with
+and sometimes impractical due to analysts’ limited capacity
+scarce drifted samples requires learning features that remain
+for daily sample labeling. Another approach involves using
+consistentacrosspre-driftandpost-driftdata.Themodelshould
+pseudo-labels to provide noisy labels for drifted malware,
+thus be able to disregard specific features that, while beneficial
+which is then used to update the model [18], [49]. However,
+for the classification of pre-drift data, are absent in post-drift
+data, thereby preventing prediction degradation. In this paper, this method relies heavily on the accuracy of the initial esti-
+we propose a new technique for detecting and classifying drifted mate and is prone to negative feedback loops if the process is
+malware that learns drift-invariant features in malware control notdesigned properly.Thestate-of-the-artsolutions useactive
+flowgraphsbyleveraginggraphneuralnetworkswithadversarial learning to adapt to concept drift. They deliberately select
+domainadaptation.Wecompareitwithexistingmodelretraining important labels crucial for learning new malware distribution
+methods in active learning-based malware detection systems and and then retrain the classifier with those new labels. There are
+otherdomainadaptationtechniquesfromthevisiondomain.Our
+many schemes for selecting which samples to label [5], [9],
+approach significantly improves drifted malware detection on
+[31], [32], [36], [53], with the goal of reducing the amount of
+publiclyavailablebenchmarksandreal-worldmalwaredatabases
+manual labeling effort needed to achieve a good performance.
+reported daily by security companies in 2024. We also tested
+our approach in predicting multiple malware families drifted
+Past work has made progress in the detection of drifted
+over time. A thorough evaluation shows that our approach
+malware. Nonetheless, past approaches have predominantly
+outperforms the state-of-the-art approaches.
+used basic retraining techniques for model updating. Chen
+et al. [9] were the first to distinguish between two prevalent
+I. INTRODUCTION
+model updating strategies in active learning. The first strategy,
+Recent automatic malware classification methods use deep known as cold-start learning, involves training a fresh model
+learning (DL) techniques with various feature types, including each time new labels are introduced. The second strategy, re-
+staticfeatures[1],[2],[7],[29],[33],[41],[43],[44],[49],[51] ferred to as warm-start learning, continues training an existing
+and dynamic features [16], [54], and their combinations [11]. model with new samples. However, our experimental findings
+DL has shown noticeably better performance than the tradi- indicatethatneitherstrategyyieldsoptimalperformancewhen
+tional signature-based approach and machine learning (ML) only a few new samples are available.
+methods. However, a major challenge in the use of DL is the
+Weenvisionthataddressingconceptdrift,particularlywith
+concept drift, wherein the distribution of test data diverges
+scarce labeled samples, requires learning features that remain
+from the one of the original training data. While this issue is
+consistentbeforeandafterthedrift.Malwaredetectionmodels
+not unique to malware—it is akin to the “out-of-distribution”
+should thus be able to disregard features from the pre-drift
+probleminDL—theintricaciesofthemalwareevolutionmake
+data that may not be present in the post-drift data. Neural
+domaindriftparticularlycomplexandcrucial.Malwarecontin-
+networksareproneto“cheating”wheretheyresorttoshortcuts
+ually evolves, adopting new paradigms to evade detection and
+during prediction [55], leading to prediction failures when
+maximize the damage. Attackers further complicate detection
+testedwithdatadevoidofsuchshortcutinformation[22].This
+by creating adversarial samples through code mutations and
+problem extends to malware prediction systems as well. For
+instance, some malware samples may primarily consist of a
+fewdefinedirectivesforreservingvariablestoragespacedueto
+NetworkandDistributedSystemSecurity(NDSS)Symposium2025 packingandobfuscation.Thesesamplespredominantlycontain
+24-28February2025,SanDiego,CA,USA
+instructionslikedb,dw,anddd,whichallocatebyte,word,and
+ISBN979-8-9894372-8-3
+double word, respectively. If a neural network is trained with
+https://dx.doi.org/10.14722/ndss.2025.240830
+www.ndss-symposium.org many of these malware samples, it might leverage this pattern
+to predict an input as malicious upon encountering a series of labels for datasets where the original labels are not well
+theseinstructions.Consequently,itmightincorrectlyclassifya separated, along with a new graph-based clustering algorithm
+malware sample with fewer of these operation codes but more for generating these clusters. For the clustering algorithm, we
+APIcallsasbenign.Likewise,abenignsoftwarethatemploys useanensembleofclusteringpredictors.Theclustersarethen
+packingtoolscouldbemisclassifiedasmalicious,resultingina generatedthroughaweightedconsensusprocessthattakesinto
+false positive due to the prevalence of define directive instruc- account the performance of each predictor. Several clustering
+tions in its code. Therefore, an adaptive model should avoid performance indexes demonstrate that this approach improves
+using domain-specific features and instead acquire knowledge cluster assignments, effectively separating distant samples and
+of common characteristics in malware executables. Both the grouping close ones.
+cold-start and warm-start learning techniques do not exhibit
+Evaluation. We conduct experiments to evaluate our ap-
+these qualities.
+proach and compare it with leading graph-based malware
+Our Method. In this paper, we introduce a novel graph- classificationmodelsinbothcold-startandwarm-startlearning
+based adversarial domain adaptation (DA) method to address settings. We also explore other DA methods to determine
+malware drift, coupled with a new method for graph-based whichDAtechniquesaremostefficientformalwaredetection.
+clustering that identifies statistically distant malware clusters Our initial experiments are conducted on malware classifica-
+for evaluation. At a high level, warm-start learning enhances tion research benchmarks, with one family as the target and
+cold-start learning by using a model that has been previously the rest as pre-drift data. We used original family labels in
+trainedonexistingmalware.Ourapproachlearnsanewmodel Big-15 [37] and then with our cluster labels. We find that
+directly from the existing and drifted malware samples simul- the model trained with warm-start learning has a performance
+taneously. To facilitate effective knowledge transfer to new decline of at most 5.8% - the highest-upon evaluation with
+samples,ourmethodologyfocusesonlearninganintermediate cluster labels of Big-15. Conversely, our method experiences
+representation containing information that remains consistent only a minor 0.5% performance decline on this dataset and
+before and after the drift while still being sufficient to make outperforms all the others. We evaluate our design choice
+a good classification. We use Control Flow Graphs (CFGs) of using CFGs for malware representation against content-
+derived from malware assembly, as they are more comprehen- based[1],[11]andimage-based[7],[33],[41],[44]representa-
+sive and contain significantly more nodes than function call tionsonBig-15researchbenchmark.Ouradaptationtechnique
+graphs. Then, we use a pre-trained assembly model [24] to proves effective across all representations, and the best results
+generate embeddings for instructions in CFGs for neural net- are achieved when combined with our graph representation.
+work training. We introduce a training task, Label Prediction We also find that in both cold-start and warm-start learning
+(LP), based on the Graph Isomorphism Network (GIN) [50], scenarios, overall the graph representation surpasses the other
+to learn graph representations from graph structures, code two representations.
+semantics,andlabels.Toaddresstheshiftbetweenoldandnew
+malwaresamples,weintroduceanotherlearningtaskinvolving We use the MB-24 malware dataset, which we collected
+the training of two networks through minimax optimization from the MalwareBazaar daily feed between March and
+to predict the input domain (pre-drift or post-drift). This September2024,forreal-worldmalwareevaluation.Datafrom
+training task referred to as Adversarial Training (AT), draws March to May serves as pre-drift data. In July, we labeled a
+inspiration from generative adversarial networks [15] and DA fixedsetofsamplesforpost-drifttraining,updatingthemodel.
+forimages[14],[22].Ourmodelautomaticallylearnsdomain- This updated model is tested using August data. Then, we
+invariantrepresentationsthroughthosetwotrainingtasksusing labeledafewsamplesinAugustforfurtherupdatesandtested
+CFGs as the input. The domain-invariant representations are the new model with September data. On average, we matched
+indistinguishable regarding whether they originate from pre- the accuracy of the upper bound results obtained through
+drift or post-drift data. If this representation allows us to supervised training for each testing month while reducing
+achievestrongclassificationperformanceonthepre-driftdata, the labeling effort by 5X. In subsequent experiments using
+it will also improve generalization on the post-drift data. the MalwareDrift dataset, our method improved family-level
+classification by 9 − 14% over the state-of-the-art with just
+We also emphasize the importance of proper evaluation
+10 new samples per family. This was achieved in a closed-
+of techniques tackling concept drift. Previous research has
+set DA scenario, where pre-drift and post-drift samples are
+frequently overlooked the validation of actual drift occurrence
+from the same malware families. We further demonstrate
+(particularly on research datasets), potentially resulting in an
+that our approach effectively extends to open-set DA, where
+overestimation of the algorithm’s predictive accuracy [20],
+new malware families appear in the post-drift data. Our final
+[28], [31], [32], [44], [46], [49]. Despite varying experiment
+experiment demonstrates that our DA method performs better
+designs, these studies rely on the labels of malware families
+by learning features that reduce the distribution divergence
+and typically exclude one label to serve as the ground truth
+between pre-drift and post-drift data.
+for the “unseen family”. However, closely related malware
+families might enable the algorithm to predict one family Contributions. This paper has three main contributions.
+exceptionally well, even when trained on another, an issue
+similar to the temporal bias issue studied in [36]. In one of • We introduce a novel model training method based on
+the most used Big-15 benchmarks [37], the distance between CFG and DA to address the concept drift problem in
+malware samples from different families is strikingly small. Windows malware classification. Our method fits in both
+In this paper, we advocate for assessing the extent to which closed and open-set scenarios.
+malware characteristics have changed within the dataset. We • We highlight the limitations of previous work that con-
+do so in all our experiments and provide distinct cluster ducted evaluations on research datasets without verifying
+2
+actual drift occurrences. We propose a new graph-based graphs from the target. We formulate our research problem
+clusteringmethodthatcomputesstatisticallydistinctmal- as a closed-set prediction task where the source and target
+ware clusters to eliminate bias. havethesamelabelspace.Inthiswork,wealsoshowthatour
+• We extensively evaluate many previously proposed meth- approachcanbeextendedtofitintheopen-setscenariowhere
+ods for model updating to determine the most effective the target may have new malware classes not in the source
+solution—encompassingbothmalwarerepresentationand (see Section VII-B for details).
+training methods—against malware drift, an area that
+has not been studied before. The results demonstrate B. Overview
+significant improvements over previous work. We have
+Figure 1 illustrates the design of our approach, which is
+releasedthecodeanddatatosupportfutureresearch,with
+composed of three key components: CFG Construction from
+details provided in the Artifact Appendix.
+ASM Files, Vertex Feature Extraction, and Shift Adaptation.
+Initially,wedisassemblethemalwarebinarytoextracttheCFG
+II. METHODOLOGY
+from the assembly code. Each node in the graph represents
+Weleveragetheinformationfromexistinglabeledmalware a basic block in the assembly code, while edges represent
+samples (source data1) to aid in the classification of partially jumps in the control flow. Moving to the second component,
+labeled new malware samples (target data2). In this section, we employ a pre-trained language model to generate high-
+we first formally define the research problem and introduce quality node embeddings. After that, we train our model
+the notations used throughout the rest of the paper. Next, we with source data and limited target data (see Figure 2). The
+demonstratehowoursuggestedapproacheffectivelyaddresses modelcomprisestwomaincomponents:thedomainprediction
+the challenges outlined in Section I. component, consisting of a generator and a discriminator,
+and the classification component, composed of a generator
+and a classifier. During the optimization process, the shared
+A. Problem definition
+generator can learn features that combine class distinctiveness
+Given a binary, we use its representation as a control anddomaininvariance.Thisempowerstheclassifiertoclassify
+flow graph (CFG). A CFG is a directed graph where ver- datainthetargetdomainwiththeassistanceofthesourcedata
+tices represent sequences of assembly instructions, and edges and only a limited set of labeled target data. Once the model
+represent the execution flow. Each vertex represents a basic has been trained, we deploy it for prediction. In what follows,
+block; in what follows, we use the terms “basic block” and we introduce the approach for constructing CFGs, followed
+“node” interchangeably. Figure 1 shows a binary code snippet by the vertex feature extraction process. Finally, we present
+alongsideitscorrespondingCFG.Eachinstructionisconverted our method for training a graph neural network (GNN) with
+to a vector. We average the instruction embeddings to obtain adversarial DA for drift malware adaptation.
+the node attribute.
+C. CFG construction from disassembly
+The source data is represented as Gs = {Gs} =
+i
+{(X i s,As i ,Y i s)}, where X i s ∈ Rns i ×ms is the node attribute WefirstdisassemblebinaryfilesusingIDAPro.Weusethe
+matrixforGswithnsbeingthenumberofnodesandmsbeing open-source code from MAGIC [51] for CFG extraction. The
+i i
+the number of node attributes in the source data. Additionally, algorithm employs a two-pass traversal methodology. Initially,
+As i ∈ Rns i ×ns i is the adjacency matrix with As i (p,q) denoting the file is processed to create a mapping from addresses to
+the number of edges between node p and q, and Ys is the instructions. Instructions are associated with four tags, i.e.,
+i
+one-hot encoding of the classification label for Gs. {start, branchTo, fallThrough, return}, which are
+i
+used by the second pass. In the first pass, each instruction is
+Similarly, the target data is represented as Gt = {Gt} =
+i visited and its associated tags are updated accordingly. The
+{(X i t,At i ,Y i t)}, where X i t ∈Rnt i ×mt is the the node attribute second pass is dedicated to creating basic blocks and edges
+matrixforGt withnt beingthenumberofnodesandmt being
+i i between these blocks based on the assigned tags.
+the number of node attributes, At i ∈ Rnt i ×nt i is the adjacency
+matrix, and Yt is the one-hot encoding of the label for Gt.
+i i D. Vertex feature extraction
+Furthermore, let |Gs| represent the number of samples from
+i
+the source domain and |Gt| represent the sample size in the To apply deep learning to the CFGs, the first step is to
+i
+target domain. We assume that |Gs|≫|Gt|. extract feature vectors for the instructions, as GNNs cannot
+i i
+directly operate on raw instructions. Among the available
+The source and target data contain the same attributes,
+approaches – directly feeding raw bytes, employing man-
+that is ms = mt. The number of attributes is adjustable
+ually designed features, or automatically generating vector
+and determined in Section II-D, where one can indicate the
+representations for individual instructions using a designated
+dimension of the node attribute matrix.
+representation model – the preference is given to the third
+Wenowformallystateourresearchproblemasfollows: A approach. This approach generally yields better-quality em-
+divergenceexistsbetweenthesourceandtargetmalwaredata, beddings without requiring a manual selection of the features.
+yet the label space remains consistent (Ys = Yt). Our main PalmTree[24]isapre-trainedassemblylanguagemodelbased
+objective is to develop a classifier that can effectively identify on BERT for general-purpose instruction representation learn-
+drifted malware in the target domain with very few labeled ing. Experimental results [24] show its efficacy in generating
+high-quality instruction embeddings for various downstream
+1Theterms“sourcedomain”and“sourcedata”areusedinterchangeably. binaryanalysistasks.Hence,weusethePalmTreemodelwith
+2Theterms“targetdomain”and“targetdata”areusedinterchangeably. pre-trained parameters to generate instruction embeddings.
+3
+Binary Collection ASM Files Collection CFG Construction Vertex Feature Extraction Shift Adaptation & Prediction
+Addr_1: mov ecx, 10 (0.30, ... , 0.22)
+Domain adaptation
+on graphs
+Addr_1: mov ecx, 10 Addr_2: cmp ecx, 0 Pretrained Assembly (0.02, ... , 0.04)
+Disassembling Addr_2: cmp ecx, 0 Addr_3: je Addr_6 Language Model (0.55, ... , 0.76)
+Addr_3: je Addr_6
+Addr_4: dec ecx
+Addr_5: jmp Add_2 Addr_4: dec ecx (0.58, ... , 0.99)
+Addr_6: mov eax, 1 Addr_5: jmp Add_2 (0.55, ... , 0.76)
+Addr_7: int 0x80
+Prediction with the
+Addr_6: mov eax, 1 (0.02, ... , 0.04) trained model
+Addr_7: int 0x80 (0.55, ... , 0.76)
+Fig.1. Overviewofourapproach:weshowtheassemblycodeontheleftandthecorrespondingcontrolflowgraphontheright.
+GNNs are an effective frameworkfor the representation learn-
+Shared Generator Discriminator
+ing of graphs. They generally adopt a recursive aggregation
+GIN GIN Dense Dense Dense
+P
+D
+re
+o
+d
+m
+ic
+a
+ti
+i
+o
+n
+n
+approach where each node combines the feature vectors of its
+neighborstoderiveitsupdatedfeaturevector.Withkiterations
+of aggregation, a node is represented by a node feature
+Classifier
+vector, encapsulating the structural information within its k-
+GIN GIN Dense Dense Dense
+Pre
+L
+d
+a
+i
+b
+c
+e
+ti
+l
+on
+hop neighborhood. The graph-level representation is achieved
+via a pooling function. Formally, the k-th iteration of a GNN
+is constructed as:
+Fig. 2. The inputs are source and target graph data, represented as node
+(cid:16) (cid:17)
+attribute matrix (Xs/t) and adjacency matrix (As/t). We obtain those two h(k) =COMBINE h(k−1),a(k) (1)
+matricesforeachgraphaftertheVertexFeatureExtractionstepinFigure1. v v v
+T an h d e t t r h a e in d in is g cr p im ro i c n e a s t s or i . s h m s od a e n le d d h as t a d m en in o i t m e a t x he ga g m ra e ph b - e l t e w ve e l en re t p h r e es g e e n n ta e t r i a o t n o s r a( v k) =AGGREGATE (cid:16)(cid:110) h( u k−1),∀u∈N(v) (cid:111)(cid:17) (2)
+G G
+corresponding to the source and target inputs, respectively. Following the
+t
+b
+r
+a
+a
+s
+in
+ed
+in
+o
+g
+n
+p
+h
+ro
+s
+ce
+a
+s
+n
+s,
+d
+th
+h
+e
+t
+d
+.
+is
+A
+c
+t
+ri
+t
+m
+he
+in
+s
+a
+a
+t
+m
+or
+e
+fa
+ti
+i
+m
+ls
+e
+t
+,
+o
+th
+d
+e
+is
+y
+ce
+re
+rn
+ta
+t
+i
+h
+n
+e
+u
+d
+s
+o
+ef
+m
+u
+a
+l
+i
+i
+n
+nf
+d
+o
+i
+r
+s
+m
+tin
+a
+c
+ti
+t
+o
+io
+n
+n
+c
+s
+r
+o
+u
+l
+c
+e
+i
+l
+a
+y
+l
+whereh(
+v
+k) isthefeaturevectorofnodev atthek-thiteration.
+forachievin G ggood G classificationinbothdomains. Weinitializeh( v k) =x v ,wherex v isthefeaturevectorfornode
+v. a(k) denotes the aggregation of features vectors from v’s
+v
+neighboursatthe(k−1)-thiteration.N(v)aretheneighbours
+1)Normalization: In NLP, the Out-of-Vocabulary (OOV) to v. The selection of AGGREGATE and COMBINE differs
+problem occurs when a token encountered during inference is among GNN variants. In Graph Isomorphism Network (GIN),
+absent in the vocabulary the model was trained on. The OOV which we use in this work, these steps are integrated as
+issue in assembly code encoding is particularly challenging follows:
+given the diverse nature of codebases and the potential for
+ 
+encountering unseen strings and constant numbers. To address
+(cid:16) (cid:17) (cid:88)
+thisissue,ourinitialstepinvolvesnormalizingtheCFG:strings h( v k) =MLP 1+ϵ(k) h v (k−1)+ h( u k−1)  (3)
+are substituted with a designated token [str]. Constants,
+u∈N(v)
+which contain a minimum of five hexadecimal digits, are re-
+placedbyaspecifictoken,[addr].Smallerconstantsremain where ϵ represents a learnable parameter. We designate ϵ as 0,
+intact and are encoded as one-hot vectors. These strategies a configuration referred to as GIN-0 in [50].
+align with those utilized during PalmTree’s training.
+The graph representation h is obtained by aggregating
+G
+2)Node feature embedding: After normalization, we ap- node features from the final iteration K:
+ply the PalmTree model to generate an embedding for each
+(cid:16) (cid:17)
+instruction. We still need to aggregate vectors to obtain a h =READOUT {h(K)|v ∈G} (4)
+G v
+single feature vector to be associated with a vertex. We adopt
+an efficient yet effective solution based on an analysis of READOUT can be either a summation function or a graph-
+the related literature [30]. We aggregate all the instruction level pooling function. It is important to note that relying
+embeddings and compute an unweighted mean vector. This solely on node representations from the final layer may limit
+processisrepeatedforallbasicblocks,yieldingthefinalCFG. performance, as features from earlier iterations can sometimes
+Each processed CFG is represented by G=(X,A,Y), where generalizebetter[50].Toaddressthis,weadoptamethodsim-
+X ∈ Rn×m is the node attribute matrix for G with n being ilartoJumpingKnowledgeNetworks,whereinweconcatenate
+the number of nodesand m being the dimensionof each node graph representations across all iterations:
+feature vector, A ∈ Rn×ni is the adjacency matrix, and Y is
+(cid:16) (cid:16) (cid:17) (cid:17)
+the one-hot encoding of the label for G. h =CONCAT READOUT {h(k)|v ∈G} |k =0,1,...,K
+G v
+E. Shift adaptation: model design (5)
+1)Representation learning: Learning with graphs requires In the next subsection, we present the loss function designed
+effectively representing their structures and node attributes. to obtain graph representation h .
+G
+4
+2)Loss functions: A main goal for the successful DA Finally, the generator loss encourages the hidden graph repre-
+is to generate a domain-independent representation of the sentations hs and ht from the generator to be as similar as
+G G
+data from different domains, that is, graph representations possible so the discriminator cannot predict the domain of the
+(h ) from the source domain that are similar to those from representation. This is achieved via adversarially training the
+G
+the target domain. This allows classifiers trained on graphs generator so that parameters θ are optimized to reduce the
+f
+from the source domain to generalize to the target domain, domain classification accuracy. Essentially, we minimize the
+as the inputs to the classifier are invariant with respect to loss for the domain prediction task with respect to θ , while
+d
+the domain of origin. To generate such representation, we maximizing it with respect to θ . Hence, the generator loss is
+f
+leverage the domain adversarial training approach [14], [21] defined with inverted ground truth domain labels:
+that adversarially trains two neural networks to ensure the
+representation is domain invariant. Those two networks serve L =−
+N (cid:88)s+Nt(cid:104)
+(1−d )logdˆ +d log(1−dˆ) (cid:105) (10)
+as a discriminator and a generator, respectively. The generator g i i i i
+i=1
+is trained adversarially to maximize the discriminator’s loss.
+Tolearndistinctivegraphrepresentationsforclassification,the
+3)Model training: Training F consists of optimizing L
+g
+generator is also trained with a label predictor.
+and L , since we want to minimize the domain classification
+c
+More specifically, the source inputs are given by accuracy and maximize label classification accuracy. The dis-
+{(X i s,As i ,Y i s,ds i )}, where each element represents node ma- criminator is trained with L d to maximize domain classifica-
+trix, node adjacency matrix, class label, and domain label. tion accuracy. The classifier is trained with L c to maximize
+The target is given by {(Xt,At,Yt,dt)}. The domain label label prediction accuracy. The training algorithm follows the
+i i i i
+d ∈ {0,1} is the ground truth domain label for sample i. mini-batch gradient descent procedure. More specifically, the
+i
+Let F(X,A;θ ) be the generator parameterized by θ , which following steps are executed after creating the mini-batches.
+f f
+maps a node adjacency matrix A and a node attribute matrix The generator updates its weight to minimize γL g +L c . The
+X to a hidden graph representation, h , representing graph classifierupdatesitsweighttominimizeclassificationloss.The
+G
+features that are common across domains. Let D(h ;θ ) be discriminator weights remain frozen during this step. Then,
+G d
+the discriminator that maps a hidden representation h to the discriminator updates its weight to minimize discriminator
+G
+the domain-specific prediction. Finally, C(h ;θ ) represents loss. Upon the model’s convergence, we can achieve graph
+G c
+a classifier, parameterized by θ that maps from a hidden representations that are both discriminative of the class and
+c
+representationh tothetask-specificprediction.Theresulting invariant to the domain. To classify graphs in the target, one
+G
+model is shown in Figure 2. can obtain prediction by running C(F(X,A)).
+Inference in our model is given by Yˆ =
+C(F(X,A;θ );θ ) and dˆ = D(F(X,A;θ );θ ) where
+III. GENERATINGDRIFTEDMALWARECLUSTERS
+f c f d
+Yˆ is the label prediction and dˆis the domain prediction. The Past approaches to malware drift were evaluated using
+existingmalwareresearchdatasets.Despitevaryingexperiment
+goal of training is to minimize the following loss with respect
+to parameters θ ,θ ,θ : designs, they all rely on the original malware family labels
+f c d
+for their analysis. In this paper, we do so as well. However,
+min θf,θc {γL g +L c } (6) we discovered that despite being labeled as different families,
+min {L } (7) malware samples exhibit highly similar characteristics in one
+θd d
+of the most used benchmarks. This phenomenon is evidenced
+where γ is the weight that controls the L term. The classi-
+g by the data in Table I, which shows that the distances be-
+fication loss L trains the model to predict the output labels.
+c tweenmalwaresamplesfromdifferentfamiliesareremarkably
+Because we assume that the target domain has limited labels,
+small. Evaluation relying on those family labels is likely to
+the loss applies to both domains, and it is defined as follows:
+overestimate the accuracy of the prediction. Consequently, we
+L c =− (cid:88)
+Ns
+Y i s·logYˆ i s−λ (cid:88)
+Nt
+Y i t·logYˆ i t (8)
+d
+to
+ev
+a
+e
+s
+l
+s
+o
+i
+p
+g
+e
+n
+d
+c
+a
+l
+n
+u
+d
+st
+i
+e
+m
+r
+p
+la
+le
+b
+m
+el
+e
+s
+n
+t
+t
+o
+ed
+m
+a
+a
+g
+l
+r
+w
+a
+a
+p
+r
+h
+e
+-
+,
+b
+t
+a
+h
+s
+e
+e
+r
+d
+eb
+cl
+y
+us
+i
+t
+n
+e
+c
+r
+r
+in
+ea
+g
+s
+a
+in
+lg
+g
+or
+in
+it
+t
+h
+e
+m
+r-
+i=1 i=1 cluster distance and amplifying domain shift. We conducted
+where N represents the number of samples from the source ourexperimentationonBig-15intwoscenariostodemonstrate
+s
+domain, Yˆs is the softmax output of the model: Yˆs = theeffectofperformanceoverestimation:oneevaluationusing
+i i
+C(F(Xs,As)). N represents the number of samples from theoriginallabels(SectionIV-A),andanotherusingthelabels
+i i t
+the target domain, Yˆt is the softmax output of the model: obtained by using clustering (Section IV-B).
+i
+Yˆt = C(F(Xt,At)). We use λ as the penalty coefficient for The graph-based clustering algorithm comprises two pri-
+i i i
+the loss value obtained from target data. mary components: (1) the graph embedding component, re-
+sponsible for learning a feature vector at the graph level,
+The discriminator loss trains the discriminator to predict
+and (2) a weighted consensus clustering mechanism that op-
+whethertheoutputofF isgeneratedfromthesourceorthetar-
+getdomain.Letdˆs =D(F(Xs,As))anddˆt =D(F(Xt,At)) erates on the learned graph embeddings using an ensemble
+i i i i i i of clustering predictors. The resulting clusters are generated
+be the domain predictions from samples of source and target,
+via a weighted consensus method that takes into account the
+respectively. The discriminator loss is also applied to both
+performance of every single predictor.
+domains, and it is defined as follows:
+L =−
+N (cid:88)s+Nt(cid:104)
+d logdˆ +(1−d )log(1−dˆ)
+(cid:105)
+(9) tatio
+G
+n
+r
+a
+a
+b
+p
+l
+h
+et
+E
+o
+m
+p
+b
+re
+e
+s
+d
+e
+d
+rv
+in
+e
+g
+t
+.
+he
+Th
+g
+e
+ra
+g
+p
+o
+h
+al
+st
+i
+r
+s
+uc
+to
+tu
+l
+r
+e
+e
+ar
+a
+n
+nd
+a
+c
+g
+o
+ra
+d
+p
+e
+h
+se
+re
+m
+p
+a
+r
+n
+es
+ti
+e
+c
+n
+s
+-
+.
+d i i i i
+The representations learned by minimizing Equation 6 are
+i=1
+5
+not suitable for this task since they only contain information assessmentisconductedintwoscenarios:onewiththeoriginal
+that is helpful for classification and would filter out other labelsandanotherusingthelabelsgeneratedbyourgraphclus-
+information that is important for capturing the characteristics ter algorithm. We evaluate different malware representations
+of the entire graph. Therefore, we consider solutions based and current retraining approaches for each representation in
+on the graph autoencoder (GAE) [19], [40], which consists of SectionV.Wealsotestourapproachonareal-worldmalware
+an encoder that learns a hidden representation and a decoder dataset collected from MalwareBazaar’s malware database in
+that can reconstruct the entire graph from this representation. 2024 (see Section VI). Finally, we evaluate the family-level
+Our implementation of this model involves utilizing a graph classification (see Section VII).
+convolutional network (GCN) as the encoder and a simple
+inner product as the decoder. A. Evaluation based on original labels of Big-15
+In particular, we calculate graph embedding Z and the 1)Dataset: The Microsoft Malware Classification Chal-
+reconstructed adjacency matrix Aˆ as follows: lenge (Big-15) [37] is one of the most used benchmarks
+for testing malware classification methods. In total, it has
+Aˆ=σ(ZZ⊤), Z =GCN(X,A) (11)
+21,741 malware samples where 10,868 samples are labeled.
+where σ(·) is the sigmoid function. We use binary cross Those labeled samples are from nine different malware fam-
+entropy loss for reconstruction loss, which is used to train ilies, namely Ramnit, Lollipop, Kelihos ver3, Vundo, Simda,
+both the encoder and decoder. Tracur, Kelihos ver1, Obfuscator.ACY, Gatak. In this experi-
+L =−
+(cid:88)(cid:104)
+A log(Aˆ )+(1 −A )log(1 −Aˆ )
+(cid:105) ment, we created CFGs from 10,868 samples.
+recon ij ij ij ij
+ForthecollectionofWindowsPEbenignsamples,asthere
+i,j
+(12) is no dataset of benign binaries available due to copyright is-
+sues,weadoptthecommonlyusedcollectionmethod[26].We
+whereA ij is1ifthereisanedgebetweennodeiandj,and0 utilized virtual machines with clean installations of Windows
+otherwise.AftertrainingthegraphautoencoderwithL recon on 11,10,and8,alongwithcommonWindowsapplications.The
+graphG=(X,A),wederivethegraphrepresentationZ from resulting PE files were collected as benign samples, yielding
+the encoder: Z = GCN(X,A), and then retrain the graph a total of 16,000 samples.
+autoencoder from scratch for the next graph to get its graph
+representation. 2)Sourceandtargetdatasetssetup: Wedesignourexperi-
+mentsusingthe“leave-one-out”methodtosimulateanunseen
+Weighted Consensus Clustering. After obtaining an em- malware family. We pick one of the malware families as the
+bedding for each graph, the next step is to assign a new label previously unseen family (serving as the target malware data),
+to each graph based on unsupervised clustering. In this paper, whereas the remaining families serve as the source malware
+we introduce a novel weighted consensus clustering approach data. We ensure the general applicability of our results by
+that leverages multiple clustering algorithms and assigns more repeatingthisprocesswithRamnit,Lolipop,andKelihos ver3,
+weight to predictors that yield better clustering results. the dataset’s top three malware families.
+First, we apply P clustering algorithms to the graph em- Both the source and the target datasets contain benign
+beddings, resulting in P individual clustering solutions. Each samples. We randomly split 8,000 benign samples as the
+solution assigns every graph to a specific cluster. In total, we benign data for the source domain, while the target domain
+haveP labelsolutionsplustheoriginallabelifavailable.Next, uses the rest of the 8,000 benign samples. Ultimately, we
+we initialize a consensus matrix CM with zeros. We iterate successfully disassembled 6,510 PE files from the source
+through all the solutions and update the consensus matrix on benigndata,achievinganapproximatemalware-to-benignratio
+the fly. For every pair of graphs i and j, if i and j belong to of1.2:1inthesourcedataset.Theunseenfamilyiscombined
+thesamecluster,weupdatethematrixCM usingtheformula: with 5,768 successfully disassembled benign Windows PE
+samplestoformthetargetdataset,maintaininganapproximate
+(s −(−1))
+CM[i][j]+=1 × (13) malware-to-benign data ratio of 0.35:1.
+2
+Here, s denotes the silhouette coefficient of the current clus- Since the Big-15 dataset does not provide sample times-
+tering solution, which is the mean of the silhouette coefficient tamps, we split the source and target data conventionally.
+for all samples. The averaged silhouette coefficient ranges The source and target datasets are randomly split into source
+from −1 for incorrect clustering to +1 for well-separated training set(75%), sourcetesting set (25%), targettraining set
+clustering. A superior clustering solution, characterized by a (50%) and target testing set (50%), respectively. To prevent
+higher silhouette score, exerts a higher coefficient (s), hence spatial bias [36], the malware/benign class ratio is consistent
+a greater impact on the CM matrix. Finally, we apply a across training and testing sets in all domains. Our model is
+clustering algorithm to the normalized matrix CM to derive trained using the labeled source training set and a subset of
+the final clusters, assigning each graph a new cluster label. the labeled target training set, then evaluated on the target
+testingset,whichisunavailableduringtraining.Incontinuous
+learning, a labeling budget limits the number of samples
+IV. EVALUATION:RESEARCHMALWAREDATASET
+analysts can label. We simulate this by randomly selecting
+In this section, we evaluate our approach using a pop- 20,50,100,200,300,500 labels from the target training set
+ular Windows malware benchmark: the Microsoft malware and using them as the target training data. In all experiments,
+classification challenge (Big-15). We focus the evaluation on the fraction of selected training samples is at a maximum
+the detection of previously unseen malware families. Our of 50% of the total target training set. We aim to detect
+6
+malwareinthetargettestingsetwithminimallabels,focusing
+on comparing model updating methods rather than improving
+performance through advanced sample selection. We chose
+randomsampling,awareofitsinefficiency,todemonstratethat
+if our method performs well with random sampling, it will
+excel with more sophisticated sampling techniques.
+3)Baselines: We evaluate our scheme against existing
+graph-based malware classification methods and several en-
+hancedbaselines,whichareadaptedfrompreviouslypublished
+work with our improvements. This allows us to provide evi-
+dence that our method outperforms all these approaches. Fig.3. Givenasetoffixedtargettraininglabels,wecomputetheaccuracy
+ofthetargettestingdatafordifferentbaselinetechniquesandourmethod.The
+BaselineMethods.MAGIC[51]:Yanetal.[51]developed leftdiagramreportstheaveragedaccuracybasedontheoriginallabelsetof
+MAGIC,employingDGCNN,atypeofGNN,toclassifyCFGs Big-15,andtherightonereportsresultsbasedontheclusterlabelassignment.
+with basic blocks serving as nodes. MAGIC utilizes manually
+crafted token-level and block-level features to represent each
+basic block. Table V in the Appendix shows the features method is very different as it measures the disparity between
+defined in MAGIC. distributions based on their separability by a neural network
+(discriminator).Inimageclassificationtasks,discriminatorloss
+MCBG[47]:MCBGisanotherCFG-basedmalwareclassi- has shown superior performance compared to DAN [14].
+ficationmodel.Itadoptsapre-trainedBERTmodeltogenerate
+node embeddings instead of relying on handcrafted features. 4)Results: Weruneachexperimentfivetimesandcompute
+MCBG also adopts GIN as its classification model. the average results across all five iterations. The accuracy of
+the three target families is shown in the top three graphs in
+MCBG and MAGIC are designed for supervised learning,
+Figure 12 in the Appendix. The F1 score can be found in
+assuming sufficient labeled data samples. Therefore, we em-
+Table VII in the Appendix. Here, we present the averaged
+ploy cold-start learning (i.e., we train a classifier from scratch
+results from the three target families in Figure 3. We observe
+with target training labeled samples), which is consistent with
+that:
+past work. We directly adopt their available public implemen-
+tations with the default hyper-parameter. The details can be • Our approach has the best accuracy in all experiments.
+found in Appendix A-A2. It achieves over 98% average accuracy when only trained
+with 20 labeled samples from the target, demonstrating that
+Improved Baseline Methods. Warm-start MAGIC and
+our adaptation approach can effectively adapt to the new
+MCBG: We extend those approaches with warm-start learn-
+malware family with very few labeled samples.
+ing. Rather than training a new model from scratch each
+• DA methods (including DAN MMD and ours) perform
+time, we train the model with the source training data and
+better than the warm-start learning strategy, while the cold-
+continue training it with target training samples. The details
+start training yields the least effective results when trained
+of the implementation and retraining procedure are given in
+with the same amount of target labels. In the malware-
+Appendix A-A2.
+detection task, the discriminator loss demonstrates superior
+DAN[27]:DANwasdesignedtogeneralizetotestimages performance compared to DAN as well.
+different from those in the training set. Specifically, it learns a • MCBG (Warm) attains 91% accuracy with just 20 samples.
+domain-independent representation by reducing the discrep- This is primarily due to the lack of clear separation among
+ancy in domain distribution. This discrepancy is quantified different family labels, which we further verify by the
+usingtheMaximumMeanDiscrepancy(MMD)loss.Weadapt experiments presented in Section IV-B.
+DAN to support graph-based malware classification models. It
+learnsadomain-independentgraphrepresentationviaashared In the next experiment, we initially demonstrate that the
+feature extractor, which is based on GIN. Subsequently, we original labels of Big-15 are not well separated using com-
+implement a classifier that uses this graph representation as mon inter-label distance metrics, potentially resulting in an
+input to determine if it is malware. The feature extractor is overestimation of the warm-start learning and DA methods.
+trained to minimize both the classification loss and the MMD Wecreatedenserclustersforthesamedatasetusingthegraph-
+loss, while the classifier is trained to minimize the classifica- basedclusteringalgorithmpresentedinSectionIIIandevaluate
+tion loss. The MMD loss is computed using the hidden graph all the methods on this more challenging adaptation task.
+representations hs and ht derived from the feature extractor.
+G G
+Followingpreviousapproaches,weoptedforRBFasthekernel
+B. Evaluation based on cluster labels of Big-15
+function. To ensure a fair comparison, the architecture of the
+feature extractor and classifier mirrors that of the generator 1)Inter-label distance: We refer to three common metrics
+and classifier components in our method. See the Appendix to measure the distance among labels: Silhouette Coeffi-
+for the details on the implementation of DAN A-A2 and our cient [38], Calinski-Harabasz Index [8], and Davies-Bouldin
+approach A-A1. Both our approach and DAN aim to produce Index [12]. These metrics assess whether clusters are dense
+indistinguishable representations across domains. DAN uses andwell-separated.TheCalinski-HarabaszIndexscoreshigher
+MMD loss, a kernel-based distance function minimizing the fordense,well-separatedclusters,whereastheDavies-Bouldin
+disparity between the hidden representations of source and Indexsuggestsbetterpartitionswhenitapproacheszero.These
+target samples, thereby achieving distribution matching. Our metrics are not directly applicable to graphs, so we use the
+7
+TABLEI. EVALUATIONOFTHEORIGINALLABELSANDNEW
+• Inaddition,theexperimentsshowthattheDAmethodsyield
+CLUSTERSOFBIG-15WITHDISTANCE-BASEDMETRICS.ALLMETRICS
+CONFIRMTHATOURNEWCLUSTERSBETTERSEPARATEDATA,WITH the highest performance, with warm-start learning trailing
+DISTANTSAMPLESINDIFFERENTCLUSTERSANDCLOSESAMPLESINTHE behind the DA methods and cold-start learning producing
+SAMECLUSTER. the lowest outcomes.
+• MCBG (Warm) experienced the most substantial perfor-
+Metric Originallabels Newclusters
+mance decline due to a more pronounced distribution shift
+SilhouetteCoefficient -0.112 -0.036 between the source and target domains. When assessed
+Calinski-HarabaszIndex 0.540 61.150
+on actual drifted labels, MCBG (Warm) saw an accuracy
+Davies-BouldinIndex 40.210 29.511
+decrease of at most 5.8%. Both DAN and MAGIC (Warm)
+onlyexperiencedanaverageaccuracydecreaseof0.8%and
+Original Labels New Cluster Labels 0.9%, respectively. Our method experienced the smallest
+drop of 0.5% on average.
+V. EVALUATION:IMPACTOFDIFFERENT
+REPRESENTATIONS
+In this section, we conduct a comprehensive analysis of
+the effectiveness of various combinations of malware repre-
+sentation with diverse model update strategies. We consider
+Fig. 4. Visualization of the graph feature vector with their labels. The left the existing cold-start and warm-start learning approaches, as
+part of the figure shows the data with the original labels from Big 15 [37], well as novel approaches grounded in DA. Our objective is to
+andtherightoneshowsthenewlylearnedclusters.Thelegendrepresentsthe answer the following research questions:
+mappingbetweenlabelsandcolors.
+Q1: How effective is our adaptation technique when deal-
+ing with different malware representations, such as those that
+method from Section III to learn graph embeddings, compute are content-based or image-based? Is our method the best for
+metrics from transformed vectors and original labels, and updating the model using these two representations?
+present results in Table I. All three metrics indicate poor
+separation of samples with different labels. We also give a Q2:Doesourgraphrepresentationcontributetotheoverall
+visualinsightintothepoordatapartitionbasedontheoriginal model’s performance? If so, to what extent?
+label. The visualization is shown in Figure 4.
+Q3: In terms of cold-start and warm-start learning, which
+2)Obtainingwell-separatedclusters: Weimplementedthe form of malware representation is more effective?
+graph clustering algorithm in Section III to obtain the new
+To answer those questions, we use the Big-15 dataset
+cluster labels for Big-15. See Appendix A-A3 for the imple-
+and the Windows benign dataset, obtain three representations
+mentation details. Figure 4 illustrates the new clusters, while
+(content-based, image-based, graph-based) for each malware
+Table I presents the metric values for the new labels.
+sample,andtestwithvariousbaselinesforeachrepresentation.
+For the malware data, we use the new cluster label as it poses
+3)Source and target datasets setup: We still employ the
+a more challenging adaptation task. The configuration of the
+“leave-one-out” strategy and pick one of the cluster labels as
+sourceandtargetdatasetsadherestothesameprocessoutlined
+the “unseen family” and the remaining clusters as the source
+in IV-B3 and remains consistent across all representations. In
+malware data. We still use the same source benign data and
+what follows, we first describe the representation we consider.
+target benign data. The train/test split ratio for each domain
+Then, we discuss the implemented baselines for each repre-
+remains consistent with those detailed in Section IV-A2.
+sentation, followed by the results of our evaluation.
+4)Results: We use the same baselines as in the previous
+1)Content-based features and baselines: We select nine
+experiments. Similarly, we conducted three adaptation tasks,
+families of static analysis features that were curated in prior
+each targeting a specific cluster (we have picked cluster 0,
+research works [1], [2]. In total, we extracted a total of 965
+cluster 1 and cluster 2 as the target family). We randomly
+individual features from the assembly code sample in our
+sampled 20,50,100,200,300,500 labels from the target train-
+datasets. A summary of the selected features is included in
+ing set for each task. The full accuracy result and F1 score
+Appendix A-B.
+are included in Figure 12 and Table VIII in the Appendix.
+We present the averaged results from those three cases in Baseline Methods.SVMandMLPinbothcoldandwarm
+Figure3.Tounderstandtheimpactofthemoreaccuratelabels settings: In continuous learning for malware detection, SVM
+on different training strategies, we calculate the difference in and MLP are commonly used classifier models to learn from
+the averaged accuracy of each approach based on the original tabular features extracted from malware samples [9], [53].
+label and cluster label and show the results in Table VI in the Chen et al. [9] further enhanced this approach by incorpo-
+Appendix. The highlight results are: rating warm-start training, which they found to be superior to
+cold-start for malware detection models. The details of each
+• Our approach maintains the highest accuracy across all
+classifier can be found in Appendix A-C.
+experiments and demonstrates robust performance even in
+thismorechallengingadaptationtask.Itachievesanaverage Improved Baseline Methods. DAN: We modify DAN to
+accuracyof96%whentrainedwithonly20labeledsamples accommodate MLP-based models for malware classification.
+from the target domain. Both the feature extractor and the classifier are implemented
+8
+as multi-layered feedforward neural networks, and their com-
+TABLEII. AVERAGEDACCURACYOFBASELINESWITHVARIOUS
+MALWAREREPRESENTATIONS.FORTHECONTENTANDIMAGE
+bined structure mirrors the layer configuration of the baseline REPRESENTATION,WEREPORTTHEPERCENTAGECHANGEINACCURACY
+MLP. The feature extractor is trained to minimize both the FROMOURADVERSARIAL(ADV)DAMETHODTOTHEPEAK
+classification and MMD losses, while the classifier’s training PERFORMANCEAMONGALLBASELINESWITHINTHESAME
+focusesonminimizingtheclassificationloss.Thecomputation REPRESENTATION.ULTIMATELY,WEDEMONSTRATETHEIMPROVEMENT
+OFOURFULLPIPELINE(GRAPH+ADVDA)COMPAREDTOBOTH
+of the MMD loss involves the hidden representations obtained
+CONTENT+ADVDAANDIMAGE+ADVDA.
+from the feature extractor. Consistent with prior research, we
+choose RBF for kernel functions. Targetsamples
+M Re a p lw re a s r e e ntation Strategy Method 20 50 100 200 300 500
+For our adaptation method, to maintain a fair comparison, SVM 67.2 71.4 75.4 79.3 83 85.6
+we designed the architecture of the generator and classifier Cold MLP 75.9 79.4 85.3 91.6 92.9 94.9
+to match the topology of the feature extractor and classifier SVM 70.2 74 79.1 83.2 86.7 90.5
+modulesinDAN.Thekeydistinctionisthatourdomainrepre- Warm MLP 91 93.4 95.4 96.2 97.4 97.9
+Content-based
+sentationisacquiredviaadversariallearninglossinEquation6 (CB) DAN(MMD)+MLP 90.8 93.9 95.4 96.9 97.1 97.5
+and 7, and not through MMD loss. See Appendix A-C for DA Ours(Adv)+MLP ↑ 94 3 . . 1 1 ↑ 9 1 5 . . 3 2 ↑ 96 0 . . 2 8 ↑ 97 0 . . 1 2 ↑ 9 0 7 . . 3 7 ↓ 9 0 7 . . 1 8
+details on the implementation of DAN and our approach. Cold ResNet-50 60.6 60.6 70.6 74.3 77 84.4
+Warm ResNet-50 86.2 87.7 89.5 91.9 93.5 94.4
+2)Image-basedfeaturesandbaselines: Weadoptthesame
+Image-based DAN(MMD)+CNN 85.4 87.5 89.9 91.6 93.1 94
+a in p t p o ro a a n ch im as ag i e n . [ T 6] h , is [2 a 8 p ] p , r [ o 4 a 4 c ] h to do tr e a s ns n f o o t rm req a u m ire alw an a y re f b e i a n tu ar r y e (IB) DA Ours(Adv)+CNN ↑ 88 2 . . 6 4 ↑2 9 .3 0 ↑ 92 2 . . 2 3 ↑ 93 1 . . 1 2 ↑0 9 .5 4 ↑ 9 0 4 . . 2 6
+Graph-based
+engineering and domain expert knowledge. It reads a given (GB) DA Ours(Adv)+GIN 96.6 97.6 99.2 99.4 99.5 99.5
+binaryasavectorof8-bitunsignedintegersandthenconverts ImprovementoverCB:Ours(Adv) ↑2.5 ↑2.4 ↑3 ↑2.3 ↑1.8 ↑1.7
+ImprovementoverIB:Ours(Adv) ↑8 ↑7.6 ↑7 ↑6.3 ↑5.5 ↑4.9
+a vector into a 2D array. The height of the malware image
+is allowed to vary depending on the file size, and the width
+of the malware image is fixed. We apply this process to our
+datasets to obtain images of binaries.
+Baseline Methods. Cold-start ResNet-50: We follow the
+previous works, which use several deep convolutional neural
+networksformalwareprediction.Wechoosetoimplementthe
+networkcomponentsasResNets-50withshort-cutconnections
+since it shows the best prediction performance with images
+of malware [28]. In our first baseline, we train a ResNet-
+50 model from scratch using only target training samples,
+Fig.5. Comparisonofdifferentrepresentationsundercold-startlearning(left)
+following approaches in [33], [41] where no adaptation is
+andwarm-startlearning(right).
+involved.Theimplementationandtrainingdetailscanbefound
+in Appendix A-D.
+selected the top-performing method from each representation
+Warm-start ResNet-50: This approach aligns with the
+underbothcold-trainingandwarm-trainingsettingsforadirect
+predominant methodologies employed in classifying malware
+comparison in Figure 5. The following are our observations in
+imageswithconceptdrift[7],[20],[28],[44].Specifically,we
+response to the initial questions:
+utilize the same customized ResNet-50 architecture described
+earlier but initialize the model with weights from pre-training • Our shift adaptation component consistently has the highest
+on ImageNet [13]. Subsequently, we retrain the model using accuracy across all feature representations, demonstrating
+both source and target image data. This strategy not only theversatilityofouradversarialDAtechniquewithdifferent
+leverages the network’s knowledge of general images but also malware representations (Q1).
+integrates insights learned from the source malware data. • All the key components in our pipeline contribute to the
+Improved Baseline Methods. DAN: Our implementation overall model’s performance. Combining the adaptation
+of DAN and our methodology utilize a simple multi-layered approach with our graph representations achieves the best
+CNNwithoutusinganypre-trainedmodels.Thisdemonstrates results. (Q2).
+that the DA techniques surpass both the cold-training and • In cold-start training, content-based and graph-based rep-
+warm-training approaches, even when using smaller models resentations have similar performance, while the ResNet-
+trained from scratch. For an in-depth explanation of the 50 image model using image features performs poorly,
+implementation of DAN and our method, please refer to indicating the challenge posed by inadequate training data
+Appendix A-D. for large-scale neural network models. (Q3).
+• In warm-start training, the image model shows the most
+3)Results: Each baseline is assessed across three adap-
+significant improvement, and the graph representation sur-
+tation tasks, with each task leaving one cluster out as the passesthecontent-basedfeaturesbeyond200targetsamples
+target, and then we report the average from three tasks. The (Q3).
+averagedaccuracyofallfeaturerepresentationsalongsidetheir
+respective baselines is reported in Table II. The F1 score can
+VI. EVALUATION:REAL-WORLDMALWAREDATASET
+be found in Table IX in the Appendix. We have omitted
+the cold and warm strategies from the table for the graph In this section, we first show the evaluation of our method
+representationsastheyareshowninFigure3.Instead,wehave on a more recent real-world malware dataset with diverse
+9
+families using data split based on temporal information. Then, Source MW tr T ai a n r g M et W t T es a t r g M et W Source MW tr T ai a n r g M et W t T es a t r g M et W
+we show results on the effectiveness of our approach with
+2024 2024
+Mar April May July Aug Mar April May Aug Sep
+obfuscated malware samples.
+Task (a) Task (b)
+A. Detection performance on most recent malware samples Fig. 6. Source and target malware datasets setup for the monthly model
+updateinJuly2024(Task(a))andAugust2024(Task(b)).
+1)Dataset: The experiment aims to evaluate our method
+in a realistic setup using recent malware samples that reflect
+current trends. Each sample includes a timestamp to eliminate
+temporal bias [36]. Furthermore, rather than employing a
+“leave-one-out”approach,thedriftingsamplesmustbederived
+from diverse malware families.
+Existing Windows malware datasets are outdated and do
+not meet our criteria. Unlike Android datasets like Android-
+Zoo [3], there is no Windows malware dataset with original
+samples of both malware and goodware over the same period.
+Fig.7. Theaveragedaccuracyonthetargettestingdatausingtheexperimental
+The BODMAS dataset [52] provides only malware binaries
+setupdescribedinFigure6.
+fromfiveyearsago,andtheEMBERdataset[4]onlyincludes
+features from PE files, both malicious and benign, from seven
+years ago. EMBER’s original samples are only accessible via 3)Baselines: We use the same baselines of the previous
+VirusTotal and are not publicly available for download. experiments, with each baseline’s implementation detailed
+in Appendix A-E1. For each task, 20,50,100,200,300,500
+Therefore,wecollectedanewmalwaredatasetfromMarch
+labels are randomly sampled from the target training set
+2024toSeptember2024usingtheMalwareBazaardailyfeed3.
+to serve as the target training data. The random sampling
+After filtering non-PE samples and removing noisy samples
+is restricted to the target training set, with July data used
+with inconsistent labels, we created the MB-24 dataset. De-
+for testing in August and August data used for testing in
+tailed information, including the number of families and sam-
+September.Theprimaryfocusofthisexperimentistocompare
+ples per month, is provided in Table III. We use the collected
+different model updating methods, hence the use of random
+16,000 benign Windows PE files as the benign dataset.
+sampling. Should the proposed method perform well with
+random sampling, its performance will further improve with
+TABLEIII. SUMMARYOFTHEMB-24DATASET.
+more sophisticated sampling techniques such as uncertainty
+Summary Mar April May July Aug Sep sampling [9] or the application of a rejection-threshold [5],
+[53].However,exploringtheseadvancedtechniquesisbeyond
+#Samples 1505 1080 1496 1618 1613 1337
+the scope of this work.
+#MalwareFamilies 104 81 99 126 111 92
+4)Results: Wereporttheaveragedaccuracyoftwoadapta-
+2)Source and target datasets setup: We follow the time- tiontasksinFigure7.TheF1scorecanbefoundinTableXin
+consistent data split used in [9] to simulate the update of theAppendix.Ourapproachachievesthebestresultscompared
+malware detection models in practice. We use the data from to all the baselines, followed by DAN and the warm-start
+March,AprilandMay2024asthesourcemalwareset,thedata training strategies. All methods demonstrate a performance
+inJuly2024asthetargetmalwaretrainingset,andthedatain decline on the real-world dataset compared to the research
+August 2024 as the target testing set. In this way, we strictly dataset due to the complexity of the dataset. We conduct
+followthetemporalconstraintcommonlyusedintheliterature. experiments to find the upper bound of prediction so we can
+We skipped June 2024 to ensure that malware distribution has reasonably assess the performance of our approach. We train
+drifted. This is demonstrated in the left part of Figure 6. We MCBGandMAGIConAugustandSeptemberdataseparately,
+also tested another model update using the March-May 2024 splitting each month’s data into a training set (75%) and a
+dataasthesourcemalwareset,thedatainAugust2024asthe testing set (25%). The models are trained on the training set
+target malware training set, and the data in September 2024 and evaluated on the test set of the same month. MCBG
+as the target testing set (right part of Figure 6). achieves an average accuracy of 77% accuracy, while MAGIC
+achieves 79%. These results suggest that even if a human
+Werandomlysplit8000benignsamplesasthebenigndata analyst labels 75% of the samples in August (1209/1613) and
+for the source domain, while we evenly split the rest of 8000 September (1002/1337), the prediction accuracy would be the
+samples evenly to July, August and September4. In the end, same as labeling only 200 samples each month and using our
+the source dataset has a malware-to-benign ratio of 0.6 : 1, approach. With the warm-start strategy, labeling 500 samples
+and the malware-to-benign data ratio in the target training and achieves the same result.
+testingsets(July,AugustandSeptember)isconsistentlyabout
+0.8:1 to prevent spatial bias. B. Impact of obfuscation
+3https://bazaar.abuse.ch/api/ To demonstrate the effectiveness of our approach against
+4SincethebenignPEfilesdonothavetimestamps,werandomlysplitthe obfuscated malware, we conduct a two-step experiment.
+dataconventionally.Atotalof6,510PEfilesweresuccessfullydisassembled
+First step: We design the experiment using Task (b) in
+fromthesourcebenigndata.Additionally,about1,922benignPEfileswere
+successfullydisassembledforeachofJuly,August,andSeptember. Figure 6 where the source malware data is from March to
+10
+May, the target training malware is from August, and the
+target testing malware is from September. We obfuscate all
+target testing malware samples with Hyperion5, a runtime
+PE-Crypter. The source malware and target training malware
+samples remain unobfuscated. Neither the baselines nor our
+model are exposed to obfuscated samples during training.
+The goal is to compare the performance of each method
+trainedwithunobfuscatedmalwarewhentestingonobfuscated
+malware.
+Fig. 9. Accuracy on post-drift data using 10−45 labeled data from each
+Second step: We show that accuracy improves by adding a post-driftfamily.TableXIintheAppendixshowstheF1-score.
+few obfuscated samples to the target training set. Specifically,
+the model is trained using the source data, 100 unobfuscated
+August samples, and either 10 or 20 obfuscated August sam- within the latent space. Additional details are provided in
+ples, and then tested on the obfuscated September data. Section VII-C.
+TheresultsofthefirstexperimentarereportedinFigure13
+intheAppendix,whiletheresultsofthesecondexperimentare A. Closed-set DA
+presented in Figure 8. The first experiment shows that our ap-
+1)Dataset: In this experiment, we use the MalwareDrift
+proachexhibitsthelowestaccuracydegradationwhentestedon
+dataset[28][45].Thedatasetencompassessamplesfrom7dis-
+obfuscated malware samples not encountered during training.
+tinctmalwarefamilies,namelyBifrose,Creeinject,Obfuscator,
+Inthesecondexperiment,incorporating20obfuscatedsamples
+Vbinject, Vobfus, Winwebsec, and Zegost, each representing
+from August into the training set improves the accuracy of
+various types of malware such as Trojans, worms, adware,
+our approach by 11% in predicting the obfuscated samples
+and backdoors. Samples within each family are categorized
+in September. Although this experiment represents an initial
+into pre-drift and post-drift segments, with the partition de-
+exploration of testing the approach with obfuscated malware,
+termined at points of significant evolution. The evolution was
+it provides insights for real-world deployment. In practice,
+determined using an ML-based tracking method that trains an
+the robustness of the model can be enhanced by obfuscating
+SVMonmalwarefamiliesovertimewindows.Theχ2 statistic
+existing samples using various obfuscation tools and incorpo-
+is employed to quantify variations in SVM weights over these
+ratingthemintothetrainingprocess.Theexperimentindicates
+sliding time windows. Significant spikes in the χ2 timeline
+that this strategy can significantly enhance protection against
+indicate alterations in the malware’s characteristics. Previous
+obfuscated samples.
+work by Ma et al. [28] has shown that models trained on the
+pre-drift data perform poorly on the post-drift data. Figure 13
+intheAppendixshowsperformancedatafrom[28]onpre-drift
+andpost-drifttestingdataforfivemodelstrainedsolelyonpre-
+drift training data. The reduction in accuracy when tested on
+the post-drift data ranges from 23.0% to 38.7%.
+2)Source and target datasets setup: The source domain
+includespre-driftdatafromsevenmalwarefamiliesandbenign
+Windows samples, while the target domain comprises post-
+Fig.8. AccuracyimprovementofdifferentmethodstestedonSeptemberdata
+byadding10and20obfuscatedsamplesfromAugusttothe100unobfuscated drift data from the same seven families and different benign
+Augusttargettrainingdata. Windows samples. Our objective is to train a classifier to
+identify whether a sample from the target domain belongs to
+one of the eight classes (benign or one of the seven malware
+VII. EVALUATION:MULTI-FAMILYCLASSIFICATION families) using a limited number of target samples. The post-
+drift data is ordered based on time and grouped by family.
+In this section, we address malware classification at the
+For the target training set, the first 10,20,30,40,45 labeled
+family level. The classification process can be approached as
+samples from each class in the post-drift dataset are selected.
+a closed-set or an open-set DA problem. In the closed-set DA
+Theremainingsamplesformthetargettestingset.Thisensures
+scenario, both the source and target domains contain identical
+that the target testing set maintains the same class ratio as the
+malwarefamilies.Conversely,theopen-setDAscenarioallows
+original post-drift dataset, preventing spatial bias [36]. In all
+for new malware families in the target domain that are not
+experiments, the fraction of selected target training samples is
+present in the source domain. We have conducted experi-
+at a maximum of 19% of the total post-drift dataset. All pre-
+mentsunderbothclosedandopen-setconditions.Ourfindings
+drift data is used as the source training set. The source and
+demonstrate that our approach surpasses the current state-of-
+target datasets are selected without temporal bias [36], as all
+the-artmethodsinclosed-setfamily-levelclassificationandcan
+data in the training set precedes the testing data temporally.
+beseamlesslyadaptedforopen-setclassification.Furthermore,
+we provide evidence supporting the superior performance 3)Baselines: Weusethesamebaselinesapproachlistedin
+of our approach, which effectively aligns samples from the Section IV-A3. We include the implementation details of each
+same malware family across pre-drift and post-drift domains baseline in Appendix A-F.
+5https://nullsecurity.net/tools/binary.html 4)Results: The results, presented in Figure 9, show that:
+11
+• Our method significantly outperforms other baseline meth- by the generator, effectively identifies unknown samples. Fig-
+ods in this closed-set family family classification task. It ure10visualizesthedecisionboundaryoftheoutlierdetection
+achieves an 83% accuracy in classifying family labels for module, with white dots representing latent representation
+the post-drift set with just 10 labeled samples per class. fromexistingfamilyobservationsandyellowdotsrepresenting
+• In comparison to other baselines, DAN exhibits superior latent representation from new family observations.
+performance.MAGIC(Cold)andMCBG(Cold)failtocon-
+verge due to insufficient data, especially for complex tasks TABLEIV. EVASIONRATEANDDETECTEDUNKNOWNSAMPLES
+RATIOONTHREETESTINGDATASETSWITH1,5AND9NEWFAMILIES.
+like multi-class classification. MAGIC (Warm) and MCBG
+(Warm), while not as effective as ours, have a considerable
+Metrics 1newfamily 5newfamilies 9newfamilies
+performanceboostcomparedtowhenthemodelsaretrained
+Evasionsuccessrate(%) 1.05 4.04 4.46
+in a cold-start setting.
+Detected/Totalunknownsamples 2396/2476 7662/9122 8921/10711
+B. Open-set DA
+In open-set classification, the target dataset includes un-
+known malware families that are not present in the source.
+There are state-of-the-art approaches for this open-set DA
+problem in the vision domain [35], [39]. Such approaches
+are able to (1) accurately classify target samples belonging
+to known classes and (2) detect and label unknown classes as
+“unknown”.Wehavedemonstratedthefirstcapabilitywithour
+closed-setexperimentandnowextendourapproachtoachieve
+thesecondcapabilityinopen-setmalwarefamilyclassification.
+To handle unknown classes, we first ensure that these
+Fig.10. Visualizationofthedecisionfunctionlearnedbytheoutlierdetection
+samples are not misclassified as benign, which is essential to module:thenewfamilyobservationsareoutsidethelearnedfrontier.
+prevent model evasion attacks. We then determine if the test
+sampleisanoutlierrelativetotheexistingclassesinthetarget
+C. Visualization of extracted features
+training data, as outliers may signify new malware families.
+These outlier samples are set aside, and once a sufficient Weshowevidencethatthefeaturesextractedbyourgener-
+number is collected, they can be clustered using our graph- atoraredrift-invariant.Figure11showstheeffectofDAonthe
+based approach. Human analysts would then typically review distributionoflatent-spacefeaturesfromtwomalwarefamilies
+and assign new family labels to samples from each cluster, as in the MalwareDrift dataset. The t-SNE visualizations show
+commonly done in various existing approaches [25]. These the latent graph representation (learned features) from our
+new classes can be used to update our model or to train adaptationmodel(right)andthefeatureslearnedbytheMCBG
+additional classifiers as needed. model trained only on pre-drift data (left). DA effectively
+reduces distribution divergence between pre-drift and post-
+To detect new families as outliers or unknowns, we intro-
+drift data, as samples from the same malware family in both
+duceanoutlierdetectionmodulebasedonone-classSVMthat
+domains are well clustered together. The clear boundary be-
+seamlessly integrates with our trained model. We train a one-
+tween these clusters indicates that the learned representations
+class SVM on the learned latent graph representations of the
+are class-discriminative. Conversely, the MCBG model suffers
+post-drifttrainingdataandusethetrainedSVMtoclassifythe
+from a distribution shift, with post-drift data points diverging
+latent representations from the test samples (we pass them to
+from pre-drift data points within the same family.
+thegeneratortoobtainsuchrepresentations).TheSVMassigns
+a label of (−1) to test samples identified as outliers. We then
+reassign an “unknown” label to these outlier samples.
+We utilize the same source and target datasets setup as
+in the closed-set domain DA and train our model using the
+source training data along with 45 labeled samples from each
+class in the target training set. During testing, we provide
+three datasets, each containing 1, 5, and 9 new families from
+the Big-15 dataset, respectively. Our approach is evaluated
+on these testing sets using the following metrics: Evasion
+(a) MCBG (b) Ours Adv (DA)
+successrate:Thepercentageofsamplesfromunseenmalware
+families misclassified as benign. Outlier detection rate: The Fig.11. Theeffectofadaptationonthedistributionoftheextractedfeatures
+percentageofsamplesfromunseenmalwarefamiliescorrectly frompre-driftandpost-driftdata(bestviewedincolor).Eachpointrepresents
+identified as the “unknown” class. asample.Yellowandbluedots:pre-driftandpost-drift“vbinject”.Purpleand
+greenboxes:pre-driftandpost-drift“winwebsec”.
+The results of both metrics are presented in Table IV.
+When our model is tested on new malware families, the eva-
+VIII. DISCUSSION
+sion rate remains consistently low (below 5%), demonstrating
+robustness against evasion attempts. Additionally, the outlier Computational Runtime. We have recorded the average
+detection module, trained on post-drift data features extracted runtime for each step in our pipeline for the experiments on
+12
+MB-24(SectionVI),andtheresultsareinAppendixA-G.Our Chenetal.[9]proposedanoveluncertaintyscoreandapseudo
+training overhead is acceptable compared to the warm-start loss for sample selection. For the second step, the models
+and cold-start training strategies. The majority of the pipeline are updated using either cold-start or warm-start learning [9].
+time is dedicated to data extraction and transformation, which We focus on the second step, introducing a novel approach
+is typical for most ML-based methods in novel applications. based on DA. Our experiments demonstrate that this approach
+Extracting content-based features is the most time-consuming outperforms existing retraining methods. We believe our work
+because it involves processing assembly files, which can be isorthogonaltothesampleselectiontechniquesandtheycould
+several gigabytes in size, depending on the binary. Converting be incorporated into ours. Drift detection techniques could be
+the binary to an image representation is the fastest among used to select a minimal subset of data that diverges from the
+all the representation processes, but as we have shown in previoussamples.Subsequently,theseidentifiedsamplescould
+the experiments, the image representation performs the worst serve as the post-drift data for training our model.
+when the training data size is small. Our graph representation
+Domain Adaptation. The principle behind DA is to lever-
+processing time is between the two, achieving the best or
+age a labeled dataset from a source domain to assist in classi-
+comparable results on the datasets we have used in our
+fying data from a related yet distinct target domain that lacks
+evaluation.
+labeled samples. Here, we briefly discuss two previous DA
+System Architecture. In this paper, we focus on adapting approaches closely related to ours. The first approach focuses
+malwareforonesystemarchitectureoroneinstructionset.We on aligning the statistical distribution shift between the source
+carried out our evaluations on x86, given the notable absence and target domains through a Domain Adversarial Network
+of work on Windows malware. However, our approaches also (DAN) [27]. A DAN utilizes the MMD loss to compare and
+apply to other systems, such as Android malware. reduce distribution shifts. The second approach focuses on
+learning a hidden representation using two rival networks: a
+Robustness of Graph Representation. Ling et al. [26]
+generatorandadiscriminator.TheDomainAdversarialNeural
+demonstrated that most model evasion attacks on malware
+Network(DANN)[14]isoneoftheprominentmethodsofthis
+CFGs are ineffective. Effective attacks require complex trans-
+kind. However, DAN and DANN have only been used and
+formations, such as call-based redividing transformation [26].
+evaluated for image classification tasks.
+Adversarialtrainingisthemosteffectivedefenseagainstthese
+attacks. To implement adversarial training, one can generate Some approaches were proposed for DA on graph-
+adversarialsamplesfromvariousattacksandincorporatethem structured data. AdaGCN [10] is designed for node-level clas-
+into both domains. The training process and model remain sification tasks and was evaluated on predicting paper topics
+unchanged, with the addition of new adversarial samples for in citation networks. In our work, we address a graph-level
+each domain. Future work will further explore the integration classification problem for classifying malware with concept
+of this approach with our DA method. drift. This requires redesigning the losses and the model,
+leading to significant differences from prior works. Also, our
+solution includes a carefully designed pipeline with two other
+IX. RELATEDWORK
+components to produce CFGs with high-quality embeddings.
+Supervised Malware Classification. The learning-based As shown in Section V, the absence of integration of those
+approaches for analyzing executable files fall into three main CFGs results in worse performance with the same DA tech-
+categories, namely learning from static features [1], [2], [7], nique. Recently, DA has been used to address data scarcity in
+[33], [41], [43], [44], [51], dynamic behaviors [16], [54], securityfunctionslikenetworkintrusion[42]andvulnerability
+or a combination of both [11]. Control Flow Graph (CFG), detection[23],[56].VulGDA[23]andCPVD[56]useDAfor
+derivedfromassemblycode,hasshownexceptionalefficacyin cross-project vulnerability detection at the source code level,
+malware classification [47], [51]. Among them, MCBG is the transforming Code Property Graphs into vector features and
+closesttoourapproachinthatitusesCFGsandGIN.However, learning transferable features with MMD loss and adversarial
+MCBGisdesignedforsupervisedlearningwiththeassumption training, respectively. Our approach differs from VulGDA and
+ofsufficientlabeledsamples.ItlacksthecapabilityforDAand CPVDintermsofpurpose,operationallevel,andmodelinput.
+hasnotbeentestedondriftedmalware.Incontrast,weaddress VulGDA and CPVD work at the source code level for a
+concept drift in malware classification, where drifted samples different security function and cannot be adapted for malware
+are typically scarce, by using adversarial DA on CFGs. detection, as most malware is in binary form. Also, both
+approaches utilize intermediate vector representations as the
+MalwareClassificationwithConceptDrift.Thestate-of- input, derived from training a GNN with source labels, which
+the-art solutions for mitigating concept drift employ a similar may introduce a source-only bias in the target vectors. In
+two-stepapproach:(1)SampleSelection:Identifyingandman- contrast, our approach employs graphs directly as inputs to
+ually labeling high-impact labels that are critical for learning the generator, thereby mitigating potential biases originating
+thedistributionofnewmalware.(2)ModelRetraining:Updat- from the source domain.
+ingthemodelswiththesenewlylabeleddata.Thisprocedureis
+repeated to ensure that the classifier keeps up to date with the
+X. CONCLUSION
+latestmalware.Theprimarydifferencebetweenthesesolutions
+isthesampleselectiontechniqueused.Jordaneyetal.[17]and This paper addresses the classification of drifted malware
+Barbero et al. [5] proposed conformal evaluators that identify and the challenge of adapting models with limited labels.
+and reject examples that differ from the training distribution. Our approach is based on adversarial domain adaptation. It
+Yan et al. [51] introduced a method called CADE to detect operates on CFGs, exploiting the consistent characteristics of
+drifting samples based on contrastive representation learning. malware in terms of assembly code semantics and control
+13
+flow execution. Our process comprises three main elements: [11] S. Dambra, Y. Han, S. Aonzo, P. Kotzias, A. Vitale, J. Caballero,
+constructing CFGs, extracting vertex features, and adapting to D.Balzarotti,andL.Bilge,“Decodingthesecretsofmachinelearning
+drifted samples. We have extensively compared our training inmalwareclassification:Adeepdiveintodatasets,featureextraction,
+and model performance,” in Proceedings of the 2023 ACM SIGSAC
+approach with approaches from previously published work or
+ConferenceonComputerandCommunicationsSecurity,2023,pp.60–
+adapted to support malware classification. The experimental 74.
+results show that our approach outperforms others in three
+[12] D.L.DaviesandD.W.Bouldin,“Aclusterseparationmeasure,”IEEE
+distinct adaptation tasks with increasing adaptation complex- transactions on pattern analysis and machine intelligence, no. 2, pp.
+ity: evaluation on research datasets, evaluation on the latest 224–227,1979.
+real-world malware samples, and classification of multiple [13] J.Deng,W.Dong,R.Socher,L.-J.Li,K.Li,andL.Fei-Fei,“Imagenet:
+malware families that have evolved. We also demonstrate that Alarge-scalehierarchicalimagedatabase,”in2009IEEEconferenceon
+computervisionandpatternrecognition. Ieee,2009,pp.248–255.
+our adaptation component can be used with other malware
+[14] Y.Ganin,E.Ustinova,H.Ajakan,P.Germain,H.Larochelle,F.Lavi-
+representations to improve performance while our graph rep-
+olette, M. Marchand, and V. Lempitsky, “Domain-adversarial training
+resentation achieves the best results. We conclude that our
+ofneuralnetworks,”Thejournalofmachinelearningresearch,vol.17,
+approachcaneffectivelyimprovethemodelperformancewhen no.1,pp.2096–2030,2016.
+trained with scarce new labels. [15] I. Goodfellow, J. Pouget-Abadie, M. Mirza, B. Xu, D. Warde-Farley,
+S. Ozair, A. Courville, and Y. Bengio, “Generative adversarial net-
+works,” Communications of the ACM, vol. 63, no. 11, pp. 139–144,
+2020.
+ACKNOWLEDGMENT
+[16] Y.Hou,T.Truong-Huu,Z.Chen,C.-K.Kwoh,andS.G.Teo,“Proteus:
+Domainadaptationfordynamicfeaturesinai-assistedwindowsmalware
+We thank Md Ajwad Akil from cyber2slab of Purdue detection,” in 2023 IEEE International Conference on Data Mining
+University for their valuable time and effort in collecting the Workshops(ICDMW). IEEE,2023,pp.1322–1331.
+MB-24 dataset. The work reported in this paper has been [17] R.Jordaney,K.Sharad,S.K.Dash,Z.Wang,D.Papini,I.Nouretdinov,
+supported by the National Science Foundation (NSF) under and L. Cavallaro, “Transcend: Detecting concept drift in malware
+Grants 2229876 and 2112471. classification models,” in 26th USENIX security symposium (USENIX
+security17),2017,pp.625–642.
+[18] Z. Kan, F. Pendlebury, F. Pierazzi, and L. Cavallaro, “Investigating
+labellessdriftadaptationformalwaredetection,”inProceedingsofthe
+REFERENCES 14thACMWorkshoponArtificialIntelligenceandSecurity,2021,pp.
+123–134.
+[1] H. Aghakhani, F. Gritti, F. Mecca, M. Lindorfer, S. Ortolani, [19] T. N. Kipf and M. Welling, “Variational graph auto-encoders,” arXiv
+D.Balzarotti,G.Vigna,andC.Kruegel,“Whenmalwareispackin’heat; preprintarXiv:1611.07308,2016.
+limitsofmachinelearningclassifiersbasedonstaticanalysisfeatures,”
+[20] S. Kumar et al., “Mcft-cnn: Malware classification with fine-tune
+inNetworkandDistributedSystemsSecurity(NDSS)Symposium2020,
+convolution neural networks using traditional and transfer learning in
+2020.
+internetofthings,”FutureGenerationComputerSystems,vol.125,pp.
+[2] M. Ahmadi, D. Ulyanov, S. Semenov, M. Trofimov, and G. Giacinto, 334–351,2021.
+“Novel feature extraction, selection and fusion for effective malware
+[21] A. S. Li, E. Bertino, X.-H. Dang, A. Singla, Y. Tu, and M. N. Weg-
+family classification,” in Proceedings of the sixth ACM conference on
+man, “Maximal domain independent representations improve transfer
+dataandapplicationsecurityandprivacy,2016,pp.183–194.
+learning,”arXivpreprintarXiv:2306.00262,2023.
+[3] K. Allix, T. F. Bissyande´, J. Klein, and Y. Le Traon, “Androzoo:
+[22] A. S. Li, A. Iyengar, A. Kundu, and E. Bertino, “Transfer learn-
+Collecting millions of android apps for the research community,” in ing for security: Challenges and future directions,” arXiv preprint
+Proceedingsofthe13thInternationalConferenceonMiningSoftware
+arXiv:2403.00935,2024.
+Repositories, ser. MSR ’16. New York, NY, USA: ACM, 2016,
+[23] X. Li, Y. Xin, H. Zhu, Y. Yang, and Y. Chen, “Cross-domain vul-
+pp. 468–471. [Online]. Available: http://doi.acm.org/10.1145/2901739.
+nerability detection using graph embedding and domain adaptation,”
+2903508
+Computers&Security,vol.125,p.103017,2023.
+[4] H.S.AndersonandP.Roth,“EMBER:AnOpenDatasetforTraining
+[24] X. Li, Y. Qu, and H. Yin, “Palmtree: Learning an assembly language
+Static PE Malware Machine Learning Models,” ArXiv e-prints, Apr.
+model for instruction embedding,” in Proceedings of the 2021 ACM
+2018.
+SIGSACConferenceonComputerandCommunicationsSecurity,2021,
+[5] F.Barbero,F.Pendlebury,F.Pierazzi,andL.Cavallaro,“Transcending pp.3236–3251.
+transcend:Revisitingmalwareclassificationinthepresenceofconcept
+[25] J. Liang, W. Guo, T. Luo, H. Vasant, G. Wang, and X. Xing, “Fare:
+drift,”in2022IEEESymposiumonSecurityandPrivacy(SP). IEEE,
+enabling fine-grained attack categorization under low-quality labeled
+2022,pp.805–823.
+data,”inProceedingsofTheNetworkandDistributedSystemSecurity
+[6] S.Bhardwaj,A.S.Li,M.Dave,andE.Bertino,“Overcomingthelack Symposium(NDSS),2021.
+of labeled data: Training malware detection models using adversarial
+[26] X.Ling,Z.Wu,B.Wang,W.Deng,J.Wu,S.Ji,T.Luo,andY.Wu,
+domainadaptation,”Computers&Security,p.103769,2024.
+“Awolfinsheep’sclothing:Practicalblack-boxadversarialattacksfor
+[7] N. Bhodia, P. Prajapati, F. Di Troia, and M. Stamp, “Trans- evading learning-based windows malware detection in the wild,” in
+fer learning for image-based malware classification,” arXiv preprint 33rd USENIX Security Symposium (USENIX Security 24). USENIX
+arXiv:1903.11551,2019. Association,2024,pp.7393–7410.
+[8] T.Calin´skiandJ.Harabasz,“Adendritemethodforclusteranalysis,” [27] M. Long, Y. Cao, J. Wang, and M. Jordan, “Learning transferable
+Communications in Statistics-theory and Methods, vol. 3, no. 1, pp. features with deep adaptation networks,” in International conference
+1–27,1974. onmachinelearning. PMLR,2015,pp.97–105.
+[9] Y. Chen, Z. Ding, and D. Wagner, “Continuous learning for android [28] Y. Ma, S. Liu, J. Jiang, G. Chen, and K. Li, “A comprehensive
+malware detection,” in 32nd USENIX Security Symposium (USENIX studyonlearning-basedpemalwarefamilyclassificationmethods,”in
+Security23),2023,pp.1127–1144. Proceedings of the 29th ACM Joint Meeting on European Software
+[10] Q. Dai, X.-M. Wu, J. Xiao, X. Shen, and D. Wang, “Graph transfer EngineeringConferenceandSymposiumontheFoundationsofSoftware
+learning via adversarial domain adaptation with graph convolution,” Engineering,2021,pp.1314–1325.
+IEEETransactionsonKnowledgeandDataEngineering,vol.35,no.5, [29] E.Mariconti,L.Onwuzurike,P.Andriotis,E.DeCristofaro,G.Ross,
+pp.4908–4922,2022. andG.Stringhini,“Mamadroid:Detectingandroidmalwarebybuilding
+14
+markovchainsofbehavioralmodels,”arXivpreprintarXiv:1612.04433, “Defendingchatgptagainstjailbreakattackviaself-reminders,”Nature
+2016. MachineIntelligence,vol.5,no.12,pp.1486–1496,2023.
+[30] L.Massarelli,G.A.DiLuna,F.Petroni,L.Querzoni,R.Baldonietal., [49] K.Xu,Y.Li,R.Deng,K.Chen,andJ.Xu,“Droidevolver:Self-evolving
+“Investigating graph embedding neural networks with unsupervised androidmalwaredetectionsystem,”in2019IEEEEuropeanSymposium
+features extraction for binary analysis,” in Proceedings of the 2nd onSecurityandPrivacy(EuroS&P). IEEE,2019,pp.47–62.
+WorkshoponBinaryAnalysisResearch(BAR),2019,pp.1–11. [50] K.Xu,W.Hu,J.Leskovec,andS.Jegelka,“Howpowerfularegraph
+[31] A. Narayanan, M. Chandramohan, L. Chen, and Y. Liu, “Context- neuralnetworks?”arXivpreprintarXiv:1810.00826,2018.
+aware,adaptive,andscalableandroidmalwaredetectionthroughonline [51] J.Yan,G.Yan,andD.Jin,“Classifyingmalwarerepresentedascontrol
+learning,” IEEE Transactions on Emerging Topics in Computational flow graphs using deep graph convolutional neural network,” in 2019
+Intelligence,vol.1,no.3,pp.157–175,2017. 49thannualIEEE/IFIPinternationalconferenceondependablesystems
+[32] A. Narayanan, L. Yang, L. Chen, and L. Jinliang, “Adaptive and andnetworks(DSN). IEEE,2019,pp.52–63.
+scalable android malware detection through online learning,” in 2016 [52] L.Yang,A.Ciptadi,I.Laziuk,A.Ahmadzadeh,andG.Wang,“Bodmas:
+International Joint Conference on Neural Networks (IJCNN). IEEE, Anopendatasetforlearningbasedtemporalanalysisofpemalware,”
+2016,pp.2484–2491. in4thDeepLearningandSecurityWorkshop,2021.
+[33] L.Nataraj,S.Karthikeyan,G.Jacob,andB.S.Manjunath,“Malware [53] L.Yang,W.Guo,Q.Hao,A.Ciptadi,A.Ahmadzadeh,X.Xing,and
+images: visualization and automatic classification,” in Proceedings of G.Wang,“{CADE}:Detectingandexplainingconceptdriftsamplesfor
+the 8th international symposium on visualization for cyber security, security applications,” in 30th USENIX Security Symposium (USENIX
+2011,pp.1–7. Security21),2021,pp.2327–2344.
+[34] Y. M. Pa Pa, S. Tanizaki, T. Kou, M. Van Eeten, K. Yoshioka, and [54] H. Yin, B. Lou, and P. Reiher, “A method for summarizing and
+T. Matsumoto, “An attacker’s dream? exploring the capabilities of classifyingevasivemalware,”inProceedingsofthe26thInternational
+chatgpt for developing malware,” in Proceedings of the 16th Cyber SymposiumonResearchinAttacks,IntrusionsandDefenses,2023,pp.
+SecurityExperimentationandTestWorkshop,2023,pp.10–18. 455–470.
+[35] P. Panareda Busto and J. Gall, “Open set domain adaptation,” in [55] A.Zewe,“Avoidingshortcutsolutionsinartificialintelligence,”https://
+ProceedingsoftheIEEEinternationalconferenceoncomputervision, news.mit.edu/2021/shortcut-artificial-intelligence-1102, 2021, [Online;
+2017,pp.754–763. accessedApril2024].
+[36] F. Pendlebury, F. Pierazzi, R. Jordaney, J. Kinder, and L. Cavallaro, [56] C.Zhang,B.Liu,Y.Xin,andL.Yao,“Cpvd:Crossprojectvulnerability
+“{TESSERACT}: Eliminating experimental bias in malware classifi- detection based on graph attention network and domain adaptation,”
+cation across space and time,” in 28th USENIX security symposium IEEETransactionsonSoftwareEngineering,2023.
+(USENIXSecurity19),2019,pp.729–746.
+[37] R. Ronen, M. Radu, C. Feuerstein, E. Yom-Tov, and M. Ah- APPENDIXA
+madi, “Microsoft malware classification challenge,” arXiv preprint
+arXiv:1802.10135,2018. A. Implementation details and additional results on Big-15
+[38] P.J.Rousseeuw,“Silhouettes:agraphicalaidtotheinterpretationand
+1)Ourmodelimplementationdetails: Weimplementedour
+validation of cluster analysis,” Journal of computational and applied
+mathematics,vol.20,pp.53–65,1987. modelusingTensorFlowandSpektral,alibraryforGNN.The
+generator has 3 GIN layers and ends with a global average
+[39] K. Saito, S. Yamamoto, Y. Ushiku, and T. Harada, “Open set domain
+adaptation by backpropagation,” in Proceedings of the European con- pooling, and a dense layer with 256 neurons. The architecture
+ferenceoncomputervision(ECCV),2018,pp.153–168. of the classifier consists of 2 fully connected layers (FC_1,
+[40] G.Salha,R.Hennequin,andM.Vazirgiannis,“Keepitsimple:Graph FC_OUT). The number of neurons in FC1 is 256. FC_OUT is
+autoencoders without graph convolutional networks,” arXiv preprint theoutputlayerforlabelprediction.Thediscriminatorhastwo
+arXiv:1910.00942,2019.
+layers with 256 hidden units and is followed by the softmax
+[41] A. Singh, A. Handa, N. Kumar, and S. K. Shukla, “Malware classi- layer for domain prediction. Batch normalization is applied in
+fication using image representation,” in Cyber Security Cryptography
+each hidden layer. For training the model, we use the Adam
+andMachineLearning:ThirdInternationalSymposium,CSCML2019,
+Beer-Sheva,Israel,June27–28,2019,Proceedings3. Springer,2019, optimizer with a learning rate of 1e−3 for 60 epochs. The
+pp.75–92. batch size is 16. The coefficient of the loss L is set to 0.1,
+g
+[42] A. Singla, E. Bertino, and D. Verma, “Preparing network intrusion which allows the discriminator to be less sensitive to noisy
+detection deep learning models with minimal data using adversarial signals during training. We set λ = 0.1 in L since we have
+c
+domain adaptation,” in Proceedings of the 15th ACM Asia conference more labeled data from the source.
+oncomputerandcommunicationssecurity,2020,pp.127–140.
+[43] M. Someya, Y. Otsubo, and A. Otsuka, “Fcgat: Interpretable malware 2)Baseline implementation details: MAGIC (Cold):
+classification method using function call graph and attention mecha- MAGIC utilizes handcrafted features to represent each basic
+nism,” in Proceedings of Network and Distributed Systems Security block, which are listed in Table V. The classification model
+(NDSS)Symposium,vol.1,2023.
+is DGCNN, which uses a SortPooling layer. Our DGCNN
+[44] D.Vasan,M.Alazab,S.Wassan,H.Naeem,B.Safaei,andQ.Zheng,
+topologyisbasedontheonesusedin[51]tobecomparableto
+“Imcfn: Image-based malware classification using fine-tuned convolu-
+previous work. We train the model using the Adam optimizer
+tional neural network architecture,” Computer Networks, vol. 171, p.
+107138,2020. with a learning rate of 1e−3 for 60 epochs.
+[45] M.Wadkar,F.DiTroia,andM.Stamp,“Detectingmalwareevolution
+MCBG (Cold): MCBG uses the GIN-JK model as the
+usingsupportvectormachines,”ExpertSystemswithApplications,vol.
+classifier. We use their default GIN-JK model with the same
+143,p.113022,2020.
+hyperparameters used in [47]. MAGIC is trained using the
+[46] F.Wang,G.Chai,Q.Li,andC.Wang,“Anefficientdeepunsupervised
+domainadaptationforunknownmalwaredetection,”Symmetry,vol.14, Adam optimizer with a learning rate of 1e−3 for 60 epochs.
+no.2,p.296,2022.
+MAGIC (Warm) and MCBG (Warm): In [9], warm-start
+[47] B.Wu,Y.Xu,andF.Zou,“Malwareclassificationbylearningsemantic
+learningtakesanoldermodelandcontinuestrainingtheentire
+and structural features of control flow graphs,” in 2021 IEEE 20th
+InternationalConferenceonTrust,SecurityandPrivacyinComputing model with new samples. However, we found that freezing
+andCommunications(TrustCom). IEEE,2021,pp.540–547. the weights of the initial layer of the older model performs
+[48] Y. Xie, J. Yi, J. Shao, J. Curl, L. Lyu, Q. Chen, X. Xie, and F. Wu, better on Big-15, so we opted for this approach. In fact, this
+15
+TABLEV. BASICBLOCKATTRIBUTESDEFINEDINMAGIC TABLEVI. IMPACTOFMOREACCURATELABELSONVARIOUS
+TRAININGSTRATEGIES.THETABLESHOWSTHEDIFFERENCEINAVERAGE
+AttributeType AttributeDescription ACCURACY,DETERMINEDBYTHEORIGINALANDCLUSTERLABEL
+#NumericConstants ASSIGNMENT.APOSITIVEVALUEINDICATESANINCREASEIN
+#TransferInstructions PERFORMANCERELATIVETOTHEORIGINALLABEL,WHILEANEGATIVE
+#CallInstructions
+#ArithmeticInstruction
+VALUEINDICATESADECREASE.
+token-level #CompareInstructions
+#MovInstructions Targetsamples
+#TerminationInstructions Strategy Method
+#DataDeclarationInstructions 20 50 100 200 300 500
+#TotalInstructions
+MCBG -1.2 -0.4 -1.2 -0.5 0.5 1.2
+block-level #Offspring,i.e.,Degree Cold MAGIC 1.1 1.4 -0.8 -1.6 -1.3 -1.1
+#InstructionsintheBlock
+MCBG -4.2 -5.8 -3.3 -1.9 -0.6 0
+Warm
+MAGIC -1 -0.4 -0.3 -1.8 -1.7 -0.1
+approach aligns with a commonly used fine-tuning paradigm DA DAN(MMD) -1.5 -2.4 -0.2 0.1 -0.4 -0.2
+Ours(Adv) -1.5 -1.2 0.1 -0.2 -0.2 -0.2
+in transfer learning, where certain layers are frozen to retain
+the knowledge gained from the source data.
+DAN:Thenetworkarchitectureofthefeatureextractorand • Opcode. We have chosen a subset of 93 opcodes from
+classifier is the same as the generator and classifier mentioned the x86 instruction set, selected for their common usage
+in Appendix A-A1. The feature extractor has 3 GIN layers andtheirfrequentappearanceinmaliciouscode.Wethen
+and ends with a global average pooling, and a dense layer measure the frequency of these opcodes in each malware
+with 256 neurons. The architecture of the classifier consists sample.
+of 2 fully connected layers (FC_1, FC_OUT). The number • Register.Theutilizationfrequencyofregistershasproven
+of neurons in FC1 is 256. FC_OUT is the output layer for valuable in classifying malware families. Consequently,
+labelprediction.Batchnormalizationisappliedoneachhidden we have integrated 26 register features into the feature
+layer.Fortrainingthemodel,weusetheAdamoptimizerwith set for this purpose.
+a learning rate of 1e−3 for 60 epochs. The batch size is 16. • Windows API. We also measure the frequency of use of
+The coefficient of the MMD loss is set to 1, followed by [27]. WindowsAPIintheassemblycode.Wehaveselectedthe
+We set λ=0.1 in L as well. top 794 frequent APIs used by malicious binaries based
+c
+on the study in [2].
+3)Graph-based clustering implementation details: First,
+• Section.APEfiletypicallycomprisespredefinedsections
+we train a graph autoencoder to derive a 256-dimensional
+such as .text, .data, .bss, .rdata, .edata, .idata, .rsrc, .tls,
+feature vector for each malware graph. In the consensus clus-
+and .reloc. Due to packing, these default sections can be
+teringalgorithm,weapplythreedifferentclusteringpredictors:
+altered, rearranged, and new sections may be introduced.
+Gaussian Mixture Model (GMM), HDBSCAN, and K-means.
+Consequently, 26 section features are statistical attributes
+For each predictor, we follow the best practice for selecting
+that capture the proportion of each section within the
+the parameters. For K-means clustering, we use a heuristic
+entire assembly file.
+approach based on inertia values to determine the appropriate
+• Data Define. Certain malware samples may lack any API
+cluster number. In the case of GMM, all combinations of six
+callsandprimarilyconsistofafewoperationcodes,often
+componentsandfourcovariancetypesareexploredtoidentify
+due to packing. Specifically, they frequently feature data
+the model with the lowest Bayes Information Criterion. Re-
+definitioninstructionslikedb,dw,anddd.Asaresult,we
+gardingHDBSCAN,inordertoreducethenumberofoutliers,
+have incorporated 18 statistical features that summarize
+we set the parameters as follows: min cluster size = 2
+the distinct characteristics of data definition instructions
+and min samples = 2. All three clustering solutions and
+into our analysis.
+the original labels are considered during the consensus matrix
+• Others. We have calculated both the file size and the
+update. Finally, the GMM model is utilized to derive the final
+number of lines within the file.
+clusters for our analysis.
+4)Additional results: The F1 scores of all the baselines C. Implementationdetailsoncontent-basedbaselinesandour
+and our approach evaluated on the original label set of Big-15 approach
+are listed in Table VII, while the F1 scores for the evaluation
+1)SVM and MLP: For SVM, we set C = 0.1 to be
+on the clustering label set are listed in Table VIII. The
+consistent with [9]. The MLP consists of 8 fully connected
+accuracyofallthemethodsoneachtargetfamilybasedonthe
+layers(FC_1,FC_1,...,FC_OUT),with100neuronsinFC1-5
+original label set and cluster label set of Big-15 is presented
+and 400 neurons in FC5-6, while FC_OUT serves as the
+in Figure 12. The difference between the averaged accuracy
+output layer for label prediction. MLP is trained using the
+of each approach based on the original label and cluster label
+Adam optimizer with a learning rate of 1e−3 for 60 epochs.
+is shown in Table VI.
+In the warm-start of MLP, we continue training all the layers
+of the older model.
+B. Additional details on the content-based features of Big-15
+2)Ourapproach: Ourmodelisimplementedtobecompa-
+The categories of features based on the content of the
+rable with the MLP. The generator comprises 5 dense layers,
+assembly files are summarized below.
+each with 100 neurons. The classifier architecture consists of
+• Symbol. The frequencies of symbols -, +, *, ], [, ?, and 3 fully connected layers, with the first two layers having 400
+@ are counted due to their common occurrence in code neurons each and the final layer serving as the output layer.
+designed to evade detection. Essentially, the combined generator and classifier components
+16
+Fig.12. Givenfixedtargettraininglabels,wecomputetheaverageaccuracyonthetargettestingdatafordifferentbaselinetechniquesandourmethod.The
+topthreefiguresareevaluatedonthetargetfamilybasedontheoriginallabelsofBig-15,andthebottomthreefiguresarefortheclusteringlabels.
+TABLEVII. EVALUATIONRESULTS(F1SCORE)BASEDONTHEORIGINALLABELSETOFBIG-15.
+Ramnit:targetsamples Lollipop:targetsamples Kelihosver3:targetsamples
+Strategy Method
+20 50 100 200 300 500 20 50 100 200 300 500 20 50 100 200 300 500
+MCBG 79.3 81.3 88.1 98.3 98.2 98.5 79.9 79.7 88.3 91.6 96.2 97.4 80.0 89.1 94.0 97.0 98.0 98.3
+Cold
+MAGIC 78.6 79.3 81.2 85.3 89.0 91.5 75.9 77.1 87.4 91.0 95.0 97.2 79.5 89.7 95.7 97.5 98.3 98.6
+MCBG 92.2 95.7 97.9 98.3 98.5 99.0 90.5 97.0 97.5 99.0 99.5 99.6 93.0 94.8 95.7 98.7 99.3 99.2
+Warm
+MAGIC 86.0 87.8 88.2 92.0 95.2 98.0 89.1 91.4 93.4 95.4 96.8 97.8 93.3 94.0 96.3 99.0 99.3 99.3
+DAN(MMD) 92.8 97.5 97.5 99.3 99.8 99.7 97.1 97.6 98.5 98.9 99.8 99.8 98.3 99.5 99.5 99.4 99.6 99.7
+DA 97.5 98.5 98.4 99.6 99.8 99.7 98.0 98.5 99.6 99.6 99.8 99.8 98.5 99.5 99.6 99.7 99.6 99.7
+Ours(Adv)
+↑4.7 ↑1 ↑0.5 ↑0.3 ↑0 ↑0 ↑0.9 ↑0.9 ↑1.1 ↑0.7 ↑0 ↑0 ↑0.2 ↑0 ↑0.1 ↑0.3 ↑0 ↑0
+TABLEVIII. EVALUATIONRESULTS(F1SCORE)BASEDONTHECLUSTERLABELOFBIG-15.
+Cluster0:targetsamples Cluster1:targetsamples Cluster2:targetsamples
+Strategy Method
+20 50 100 200 300 500 20 50 100 200 300 500 20 50 100 200 300 500
+MCBG 77.1 83.6 92.7 97.6 98.9 99.6 79.6 78.9 88.5 93.1 97.5 99.3 78.6 85.7 88.6 94.5 98.1 99.2
+Cold
+MAGIC 76.3 82.8 86.5 89.2 91.9 92.9 78.0 80.4 85.1 86.6 90.3 92.0 82.9 87.0 89.9 93.0 96.1 99.1
+MCBG 86.9 88.9 93.5 98.6 99.4 99.4 91.1 92.4 94.8 96.3 97.5 99.3 85.0 88.6 93.0 95.5 98.5 99.2
+Warm
+MAGIC 86.0 89.0 90.5 91.3 94.1 99.2 90.6 92.0 93.1 93.3 93.5 96.5 88.0 91.2 93.2 96.5 98.5 99.3
+DAN(MMD) 90.7 92.1 97.6 99.2 99.2 99.3 95.7 97.7 98.1 99.2 99.5 99.6 97.7 97.6 99.2 99.4 99.5 99.6
+DA 93.4 95.2 98.7 99.4 99.2 99.3 97.8 96.5 99.5 99.3 99.5 99.8 98.5 99.1 99.3 99.5 99.6 99.3
+Ours(Adv)
+↑2.7 ↑3.1 ↑1.1 ↑0.2 ↓0.2 ↓0.1 ↑2.1 ↓1.2 ↑1.4 ↑0.1 ↑0 ↑0.2 ↑0.8 ↑1.5 ↑0.1 ↑0.1 ↑0.1 ↓0.3
+form the classifier model described above. The discriminator
+TABLEIX. F1OFBASELINESACROSSVARIOUSMALWARE
+REPRESENTATIONS.INTERMSOFCONTENTANDIMAGEREPRESENTATION,
+hasfourlayerswith400hiddenunits,followedbythesoftmax
+WEILLUSTRATETHEPERCENTAGECHANGEINACCURACYFROMOUR
+layer for domain prediction. The hyperparameters remain ADVERSARIAL(ADV)DAMETHODTOTHEPEAKPERFORMANCEAMONG
+consistent with those outlined in Appendix A-A1. ALLBASELINESWITHINTHESAMEREPRESENTATION.ULTIMATELY,WE
+DEMONSTRATETHEENHANCEMENTSOFOURFULLPIPELINE(GRAPH+
+3)DAN: The feature extractor comprises 5 dense layers, ADVDA)COMPAREDTOBOTHCONTENT+ADVDAANDIMAGE+ADV
+each with 100 neurons. The classifier architecture consists of DA.
+3 fully connected layers, with the first two layers having 400
+Targetsamples
+neurons each and the final layer serving as the output layer. M Re a p lw re a s r e e ntation Strategy Method 20 50 100 200 300 500
+The hyperparameters remain consistent with those outlined in SVM 67.1 71.4 75.1 78.9 82.2 85
+Cold MLP 77 79.4 85.2 91.5 92.9 94.8
+Appendix A-A2.
+SVM 70.2 72.7 78.6 82.9 86.7 89.7
+Warm MLP 90.9 93.4 95.3 96.2 97.5 97.9
+4)Additionalresultsonrepresentationevaluation: TheF1- Cont ( e C n B t-b ) ased DAN(MMD)+MLP 90.8 93.9 95.4 96.9 97.1 97.5
+score can be found in Table IX. DA Ours(Adv)+MLP ↑ 94 3 . . 1 2 ↑ 9 1 5 . . 3 2 ↑ 96 0 . . 2 8 ↑ 9 0 7 . . 2 1 ↑ 97 0 . . 7 2 ↓ 9 0 7 . . 1 8
+Cold ResNet-50 60.6 60.6 70.6 74.3 77 84.4
+Warm ResNet-50 86.2 87.7 89.5 91.9 93.5 94.4
+D. Implementation details on image-based baselines
+Image-based DAN(MMD)+CNN 85.4 87.5 89.9 91.6 93.1 94
+1)Our approach: The generator has the architec- (IB) DA Ours(Adv)+CNN ↑ 88 2 . . 6 4 ↑2 9 .3 0 ↑ 92 2 . . 2 3 ↑ 9 1 3 . . 2 1 ↑0 9 . 4 5 ↑ 9 0 4 . . 2 6
+ture of (Conv2D, MaxPooling, Conv2D, MaxPooling, Grap (G h- B b ) ased DA Ours(Adv)+GIN 96.6 96.9 99.2 99.4 99.4 99.5
+Flatten). The Conv2D layers has {32,64} 3 × 3 filters ImprovementoverCB:Ours(Adv) ↑2.5 ↑1.7 ↑3 ↑2.3 ↑1.7 ↑1.7
+ImprovementoverIB:Ours(Adv) ↑8 ↑6.9 ↑7 ↑6.3 ↑5.4 ↑4.9
+respectively.Theclassifierconsistsof2fullyconnectedlayers
+(FC_1, FC_OUT). The number of neurons in FC1 is 256.
+FC_OUTistheoutputlayerforlabelprediction.Thediscrimi- is applied on each hidden layer. For training the model, we
+natorhastwolayerswith1024hiddenunitsandisfollowedby use the Adam optimizer with a learning rate of 1e−3 for 60
+the softmax layer for domain prediction. Batch normalization epochs. The batch size is 32. The coefficient of the loss L is
+g
+17
+set to 0.1. We set λ=0.1 in L .
+c
+2)ResNet (Cold) and (Warm): The original ResNet-50’s
+output layer contains 1000 neurons. As our task focuses on
+predicting whether a sample is malware or benign software,
+we modified the model by removing its last layer, adding a
+global average pooling layer, incorporating a fully connected
+layer with 256 neurons, and appending an output layer with 2
+neurons. For training the model, we use the Adam optimizer
+with a learning rate of 1e−3 for 60 epochs.
+3)DAN: The feature extractor also has the same architec-
+Fig.13. Left:AccuracyontheobfuscatedSeptembertestingdatafordifferent
+ture as the generator and so as the classifier. For training the baselinetechniquesandourmethod.Right:Accuracyofsource-onlyapproach
+model, we use the Adam optimizer with a learning rate of ontheMalwareDriftdataset.
+1e−3 for 60 epochs. The batch size is 32. The coefficient of
+the MMD loss is set to 1. We set λ=0.1 in L .
+c
+Previous work by Ma et al. [28] has shown that models
+4)Additionalresultsonrepresentationevaluation: TheF1- trained on the pre-drift data perform poorly on the post-drift
+scores can be found in Table IX. data.Figure13showsperformancedatafrom [28]onpre-drift
+andpost-drifttestingdataforfivemodelstrainedsolelyonpre-
+E. Implementation details and additional results on MB-24
+drifttrainingdata.Aswecanseefromthefigure,thereduction
+1)Implementation: The implementation of the baseline in accuracy ranges from 23.0% to 38.7%. It is thus clear that
+modelsandourapproachremainconsistentwiththoseoutlined all considered models experience a substantial performance
+in Appendix A-A1 and A-A2. We set λ=0.5 in L for DAN decreasewhenconfrontedwithcodeevolutionwithinthesame
+c
+and our approach. malware families.
+2)Additional results on MB-24 evaluation: The F1-scores We report the accuracy and F1 score of all the methods
+can be found in Table X. evaluated on post-drift data using 10−45 labeled data from
+each post-drift family in Table XI.
+TABLEX. EVALUATIONRESULTS(F1SCORE)ONTHEMB-24
+DATASET
+TABLEXI. ACCURACYANDF1SCOREONPOST-DRIFTTESTINGDATA
+Targetsamples USINGAFEWLABELEDDATAFROMEACHFAMILYINPOST-DRIFT
+Strategy Method
+20 50 100 200 300 500
+TRAININGDATA.
+Cold MCBG 53.8 56.9 59.2 62.7 70.4 71.6 Targetsamplesperfamily
+MAGIC 57.4 61.5 67.4 69.2 70.2 71.7 Metric Strategy Method
+10 20 30 40 45
+MCBG 68.1 71.7 73.1 74.8 76.7 77.5
+Warm MAGIC 68.7 71.5 73.4 75 76.1 77.3 Cold MCBG 25.5 35.3 40.0 63.5 73.2
+MAGIC 21.0 34.5 39.4 59.0 69.5
+DAN(MMD) 70.5 71.5 73.7 78.4 78.8 80.5 Warm MCBG 71 77.0 83.0 85.7 88.9
+Accuracy MAGIC 69.0 74.5 82.0 83.5 83.5
+DA Ours(Adv) 72.1 73.7 76.1 79.2 79.8 82.4 DAN(MMD)+GIN 74.0 84.5 86.2 88.0 89.0
+↑1.6 ↑2 ↑2.4 ↑0.8 ↑1 ↑1.9 DA 83.0 87.5 88.7 90.0 91.6
+Ours(Adv)+GIN ↑9 ↑3 ↑2.5 ↑2 ↑2.6
+3)Additional results on the obfuscated malware: The first Cold MCBG 25.5 35.2 40.0 63.5 73.2
+MAGIC 22.0 34.5 39.4 58.0 68.5
+experiment was conducted using task (b) in Figure 6. The Warm MCBG 71.5 77.0 82.5 85.5 88.5
+F1 MAGIC 69.0 74.5 81.0 83.5 83.5
+source malware data was collected from March to May, the DAN(MMD)+GIN 75.0 84.5 86.2 88.0 89.0
+DA 82.0 87.5 88.7 89.0 90.7
+targettrainingmalwarewasfromAugust,andthetargettesting Ours(Adv)+GIN ↑7 ↑3 ↑2.5 ↑1 ↑1.7
+malware was from September. All target testing malware
+samples were obfuscated using Hyperion, while the source
+and target training malware samples remained unobfuscated. G. Computational runtime
+Neither the baselines nor our model were exposed to obfus-
+Both CFG extraction (Section II-C) and vertex feature
+cated samples during training. The goal was to compare the
+extraction (Section II-D) are dependent on the node count
+performance of each method, trained with unobfuscated mal-
+withintheCFG.Therefore,wepresenttheextractiontimesfor
+ware when tested on obfuscated malware. The results of this
+a malware CFG containing 17,564 basic blocks/nodes. The
+experiment are reported in Figure 13. The experiment shows
+CFG extraction process takes only 2.84 seconds to extract
+that our approach experiences the least accuracy degradation
+a complete CFG with 17,564 basic blocks. In contrast, the
+whentestedonobfuscatedmalwaresamplesthatwerenotseen
+vertex feature extraction is the most time-consuming step.
+during training. For a comparison, please refer to Figure 7,
+For a CFG with 17,564 nodes, the encoding process using
+which reports the results when the target testing set is not
+PalmTree requires 3.4 minutes.
+obfuscated.
+Training,ontheotherhand,isrelativelyfaster.Thetraining
+F. Implementation details and additional results on Mal-
+durationisaffectedbythesizeofthesourceandtargetdatasets,
+wareDrift
+the total number of epochs, and the GPU used. For example,
+The implementation of the baseline models and our training on the MB-24 dataset, which includes 7,907 source
+approach remain consistent with those outlined in Ap- training samples and 200 target training samples over 80
+pendix A-A1 and A-A2, except for the output layer, which epochs, takes 13.5 minutes on an NVIDIA RTX 4090D. This
+is modified to accommodate 8 classes. is highly efficient for training a deep learning model.
+18
+APPENDIXB • (C2): We find that the original labels of Big-15 are not
+ARTIFACTAPPENDIX well separated. We can create denser clusters for the
+same dataset using the graph-based clustering algorithm
+A. Description & Requirements
+presented in Section III. This is proved by E3 and E4.
+1)Howtoaccess: Thecodefortheartifactcanbeaccessed • (C3):Ourartifactcanbesuccessfullyruntotrainourdo-
+at:https://github.com/gloryer/malware-detection-concept-drift/ main adaptation models and generate evaluation metrics
+tree/main?tab=readme-ov-file.Therequireddatatorunthisar- (to produce our results in Figure 3 and Table II) in the
+tifactcanbeaccessedat:https://zenodo.org/records/14213306. paper. This is proved by E5.
+2)Hardware dependencies: We have successfully run the
+code with the following hardware
+E. Evaluation
+• CPU: Intel® Core™ i7-6700K CPU @ 4.00GHz × 8
+Please run the following experiments to verify the claims.
+• GPU: Nvidia RTX 3090 (24 GB)
+• Memory: 64 GB
+1)Experiment (E1): [CFG Extraction] [10 human-minutes
+Additionally, we recommend 100 GB of available disk + 5 compute-minutes]: The following experiment is to extract
+space to store the data. CFGs from assembly files of malware/benign binaries.
+3)Softwaredependencies: ThecodewastestedonUbuntu • From the CFG directory, run the notebook
+20.04LTSandusingPython3.8.ItshouldalsorunonUbuntu extract_cfg.ipynb
+22.04 LTS and later stable versions. Most of the code is built • WeonlyincludefiveexampleASMfilesfromtheBig-15
+with TensorFlow,butPalmTree was developedusing PyTorch, datasettoshowthecodeisfunctional.However,thecode
+so some notebooks also require PyTorch installation. The is scalable to process a large number of files. You can
+versions used are TensorFlow 2.9.0 and PyTorch 2.4. Please also view the node(s) and edges printed in pretty json in
+follow the README in our GitHub repository to set up the the second cell.
+environment and solve software dependencies.
+2)Experiment (E2): [Vertex Feature Extraction] [15
+B. Artifact Installation & Configuration human-minutes + 20 compute-minutes]: The following exper-
+iment is to generate the embeddings for the nodes of CFG
+To set up the environment, we provided a
+requirements.txt (with the exact versions we used) in using the pre-trained PalmTree model.
+our repository. We recommend creating a virtual environment
+and installing the packages. All the required libraries can be • From the CFG directory, run the notebook
+generate_embeddings.ipynb
+installed with
+• WeonlyincludefiveCFGstoshowthecodeisfunctional.
+pip install -r requirements.txt
+However,thecodeisscalableandcanperformoveravery
+Therequirementsweregeneratedusingpip freezeand large number of files.
+modified manually to consider only the required packages. If
+a package is missing or you run into a problem, please feel 3)Experiment (E3): [Graph-based Clustering Phase 1]
+free to contact us. [20 human-minutes + 20 compute-minutes]: The following
+experiment is to generate the graph embedding with a graph
+autoencoder. The graph embeddings will be used in Phase 2
+C. Experiment Workflow
+of the graph-based clustering.
+Once the GitHub repository is cloned, please
+download the data and store them under the directory • From the graph_based_clustering directory,
+malware-detection-concept-drift. Run tar run the notebook
+-xzvf data.tar.gz to extract the compressed file and generate_graph_embeddings.ipynb
+do not change the name of the extracted folder (the name • To simplify the amount of work for testing, we demon-
+should be /data. Detailed instructions can be found in stratewithjustfivegraphsobtainedfromE2,butthecode
+the GitHub README file. The experiments are designed to is designed to process many graphs.
+help the readers work through our pipeline presented in the
+paper (see the following evaluation section). We are seeking 4)Experiment (E4): [Graph-based Clustering Phase 2] [1
+the artifact available badge and the artifact functional badge human-hour + 1 compute-hour]: The following experiment is
+for this artifact. To make the review process convenient, we to generate the cluster labels with our weighted consensus
+provided ipynb notebooks to run the experiments. clustering algorithm.
+D. Major Claims • From the graph_based_clustering directory,
+run the notebook
+Following are the major claims we make for the artifact
+consensus_clustering.ipynb
+available and artifact functional badge
+• Within the notebook, you’ll find cells for t-SNE visual-
+• (C1):OurartifactextractsCFGsfromassemblyfiles,and izations of the Big-15 dataset, showing both the original
+the raw CFGsare further processed togenerate the node- labels and the new cluster labels. Each cell will generate
+level embeddings. This is proved by E1 and E2. afigureintheoutput,whichcanbecomparedtoFigure4.
+19
+5)Experiment(E5): [DomainAdaptation][2human-hours
++ 4 compute-hours]: The following experiment is to generate
+ourmodels’performancemetricsontheBig-15dataset.Follow
+these instructions to train our model:
+• Run the following notebooks in any order
+Train_origin_label_graph.ipynb
+Train_cluster_label_graph.ipynb
+Train_cluster_label_image.ipynb
+Train_cluster_label_content.ipynb
+• The first two notebooks will generate the metrics for our
+approach, as shown in Figure 12. The third and fourth
+notebooks will generate the metrics for our approach
+using image representations and content-based represen-
+tations, respectively, corresponding to Table II.
+F. Notes
+Each notebook can be run without any modification to the
+cells. Since there are many cells, we recommend using Kernel
+→Runallcells(asfoundintheJupyterinterface).Forquicker
+andmoreconvenientexecution,wesetthenumberofepochsto
+a low value, minimizing runtime. However, the notebooks can
+beadjustedtousealargernumberofepochs.Todothis,follow
+the cells in the training notebooks, where we’ve indicated in
+the code comments how to modify the epoch setting.
+20

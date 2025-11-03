@@ -1,0 +1,43 @@
+\section{Related work and discussion}
+\textbf{Fine-tuning vs. linear probing.}
+Fine-tuning (FT) and linear probing (LP) are popular transfer learning algorithms.
+There is substantial evidence of FT outperforming LP in-distribution (ID) including recent large-scale investigations~\citep{kornblith2019better, chen2021empirical, zhai2020largescale,chen2020improved} (the only notable exception is in~\citet{peters2019tune} where LP performs better than FT when using ELMo representations, but worse using BERT).
+\footnote{This is not intended to be a comprehensive list. There is a large body of past work across different domains that have reported a similar observation.}
+FT is therefore the method of choice for improving accuracy, while LP is used to analyze properties of representations~\citep{peters2018elmo, belinkov2017neural, hewitt2019structural}.
+In our work, we find that FT can underperform LP especially when using high quality pretrained features in the presence of a large distribution shift.
+There are a variety of other fine-tuning heuristics~\citep{ge2017borrowing,guo2019spottune,zhang2020sidetuning,zhu2020freelb,jiang2021smart,aghajanyan2021finetuning}---combining our insights with these ideas might lead to better methods.
+
+\textbf{The benefit of preserving pretrained features.}
+Our work adds to growing evidence that \emph{lightweight} fine-tuning, where only a small part of a pretrained model are updated, performs better under distribution shifts---and we give a theoretical grounding to why this might be the case.
+Zero-shot language prompting in vision~\citep{radford2021clip} and other lightweight fine-tuning approaches in NLP~\citep{houlsby2019parameter,li2021prefix,xie2021composed,lester2021power, utama2021avoiding, zhou2021learning} have been shown to improve OOD performance.
+In independent and concurrent work,~\citet{andreassen2021evolution} observe that through the course of fine-tuning, ID accuracy continues to increase but OOD accuracy plateaus.
+Our work shows something stronger: at no point in the fine-tuning process does FT outperform LP.
+
+\textbf{Mitigating ID-OOD tradeoffs.} While LP-FT has sometimes been used as a fine-tuning heuristic~\citep{levine2016end,kanavati2021transfusion,fastaitutorial}, it has not been used for robustness / OOD accuracy, and we show that it addresses the ID-OOD tradeoff theoretically and empirically. Tradeoffs between ID and OOD accuracy are widely studied and prior work self-trains on large amounts of unlabeled data to mitigate such tradeoffs~\citep{raghunathan2020understanding, xie2021innout, khani2021removing}. In contrast, LP-FT uses no extra unlabeled data and is a simple variant of fine-tuning.
+In concurrent and independent work,~\citet{wortsman2021robust} show that ensembling the weights of a zero-shot and fine-tuned model mitigates the ID-OOD tradeoff between these approaches, and this method could be promising for our datasets as well.
+
+\textbf{Theoretical analysis of transfer learning.} Prior works on transfer learning mainly analyze linear probing~\citep{wu2020multitask, tripuraneni2020multitask, du2020fewshot}. In recent work, \citep{chua2021fine} study regularized fine-tuning in an underparameterized regime where there is a unique global optimum. In contrast, our analysis studies the overparameterized regime (mirroring modern settings of zero train loss) where we need to analyze the trajectory of fine-tuning from the pretrained initialization because there is no unique optimizer of the objective function. Prior works also focus on ID error, while we analyze OOD error. See Section~\ref{sec:app-related} for additional related work on theory of overparameterized models.
+% \textbf{Implicit regularization of two-layer networks}:
+% Two-layer (linear) networks are widely studied in the literature on implicit 
+
+% Two layer linear networks for regression, widely studied
+% Specific assumptions
+% For example, Saxe et al get a closed form solution when the data matrix has identity covariance
+
+\section{Conclusion.}
+
+There is a strong trend towards leveraging pretrained models to improve downstream performance, and whenever feasible, it is common to fine-tune all model parameters. In this work, we show theoretically and empirically that preserving features might be important for robustness, and simpler approaches like linear-probing can improve out-of-distribution (OOD) performance. \emph{This OOD gap between fine-tuning and linear probing grows as the quality of pretrained features improve, so we believe our results are likely to gain significance over time with growing innovations and scale of pretraining}.
+
+Theoretical understanding of modern deep learning remains limited, especially the effect of pretraining and transfer learning. In addition to our specific results on fine-tuning, our work introduces some tools and ideas for dealing with the main challenge of characterizing properties of the trajectory from a specific initialization in the presence of multiple global optima (implicit regularization effect of initialization). There are several open questions and extensions such as dealing with non-linear activations, different layerwise learning rates, and the effect of explicit regularization.
+\footnote{We found that LP-FT outperforms explicit regularization and using a higher learning rate for the linear layer on Living-17 (Appendix~\ref{sec:additional_archs_fine_tuning_methods}), but a more extensive theoretical and empirical study on this is important.}
+
+Finally, we showed LP-FT can mitigate tradeoffs between ID and OOD accuracy in our context.
+LP-FT could be useful in other situations, for example in CLIP we could initialize the final layer with the zero-shot classifier and then fine-tune the entire model, as done in concurrent work~\citep{wortsman2021robust}.
+LP-FT is just a first step in leveraging the intuition from our theoretical analysis and we hope that this work inspires new methods of leveraging powerful pretrained models. 
+
+\textbf{Proofs and Reproducibility}: We include proofs for our theoretical results in Appendix~\ref{sec:app_theory} and additional experiment details in Appendix~\ref{sec:app_experiments}.
+
+\textbf{Acknowledgements}: We would like to thank Kumar Ayush and Burak Uzkent for MoCo checkpoints pretrained on unlabeled FMoW images, Nilesh Tripuraneni for clarifications on his work and references on principal angles, Daniel Levy for useful suggestions on experiments to run, Niladri Chatterji, Jeff Z. HaoChen, and Colin Wei for useful papers and comments on figures, Niladri Chatterji and Kaidi Cao for reviewing the paper at ML paper swap, Kevin Yang for his help with analyzing differential equations, Tri Dao and Pang Wei Koh for help with writing, Suriya Gunasekar, Adam Kalai, Simon Kornblith, Ting Chen, Sang Michael Xie, Albert Gu, and Kendrick Shen for useful discussions, and Pang Wei Koh, Niladri Chatterji, and Tri Dao for suggestions on framing our results better.
+
+Ananya Kumar was supported by the Rambus Corporation Stanford Graduate Fellowship. Percy Liang was supported by the Open Philantropy Project and NSF Award Grant No. 1805310. Aditi Raghunathan was supported by a Google PhD Fellowship and Open Philanthropy Project AI Fellowship. Tengyu Ma acknowledges support of a Google Faculty Award, NSF IIS 2045685, the Sloan Fellowship, JD.com, SAIL, and SDSI.
+	

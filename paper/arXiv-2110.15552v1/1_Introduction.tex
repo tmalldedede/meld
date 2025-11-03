@@ -1,0 +1,59 @@
+\vspace{-1mm}
+\section{Introduction}
+\label{sec:introduction}
+With the rapid development of information technology, more and more user personal information and property are transferred, stored and even shared on the Internet. Driven by the high profit, underground malware industries have been consistently growing and expanding. It is reported by AVTEST~\cite{avtest} that there are more than 350 thousand new malicious samples registered every day, and the total number of malware has grown roughly 11 times over the past nine years, i.e., from 99 million in 2012 to 1,139 million in 2020. 
+Various malware families evolve fast, and tend to attack social and health events to enlarge the damage they can cause. 
+According to the 2020 SonicWall Cyber Threat Report~\cite{sonicwall}, over the past half year, 
+%as the COVID-19 pandemic ravaged its way across the globe, 
+attacks related to COVID-19 were increased. The biochemical systems at an Oxford university research lab currently studying the Covid-19 pandemic has been breached~\cite{covid-19}.
+%Even worse, viciously keen cybercriminals have made a lot of efforts to diversify their avenues of attacks, leading to more and more malware variants spreading across the web. 
+%All of these not only pose a huge threat to Internet users, but also bring great pressure to anti-virus vendors and computer security researchers.
+%Traditional malware analysis are unable to keep pace with the huge number of emerging attacks and variants, effective malware family classification methods are urgently needed. 
+
+It is well recognized that malware family evolves fast and the concept drift, which is the change in the statistical properties of an object in unforeseen ways, has become a rather challenging issue in the domain~\cite{Usenix17Transcent}. Malware family classification is of great importance to understand the malware family evolving trend and to better detect malware~\cite{importance}. This is particularly significant for portable executable (PE) malware, as Windows is one of the most widely used operating systems. According to  MalwareBazaar~\cite{malbazaar-stastic}, a website which offers free malware sample upload and download services, and some existing research  findings~\cite{Gibert2019using, vasan2020imcfn}, PE files account for around 50$\%$ of the malware uploaded by user.  A large number of research approaches have been proposed to solve the PE malware classification problem, among which learning-based methods~\cite{Nataraj2011malware, Gibert2019using,vasan2020imcfn} have recently become popular benefiting from the success of machine learning, especially deep learning techniques.  
+
+
+%due to their efficiency and high precision on existing PE malware dateset, e.g., BIG15~\cite{} and malimage~\cite{}.    
+%
+%The family classification of malware is of great significant since it often shows the type of malware's behavior and the purpose of its execution. This information is helpful for security researchers to focus their attention on representative malware samples, quickly rank risk levels and adopt appropriate responses in time, making it possible to quickly deal with large amounts of malware. 
+
+% Classification methods separate into two categories: (1) static analysis (2) dynamic analysis. While static analysis extracts the features of interest from the malware without executing it, dynamic analysis involves executing the malware in a virtual environment, simulator or sandbox, monitoring the program's behavior and extracting features from it. As indicated by Gibert et al.~\cite{gibert2020rise}, static analysis
+% is faster but vulnerable to evade detection techniques such as code obfuscation.  Contrarily, code obfuscation hardly evades dynamic analysis as it monitors and analyzes the runtime execution of a malware, however, it costs a lot of time and resources, and cannot be used for defuse threatening malware. 
+% %Windows is one of the longest running platform. And according to the statistical analysis of MalwareBazaar~\cite{malwarebazaar}, among all the malware uploaded by users, Portable Executable (PE) files accounted for around 50$\%$. 
+% We only focus on the static analysis based malware family classification techniques in this work. 
+
+%Recent research efforts relies heavily on Machine Learning (ML) and Deep Learning (DL) to extract appropriate information from malicious programs for family classification, since they can automatically process millions of data. 
+Learning-based PE malware family classification techniques can mainly be categorized into three classes based on the malware file  format adopted. The first class of methods convert PE malware files into images, and then apply image classification techniques to solve the problem~\cite{Nataraj2011malware, LBP2016novel, PCA2016performance, Gibert2019using, vasan2020imcfn}. The second class of methods directly take the PE malware file as a sequence of binary code and usually sequential models from the domain of Natural Language Processing (NLP) are adopted to solve the problem~\cite{jain2011byte, raff2017malware, raff2017learning, qiao2020malware, santos2013opcode, awad2018modeling}. More recently, a new type of methods, which de-compile the PE malware file into assembly code, and then adopt graph structure analysis on the control flow graph (CFG) of the assembly code~\cite{kinable2011malware, kong2013discriminant, hassen2017scalable, yan2019classifying}. 
+These three categories of methods are independently evaluated with different datasets, and they all show good performance on the evaluated dataset. The most recent approaches~\cite{vasan2020imcfn} are reported to achieve more than 98\% F1-score on the BIG-15~\cite{big20152018microsoft} dataset. 
+%\jj{``kind, class, type, category'' should be consistently used.} \yx{Done.}
+
+There are some survey papers that summarize existing methods of malware family classification~\cite{raff2020survey, gibert2020rise, ucci2019survey, souri2018state} and Iadarola et al.~\cite{iadarola2020image} conduct an evaluation of image-based texture feature extraction methods. 
+%In summary, the vertical works are flourishing, but the horizontal studies lack a consistent, fair and reliable experimental evaluation of existing static based classification methods of PE malware under the same criteria. We need to fill the gap since different classification methods actually target the same task. 
+However, there is still no existing study that systematically evaluates all three classes of learning-based methods on the same evaluation settings with the same datasets. Moreover, 
+%there is no discussion or conclusion on the three questions that we are concerned about. 
+%
+given that those PE malware family classification approaches report excellent performance on existing public of manually crafted  datasets, it is not clear (1) which class of methods are more accurate and efficient; (2) how do different kinds of methods perform in circumstances of concept drift, which is a common and realistic problem for the fast evolving malware family; and more importantly, (3) what is the status of industry adoption of those methods and the future research directions to support industry requirements.    
+
+
+% These malware classification methods are various in target file formats (i.e., binary files or disassembly files), extracted features (i.e., image texture features, byte features, inherent features in graph structure, etc) and model structures. They end up comparing their evaluation metrics against vertically related works. Horizontally, however, there is no clear consensus on which technology performs better in which situations. Even worse, a great obstacle hindering the public research on learning malware classifiers is the lack of industrialsized publicly available data sets. This causes fragmentation of the research where different results are mutually directly incomparable, if reproducible at all. 
+
+
+ 
+%In this work, we aim to analyze representative methods of static based family classification towards PE malware under the same standard through a large number of experimental evaluations, and come up with the conclusion that which method performs better in what scenarios. 
+In this work, we seek to answer the questions with a well designed empirical study. We first briefly review existing approaches and select \methods most representative approaches from the three categories: 4 image-based approaches (VGG-16~\cite{vasan2020imcfn}, ResNet-50~\cite{vasan2020imcfn, singh2019malware, rezende2017malicious, bhodia2019transfer}, Inception-V3~\cite{vasan2020imcfn},  IMCFN~\cite{vasan2020imcfn}), 2 binary-based approaches (CBOW+MLP~\cite{qiao2020malware}, MalConv~\cite{raff2017malware, krvcal2018deep}) and 3 disassembly-based approaches (MAGIC~\cite{yan2019classifying}, Word2Vec+KNN~\cite{awad2018modeling, chandak2021comparison}, MCSC~\cite{ni2018malware, kwon2020malware}).
+%Towards this goal, we have first investigated existing related methods, distilled 6 representative methods from academic paper. These methods can be classified as image-based methods, which convert current task to image classification problem, binary file feature extraction based methods, which utilize various byte features directly from binaries, disassembly file feature extraction based methods, which looks for valid information from files that are further disassembled by binaries. We first evaluated all the methods on the whole, then further designed experiments based on which we given reasonable suggestions in various aspects, including efficiency, performance, hardware requirements, etc.
+
+Our results suggest that (1) no individual class of methods  outperforms the others and the binary-based method CBOW+MLP~\cite{qiao2020malware} achieves the best performance across different datasets; (2) All classes of methods show performance degradation, by an average of 32.23\%, in the circumstance of concept drift and CBOW+MLP~\cite{qiao2020malware} shows the sharpest performance degradation (by 69.62\%); (3) Industry mainly adopts sandbox and pattern database to detect malware families currently, and the long prediction time, fragility to malware evolution and the high resource consumption hinders the current learning-based methods from being applied to industry practices. 
+
+The main contributions of this work are as follows: 
+\begin{itemize}
+    \item We conducted the first large-scale and systematic empirical study on learning-based PE malware family classification methods.
+    % This is the first work to conduct a large-scale, thorough empirical study on learning-based PE malware family classification methods.
+    \item We create two new PE malware family classification datasets, one for the normal classification purpose and one for the concept drift purpose, and we will make them public.
+    \item We are the first to conduct evaluations on the concept drift situation with a large number of representative methods.
+    \item We provide practical suggestions and future research directions to promote applicable research in the area of malware family classification. 
+\end{itemize}
+
+
+All experimental data and results are publicly available to encourage future research in the community: \textbf{\url{https://github.com/MHunt-er/Benchmarking-Malware-Family-Classification}}.
+%The rest of this paper is organised as follows: We first discuss related work in section~\ref{sec:relatedwork}. Then we introduce the state-of-the-art methods that we select for the empirical study, our empirical design and research questions in section~\ref{sec:method}. We report the experimental results and answer to each research question in section~\ref{sec:results}. Finally, we discuss practical suggestions and potential threats that might affect the experimental results in section~\ref{sec:threats} and conclude in section~\ref{sec:conclusion}.

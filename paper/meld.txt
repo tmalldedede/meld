@@ -1,0 +1,1627 @@
+       MELD: LLM-based Unknown Malware Detection with Layered Evidence
+
+
+
+
+                          Abstract                                      of maintaining False Positive Rate (FPR )below 1% means
+                                                                        even slight distribution shifts can severely compromise de-
+   Malware’s rapid evolution causes significant concept drift,
+                                                                        tection capabilities. Industry reports show that the average
+progressively reducing detection accuracy, especially under
+                                                                        lifecycle of malware families [10–13] has shortened to weeks,
+the strict requirement to maintain a False Positive Rate (FPR)
+                                                                        while traditional detection systems still update on monthly
+less than 1% in production. Although existing dynamic-
+                                                                        cycles [14]. Thus, the core challenge of malware detection
+analysis methods utilize behavioral sequences, they cannot
+                                                                        lies in the widening gap between the speed of evolution and
+separate core malicious intent from implementation-specific
+                                                                        the capability for adaptation.
+artifacts that differ across variants. We propose the Malware
+Evidence Layered Detection (MELD), a drift-robust frame-                   This contradiction stems from a fundamental misalign-
+work designed to extract stable discriminative features from            ment between traditional machine learning paradigms and
+intermediate layers of large language models. MELD intro-               the intrinsic challenges of malware detection. Pendlebury et
+duces a novel three-stage pipeline: (i) systematic textualiza-          al. [15] first showed that random data splitting induces spatio-
+tion that converts heterogeneous sandbox logs into structured           temporal leakage, enabling models to "foresee the future"
+documents; (ii) hierarchical feature extraction via a frozen            during training and inflate performance estimates. Barbero et
+Qwen3-0.6B model as a 28-layer semantic encoder; and (iii)              al. [16] further demonstrated that even under strict temporal
+adaptive layer selection through simulated drift evaluation             splitting, models suffer significant performance degradation
+to identify the most resilient representation layer. Evaluated          due to concept drift, with severity varying by dataset, time
+on 44,057 real-world samples across 448 families, MELD                  window, and method. Underlying this is the coexistence of
+demonstrates excellent robustness: at the strict 1% FPR, it             the semantic invariance and the behavioral diversity in mal-
+achieves a 99.7% true positive rate on unseen malware fam-              ware [17, 18], in that identical malicious intents (e.g., creden-
+ilies, maintains a 99.74% detection rate in temporal out-of-            tial theft) can be realized through divergent techniques, while
+distribution tests, and outperforms baselines by 15-20% under           similar API sequences may represent semantically distinct
+family drift. Notably, MELD exhibits under 2% performance               behaviors. Li et al. [19] formalized this issue as the shortcut
+drop when transferring thresholds across datasets, suggesting           features problem, wherein models rely on transient represen-
+its potential for practical deployment. The framework reveals           tation features rather than stable behavioral patterns.
+that intermediate Transformer layers (typically 12-16) en-                 To address this, previous malware dynamic analysis tech-
+code drift-invariant patterns, offering an efficient and accurate       niques [20–26] have evolved from sequence-based modeling
+solution that helps mitigate the trade-off between detection            to structural representation learning and finally to semantic-
+accuracy and drift robustness.                                          aware analysis. Initially, early API sequence-based methods
+                                                                        were limited by interleaved multi-process noise and loss of
+                                                                        long-range context [27–30]. Then, graph-based approaches
+1   Introduction                                                        [31, 32] (e.g., API2Vec++ [33]) improved causal modeling
+                                                                        but introduced complex graph construction and format depen-
+In recent years, malware detection [1–8] faces a fundamental            dencies. Afterwards, multi-source fusion methods (e.g., Neb-
+paradox: the more accurate a detector, the faster it fails [9].         ula [13]) integrated more heterogeneous behavioral features,
+This phenomenon stems from malware’s rapid evolution, as                yet increased the complexity and maintenance costs of feature
+the daily emergence of tens of thousands of new variants and            engineering. This evolution reveals a fundamental trade-off
+the continuous evolution of attack techniques render current            between representation capability and drift robustness [9]:
+models obsolete. Furthermore, the strict operational constraint         finer features risk overfitting, while abstract representations
+
+
+                                                                    1
+sacrifice discriminative power.                                             Unlike content classification tasks [35], malware detection
+    However, the layered architecture of Large Language Mod-                must handle multi-source behavioral logs, simultaneous
+els (LLMs) offers a distinctive approach to mitigating this                 time-OOD and family-OOD shifts, and extremely low-FPR
+trade-off. In contrast to methods that seek a compromise                    constraints. MELD identifies a stable representation layer in
+within a single representation space, the multi-layer Trans-                the LLM’s transformer that is highly robust to distribution
+former structure of LLMs [34] inherently encodes a contin-                  drift and remains effective over six-month periods.
+uum spanning low-level patterns to high-level semantics. Pre-           • The proposed MELD framework incorporates a behavioral
+liminary support for this insight comes from Sawtell et al. [35],         log textualization protocol, an adaptive layer selection al-
+who observed that intermediate layers in LLMs can outper-                 gorithm, and a deployment-oriented threshold calibration
+form final layers in content classification problems. However,            mechanism, which preserves behavioral temporal and hi-
+applying such findings to malware detection remains chal-                 erarchical structures while leveraging LLMs’ natural lan-
+lenging, as malicious behaviors exhibit greater complexity                guage understanding capabilities [43], enabling robust and
+than text classification and require robustness under contin-             stable malware detection.
+uous distributional shift. Our key insight is that the optimal
+                                                                        • MELD achieves a macro TPR of 99.7% at 1% FPR in a
+representation layer for malware detection should prioritize
+                                                                          challenging family-OOD evaluation using leave-one-out
+not only once performance, but also stability across time and
+                                                                          validation across eight high-frequency malware families,
+categories. Specifically, LLM’s shallow layers capture local
+                                                                          with six families reaching 100% TPR. MELD also demon-
+and syntactic features, intermediate layers build semantic and
+                                                                          strates strong temporal robustness, achieving a 99.52% F1-
+contextual relationships, and deeper layers form abstract con-
+                                                                          score and 99.98% Area Under the Receiver Operating Char-
+cepts. This hierarchical organization suggests that different
+                                                                          acteristic Curve (AUROC) [44]under time-OOD settings
+types of distribution shift may be best detected to varying
+                                                                          with less than 2% performance degradation after threshold
+depths within the model.
+                                                                          transfer, outperforming 11 baselines.
+    Based on this insight, we propose Malware Evidence Lay-
+ered Detection (MELD), a detection framework that achieves              • We release a malware dataset built on MalwareBazaar, with
+drift robustness [36] through adaptive layer selection [37–39].           26,166 malicious samples from 448 families, available in
+MELD reformulates malware detection as the task of iden-                  CAPE JSON, Markdown, API sequences, and formats.
+tifying stable discriminative representations within the se-
+mantic hierarchy of LLMs [40]. The MELD framework for                   2     Related Work
+robust malware detection is implemented through the follow-
+ing key steps. Firstly, MELD converts multi-source behavioral           The dynamic detection of malware behavior in Windows sys-
+logs from the CAPE Sandbox into structured text to leverage             tems has evolved from sequence-based analysis to structured
+pre-trained LLM knowledge. Secondly, it uses the 28-layer               behavioral representations, heterogeneous multi-source fu-
+Transformer of Qwen3-0.6B as a frozen feature extractor to              sion, and more recently, the application of LLMs. Early ap-
+preserve hierarchical representations. Thirdly, MELD can                proaches relied primarily on API or system-call sequences to
+automatically identify the most stable semantic layer under             circumvent packing and obfuscation techniques that impair
+Time Out-of-Distribution (time-OOD) and Family Out-of-                  static analysis. Methods such as N-grams, Hidden Markov
+Distribution (family-OOD) conditions via drift simulation               Models (HMMs), Convolutional Neural Networks (CNNs),
+on the validation set. Finally, the lightweight linear classi-          and Long Short-Term Memory networks (LSTMs) have been
+fiers are trained on the selected layer embeddings for efficient        widely adopted [45–48]. However, current malware increas-
+and interpretable inference. This design decouples semantic             ingly utilizes multi-process concurrency, resulting in inter-
+understanding (handled by the pre-trained LLM) from drift               leaved cross-process calls that obscure long-range causal de-
+adaptation (via layer selection), significantly improving ro-           pendencies and reduce the effectiveness of sequence models
+bustness [41] without sacrificing detection performance. The            in capturing localized patterns. Chen et al. [49] argue that
+experiments demonstrate that MELD achieves excellent ro-                relying solely on API name sequences misses critical param-
+bustness under extreme drift. (i) In family-OOD evaluations,            eter semantics and propose CruParamer, which incorporates
+leave-one-out [42] testing across eight high-frequency mal-             parameter sensitivity annotations and dual-channel embed-
+ware families yields an average True Positive Rate (TPR) of             dings to enhance semantic representation. While this method
+99.7% at 1% FPR, with six families reaching perfect detection           improves semantic coverage, it remains dependent on hand-
+(TPR=100%). (ii) In time-OOD tests, MELD maintains sta-                 crafted rules and the quality of annotations.
+ble performance over a 6-month window (F1-score=99.52%),                   To address API interleaving and long-range dependencies,
+outperforming the baseline [16].                                        research has shifted toward structural, explicitly causal encod-
+    To sum up, our main contributions include:                          ings. Cui et al. introduce API2Vec++ [33], which constructs
+• We propose the first application of adaptive layer selec-             Temporal Process Graphs (TPG) and Temporal API Property
+   tion for malware detection in the context of concept drift.          Graphs (TAPG) to encode inter- and intra-process causality
+
+
+                                                                    2
+and generates path embeddings via heuristic graph walks, im-            turns to distinguish what malware ’attempted’ versus ’actually
+proving stability particularly in the low-FPR operating region.         accomplished’, using LLMs to generate behavioral narratives
+On the static structural side, Ling et al.’s MalGraph and Peng          providing concrete evidence of malicious intent. From an
+et al.’s MalGNE [50, 51] enhance the efficiency and effective-          engineering perspective, Abbasi et al. [59] emphasize model
+ness of representing Control Flow Graphs (CFGs) via hierar-             pruning and knowledge distillation to satisfy online latency
+chical Graph Neural Networks (GNNs) and low-dimensional                 and memory constraints. Overall, compared with relying on
+node embeddings, respectively. While these graph-based ap-              next-token probabilities for binary classification, explicit dis-
+proaches alleviate interleaving artifacts, they introduce non-          criminative heads with calibration are better aligned with
+trivial graph-construction overhead and potential sampling              stable decision-making in low-FPR operating regions.
+bias, and their portability across heterogeneous sandbox log               Based on this research, we propose MELD, a lightweight
+formats can be limited.                                                 malware detection framework utilizing LLMs. MELD em-
+   As threat complexity increases, a single behavioral modal-           ploys a frozen Qwen3-0.6B model as a multi-layer feature
+ity is often insufficient to characterize malicious activities.         extractor. Unlike approaches relying on LLMs for generation
+Thus work has moved toward unified representations of het-              or direct classification, our method integrates the semantic un-
+erogeneous sources. Trizna et al.’s Nebula [13] uses domain-            derstanding of LLMs with the efficiency and interpretability
+knowledge-driven field normalization to unify APIs, file/reg-           of linear models, enabling robust malware detection even in
+istry operations, and network activities, pairing these with            resource-constrained environments.
+chunked self-attention to maintain detection stability under
+strict low-FPR budgets while providing attention-based ex-              3   Motivation
+planatory evidence. Koppanati et al.’s D24D [52] further fuses
+API, registry, memory, and network features and combines sta-           The core challenge in malware detection lies not in boost-
+tistical screening with traditional classifiers to improve cross-       ing accuracy on static datasets, but in sustaining stable per-
+scenario robustness. Despite these gains, multi-dimensional             formance amid evolving threats. This issue arises from the
+pipelines are more complex end-to-end, sensitive to normal-             inherent temporal variability of malicious behavior: attack-
+ization quality, and may incur significant engineering cost to          ers continually devise new techniques to achieve consistent
+recover performance when fields or logging patterns change.             malicious goals (e.g., data theft, persistence). As a result,
+   In parallel, the community has converged on the centrality           surface-level patterns change rapidly, such as API sequences
+of concept drift for realistic evaluation and deployment. Bar-          and resource access, while underlying semantic intent remains
+bero et al. [16] demonstrate that random splits systematically          stable. This divergence between volatile patterns and stable se-
+overestimate performance and recommend strict temporal                  mantics renders traditional pattern-based methods ineffective,
+holdout with TPR reported under fixed FPR constraints to re-            as they focus on transient features rather than persistent intent.
+flect operational KPIs. Li et al. [19] formalize Windows mal-           Thus, malware detection must contend with both temporal
+ware evolution as a few-shot domain adaptation problem [53]             and family-based out-of-distribution (OOD) drift.
+and show that conventional cold- and warm-start strategies un-             Overall, LLM faces three challenges in binary classification
+derperform under sample scarcity. They advocate leveraging              tasks: (i) insufficient output distribution calibration, resulting
+small new-domain labels with cross-domain feature align-                in extreme fluctuations in the positive prediction rate (PPR)
+ment to restore degraded decision boundaries. Yang et al.’s             between 16.2% and 91.3%. (ii) It is challenging to balance
+BODMAS dataset [54] further reveals large performance gaps              precision and recall, with the F1 score only ranging from
+between temporal and random splits. Collectively, these stud-           27.2% to 71.2% and unstable. (iii) The trade-off between
+ies shift evaluation protocols away from closed-set accuracy            generalization ability and performance further deteriorates
+and toward stability under time-OOD and family-OOD.                     after fine-tuning (for example, the F1 score of Qwen3-0.6B
+   Recent advances in processing dynamic reports with LLMs              drops from 49.1% to 27.2%). Therefore, compared with tradi-
+have paved the way for a distinct analytical methodology. In            tional discriminative models, current LLMs are not suitable
+the Android system, LLM-MalDetect [55] standardizes APK                 for direct application in binary classification scenarios with
+semantic factors into textual input and leverages LLMs to               strict indicator constraints, especially in high-cost false posi-
+attain strong within-domain accuracy. Qian et al. propose               tive/false negative tasks where the risk is high. Full templates
+LAMD [56], which uses instruction-style prompts and label               and additional examples are provided in Appendix C.1.
+verbalizers to enable few-shot multi-task transfer. Dong et                LLM’s hierarchical architecture provides a natural frame-
+al.’s LeoDroid [57] targets few-shot multi-label threat profil-         work for exploring multi-level abstraction. Different Trans-
+ing and systematically studies the effects of verbalizer design         former layers encode semantic representations from local
+on decision stability. In Windows environments, LLMs are                features to abstract concepts, exhibiting remarkable cor-
+leveraged to provide critical interpretive functions and en-            respondence with the malicious behavior hierarchy. Criti-
+hance auditing processes. Yoneda et al. [58] develop SCLDA,             cally, different levels show systematic drift sensitivity differ-
+a kernel-level system that captures system call parameters/re-          ences—shallow layers are vulnerable to API name changes,
+
+
+                                                                    3
+                                                   Malware Behavior Hierarchy
+               API Calls                 Behavior Sequences                          Attack Patterns                        Malicious Intent
+        (CreateProcess,WriteFile)    (Download & Execute & Delete)          (Encrypt Files + Network Activity)          (Ransomware,InfoStealer)
+              Encoded by                                       Encoded by                                                      Encoded by
+                                                       LLM Layer Organization
+      Layers 1–5: Local Features                 Layers 6–15: Contextual Composition                             Layers 16–28: Abstract Concepts
+             Vulnerable to                                     Moderate                                                    Robust to
+                                                         Drift Sensitivity
+           High Sensitivity                              Medium Sensitivity                                               Low Sensitivity
+     (API names change frequently)                        (Sequences evolve)                                           (Intent remains stable)
+
+                                            Figure 1: Overall Architecture of MELD
+
+
+while deep layers maintain stable intent understanding. This              5     Method
+can be formalized through subspace alignment theory: layers
+highly aligned with drift-invariant features exhibit superior             This section presents the MELD, a framework that uses the
+OOD performance.                                                          hierarchical semantic structure of LLMs for drift-robust mal-
+                                                                          ware detection, and the key innovation is an adaptive layer
+   Based on these insights, we propose three core hypothe-                selection mechanism that systematically identifies the Trans-
+ses as shown in Figure 1 : (i) hierarchical semantics: LLM                former layer most resilient to distribution shifts [64].
+layers correspond to different behavioral abstraction levels.
+(ii) stable layers exist: certain intermediate layers possess
+inherent robustness [60] to time-OOD or family-OOD. (iii)                 5.1      Overview
+linear separability: malicious behaviors are linearly separable
+                                                                          MELD addresses a fundamental challenge in malware detec-
+in appropriate semantic layers. If validated, selecting optimal
+                                                                          tion by operating under strict low-false-positive constraints
+LLM layers enables inherent drift robustness without com-
+                                                                          while maintaining high detection rates in the presence of con-
+plex adaptation mechanisms. Experiments show that layer
+                                                                          cept drift. Traditional deep learning models suffer significant
+15 performs optimally under both time and family OOD sce-
+                                                                          performance degradation when facing temporal evolution
+narios, strongly supporting our hypotheses and opening new
+                                                                          or novel malware families [19]. Recent advances in layer-
+directions for leveraging pretrained models’ [61] structural
+                                                                          wise probing of language models [65, 66] reveal that differ-
+properties to address downstream task challenges.
+                                                                          ent transformer layers capture information at varying levels
+                                                                          of abstraction. Building on these insights, we hypothesize
+                                                                          that specific intermediate layers may encode behavioral pat-
+                                                                          terns that are more robust to distribution shifts than the final
+                                                                          layer typically used for classification. Figure 2 illustrates the
+4   Threat Model                                                          MELD architecture, which consists of four main components:
+                                                                          (i) Behavioral log textualization that converts heterogeneous
+                                                                          sandbox outputs into structured documents. (ii) Hierarchical
+We consider a realistic threat scenario in which attackers                feature extraction using a frozen pre-trained language model
+continuously evolve malware to evade detection [62]. Adver-               to obtain layer-wise representations. (iii) Adaptive layer se-
+saries can create new variants with novel behaviors, observe              lection through systematic robustness evaluation under sim-
+detection results via black-box testing, and develop entirely             ulated drift conditions. (iv) Lightweight linear classification
+new malware families that differ fundamentally from known                 with operational threshold calibration. Unlike end-to-end fine-
+threats. Over time, they systematically generate mutated sam-             tuning approaches or prompt-based methods, MELD freezes
+ples, inducing concept drift that challenges detection models.            the LLM weights [67, 68] and trains only lightweight classi-
+This highlights the core challenge of modern malware de-                  fiers on extracted features, ensuring efficiency and preventing
+tection: maintaining reliability against an adaptive adversary.           overfitting to potentially biased training distributions.
+MELD operates under enterprise security assumptions: it                      Consistent with the design hypothesis in section 3, MELD
+processes behavioral logs from CAPE Sandbox [63], uses                    searches across layers to locate a drift-robust representation
+temporal MalwareBazaar data, and exposes only classifica-                 rather than assuming any fixed depth. Malware samples are
+tion outputs. We assume sandbox integrity, behavioral trace               dynamically analyzed using the CAPE Sandbox, and their
+authenticity, and secure infrastructure with controlled model             behavior logs are converted into structured textual represen-
+updates—reflecting enterprise priorities of stability over rapid          tations. A frozen Qwen3-0.6B model is then used to extract
+adaptation.                                                               layer-wise features, followed by adaptive layer selection based
+
+
+                                                                     4
+  Malware Samples               CAPE Sandbox Dynamic Analysis                       Textualization
+       (PE/EXE)                          (Json Logs)                               T:B→D(Markdown)               Layers Features
+
+                  Adaptive Layer Selection                                                                     ���Layer 1-5: local
+                            For each layer i:                                      Qwen3-0.6B                  ���Layers 6-15:Context
+      (1)Train linear classifier；(2)Evaluate TPP@FPR=1 %；                           (Frozen)                   ���Layers 16-28: Abstract
+              (3)Compute s(i) = min(TPR_id,TPR_ood)
+                                                                                                               ���Layers 15: Selected
+
+                           Linear Classification On Layer 15 Features:
+               (1)Logistic Regression; (2)Threshold Calibration; (3)Decision Malicious/Benign
+
+                                                   Figure 2: MELD workflow overview
+
+
+on robustness evaluation under drift conditions. Ultimately, a              Algorithm 1 Behavioral Log Textualization
+calibrated linear classifier yields the final detection decisions.          Input: CAPE JSON report R
+                                                                            Output: Structured Markdown document D
+5.2    Behavioral Log Textualization                                         1: Initialize knowledge bases (21 critical APIs, 80+ sensitive
+                                                                                patterns)
+Dynamic malware analysis generates rich yet heterogeneous                    2: D ← 0/
+behavioral data, posing significant challenges for unified pro-              3: // Extract and append each component
+cessing. Modern sandboxes, such as CAPE v2, produce multi-                   4: D ← D ⊕ ExtractMetadata(R.target)           ▷ Sample info
+modal outputs that include process trees, API call sequences,                5: D ← D ⊕ BuildProcessTree(R.behavior.processes)            ▷
+file operations, network traffic, and behavioral signatures [69].               Process hierarchy
+Previous approaches either focus on single modalities or re-                 6: D ← D ⊕ ExtractFileRegistry(R.behavior[0 : 3][0 : 200])
+quire complex feature engineering to combine different signal                   ▷ File/Registry ops
+types.                                                                       7: D ← D ⊕ ClassifySensitiveOps(FileOps ∪ RegOps)            ▷
+   We introduce a textualization protocol that transforms raw                   Pattern matching
+behavioral logs [70, 71] into structured Markdown documents                  8: D ← D ⊕ FilterNetwork(R.network, SandboxIPs)              ▷
+suitable for LLM processing. Given a behavioral log B con-                      Network activity
+taining multiple signal types, we define the textualization                  9: D ← D ⊕ AnalyzeCriticalAPIs(R.behavior, APIs) ▷ API
+function as:                                                                    statistics
+                                                                             10:
+            T : B → D where B = {P, A, F, N, M}                              11: return D
+  Here, P represents process information, A denotes API call                 12:
+sequences, F indicates file operations, N captures network                   13: function C LASSIFY S ENSITIVE O PS (operations)
+activity, and M contains MITRE ATT&CK [72]mappings.                          14:     for each op in operations do
+The transformation applies component-wise processing.                        15:         if ∃ pattern ∈ SensitivePatterns: Match(pattern,
+                                                                                 op.path) then
+                                                                             16:            Mark op as (pattern.category, pattern.mitre)
+        T (B) = Header(B) ⊕ TP (P) ⊕ TA (A) ⊕ TF (F)                         17:        end if
+                       ⊕TN (N) ⊕ TM (M)                                      18:    end for
+                                                                             19:    return marked operations
+   Where ⊕ denotes concatenation with section delimiters and                 20: end function
+each transformer T∗ implements domain-specific formatting                    21:
+rules tailored to its signal type.                                           22: function     F ILTER N ETWORK(network_data, sand-
+   The proposed algorithm 1 systematically processes hetero-                     box_ranges)
+geneous behavioral data through a multiple-stage pipeline. To                23:    return {conn ∈ network_data | conn.dst ∈    /
+balance computational efficiency and behavioral coverage, the                    sandbox_ranges}
+analysis of API calls is constrained to the first 200 calls per              24: end function
+process, ensuring that critical behavioral indicators are effec-
+tively captured. Furthermore, sandbox-internal network traffic
+is excluded from consideration, allowing the analysis to focus
+on external communications that are more relevant to threat                 comprising 21 critical APIs and over 80 sensitive patterns ex-
+detection. A dedicated knowledge base is also maintained,                   tracted from comprehensive threat intelligence analysis [73].
+
+
+                                                                        5
+The complete output template structure, the generated Mark-                Where fi (w j ) denotes the feature extraction for window w j
+down report, and the threat detection knowledge base, which             at layer i. This approach maintains computational efficiency
+contains 21 critical APIs and 84 behavioral patterns, are pro-          while capturing long-range dependencies in behavioral se-
+vided in Appendix A.                                                    quences.
+   The textualization process addresses several key challenges
+in behavioral data analysis. Different log components require           5.4    Adaptive Layer Selection
+specialized parsing strategies. For example, process trees are
+reconstructed from indentation-based formatting, preserving             We operationalize the stable-layer hypothesis via a robustness
+parent-child relationships similar to those found in Unix pro-          score calibrated at a fixed false positive rate (FPR). Given
+cess viewers. API call sequences, in contrast, are temporally           training data Dtrain and validation data Dval , we select the layer
+segmented into 100 ms windows, capturing burst patterns                 i⋆ = arg maxi s(i) that maximizes stability under distribution
+while controlling sequence length.                                      shift.
+   A typical five-minute sandbox execution generates thou-
+sands of API calls and hundreds of network events, which                Score definition (comparable threshold stability). For
+must be transformed into compact representations that fit               layer i, let S(i) (x) be its detection score. We calibrate deci-
+within LLM context limits (typically up to 8K tokens, pro-              sion thresholds at a fixed FPR α = 1% (see Section 5.5) on
+cessed in 1024-token windows). To achieve this, we apply                in-distribution (ID) and out-of-distribution (OOD) validation
+                                                                                           (i)      (i)
+a three-stage processing pipeline: (i) low-entropy filtering,           sets, yielding τid and τood . Let the corresponding true pos-
+which removes frequent but uninformative calls (e.g., Nt-                                           (i)             (i)
+                                                                        itive rates be TPRid and TPRood , each measured at its own
+QuerySystemInformation); (ii) semantic pattern detection,               threshold on the respective validation split.
+which identifies and clusters related behaviors such as pro-               Because score scales and variances differ across layers,
+cess injection chains; and (iii) behavior prioritization, which                               (i)  (i)
+                                                                        directly penalizing |τid −τood | is not comparable across layers.
+highlights rare or suspicious activities over routine opera-
+                                                                        We therefore use z-normalized threshold positions:
+tions. Finally, sensitive information, such as usernames and
+file paths, is replaced with structured templates while retaining                              (i)        (i)                    (i)     (i)
+                                                                                      (i)     τid − µid                   (i)   τood − µood
+its semantic meaning. This step not only protects privacy but                         zid =         (i)
+                                                                                                                ,     zood =       (i)
+                                                                                                                                               ,
+also improves model generalization by reducing overfitting to                                  σid + ε                           σood + ε
+environment-specific artifacts.                                                 (i)           (i)
+                                                                        where µ• and σ• are the empirical mean and standard devia-
+                                                                        tion of S(i) on the corresponding validation set, and ε = 10−8
+5.3    Hierarchical Feature Extraction                                  ensures numerical stability.
+                                                                           Our robustness score is
+The hierarchical organization of transformer representations                                      (i)    (i)        (i)    (i)
+                                                                                 s(i) = min TPRid , TPRood − λ zid − zood ,
+                                                                                            
+indicates that layers encode distinct levels of semantic ab-
+straction. Leveraging this property, we extract multi-granular          where λ ≥ 0 penalizes threshold-position drift (we use λ =
+behavioral embeddings that range from surface-level API                 0.1). The minimum in the first term prioritizes worst-case
+usage patterns to high-level attack semantics.                          detection sensitivity at the target FPR, which is crucial for
+   This forward pass produces a sequence of hidden repre-               deployment. The penalty promotes layers whose operating
+sentations at each layer, where each layer’s output can be              points remain stable across domains.
+viewed as contextualized embeddings. To obtain a fixed-size
+representation suitable for classification, we apply mean pool-         Rationale. Transformer layers encode features at different
+ing across the sequence dimension. This process yields $L$              abstraction levels, exhibiting varying sensitivities to distribu-
+feature vectors, each potentially capturing different aspects           tion shifts. Empirically, layers that induce more similar score
+of the behavioral data—earlier layers tend to focus on local            distributions between ID and OOD (higher distributional sim-
+patterns, while deeper layers encode more abstract semantics.           ilarity) and require less threshold relocation tend to preserve
+   Documents exceeding the model’s context window require               higher TPR at low FPR. Our score combines worst-case TPR
+special handling through a sliding window approach. For a               with a dimensionless stability penalty to capture this trade-off
+document D with length exceeding the maximum context, we                without relying on unverifiable theoretical bounds.
+split it into overlapping windows W = {w1 , w2 , ..., wk } with
+size 1024 tokens and stride 256 tokens. Features are extracted          OOD validation splits.                  Time-based OOD simulates tempo-
+for each window and aggregated.                                         ral evolution:
+                                                                              Did
+                                                                               val = {(x, y) | timestamp(x) ∈ [t0 ,t1 ]},
+                           1 k
+                       hi = ∑ fi (w j )                                       Dood
+                           k j=1                                               val = {(x, y) | timestamp(x) ∈ [t2 ,t3 ]},                 t1 < t2 .
+
+
+                                                                    6
+Family-based OOD simulates novel malware families:                                   The classifier is trained using L2-regularized logistic re-
+                                                                                   gression.
+                     Did
+                      val = {(x, y) | family(x) ∈ Ftrain },
+                     Dood
+                      val = {(x, y) | family(x) = f held }.                                          N
+                                                                                                                                    ( j)
+                                                                                      w∗ = arg min ∑ CrossEntropy(y j , σ(wT hi∗ )) + γ||w||22
+                                                                                                 w
+                                                                                                     j=1
+Selection procedure. For each layer i: (1) train a logistic-
+                                                                                                                                               ( j)
+regression head on Dtrain features; (2) on Did       ood
+                                            val and Dval , cali-                     Where σ(z) = 1/(1 + e−z ) is the sigmoid function, hi∗ is
+          (i)   (i)
+brate τid and τood to achieve FPR = α; (3) compute TPRid ,
+                                                                   (i)             the feature vector from the selected layer i∗ for sample j,
+      (i)      (i)     (i)                                                         and the regularization parameter γ is chosen through cross-
+TPRood , and |zid − zood |; (4) evaluate s(i) via Eq. (5.4) and se-
+                                                                                   validation, typically in the range [0.01, 1.0].
+lect i⋆ = arg maxi s(i) . Sensitivity to λ ∈ {0, 0.05, 0.1, 0.2, 0.5}
+                                                                                     Production deployment requires strict control over the false
+.
+                                                                                   positive rate (FPR). We calibrate the decision threshold on a
+                                                                                   held-out validation set.
+Algorithm 2 Adaptive Layer Selection
+Input: Dtrain , Dval , target FPR α = 0.01, penalty λ = 0.1                                          τ∗ = inf{τ : FPRval (τ) ≤ α}
+Output: Optimal layer index i∗
+                          ( j)                                                        Where α is the target false positive rate (typically 1% for
+ 1: Extract features {hi } for all samples j and layers i
+                                                                                   operational systems), to quantify uncertainty, we employ boot-
+ 2: Partition Dval into Did             ood
+                             val and Dval based on drift protocol                  strap resampling with B = 1000 iterations to compute 95%
+ 3: for i = 1 to L do
+                                                                                   confidence intervals for the threshold.
+ 4:     Train                  classifier:             wi      =                      Post-deployment monitoring tracks the Kullback-
+                                  (i)
+    LogisticRegression.fit(Xtrain , ytrain )                                       Leibler divergence of prediction score distributions,
+ 5:     // Evaluate on ID validation                                               KLscore (Ptrain ||Pdeploy ), not to be confused with the feature-
+                                                   id(i)
+ 6:     scoresid ← wi .decision_function(Xval )                                    level KL. When KLscore exceeds a predefined threshold, the
+               (i)
+    7:        τid ← FindThreshold(scoresid , yid
+                                              val , target_fpr = α)                system triggers an alert for potential model updates.
+                     (i)                                           (i)
+ 8:           TPRid ← ComputeTPR(scoresid , yid
+                                             val , τid )
+ 9:           // Evaluate on OOD validation                                        5.6    Computational Complexity Analysis
+                                                     ood(i)
+10:           scoresood ← wi .decision_function(Xval )
+               (i)                                                                 The computational requirements of MELD differ substan-
+11:           τood ← FindThreshold(scoresood , yood
+                                                val , target_fpr =                 tially between training and inference, with feature extraction
+         α)
+                     (i)                                                 (i)
+                                                                                   accounting for the majority of the training cost. During train-
+12:           TPRood ← ComputeTPR(scoresood , yood
+                                                 val , τood )                      ing, features must be extracted from all L = 28 layers for each
+13:           // Compute z-normalized threshold positions                          sample, yielding a time complexity of O(N × T × L × H 2 ),
+                (i)                     (i)
+14:           µid ← mean(scoresid ), σid ← std(scoresid )                          where N is the number of training samples, T the average
+               (i)                                    (i)                          document length in tokens, and H = 896 the hidden dimen-
+15:           µood ← mean(scoresood ),               σood ← std(scoresood )
+                            (i)   (i)                 (i)    (i)                   sion. This high complexity is mitigated by caching extracted
+               (i)         τid − µid        (i)      τood − µood
+16:           zid ←
+                 (i)                 (i)
+                                        ,   zood ← ▷ ε = 10−8                      features to disk, allowing rapid experimentation with different
+               σid + ε              σood + ε                                       layer selection strategies and classifier configurations.
+17:     // Compute robustness score (with comparable                                  The layer selection procedure incurs an additional O(L ×
+    penalty)                                                                       N × H × K) complexity, where K is the number of cross-
+                        (i)   (i)          (i)   (i)
+18:     s(i) ← min{TPRid , TPRood } − λ | zid − zood |                             validation folds, as L separate linear classifiers must be trained
+19: end for                                                                        and evaluated. However, the major efficiency gain occurs dur-
+20: return i∗ = arg maxi s(i)                                                      ing inference: only the selected optimal layer is used, reducing
+                                                                                   complexity to O(T × H 2 ) per sample—approximately a 28×
+                                                                                   reduction in layer computations. GPU memory usage peaks
+                                                                                   at approximately 4 GB during feature extraction due to inter-
+5.5       Classification and Threshold Calibration                                 mediate activations, whereas inference requires only 2 GB, as
+                                                                                   a single forward pass through the chosen layer is sufficient.
+After selecting the optimal layer, we train the final classifier                      This efficiency profile makes MELD well-suited for pro-
+and calibrate its decision threshold for deployment [74–76].                       duction deployment, where low inference latency is critical.
+We adopt logistic regression due to its interpretability, in-                      The use of linear classifiers contributes negligible overhead
+herently well-calibrated probabilities (which can be further                       (O(H) per sample) compared to feature extraction, validating
+refined using Platt or isotonic calibration), computational effi-                  the design choice of frozen LLM features with lightweight
+ciency, and lower risk of overfitting compared to deep models.                     heads. On practical hardware, the system processes roughly
+
+
+                                                                               7
+50 documents per minute on a single NVIDIA H200 GPU,                    meet diverse research needs, each sample provides four types
+with the transformer forward pass being the primary bottle-             of standardized analysis artifacts. Complete CAPE JSON
+neck.                                                                   analysis reports, human-readable Markdown summaries, API
+  Furthermore, the modular architecture enables several opti-           function call sequences, and ASM disassembly files. MELD-
+mization strategies: INT8 quantization reduces model size by            DS-448’s behavioral analysis artifacts and metadata are pub-
+50% with minimal accuracy loss, feature caching eliminates              licly released under the CC BY-NC-SA 4.0 license. Although
+redundant computation for previously analyzed benign files,             raw malware samples are not included with the dataset, we
+and dynamic batching improves GPU utilization by process-               provide an automated download script based on SHA-256
+ing multiple documents concurrently.                                    manifests, allowing researchers to obtain samples indepen-
+                                                                        dently. The dataset is available at https://huggingface.
+                                                                        co/datasets/MeldProject/MELD-DS-448.
+6   MELD-DS-448 Malware Behavior Dataset
+                                                                           Detailed statistical information about MELD-DS-448, in-
+Although existing open-source datasets have advanced the                cluding family distribution characteristics, temporal evolution
+field of malware detection, they still exhibit limitations in           patterns, data format specifications, and the SampleFarm open
+several critical dimensions. For instance, typical datasets are         source sample management system, is provided in Appendix
+often static snapshots from specific historical periods, lacking        B.
+consistent and traceable timestamp annotations, which pre-
+vents the construction of realistic time series to evaluate model       7     Experiments
+robustness under "concept drift" phenomena. Additionally,
+datasets relying on single or limited sources can cause models          To comprehensively evaluate the effectiveness and practicality
+to learn source-specific surface features rather than universal         of MELD, we designed experiments to address the following
+patterns of malicious behavior, leading to significant perfor-          five core research questions:
+mance degradation in cross-domain scenarios. Furthermore,               • RQ1: Which Transformer layer yields the best robustness at
+most datasets only provide coarse-grained "malicious/benign"               fixed low FPR, and what is the cost–performance trade-off?
+binary classification labels without family-level information,
+limiting in-depth research on intra-family variations, inter-           • RQ2: How does MELD compare to strong baselines under
+family differences, and malware evolution trends. Finally,                time-OOD in terms of TPR@FPR and Area Under the
+many datasets contain only static features or raw binary files,           Precision-Recall Curve(PR-AUC)?
+lacking dynamic behavior records from actual execution on               • RQ3: How robust is MELD under family-OOD, especially
+modern operating systems, and thus fail to effectively cap-               at FPR=1% and 0.1%?
+ture critical runtime adversarial techniques, such as process           • RQ4: Which input components contribute most to perfor-
+injection, dynamic code decryption, and anti-debugging.                   mance? (Ablations)
+   To mitigate these issues, we constructed and open source
+MELD-DS-448, a temporal dataset specifically designed for               • RQ5: Does the model rely on non-semantic shortcuts such
+fine-grained malware behavior research. This dataset com-                 as report complexity?
+prises 44,057 samples, including 17,891 benign samples and
+26,166 malicious samples. Additionally, it includes behav-              7.1    Experiment Settings
+ioral analysis results for the 26,166 malicious samples, which
+cover 448 distinct families. While the total sample size is             1. Hardware Environment and Implementation. We ran
+smaller than some massive static datasets, MELD-DS-448                  all experiments on NVIDIA RTX 3080/4080 GPUs (≥12GB
+prioritizes the quality and depth of metadata for each sample,          VRAM). Our stack includes Python 3.9, PyTorch 2.0.1, Trans-
+making it more suitable for fine-grained analysis of behav-             formers 4.30.2, and CUDA 11.8. We fix random seeds (42)
+ioral evolution. To ensure source diversity and reduce bias,            and enable deterministic operations where available.
+the dataset aggregates malware samples from multiple global                2. Dataset and Subsets. We use MELD-DS-448 (44,057
+threat intelligence sources, collected and organized through            samples; 26,166 malicious, 17,891 benign). (i) Time-OOD
+the MalwareBazaar platform. The dataset covers samples col-             Subset: Samples were split based on the first_seen meta-
+lected from November 2024 to August 2025, with each sample              data. The training set spans from November 1, 2024, to April
+annotated with its precise "First Seen" timestamp when it was           30, 2025, the validation set from May 1, 2025, to May 31,
+initially discovered in the wild, using a SHA-256 hash as the           2025, and the test set from June 1, 2025, to August 31, 2025.
+globally unique identifier.                                             Benign and malicious samples were balanced at a 1:1 ratio. (ii)
+   All samples were subjected to dynamic sandbox analysis               Family-OOD Subset: Built upon the time-OOD subset, we
+using CAPE Sandbox in a unified, isolated Windows 10 x64                employed a Leave-One-Family-Out (LOFO) protocol for the
+(22H2) environment, with strict filtering applied to the raw            top 8 most common families (excluding unknown). In each
+analysis results to ensure the usability of each record. To             round, one family was held out as the OOD test set, while the
+
+
+                                                                    8
+remaining seven families were used as in-distribution (ID)              Table 1: Performance Comparison by Layer Groups (Time-
+data, which was further split into training and ID test sets at a       OOD)
+8:2 ratio.
+   3. Baseline Settings. We incorporated two state-of-the-                                   Qwen3-0.6B               LLaMA2-7B
+art (SOTA) methods: API2Vec++ [33] and DA-CFG [19].                     Layer Group         F1         AUROC          F1    AUROC
+API2Vec++ improves malware detection through optimized
+API sequence representations, whereas DA-CFG tackles con-               Layers 1–5       98.77%        99.87%    98.99%     99.88%
+cept drift in Windows malware detection using few-shot adap-            Layers 6–10      99.23%        99.97%    99.53%     99.99%
+tation. In addition, we included traditional machine learning,          Layers 11–15     99.52%        99.98%    99.64%     99.99%
+embedding-based, and deep learning baselines. For all base-             Layers 16–20     98.66%        99.78%    99.64%     99.99%
+lines, we calibrate thresholds on the validation set to achieve         Layers 21–25     96.44%        98.91%    99.59%     99.99%
+TPR on the test set. We published ranges. Implementations               Layers 26–28     92.55%        97.42%    99.60%     99.99%
+are from official repositories when available. All classifiers          Layers 29–32        –             –      99.63%     99.99%
+employed logistic regression unless stated otherwise.
+   Baselines include: (i) traditional TF-IDF (word/char)
++ linear SVM; (ii) embedding models (BERT, BGE) +                       resentations throughout. Consequently, Qwen benefits most
+LR/SVM; (iii) sequence model (LSTM); (iv) graph methods                 from early exiting at its middle layers to improve efficiency,
+(API2Vec++, DA-CFG); (v) prompt-based LLMs.                             whereas LLaMA2-7B can fully exploit deeper layers when
+   4. Data Preprocessing. For API2Vec++, binary files were              sufficient computational resources are available. The perfor-
+processed in a sandbox to generate CAPE reports, which                  mance comparison between LLaMA and Qwen is provided
+were then extracted into standardized XLSX API sequences                in the Appendix 3.
+using the authors’ tool. For DA-CFG, ASM files obtained via
+IDA disassembly were converted into graph structures. All               Table 2: Efficiency Comparison: Layer 15 vs. Full Model
+other baselines and MELD directly used markdown-formatted               (Layer 28). Perf. = Performance, Comp. Cost = Computa-
+sandbox reports without additional processing.                          tional Cost, Eff. = Efficiency Metrics.
+   5. Evaluation Metrics. Multiple evaluation metrics were
+employed for each RQ. For detection performance (RQ1,                    Metric                  L15            L28        Improve
+RQ2, RQ3, RQ5), we reported standard classification metrics              Perf.
+(e.g., Accuracy, F1, AUC), supplemented with OOD-specific
+metrics for OOD and robustness scenarios. RQ1 also assessed              F1                  99.52%         90.97%         +8.55pp
+stability via cross-validation and standard deviation analysis.          AUROC               99.98%         96.73%         +3.25pp
+RQ4 focused on interpretability through feature importance               Comp. Cost
+ranking, visualization, and case studies.
+                                                                         FLOPS (B)            386.6          721.7         -46.4%
+                                                                         Memory (MB)          1,210          1,522         -20.5%
+7.2    Layer-wise Analysis (RQ1)
+                                                                         Latency (ms)         55.93          82.73         -32.4%
+We evaluated all layers of Qwen3-0.6B and LLaMA2-7B
+                                                                         Eff.
+on the Time-OOD dataset, assessing detection performance
+using Macro-F1, AUROC, and AUPR. Efficiency was addi-                    FLOP Eff.            0.257          0.126          2.04×
+tionally measured through FLOPs, memory consumption, and                 Mem. Eff.            0.082          0.060          1.37×
+inference time.
+                                                                         Time Eff.            1.779          1.100          1.62×
+   As shown in Table 1, both Qwen3-0.6B and LLaMA2-
+7B exhibit the characteristic inverted U-shaped trend. For
+Qwen3-0.6B, performance peaks in the middle layers (11–                    Among the SOTA baselines, both API2Vec++ and DA-
+15, best F1 = 99.52%) but declines sharply in deeper layers             CFG yielded suboptimal performance. API2Vec++ models
+(down to 92.55% at layers 26–28). In contrast, LLaMA2-                  API calls using graph neural networks and random walks,
+7B demonstrates a smoother progression: performance im-                 which theoretically capture structured behavioral features in
+proves from shallow (98.99%) to middle layers (99.64%) and              malware. However, it achieved only 59.11% AUROC and
+then remains consistently high across deeper layers (99.59–             39.19% AUPR in our experiments. We hypothesize that this
+99.63% through layers 21–32) without significant degrada-               is attributable to its random walk-based feature extraction
+tion. This comparison reveals a scale-dependent behavior:               mechanism: in highly complex API call graphs, random walks
+smaller models achieve optimal discriminative power at in-              may introduce information loss or noise, impairing generaliza-
+termediate depths but suffer from over-abstraction in later             tion. DA-CFG achieved a Macro-F1 score of 82.46% in our
+layers, while larger models maintain stable high-quality rep-           evaluation, a result consistent with the 82.4% F1 reported by
+
+
+                                                                    9
+its original authors on a similar real-world dataset (MB-24),           AUPR, which are considerably lower than those of other meth-
+indicating reasonable stability across datasets. Nonetheless, it        ods. This performance gap may stem from information loss or
+still trails behind MELD, suggesting room for improvement.              noise introduced by random walks in complex API call graphs,
+                                                                        limiting generalization on OOD samples. DA-CFG, a static
+7.3    Time-OOD Detection Performance (RQ2)                             analysis approach based on control flow graphs, achieved a
+                                                                        Macro-F1 of 82.46%, consistent with the original author’s re-
+We evaluated MELD against multiple mainstream baselines                 sults on a comparable real-world dataset (MB-24), indicating
+under the time-OOD split. All models were trained and evalu-            robust cross-dataset stability. Nonetheless, it still trails MELD
+ated uniformly to assess overall detection performance using            by a notable margin.
+Macro-F1, AUROC, and AUPR, with particular emphasis on                     3. Analysis of LLMs: LLMs exhibited pronounced and
+low false positive rates (e.g., 0.1% and 0.01% FPR). In ad-             consistent biases and instabilities in binary classification. In
+dition to MELD and nine conventional baselines, five major              prompt-based reasoning, GPT-4o-mini and Mistral achieved
+LLMs were included via prompt-based binary classification.              high recall (Rec = 0.954/0.975) but low precision (Prec =
+MELD utilized features extracted from Layer 15. The evalua-             0.568/0.534), yielding low F1-scores (0.712/0.690) and accu-
+tion results are shown in Table 3.                                      racy (Acc = 0.614/0.562). This “high recall, low precision”
+                                                                        pattern coincided with abnormally high positive prediction
+Table 3: Overall Time-OOD Detection Performance Ranking
+                                                                        rates (PPR: 83.9% and 91.3%), reflecting overconfidence in
+                                                                        the positive class and substantial false positives (FP = 4,237
+ Method             Macro F1      AUROC AUPR            PPR
+                                                                        and 4,973). Gemma3 followed a similar trend (F1 = 0.621,
+ MELD-L15             99.52%       99.98% 99.99%          –             PPR = 77.0%, FP = 4,392). In contrast, the smaller Qwen3
+ GPT-4o-mini          71.2%*         –          –      83.9%            (0.6B) favored precision (Prec = 0.785) at the expense of re-
+                                                                        call (Rec = 0.357), resulting in a low F1 score (0.491) and
+ Mistral (24B)        69.0%*         –          –      91.3%            numerous false negatives (FN = 3,758), indicating excessive
+ Gemma3               62.1%*         –          –      77.0%            conservatism. Fine-tuning did not mitigate these issues: al-
+ (24B)                                                                  though PPR decreased to 16.2%, recall dropped sharply to
+ Qwen3 (0.6B)         49.1%*         –          –      22.7%            0.180, F1 fell to 0.272, and accuracy remained stagnant at
+                                                                        0.518, indicating that the training configuration influenced
+ Qwen3                27.2%*         –          –      16.2%            severe threshold and calibration sensitivities.
+ (0.6B)-ft
+                                                                           In summary, LLMs face three core challenges in binary
+ TF-IDF               99.05%       99.95% 99.95%          –             classification: (1) poor calibration of output distributions, re-
+ BERT                 97.71%       99.71% 99.68%          –             sulting in extreme PPR values; (2) difficulty in balancing
+                                                                        precision and recall, leading to low and unstable F1; and
+ Word2Vec             94.70%       98.21% 97.84%          –
+                                                                        (3) further degradation in generalization and metric trade-
+ API2Vec++            93.49%       59.11%* 39.19%*        –             offs after fine-tuning. Consequently, compared to traditional
+ BGE                  93.12%       98.04% 97.92%          –             discriminative models, current LLMs are not suitable for di-
+                                                                        rect application in strictly constrained binary classification
+ DA-CFG               82.46%       87.19% 82.61%          –
+                                                                        tasks—especially those involving high-cost false positives or
+ LSTM                 81.39%       89.23% 88.35%          –             negatives.
+
+   1. Comparison with Mainstream Baselines: MELD                        7.4 Family-OOD               Detection        Performance
+(Layer 15) achieved the highest scores across all metrics:                  (RQ3)
+a Macro-F1 of 99.52%, AUROC of 99.98%, and AUPR of
+99.99%. Traditional methods, such as TF-IDF and BERT,                   This experiment evaluates model generalization to unseen
+demonstrated competitive performance, with Macro-F1 scores              malware families under distribution shift (Family-OOD). We
+of 99.05% and 97.71%, respectively; however, they still fell            employed a Leave-One-Family-Out (LOFO) protocol for the
+short of MELD. Other techniques, including Word2Vec and                 top 8 families. In each round, one family was held out as
+BGE, scored around 93%, while the static analysis method                the OOD test set, while the remaining seven families were
+DA-CFG and the sequence model LSTM demonstrated com-                    used as ID data, split 8:2 into training and validation sets.
+paratively lower results. This underscores the effectiveness of         This protocol assesses the model’s capacity to identify new,
+specialized feature modeling and discriminative structures in           previously unseen families. As shown in Table 4, MELD-L15
+identifying complex software behaviors.                                 achieves the least degradation in F1 and AUROC across all
+   2. Analysis of SOTA Baselines: API2Vec++ employs                     methods under the Family-OOD setting.
+graph neural networks with random walks to model API                      Table 4 shows the performance of each method on ID and
+calls. However, it achieved only 59.11% AUROC and 39.19%                OOD test sets:
+
+
+                                                                   10
+            Table 4: Family-OOD Core Metrics                                 Table 5: Low-FPR Detection (Family-OOD)
+
+ Method       ID F1      OOD         Drop         OOD                  Method              TPR@1%                TPR@0.1%
+                          F1         (%)         AUROC                 MELD-L15              0.9953                  0.9771
+ MELD-        0.9949     0.9876      0.73         0.9998               TF-IDF                0.9902                  0.9044
+ L15                                                                   Word
+ TF-IDF       0.9934     0.9729      2.06         0.9994               TF-IDF                0.9762                  0.8891
+ Word                                                                  Char
+ TF-IDF       0.9900     0.9645      2.57         0.9991               BERT                  0.9452                  0.6196
+ Char
+                                                                       BGE                   0.7352                  0.3234
+ BERT         0.9785     0.9505      2.86         0.9957
+                                                                       Word2Vec              0.8496                  0.1398
+ BGE          0.9443     0.8866      6.11         0.9823
+                                                                       LSTM                  0.2376                  0.0344
+ API2Vec++ 0.9086        0.8620      5.13         0.5935
+                                                                       API2Vec++             0.0098                  0.0009
+ Word2Vec 0.9594         0.9184      4.27         0.9880
+                                                                       DA-CFG                0.0694                  0.0000
+ LSTM         0.8643     0.7981      7.66         0.9284
+ DA-          0.8149     0.7740      5.02         0.8288
+ CFG
+                                                                      distributions are unsuitable for effective classification under
+                                                                      strict low TPR thresholds.
+• MELD-L15: OOD F1 is 0.9876, a drop of only 0.73%                      Performance Across Different Held-Out Families: As
+  from ID F1 (0.9949)—the smallest decline among all meth-            presented in the Table 6, MELD-L15’s OOD F1 scores across
+  ods. Its OOD AUROC is 0.9998, nearly identical to the ID            the eight held-out families ranged from 0.9773 to 0.9915,
+  AUROC (0.9999).                                                     with an average of 0.9845 and a slight standard deviation,
+• TF-IDF Methods: ‘TF-IDF Word‘ and ‘TF-IDF Char‘                     indicating low dependence on specific family types and stable
+  showed good stability with performance drops of 2.06%               detection performance.
+  and 2.57%, respectively, second only to MELD-L15.
+• Pre-trained Embedding Models: ‘BERT‘, ‘Word2Vec‘,                       Table 6: MELD-L15 OOD F1 on Unseen Families
+  and ‘BGE‘ experienced larger drops, between 2.86% and
+  6.11%.                                                               Family                                     OOD F1
+• Other Deep Learning and Graph Models: ‘LSTM‘                         AgentTesla                                  0.9883
+   had the highest drop at 7.66%. ‘API2Vec++‘ and ‘DA-
+   CFG‘ dropped by 5.13% and 5.02%, respectively. Notably,             AsyncRAT                                    0.9758
+  ‘API2Vec++‘’s ID and OOD AUROC were 0.5002 and                       Formbook                                    0.9911
+   0.5935, near random chance (0.5), indicating limited dis-           LummaStealer                                0.9868
+   criminative ability.
+                                                                       MassLogger                                  0.9774
+   Performance under Low False Positive Rates: The per-
+formance gap between methods becomes more pronounced                   RemcosRAT                                   0.9915
+under strict FPR constraints (1% and 0.1%). MELD-L15                   SnakeKeylogger                              0.9877
+maintained a high detection rate (TPR) under these con-
+                                                                       Stealc                                      0.9773
+straints.
+   As presented in the Table 5, MELD-L15 achieved an OOD               Average                                     0.9845
+detection rate of 99.53% at TPR=1% and 97.71% at the
+stricter TPR=0.1%. In contrast, most baselines showed signifi-
+cant declines at 0.1% TPR: ‘BERT‘’s OOD detection rate was              In summary, MELD-L15 exhibits the smallest performance
+61.96%, while ‘BGE‘ and ‘Word2Vec‘ dropped to 32.34%                  drop in F1 and AUROC under Family-OOD shift, maintains
+and 13.98%, respectively. ‘LSTM‘, ‘API2Vec++‘, and ‘DA-               high detection rates under low FPR constraints (especially
+CFG‘ had detection rates below 5%, indicating ineffective-            0.1% FPR), and demonstrates stable performance across di-
+ness in low TPR scenarios. Although methods like ‘BERT‘               verse unseen malware families. These results indicate that
+achieved relatively high OOD F1 (>0.95), their TPR at 0.1%            MELD exhibits strong robustness in generalizing to unseen
+TPR was substantially reduced, suggesting that their score            malware families.
+
+
+                                                                 11
+7.5 Ablation Study on MELD Components                                  structural markers (content_only) also caused a significant
+    (RQ4)                                                              drop to 0.854 (-12.7%). These experiments strongly confirm
+                                                                       that the foundation of MELD’s performance is the provided,
+To deconstruct the performance sources of MELD, we con-                context-rich, structured behavioral logs, not simple keyword
+ducted a series of systematic ablation experiments on the time-        matching.
+OOD dataset using Layer 15. By systematically removing or                 2. Auxiliary Value of Structural Information: Although
+modifying specific information elements in the input text,             semantic content is core, structural information plays an indis-
+we quantified the contribution of each component. The vari-            pensable auxiliary role. Removing the process tree represent-
+ants are summarized into three core themes: the importance             ing process hierarchy (no_process_tree) or text indentation
+of semantic content, the value of structural information, and          (flatten) each caused a performance drop of approximately
+the identification of noise elements. As presented in Table 7,         1.1%. Even just removing Markdown formatting (e.g., ###
+MELD’s performance primarily stems from understanding                  headers, list markers) resulted in a 0.5% performance loss.
+the core semantic content of behavioral logs, while structural         This more accurate judgments.
+information plays a crucial auxiliary role. In contrast, most             3. Identifying and Removing Noise: A key finding is
+metadata and formatting details have minor effects, and some           that removing specific information can enhance performance.
+even constitute negligible noise.                                      The no_numbers variant (removing all numbers) achieved
+                                                                       an F1 score of 0.986, 0.5% higher than the baseline. This
+Table 7: Ablation Study on Variants and Their Impact on F1             suggests that numbers in reports (e.g., PIDs, handle values,
+Score                                                                  memory addresses) act as random noise for the model; re-
+                                                                       moving them helps the model focus on more generalizable
+ Category Variant                        F1       ∆F1 (vs.             behavioral patterns. Similarly, eliminating instance-specific
+                                        Score     Baseline)            information like timestamps (no_timestamps) and hashes
+ Baseline    baseline (full             0.981          –               (no_hashes) had a negligible impact on performance. This
+             model)                                                    demonstrates MELD’s robustness—it does not overfit to these
+                                                                       details that vary easily between samples.
+ Semantic minimal_structure             0.737      -24.4%
+                                                                          We also tested whether the model learned the simplistic
+ Content (remove most
+                                                                       shortcut "more complex reports are more likely malicious."
+          content)
+                                                                       By training on a perfectly complexity-balanced dataset, the
+             content_only (keep         0.854      -12.7%              model’s F1 score showed only a minor improvement of 0.2%
+             raw text only)                                            (from 0.981 to 0.983). This indicates that MELD has very low
+ Structural no_process_tree             0.970       -1.1%              dependence on superficial features, such as report complexity;
+ Infor-     (remove process tree)                                      its decisions are primarily based on a deep understanding of
+ mation                                                                behavioral semantics.
+                                                                          In summary, our ablation study systematically reveals the
+             flatten (remove hi-        0.970       -1.1%
+                                                                       intrinsic drivers of MELD’s performance. Its detection ca-
+             erarchy/indentation)
+                                                                       pability is mainly attributed to the deep understanding of
+             plain (remove              0.976       -0.5%              core behavioral semantics within structured text. Struc-
+             Markdown                                                  tural information plays a key auxiliary role, while the model
+             formatting)                                               is insensitive to instance-specific noise (e.g., numbers) and
+ Noise /     no_numbers (remove         0.986      +0.5%               exhibits high robustness to potential "shortcut features" (e.g.,
+ Meta-       all numbers)                                              report complexity). These findings collectively validate the
+ data                                                                  rationality and effectiveness of our method design.
+             no_timestamps              0.984       +0.3%
+             (remove timestamps)                                       7.6    Dependence on Report Complexity (RQ5)
+             no_hashes (remove          0.979       -0.2%              To assess the model’s dependence on the non-semantic fea-
+             hashes)                                                   ture of report complexity, we designed three experiments.
+                                                                       These aim to quantify the likelihood of the model using com-
+   1. Critical Role of Semantic Content: As shown in Table             plexity as a "shortcut feature" and test its robustness in this
+7, removing core semantic content severely degraded per-               regard. Experimental data show that the model’s predictions
+formance. When input was reduced to minimal_structure                  are primarily based on the semantic content of reports. Al-
+with very little structure and content, F1 plummeted to 0.737,         though slight sensitivity to complexity exists, it does not lead
+a drop of 24.4 percentage points from the baseline. Similarly,         to significant performance degradation in adversarial tests. We
+keeping only raw text content while removing all designed              support this conclusion through complexity evasion attacks,
+
+
+                                                                  12
+cross-complexity testing, and complexity-balanced training.             tive conclusion can be drawn: MELD’s predictive capability
+Key data is summarized in Table 8.                                      primarily stems from analyzing behavioral semantics in re-
+                                                                        ports. Experimental data confirm a slight sensitivity to report
+         Table 8: Complexity–Robustness Results                         complexity, resulting in a small increase in false positives
+                                                                        when processing benign samples wrapped in complex for-
+ Scenario                         Metric           Result               mats. However, this sensitivity does not constitute a signifi-
+                                                                        cant weakness, as targeted evasion attacks have a low success
+ Baseline (Orig.                 Macro F1          0.9810
+                                                                        rate (2.4%), and the model’s overall performance remains un-
+ Training)
+                                                                        affected. Therefore, the model can be considered reasonably
+ 1. Evasion Attack            Post-Attack F1       0.9810               robust against such non-semantic shortcut features.
+                                  Evasion           2.4%
+                                  Success                               8   Discussion
+ 2. Cross-Complexity            Accuracy            96.8%
+                              (Mal.+Simple)                             This study evaluates the approach on Windows PE samples
+                                                                        and corresponding dynamic behavior reports. Since MELD
+                                Accuracy            94.8%
+                                                                        operates on semantic text, the method can in principle be
+                              (Ben.+Complex)
+                                                                        extended to other security tasks, such as phishing detection,
+ 3. Balanced Training            Macro F1          0.9830               malicious URL/domain identification, and AIGC content anal-
+                                  (after)                               ysis.
+                                   ∆ F1           +0.0020                  The results indicate that intermediate layers of dense Trans-
+                                                                        formers often achieve a favorable balance between perfor-
+                                                                        mance and efficiency. However, the optimal layer may vary
+• Resistance to Evasion Attacks: In complexity evasion                  depending on the model architecture, vocabulary, or training
+  attacks, we simplified the report format of malicious sam-            corpus. The applicability of this observation to architectures
+  ples to test if the model would misclassify them as benign.           such as Llama and Gemma requires further validation. For
+  The model’s Macro F1 score remained unchanged post-                   sparse architectures (e.g., MoE), the quality of representation
+  attack (stable at 0.9810). At the individual sample level,            may depend on routing mechanisms, and future work could
+  only 2.4% of malicious samples successfully evaded de-                investigate whether a subset of experts consistently captures
+  tection this way. This indicates that merely reducing report          security-relevant semantics.
+  complexity is insufficient to evade the model’s detection                This study adopts the strategy of freezing the backbone
+  effectively.                                                          and training a linear probe. Fine-tuning an independent
+• Content-Format Decoupling Analysis: Cross-complexity                  lightweight feature extractor may yield better results, but this
+  testing directly measures the respective influence of content         direction has not yet been explored in this work.
+  and format.
+  – When malicious content was presented in a simple for-               9   Conclusion
+     mat, the model still achieved an identification accuracy of
+     96.8%. This shows that even without complex structural             This work presents MELD, a framework that combines log
+     signals, the model can effectively recognize malicious             textualization, frozen LLM-based hierarchical feature extrac-
+     behavior from semantic content.                                    tion, and adaptive layer selection to achieve robust malware
+  – When benign content was presented in a complex format,              detection under temporal and family drift. Experiments show
+    accuracy decreased to 94.8%. This means 5.2% of be-                 that intermediate layers, particularly Layer 15, provide the
+    nign samples were misclassified as malicious due to their           best balance between discriminative power and stability, sus-
+    complex format, quantitatively confirming the model’s               taining strong performance under strict low false positive
+    slight sensitivity to report complexity.                            constraints. While challenges remain regarding inference la-
+• Effect of Balanced Training: By retraining the model on a             tency, platform scope, and binary-only evaluation, our findings
+  dataset where the complexity distribution of benign and ma-           demonstrate that intermediate representations can effectively
+  licious samples was balanced, the Macro F1 score increased            mitigate concept drift, delivering stable and reliable detection
+  from 0.9810 to 0.9830, a gain of 0.0020. This minor per-              for security operations in evolving threat environments.
+  formance improvement further corroborates the existence
+  of a slight complexity bias in the original model, but also           Ethics Considerations
+  indicates that this bias has a limited impact on overall per-
+  formance.                                                             Our research adheres to established ethical guidelines for
+   Integrating the above experiments, the following objec-              cybersecurity research. All 26,166 malware samples were
+
+
+                                                                   13
+obtained from MalwareBazaar, a public threat intelligence                References
+platform, and analyzed exclusively within isolated CAPE
+Sandbox environments to prevent propagation. We utilize                  [1] Andrea Cozzi, Marco Nisi, and Andrea Continella. SoK:
+Qwen3-0.6B as a frozen feature extractor, acknowledging po-                  A critical assessment of endpoint security. In Network
+tential biases while emphasizing our focus on behavioral anal-               and Distributed System Security Symposium (NDSS),
+ysis rather than content generation. Our open-source dataset                 February 2023.
+releases only behavioral logs and metadata (excluding exe-
+cutable binaries), accompanied by clear defensive-use guide-             [2] Kyu-Ree Cho, Hyoung-Key Lee, Dong-Hyeon Kim, and
+lines. While our layer-selection methodology could theoreti-                 Eun-Sun Cho. D-TIME: Distributed threadless indepen-
+cally inform evasion attempts, we believe the defensive bene-                dent malware execution for runtime obfuscation. In
+fits significantly outweigh risks, as MELD focuses on high-                  Proceedings of the 2024 Network and Distributed Sys-
+level semantic behaviors rather than exploitable patterns. Our               tem Security Symposium (NDSS). Internet Society, 2024.
+work directly addresses concept drift in malware detection,
+providing practical guidance for building resilient security             [3] Clemens Kolbitsch and Danilo Plohmann. BareCloud:
+systems that benefit organizations facing evolving threats.                  Bare-metal analysis-based evasive malware detection.
+We affirm compliance with institutional guidelines and estab-                In Proceedings of the 25th International Symposium on
+lished principles for responsible cybersecurity research.                    Research in Attacks, Intrusions and Defenses (RAID),
+                                                                             RAID ’22, pages 441–455. Association for Computing
+                                                                             Machinery, 2022.
+
+                                                                         [4] Keane Lucas, Weiran Lin, Lujo Bauer, Michael K. Re-
+Open Science                                                                 iter, and Mahmood Sharif. Training robust ml-based
+                                                                             raw-binary malware detectors in hours, not months. In
+In accordance with the principles of open sci-                               Proceedings of the 2024 on ACM SIGSAC Conference
+ence, we commit to making our research fully                                 on Computer and Communications Security, CCS ’24,
+reproducible.   All artifacts are open-sourced at                            page 124–138, New York, NY, USA, 2024. Association
+https://github.com/MeldProject/MELD, and the dataset                         for Computing Machinery.
+is available at https://huggingface.co/datasets/
+MeldProject/MELD-DS-448. For convenient sample man-                      [5] Savino Dambra, Yufei Han, Simone Aonzo, Platon
+agement, the complementary sample management system                          Kotzias, Antonino Vitale, Juan Caballero, Davide
+has also been open-sourced, with the code available at                       Balzarotti, and Leyla Bilge. Decoding the secrets of
+https://github.com/meld-project/SampleFarm.                                  machine learning in malware classification: A deep dive
+                                                                             into datasets, feature extraction, and model performance.
+  Our research artifact includes the following key compo-
+                                                                             In Proceedings of the 2023 ACM SIGSAC Conference
+nents:
+                                                                             on Computer and Communications Security, CCS ’23,
+1. The MELD-DS-448 dataset and generation tools, which                       page 60–74, New York, NY, USA, 2023. Association
+   include the complete dataset used in our evaluation in                    for Computing Machinery.
+   Section 6, comprising 26,166 malicious samples.
+2. The SampleFarm open source sample management system                   [6] Aqib Rashid and Jose Such. Effectiveness of moving
+   is released under the CC BY-NC-SA 4.0 license, which                      target defenses for adversarial attacks in ml-based mal-
+   was built and used for dataset creation and management in                 ware detection. IEEE Transactions on Dependable and
+   Appendix B.                                                               Secure Computing, 22(4):3885–3900, 2025.
+3. Full source code of the MELD Framework and experimen-                 [7] Yuhao Xie, Xiong Luo, and Jiankun Sun. Toward en-
+   tal reproduction package are released under the CC BY-                    hancing sequence-optimized malware representation
+   NC-SA 4.0 license, which include not only the complete                    with context-separated bi-directional long short-term
+   implementation of the core three-stage MELD pipeline                      memory and proximal policy optimization. IEEE
+   (textualization, feature extraction, layer selection) but also            Transactions on Dependable and Secure Computing,
+   deterministic data partitioning scripts for generating the                21(5):4376–4387, 2024.
+   exact time-OOD and family-OOD splits used, the trained
+   lightweight classifiers and final configurations, and all             [8] Yi-Hsien Chen, Si-Chen Lin, Szu-Chun Huang, Chin-
+   necessary scripts to reproduce every table and figure pre-                Laung Lei, and Chun-Ying Huang. Guided malware
+   sented in this paper, with fixed random seeds (seed=42)                   sample analysis based on graph neural networks. IEEE
+   and pinned dependencies to ensure full research repro-                    Transactions on Information Forensics and Security,
+   ducibility.                                                               18:4128–4143, 2023.
+
+
+                                                                    14
+ [9] Zarni Chen, Bo Li, Wei Li, Xiapu Li, Jiahui Pan, and                  In 2022 IEEE Military Communications Conference
+     Pan Wang. Automated mass malware factory: The con-                    (MILCOM), pages 406–411. IEEE, 2022.
+     vergence of piggybacking and adversarial example in
+     android malicious software generation. Computers &               [19] Adrian Shuai Li, Arun Iyengar, Ashish Kundu, and Elisa
+     Security, 138:103681, 2024.                                           Bertino. Revisiting concept drift in windows malware
+                                                                           detection: Adaptation to real drifted malware with mini-
+[10] Eujeanne Kim, Sung-Jun Park, Seokwoo Choi, Dong-                      mal samples. arXiv preprint arXiv:2407.13918, 2024.
+     Kyu Chae, and Sang-Wook Kim. Maniac: A man-
+     machine collaborative system for classifying malware             [20] David Dorn, Platon Kotzias, Iasonas Gkunia, Mohannad
+     author groups. In Proceedings of the 2021 ACM SIGSAC                  Rashed, Manos Garg, Artin Davanian, Animesh Datta,
+     Conference on Computer and Communications Security,                   Michalis Polychronakis, Herbert Bos, and Aravind Raza-
+     CCS ’21, page 2441–2443, New York, NY, USA, 2021.                     ghpanah. Survivalism: Systematic analysis of windows
+     Association for Computing Machinery.                                  malware living-off-the-land. In Proceedings of the 2023
+                                                                           ACM SIGSAC Conference on Computer and Commu-
+[11] Yuxia Sun, Shiqi Chen, Song Lin, Aoxiang Sun, Saiqin                  nications Security (CCS), CCS ’23, pages 2685–2699.
+     Long, and Zhetao Li. mgap3 mgap3: Malware group at-                   Association for Computing Machinery, 2023.
+     tribution based on perceiverio and polytype pre-training.
+     IEEE Transactions on Dependable and Secure Comput-               [21] Jiahuan Zheng, Yiling Ye, Zhaoyuan Lin, and Gang
+     ing, 22(2):1024–1039, 2025.                                           Wang. Exploring large language models for seman-
+                                                                           tic analysis and categorization of android malware. In
+[12] Fangtian Zhong, Qin Hu, Yili Jiang, Jiaqi Huang, Cheng                Proceedings of the 2023 ACM SIGSAC Conference on
+     Zhang, and Dinghao Wu. Enhancing malware classifica-                  Computer and Communications Security (CCS), CCS
+     tion via self-similarity techniques. IEEE Transactions                ’23, pages 1565–1579. Association for Computing Ma-
+     on Information Forensics and Security, 19:7232–7244,                  chinery, 2023.
+     2024.
+                                                                      [22] Wei Wang, Pu Wang, Yuhang Xue, and Gang Wang.
+[13] Dmitrijs Trizna, Luca Demetrio, Battista Biggio, and                  Enhancing android malware detection: The influence of
+     Fabio Roli. Nebula: Self-attention for dynamic malware                ChatGPT on decision-centric task. In Proceedings of
+     analysis. IEEE Transactions on Information Forensics                  the 18th USENIX Workshop on Offensive Technologies
+     and Security, 19:6155–6167, 2024.                                     (WOOT). USENIX Association, August 2024.
+
+[14] Check Point Software. Cyber security report 2024. Tech-          [23] Zhaohua Zhao, Ping Deng, Pu Wang, Yuhang Xue, and
+     nical report, Check Point Software, 2024. Accessed:                   Gang Wang. MalGuard: Towards real-time, accurate,
+     2024-10-27.                                                           and actionable detection of malicious packages in PyPI
+                                                                           ecosystem. In Proceedings of the 2023 ACM SIGSAC
+[15] Feargus Pendlebury, Fabio Pierazzi, and Lorenzo Cav-                  Conference on Computer and Communications Secu-
+     allaro. TESSERACT: Eliminating Experimental Bias                      rity (CCS), CCS ’23, pages 1549–1563. Association for
+     in Malware Classification under Real-World Resource                   Computing Machinery, 2023.
+     Constraints. In 28th USENIX Security Symposium
+     (USENIX Security 19), pages 1395–1412, 2019.                     [24] Zhaofeng Li, Zhaoyuan Lin, Shuai Zhang, Xiaojing Xie,
+                                                                           Ling Wu, Tao Wu, Gang Wang, and Kui Liu. Under-
+[16] Federico Barbero, Feargus Pendlebury, Fabio Pierazzi,                 standing miniapp malware: Identification, dissection,
+     and Lorenzo Cavallaro. Transcending transcend: Revis-                 and characterization. In Proceedings of the 2023 ACM
+     iting malware classification in the presence of concept               SIGSAC Conference on Computer and Communications
+     drift. In 2022 IEEE Symposium on Security and Privacy                 Security (CCS), CCS ’23, pages 1533–1547. Association
+     (SP), pages 805–823, 2022.                                            for Computing Machinery, 2023.
+[17] Jiahuan Zheng, Yiling Ye, Pu Wang, Yuhang Xue, and               [25] Xiao Wang, Zirui Zhou, Wei Chen, Zheyuan Ma, Ning
+     Gang Wang. DONAPI: Malicious NPM packages de-                         Li, Xuhua Ding, Z. Morley Mao, and Weijie Xu. Im-
+     tector using behavior sequence knowledge mapping. In                  proving robustness in IoT malware detection through
+     Proceedings of the 2024 ACM SIGSAC Conference on                      execution order analysis. In Proceedings of the 2023
+     Computer and Communications Security, CCS ’24, New                    ACM SIGSAC Conference on Computer and Commu-
+     York, NY, USA, 2024. Association for Computing Ma-                    nications Security (CCS), CCS ’23, pages 2701–2715.
+     chinery.                                                              Association for Computing Machinery, 2023.
+
+[18] Riccardo Doriguzzi-Corin and Domenico Siracusa. Ad-              [26] Te-shun Chen, Meng-chieh Lin, Yi-ju Hsieh, and Jheng-
+     vanced network intrusion detection with tabtransformer.               jyun Chen. Dynamic malware analysis using machine
+
+
+                                                                 15
+     learning-based detection algorithms. Security and Com-          [35] Benjamin Sawtell, Jie-Jyun Zhao, Yu-Ang Cheng, and
+     munication Networks, 2022:1–16, 2022.                                Pin-Yu Chen. Layer enhanced classification (lec): Im-
+                                                                          proving the classification performance of llms. arXiv
+[27] Dmitrijs Trizna. Quo Vadis: Hybrid Machine Learn-                    preprint arXiv:2412.13435, 2024.
+     ing Meta-Model Based on Contextual and Behavioral
+     Malware Representations. In Proceedings of the 15th             [36] Yiling Ye, Wei Li, Bo Li, Yuhang Xue, and Gang Wang.
+     ACM Workshop on Artificial Intelligence and Security,                CADE: Detecting and explaining concept drift samples
+     AISec ’22, pages 127–136, New York, NY, USA, 2022.                   for security applications. In Proceedings of the 2021
+     Association for Computing Machinery.                                 ACM SIGSAC Conference on Computer and Commu-
+                                                                          nications Security (CCS), CCS ’21, pages 1339–1353.
+[28] Xiaohui Chen, Zhiyu Hao, Lun Li, Lei Cui, Yiran Zhu,                 Association for Computing Machinery, 2021.
+     Zhenquan Ding, and Yongji Liu. CruParamer: Learning
+     on Parameter-Augmented API Sequences for Malware                [37] Jihwan Choi, Jun-Hee Lee, Hyeong-Jun Lee, and
+     Detection. IEEE Transactions on Information Forensics                Wuhyun Byeon. Adaptive layer selection for efficient
+     and Security, 17:788–803, 2022.                                      vision transformer fine-tuning. In Proceedings of the
+                                                                          IEEE/CVF Winter Conference on Applications of Com-
+[29] Zhaoyang Zhang, Ping Qi, and Wei Wang. Dynamic                       puter Vision (WACV), pages 4064–4073, 2024.
+     Malware Analysis with Feature Engineering and Fea-
+     ture Learning. In Proceedings of the AAAI Conference            [38] Chitta Malaviya, Yuntian Du, Izzeddin Gur, Mikel
+     on Artificial Intelligence, volume 34, pages 1210–1217,              Artetxe, Omer Levy, Luke Zettlemoyer, and Mike Lewis.
+     2020.                                                                Inference-time policy adapters (IPA): Tailoring extreme-
+                                                                          scale LMs without fine-tuning. In Proceedings of the
+[30] Chao Jing, Chaoyuan Cui, and Yun Wu. Sia-cbc: Sensi-
+                                                                          41st International Conference on Machine Learning
+     tive intent-assisted and crucial behavior-cognized mal-
+                                                                          (ICML), volume 235 of Proceedings of Machine Learn-
+     ware detection based on human brain cognitive theory.
+                                                                          ing Research, pages 33990–34007. PMLR, 2024.
+     IEEE Transactions on Information Forensics and Secu-
+     rity, 19:6128–6143, 2024.                                       [39] Daniel Dennler, Lukas Tuggener, Mario Coto-Jimenez,
+                                                                          Jithendar Anumula, and Thilo Stadelmann. Budgeted
+[31] Zhenyu Hou, Xiao Liu, Yuxiao Cen, Yifei Dong,
+                                                                          online continual learning by adaptive layer freezing
+     Hongxia Yang, and Jian Tang.       Graphmae: Self-
+                                                                          and frequency-based memory. In Proceedings of the
+     supervised masked graph autoencoders. In Proceedings
+                                                                          IEEE/CVF Winter Conference on Applications of Com-
+     of the 28th ACM SIGKDD Conference on Knowledge
+                                                                          puter Vision (WACV), pages 4074–4084, 2024.
+     Discovery and Data Mining, KDD ’22, pages 594–604,
+     2022.                                                           [40] Ivan Vulić, Edoardo Maria Ponti, Robert Litschko,
+                                                                          Goran Glavaš, and Anna Korhonen. Probing pretrained
+[32] Ladislav Rampášek, Mikhail Galkin, Vijay Prakash
+                                                                          language models for lexical semantics. In International
+     Dwivedi, Anh Tuan Luu, Guy Wolf, and Dominique
+                                                                          Conference on Learning Representations, 2020.
+     Duguay. Recipe for a general, powerful, scalable graph
+     transformer. In S. Koyejo, S. Mohamed, A. Agarwal,              [41] Arman Sadeghi, Fan Li, Tianlong Cui, T-H. Hubert
+     D. Belgrave, K. Cho, and A. Oh, editors, Advances in                 Chen, and Ruoxi Jia. Watch the watchers! on the secu-
+     Neural Information Processing Systems, volume 35,                    rity risks of robustness-enhancing diffusion models. In
+     pages 11490–11502. Curran Associates, Inc., 2022.                    Proceedings of the 2023 ACM SIGSAC Conference on
+                                                                          Computer and Communications Security (CCS), CCS
+[33] Lei Cui, Junnan Yin, Jiancong Cui, Yuede Ji, Peng Liu,
+                                                                          ’23, pages 277–291. Association for Computing Machin-
+     Zhiyu Hao, and Xiaochun Yun. Api2vec++: Boosting
+                                                                          ery, 2023.
+     api sequence representation for malware detection and
+     classification. IEEE Transactions on Software Engineer-         [42] Ziyi Zhang, Weijie Liu, Cen-You Li, Yulei Qin, Weinan
+     ing, 2024.                                                           He, Hong-Yu Zhou, Jian-Fang Hu, and Wei-Shi Zheng.
+[34] Ruibin Xiong, Yunchang Yang, Di He, Kai Zheng,                       Efficient leave-one-out approximation in llm multi-
+     Shuxin Zheng, Chen Xing, Huishuai Zhang, Yanyan                      agent debate based on introspection, 2024.
+     Ge, Lifeng Dai, and Tie-Yan Liu. On layer normaliza-            [43] Sijie Cheng and Peng-Fei Liu. Zero-shot learners for
+     tion in the transformer architecture. In Hal Daumé III               natural language understanding via a unified multiple
+     and Aarti Singh, editors, Proceedings of the 37th Inter-             choice perspective, 2024.
+     national Conference on Machine Learning, volume 119
+     of Proceedings of Machine Learning Research, pages              [44] Ziyi Zhang, Weijie Liu, Cen-You Li, Yulei Qin, Weinan
+     10525–10536. PMLR, 13–18 Jul 2020.                                   He, Hong-Yu Zhou, Jian-Fang Hu, and Wei-Shi Zheng.
+
+
+                                                                16
+     Navigating conflicting views: Harnessing trust for multi-        [54] Limin Yang, Arridhana Ciptadi, Ihar Laziuk, Ali Ah-
+     view auroc enhancement, 2024.                                         madzadeh, and Gang Wang. Bodmas: An open dataset
+                                                                           for learning based temporal analysis of pe malware. In
+[45] Giannis Nikolentzos, Polykarpos Meladianos, Seon-Ho                   2021 IEEE Security and Privacy Workshops (SPW),
+     Lim, and Michalis Vazirgiannis. Combining N-grams                     pages 78–84, 2021.
+     and graph convolution for text classification. In 2021
+     International Joint Conference on Neural Networks                [55] Xingzhi Qian, Xinran Zheng, Yiling He, Shuo Yang,
+     (IJCNN), pages 1–8. IEEE, 2021.                                       and Lorenzo Cavallaro. Lamd: Context-driven android
+                                                                           malware detection and classification with llms. In 2025
+[46] Yue Zhao and Xin Wang. Privacy-Aware Detection                        IEEE Security and Privacy Workshops (SPW), pages
+     for Large Language Models Using a Hybrid BiLSTM-                      126–136, 2025.
+     HMM Approach. In 2025 IEEE Conference on Com-
+     puter Communications Workshops (INFOCOM WK-                      [56] Xingzhi Qian, Xinran Zheng, Yiling He, Shuo Yang,
+     SHPS). IEEE, 2025. To appear.                                         and Lorenzo Cavallaro. LAMD: Context-driven android
+                                                                           malware detection and classification with llms. In 2025
+[47] Long Chen, Wei Zhang, and Xu Liu. Deep hash-                          IEEE Security and Privacy Workshops (SPW), pages
+     ing image retrieval based on CNN and visual trans-                    126–136. IEEE, 2025.
+     former network. Multimedia Tools and Applications,
+                                                                      [57] Minhong Dong, Liyuan Liu, Qi Guo, Hongpeng Bai,
+     82(28):43689–43706, 2023.
+                                                                           Ruijie Gong, Yude Bai, Wenying He, Ze Wang,
+[48] Yue Zhao and Xin Wang. Detection of AI-Generated                      Guangquan Xu, and Ji Zhang. Leodroid: An llm-based
+     Texts: A Bi-LSTM and Attention-Based Approach. In                     few-shot multi-label detection for android malware. In
+     2024 IEEE International Conference on Big Data (Big                   2025 IEEE Security and Privacy Workshops (SPW),
+     Data). IEEE, 2024. To appear.                                         pages 294–306, 2025.
+
+[49] Xiaohui Chen, Zhiyu Hao, Lun Li, Lei Cui, Yiran Zhu,             [58] Tomoaki Yoneda, Yuto Shen, Katsunari Yoshioka, Ak-
+     Zhenquan Ding, and Yongji Liu. Cruparamer: Learning                   ihito Otsuka, Mitsuaki Akiyama, and Tsutomu Mat-
+     on parameter-augmented api sequences for malware de-                  sumoto. Discerning Malware’s True Intent: A Causal
+     tection. IEEE Transactions on Information Forensics                   Look into In-Memory Behaviors. In Proceedings of the
+     and Security, 17:788–803, 2022.                                       33rd USENIX Security Symposium (USENIX Security
+                                                                          ’24), Philadelphia, PA, August 2024. USENIX Associa-
+[50] Xiang Ling, Lingfei Wu, Wei Deng, Zhenqing Qu,                        tion.
+     Jiangyu Zhang, Sheng Zhang, Tengfei Ma, Bin Wang,
+                                                                      [59] Sajjad Abbasi, Omid Abdar, and Babak Majidi.
+     Chunming Wu, and Shouling Ji. Malgraph: Hierarchi-
+                                                                           Lightweight safety classification using pruned language
+     cal graph neural networks for robust windows malware
+                                                                           models. In Proceedings of the 2024 ACM Conference
+     detection. In IEEE INFOCOM 2022 - IEEE Conference
+                                                                           on Fairness, Accountability, and Transparency (FAccT
+     on Computer Communications, pages 1998–2007, 2022.
+                                                                          ’24), page 2330–2340, New York, NY, USA, 2024.
+[51] Hao Peng, Jieshuai Yang, Dandan Zhao, Xiaogang Xu,                    Association for Computing Machinery.
+     Yuwen Pu, Jianmin Han, Xing Yang, Ming Zhong, and                [60] Luca Demetrio, Scott E. Coull, Battista Biggio, Gio-
+     Shouling Ji. Malgne: Enhancing the performance and                    vanni Lagorio, Alessandro Armando, and Fabio Roli.
+     efficiency of cfg-based malware detector by graph node                Adversarial examples: A survey and experimental eval-
+     embedding in low dimension space. IEEE Transactions                   uation of practical attacks on machine learning for win-
+     on Information Forensics and Security, 19:4881–4896,                  dows malware detection. ACM Transactions on Privacy
+     2024.                                                                 and Security (TOPS), 24(4):1–31, sep 2021.
+[52] Rama Krishna Koppanati, Monika Santra, and Sateesh               [61] Tianhao Zhu, Fang-Qi Zhang, Yu Zhou, and Sili Guo.
+     Kumar Peddoju. D24d: Dynamic deep 4-dimensional                       Towards label-only membership inference attack against
+     analysis for malware detection. IEEE Transactions                     pre-trained large language models. In Proceedings of the
+     on Information Forensics and Security, 20:2083–2095,                  2024 ACM SIGSAC Conference on Computer and Com-
+     2025.                                                                 munications Security, CCS ’24, New York, NY, USA,
+                                                                           2024. Association for Computing Machinery.
+[53] Ziyi Zhang, Weijie Liu, Cen-You Li, Yulei Qin, Weinan
+     He, Hong-Yu Zhou, Jian-Fang Hu, and Wei-Shi Zheng.               [62] Reza Ebrahimi, Jason Pacheco, James Hu, and Hsinchun
+     Unraveling the mysteries of label noise in source-free                Chen. Learning contextualized action representations
+     domain adaptation: Theory and practice, 2024.                         in sequential decision making for adversarial malware
+
+
+                                                                 17
+     optimization. IEEE Transactions on Dependable and                    ’23, pages 109–123. Association for Computing Machin-
+     Secure Computing, 22(3):2086–2102, 2025.                             ery, 2023.
+
+[63] Marius Alin Ilasca and Sebastian Banescu. Automat-              [71] Zhaoyun Zhang, Van-Anh Le, Tian Liu, Ronal Khon-
+     ing malware configuration extraction with ROPInjector.               doker, Jinghui Zhou, Dorel Loghin, Sudipta Wang, and
+     In Proceedings of the 2021 ACM SIGSAC Conference                     Wei Shang. Brain: Log parsing with bidirectional par-
+     on Computer and Communications Security, CCS ’21’,                   allel tree. In Proceedings of the 2023 ACM SIGSAC
+     pages 3177–3194, New York, NY, USA, 2021. Associa-                   Conference on Computer and Communications Secu-
+     tion for Computing Machinery.                                        rity (CCS), CCS ’23, pages 125–139. Association for
+                                                                          Computing Machinery, 2023.
+[64] Zhaoyuan Lin, Jiahuan Zheng, Ling Wu, Tao Wu, and
+     Gang Wang. Mitigating distribution shift in graph-based         [72] Jinyu Zhao, Zhaoyan Wang, Shu Ma, Jun Wang, De Pei,
+     android malware classification. In Proceedings of the                Dan Li, and Hong Hu. APTGen: An Approach towards
+     2023 ACM SIGSAC Conference on Computer and Com-                      Generating Practical Dataset Labelled with Targeted
+     munications Security (CCS), CCS ’23, pages 2717–2731.                Attack Sequences. arXiv preprint arXiv:2312.11210,
+     Association for Computing Machinery, 2023.                           2023.
+
+[65] Ian Tenney, Dipanjan Das, and Ellie Pavlick. Bert redis-        [73] Valentina DiCòi. Practical Threat Intelligence and Data-
+     covers the classical nlp pipeline. In Proceedings of the             Driven Threat Hunting: A hands-on guide to threat hunt-
+     57th Annual Meeting of the Association for Computa-                  ing with the ATT&CK™ Framework and open source
+     tional Linguistics, pages 4593–4601, 2019.                           tools. Packt Publishing, 2022.
+
+[66] Ganesh Jawahar, Benoît Sagot, and Djamé Seddah.                 [74] Zihao Zhao, Eric Wallace, Shi Feng, Dan Klein, and
+     What does BERT learn about the structure of language?                Sameer Singh. Calibrate before use: Improving few-
+     In Proceedings of the 57th Annual Meeting of the Associ-             shot performance of language models. In Proceedings
+     ation for Computational Linguistics, pages 3651–3661.                of the 38th International Conference on Machine Learn-
+     Association for Computational Linguistics, 2019.                     ing (ICML), volume 139 of Proceedings of Machine
+                                                                          Learning Research, pages 12697–12706. PMLR, 2021.
+[67] Xiang Lisa Li and Percy Liang. Prefix-tuning: Op-
+     timizing continuous prompts for generation. In Pro-             [75] Jian Zhang, Ziyu Zhang, Zican Niu, and Baoquan Zhao.
+     ceedings of the 59th Annual Meeting of the Associa-                  Thinking with nothinking calibration: A new in-context
+     tion for Computational Linguistics and the 11th Interna-             learning paradigm in reasoning large language models.
+     tional Joint Conference on Natural Language Process-                 arXiv preprint arXiv:2407.03362, 2024.
+     ing (ACL-IJCNLP 2021), pages 4582–4597. Association
+     for Computational Linguistics, 2021.                            [76] Lena Mielke, Rony Vidal, Riccardo Zecchina, and
+                                                                          Francesco Caltagirone. Human-alignment and calibra-
+[68] Elad Ben Zaken, Shauli Ravfogel, and Yoav Gold-                      tion of inference-time uncertainty in large language mod-
+     berg. BitFit: Simple parameter-efficient fine-tuning for             els. In Advances in Neural Information Processing Sys-
+     transformer-based masked language-models. In Pro-                    tems, volume 36. Curran Associates, Inc., 2023.
+     ceedings of the 60th Annual Meeting of the Association
+     for Computational Linguistics (Volume 2: Short Papers),
+     pages 386–397. Association for Computational Linguis-
+     tics, 2022.
+
+[69] Wei Wang, Jing Zhang, Dong-Sheng Wang, and Xun-Sn
+     Wang. MalHunter: Automatic generation of multiple be-
+     havioral signatures for polymorphic malware detection.
+     In Proceedings of the 20th International Conference on
+     Distributed Computing and Networking, ICDCN ’19,
+     page 302–311, New York, NY, USA, 2019. Association
+     for Computing Machinery.
+
+[70] Van-Anh Le, Zhaoyun Zhang, Dorel Loghin, Tian Liu,
+     Ronal Khondoker, Jinghui Zhou, Sudipta Wang, and Wei
+     Shang. SemParser: A semantic parser for log analytics.
+     In Proceedings of the 2023 ACM SIGSAC Conference
+     on Computer and Communications Security (CCS), CCS
+
+
+                                                                18
+A     Behavioral Log Textualization Details                             A.2      Concrete "Before-and-After" Example
+This appendix describes the protocol for converting CAPE                To illustrate the complexity and value of the conversion pro-
+Sandbox JSON behavioral reports into structured Markdown                cess, we provide a specific input–output comparison. A typi-
+text format, a critical component of the MELD system’s data             cal sample entry from the original CAPE JSON is as follows:
+preprocessing pipeline. This transformation of raw dynamic
+                                                                        1        {
+analysis results into standardized textual representations en-          2              " target ": {
+ables machine learning-based malware analysis by integrating            3                   " file ": {
+threat detection mechanisms leveraging 21 critical Windows              4                        " sha256 ": " d6df64c5e75dc8615436
+                                                                        5                        6 f68d15966d7a344531b963cb53fb5e
+APIs and 84 sensitive behavioral patterns, providing seman-
+                                                                        6                        aa5f43c88a317 " ,
+tically rich input for downstream family classification and             7                        " size ": 2764 ,
+out-of-distribution detection tasks.                                    8                        " type ": " PE32 + executable ( DLL )" ,
+                                                                        9                        " pe ": {" timestamp ": " 1970 -01 -01
+                                                                                 00:00:00 "}
+A.1    Output Template Structure                                        10                  }
+                                                                        11             },
+The standardized output consists of seven mandatory sections:           12             " behavior ": {
+                                                                        13                  " processes ": [{
+   1. Sample Information presents static properties including           14                       " process_name ": " rundll32 . exe " ,
+cryptographic hashes (SHA256, MD5, SHA1), file size, type               15                       " process_id ": 3464 ,
+classification, and compilation timestamp. For self-extracting          16                       " calls ": [{ " api ": " CreateFileW " ,
+or embedded files, this section enumerates components with                         " arguments ": [...]}]
+                                                                        17                  }]
+their properties and aggregated statistics.                             18             }
+   2. Process Behavior Analysis visualizes execution hi-                19       }
+erarchies through ASCII-rendered process trees, display-
+ing parent-child relationships, process identifiers, truncated             After being processed by the converter, the generated Mark-
+command-line arguments, and API call statistics. The tree               down report snippet is presented in a structured text format
+depth metric provides insight into process spawning complex-            as follows.:
+ity.
+   3. File and Registry Details categorizes file system and             1    Sample ID : d6df64c5e75dc86154366f68d15966d7a
+                                                                        2        344531 b963cb53fb5eaa5f43c88a317
+registry interactions by operation type (create, read, write,           3
+delete, open). File paths and registry keys are grouped with            4        ## Sample Information
+occurrence counts, using intelligent truncation to preserve             5        - SHA256 Hash : ` d6df64c5e75dc86154366f68d159
+filename visibility while managing path length. Registry value          6        66 d7a344531b963cb53fb5eaa5f43c88a317 `
+                                                                        7        - File Size : 2.7 KB
+modifications include both key paths and associated data, with          8        - File Type : PE32 + executable ( DLL )
+binary content appropriately encoded.                                   9        - Compile time : 1970 -01 -01 00:00:00
+   4. Classified System Operations represents the core an-              10
+                                                                        11       ## Process Behavior Analysis
+alytical value, categorizing detected behaviors as "Poten-
+                                                                        12       Process Count : 1 Tree Depth : 2
+tially Suspicious Behaviors" or "Notable Benign Behaviors"              13
+based on pattern matching. Each identified pattern includes             14       # ## Process Execution Tree ( ASCII )
+MITRE ATT&CK classification, detailed description, affected             15       * rundll32 . exe [ PID =3464]
+                                                                        16            CMD : "C :\ Windows \ sysnative \ rundll32 . exe "
+resources, source process attribution, and triggering API calls.        17            "C :\ Users \ admin \ AppData \ Local \ Temp ... "
+   5. Network Activity Analysis presents communication                  18            INFO : API calls =68
+behaviors in tabular format, including DNS queries (server ad-
+dresses and resolved domains), TCP connections (port-service               This conversion not only achieves format standardization,
+mappings), and HTTP requests (methods, hosts, URIs, and                 but more importantly, through intelligent parsing and seman-
+user agents). Internal sandbox communications are filtered to           tic understanding, transforms the original technical data into
+focus on external network interactions.                                 analysis-friendly structured text, providing high-quality input
+   6. Static API Analysis filters the import table to high-             features for machine learning models.
+light security-relevant APIs, providing module associations
+and functional descriptions. This static view complements
+dynamic behavioral observations from runtime monitoring.                A.3      Threat Detection Knowledge Base
+   7. Selected API Behavior Analysis focuses on runtime
+invocations of the 21 predefined critical APIs, presenting              The integrated threat detection capability relies on two com-
+call frequencies, process associations, and threat assessments          plementary knowledge sources: a curated set of critical APIs
+based on API categories and combinations.                               and an extensive pattern library for behavioral classification.
+
+
+                                                                   19
+A.3.1   Critical API Set                                                 B.2.2     Data Format Specifications
+The 21 critical APIs were selected based on their prevalence
+in malicious software and potential for system manipulation              CAPE JSON Report Structure:
+(Table 9).
+                                                                         • behavior: Process behavior analysis
+                                                                           – processes: Process list containing API call sequences,
+A.3.2   Behavioral Pattern Library                                           file activities, environment variables
+The 84 behavioral patterns are organized according to MITRE                   – processtree: Process tree structure
+ATT&CK tactics. Table 10 summarizes the pattern distribu-                     – summary: Behavior summary and anomaly detection
+tion across threat categories and operation types.
+                                                                         • network: Network communication analysis
+   Table 11 provides representative examples of high-priority
+detection patterns.                                                        – dns: DNS query records
+                                                                              – http: HTTP requests and responses
+
+B     MELD-DS-448 Details                                                     – tcp/udp: TCP/UDP connection information
+                                                                              – hosts/domains: Accessed hosts and domains
+B.1     Dataset Statistical Analysis                                     • signatures: Malicious behavior signature matching re-
+                                                                           sults
+B.1.1   Dataset Field Specification
+                                                                         • CAPE: Configuration extraction and payload analysis
+The dataset manifest file contains the following fields:                 • info: Basic sample information (file type, size, hash, etc.)
+• sha256: SHA-256 hash value of the sample (unique identi-
+  fier)                                                                  • target: Analysis target information
+
+• label: Sample label (all marked as ’malicious’)                        • procmemory: Process memory dumps and string extraction
+
+• size_bytes: File size in bytes                                         Structured Markdown Analysis Report Format :
+• first_seen: First discovery timestamp
+• family: Malware family name                                            1    Sample ID : [ sha256_hash ]
+                                                                         2
+
+• family_id: Family ID number                                            3 ## Sample Information
+                                                                         4 # ## File Information
+                                                                         5 - ** SHA256 Hash **: `[ hash ]`
+
+B.1.2   Family Distribution Characteristics                              6 - ** File Size **: [ size ]
+                                                                         7 - ** File Type **: [ type ]
+                                                                         8 - ** Compile time **: [ timestamp ]
+MELD-DS-448 contains 26,166 malicious samples from 448
+                                                                         9
+malware families (with an additional 4,673 unclassified sam-             10   ## Process Behavior Analysis
+ples), exhibiting typical long-tail distribution characteristics,        11   Process Count : [ count ] Tree Depth : [ depth ]
+as shown in Table 12.                                                    12
+
+   Detailed distribution of top 10 families: LummaS-                     13   # ## Process Execution Tree ( ASCII )
+                                                                         14   [ Process tree visualization showing PID , command
+tealer (11.3%), Formbook (8.0%), SnakeKeylogger (4.0%),                             line , API call counts ]
+AgentTesla (3.8%), AsyncRAT (2.9%), MassLogger (2.7%),                   15
+
+RemcosRAT (2.5%), DCRat (2.2%), GuLoader (2.0%),                         16   ## File and Registry Details
+                                                                         17   [ File operations and registry modification
+Amadey (1.9%).
+                                                                                   details ]
+
+
+B.1.3   Temporal Evolution Characteristics
+Temporal evolution characteristics is shown in Table 13.                 API Sequence Format (Excel/XLSX):
+                                                                         • apicall: API function name
+B.2     Standardized Analysis Data Specifications                        • pid: Process ID
+                                                                         • category: API category (system, threading, network, etc.)
+B.2.1   Data Processing Pipeline
+                                                                         • args: Parameter list (JSON format)
+Our data processing pipeline work as: Sample Collection →
+                                                                         • return: Return value
+SHA-256 Deduplication → CAPE Sandbox Analysis (120s)
+→ Data Validation → Format Conversion → Quality Control.                 • timestamp: Call timestamp
+
+
+                                                                    20
+                                Table 9: Critical API inventory with threat assessment metadata
+
+      API Function              Category             Risk       MITRE         Score    Description
+      CreateProcessW            Process Control      High       T1059            8.5   Create new process
+      VirtualAllocEx            Memory Mgmt          High       T1055            9.0   Allocate memory in other processes
+      WriteProcessMemory        Memory Mgmt          High       T1055            9.2   Write to other process memory
+      CreateRemoteThread        Thread Control       High       T1055            9.1   Create thread in other processes
+      SetWindowsHookExW         System Hook          High       T1055.001        8.7   Install system hook
+      LoadLibraryW              Module Loading       Medium     T1055.001        7.5   Dynamically load DLL
+      GetProcAddress            Module Mgmt          Medium     T1027.007        7.0   Get function address
+      RegSetValueExW            Registry Op          Medium     T1547.001        7.8   Set registry value
+      CreateFileW               File Operation       Medium     T1005            6.5   Create or open file
+      WriteFile                 File Operation       Medium     T1005            6.8   Write file data
+      CryptEncrypt              Encryption           High       T1486            8.9   Encrypt data
+      InternetOpenW             Network Comm         Medium     T1071.001        7.2   Initialize WinINet
+      InternetOpenUrlW          Network Comm         Medium     T1071.001        7.6   Open network URL
+      HttpSendRequestW          Network Comm         Medium     T1071.001        7.4   Send HTTP request
+      WSAStartup                Network Comm         Medium     T1071            6.8   Initialize Winsock
+      socket                    Network Comm         Medium     T1071            6.9   Create socket
+      connect                   Network Comm         Medium     T1071            7.1   Establish connection
+      ShellExecuteW             Process Control      High       T1059            8.3   Execute program
+      WinExec                   Process Control      High       T1059            8.1   Execute program
+      GetTempPathW              File Operation       Low        T1005            5.5   Get temp directory
+      CreateMutexW              Synchronization      Low        T1497            5.8   Create mutex object
+
+                           Table 10: Behavioral pattern distribution across MITRE ATT&CK tactics
+
+                     MITRE Tactic         Registry    File   Total                    Key Detection Targets
+                     Persistence          15          8      23          Run keys, services, COM hijacking
+                     Defense Evasion      12          10     22               Log deletion, policy tampering
+                     Credential Access    3           4      7        SAM/SECURITY hives, LSA injection
+                     Discovery            8           6      14        Service enumeration, system profiling
+                     Execution            0           8      8                 Script creation, payload drops
+                     Lateral Movement     0           1      1               Shared directory file placement
+                     Total                38          37     75                      Six primary categories
+
+                                      Table 11: Representative behavioral detection patterns
+
+        Type               Target        Regular Expression            Category                   Description
+        Registry Write     Run Keys      \\Software\\Microsoft\\Windo- Persistence                Startup entry
+                                         ws\\CurrentVersion\\Run
+        Registry Write     Services      \\System\\CurrentControlSet   Persistence                Service registration
+                                         \\Services\\
+        File Write         Startup       \\StartMenu\\Programs\\Start- Persistence                Startup deployment
+                                         up\\
+        File Write         Hosts         \\drivers\\etc\\hosts$        Defense Evasion            DNS redirection
+        File Delete        Logs          \\.(log|evtx)$                Defense Evasion            Evidence destruction
+
+
+B.3     SampleFarm Open-Source System Archi-                         • Asynchronous Task Scheduler: High-concurrency task man-
+        tecture                                                        agement based on Tokio
+                                                                     • Storage Abstraction Layer: Dual-layer architecture with
+B.3.1   Core Modules
+                                                                       MinIO object storage and PostgreSQL metadata
+Backend Services (Rust):
+
+                                                               21
+                                Table 12: MELD-DS-448 Family Distribution Characteristics
+
+           Family Size              Family Count        Sample Coverage              Representative Families
+           Singleton (n = 1)        160 (35.7%)         0.6%                                   -
+           Small (n ≤ 5)            290 (64.7%)         2.1%                                   -
+           Medium (6 ≤ n < 100)     122 (27.2%)         12.3%                      AsyncRAT, MassLogger
+           Large (n ≥ 100)          36 (8.0%)           67.8%                LummaStealer (2,966), Formbook (2,091)
+
+                                        Table 13: Temporal Evolution Characteristics
+
+                  Period        Sample Count      New Families       Extinct Families    Activity Indicator
+                  2020-2023     834 (3.2%)        4                  0                   Early Collection Phase
+                  2024          5,146 (19.7%)     178                1                   Rapid Growth Phase
+                  2025          20,186 (77.1%)    266                43                  Main Collection Phase
+
+
+• API Gateway: RESTful interfaces with WebSocket real-               3. Environment Configuration
+  time messaging                                                     1 # Copy configuration templates
+   Analysis Engine Integration:                                      2 cp backend / config . example . toml backend / config .
+• CAPE Interface: Batch submission, status polling, report                 toml
+                                                                     3 cp frontend / env . example frontend /. env . local
+  retrieval
+                                                                     4
+• CFG Service: IDA Pro automated disassembly with                    5   # Edit configuration files
+  Palmtree semantic embedding
+                                                                     4. Database Initialization
+B.3.2    Architectural Design                                        1   # Run database initialization script
+                                                                     2   psql -h localhost -U samplefarm_user -d
+SampleFarm follows modern microservices architecture                         samplefarm -f database / deploy . sql
+with clear separation of module responsibilities:
+                                                                     5. Service Launch
+1 SampleFarm /
+2 |-- backend /               # Rust backend API server              1   # Launch all services using Docker Compose
+3 |-- frontend /              # Next . js Web interface              2   docker - compose up -d
+4 |-- client /                # Python batch upload                  3
+      tool                                                           4 # Or launch services individually for
+5 |-- cfg /                   # CFG extraction and                         development
+      embedding service                                              5 cd backend && cargo run
+6 `-- database /              # PostgreSQL database                  6 cd frontend && npm run dev
+      scripts
+                                                                     6. Application Access
+                                                                     • Web Interface: http://localhost:3000
+B.3.3    Quick Start Guide
+                                                                     • API    Documentation:         http://localhost:8080/
+1. Prerequisites                                                       swagger-ui/
+• Docker and Docker Compose                                          • Health Check: http://localhost:8080/health
+• PostgreSQL 14+                                                     • CFG Service: http://localhost:17777
+• MinIO or S3-compatible storage
+• CFG Analysis Features (Optional):                                  C     Extended Experimental Results
+  – NVIDIA GPU with CUDA support
+    – IDA Pro Linux license (commercial software)                    C.1 LLM-based Malware Classification (Sup-
+  – At least 4GB GPU memory
+                                                                         plement)
+2. Clone Repository                                                  This appendix reports an empirical analysis of LLMs used
+1 git clone https :// github . com / meld - project /                directly for malware binary classification on 11,690 dynamic-
+      SampleFarm . git                                               behavior samples (balanced: 5,845 malicious / 5,845 benign),
+2 cd samplefarm
+                                                                     converted from CAPE Sandbox reports to markdown. We
+
+
+                                                                22
+evaluate prompt-based and fine-tuned variants of GPT-4o-                D       Experimental Reproduction Guide
+mini, Mistral (24B), Gemma3 (24B), and Qwen3 (0.6B), and
+measure F1/Precision/Recall/Accuracy and the positive pre-              D.1       Description and Requirements
+diction rate (PPR).
+                                                                        Access Methods: The code repository is meld-release, the
+Findings: (1) Despite moderate F1 scores, LLMs exhibit ex-
+                                                                        dataset is MELD-DS-448, and the pre-trained model Qwen3-
+treme PPR variance from 16.2% to 91.3% on a perfectly bal-
+                                                                        0.6B is automatically downloaded by the code.
+anced set (ideal 50%), indicating unstable decision boundaries.
+                                                                           Hardware Dependencies: CPU recommendation: Intel(R)
+(2) Fine-tuning Qwen3 degrades both recall (35.7% → 18.0%)
+                                                                        Xeon(R) Silver 4210R @2.40GHz or equivalent performance;
+and F1 (0.491 → 0.272), consistent with decision-threshold
+                                                                        GPU recommendation: NVIDIA RTX 3080/4080 (12GB+,
+drift and prototype/canonical-cluster mismatch. These results
+                                                                        CUDA compatible); Memory: 32GB (64GB recommended
+suggest that generative LLMs are better suited for feature
+                                                                        for large-scale experiments); Storage: at least 700GB to ac-
+engineering and interpretation rather than direct binary classi-
+                                                                        commodate data and models.
+fication under strict deployment constraints.
+                                                                           Software Dependencies: Tested on Ubuntu 22.04 LTS
+   This appendix presents a concise summary of extended ex-
+                                                                        with Python 3.13+ (Ubuntu 24.04 LTS and higher stable ver-
+perimental results in a note-style format. Tables are simplified
+                                                                        sions, as well as macOS, are also compatible). Main compo-
+and accompanied by brief interpretations.
+                                                                        nents include:
+                                                                          • Python 3.13+
+C.2    Dataset Splits                                                        • PyTorch 2.8.0 (CUDA 12.8+)
+Table ?? shown time-OOD evaluates temporal generalization,                   • Transformers 4.55.4
+while Family-OOD assesses generalization to unseen families                  • HuggingFace Hub 0.34.4
+using Leave-One-Family-Out (LOFO).
+                                                                             • Tokenizers 0.21.4
+   Note: A balanced 1:1 sampling strategy is employed. A
+one-month gap is withheld to prevent temporal leakage.                       • SentencePiece 0.2.1
+   Note: Each fold excludes the target family from in-                       • UV (latest version)
+distribution data. Dataset scales are comparable across folds.
+                                                                             • Scientific computing libraries: NumPy 2.3.2, Pandas 2.3.2,
+                                                                               Scikit-learn 1.7.1, SciPy 1.16.1
+C.3    Baseline Configurations                                               • DuckDB 1.3.2
+Key configurations for each baseline method under a unified
+experimental setup are summarized below.                                D.2       Environment Configuration
+  Note: All methods use the same data splits. No external
+data is utilized.                                                       1    # 1. Install UV package manager
+                                                                        2    curl - LsSf https :// astral . sh / uv / install . sh | sh
+                                                                        3
+                                                                        4 # 2. Clone repository and sync dependencies
+C.4    Layer-wise Performance (RQ1)                                     5 git clone https :// github . com / meld - project / meld -
+                                                                              release
+Interpretation: Middle layers provide an optimal balance be-            6 cd meld - release
+tween performance and efficiency. The deepest layers may                7 uv sync
+
+over-abstract features for this task.                                   8
+                                                                        9    # 3. Verify environment configuration
+                                                                        10   uv run python -c " import torch , transformers ;
+                                                                                 print(' Environment configured successfully ')
+C.5    Per-family Performance (RQ3)                                              "
+Interpretation: OOD F1 scores show only minor degradation.
+TPR@0.1% remains high for most families, with larger drops
+observed in more challenging cases such as AsyncRAT and                 D.3       Experimental Workflow
+LummaStealer.
+                                                                        After completing the environment setup, execute in the fol-
+   Interpretation: OOD precision tends to decrease slightly,            lowing order:
+while recall remains high or increases, indicating a marginally          1. Model Preparation: Automatically download Qwen3-
+more aggressive decision boundary on unseen families.                       0.6B, approximately 1.2GB
+   Interpretation: Accuracy, AUROC, and AUPR are saturated
+across families. TPR@1% is near perfect for most, confirm-               2. Data Preprocessing: Obtain from HuggingFace and con-
+ing robust low-FPR performance, with minor degradation                      vert to required format
+observed in a few families.                                              3. System Verification: Run integrity check scripts
+
+
+                                                                   23
+                                          Table 14: Binary Classification Performance of LLMs
+
+ Model                   Method                 F1        Prec           Rec         Acc          FP            FN            PPR
+ GPT-4o-mini             Prompt                0.712      0.568      0.954           0.614       4237           270           83.9%
+ Mistral (24B)           Prompt                0.690      0.534      0.975           0.562       4973           145           91.3%
+ Gemma3 (24B)            Prompt                0.621      0.512      0.789           0.519       4392         1233            77.0%
+ Qwen3 (0.6B)            Prompt                0.491      0.785      0.357           0.630        570         3758            22.7%
+ Qwen3 (0.6B)            Fine-tuned            0.272      0.557      0.180           0.518        836         4793            16.2%
+
+
+              Table 15: Time-OOD Data Split                                       Table 17: Baseline Method Configurations
+
+ Subset            Mal            Ben          Total     Usage             Method             Core                    Configuration
+ Train            12,602         12,602        25,204    Training                             Parameters
+
+ Gap               2,464           0           2,464     Skipped           MELD               Qwen3-0.6B,             AdamW,
+                                                                                              L15                     LR=5e-5, B=16
+                                                         OOD
+ Test              5,369         5,369         10,738    Evalua-           TFIDF-W            maxf=50k,               C=1.0
+                                                         tion                                 ngram 1–3
+                                                                           TFIDF-C            maxf=50k,               C=1.0
+         Table 16: Family-OOD Data Splits (8 Folds)                                           ngram 3–5
+                                                                           BERT               base-uncased,           LR=2e-5,
+ Fold     OOD            Train          Val      OOD        Ben                               len=512, frozen         epochs=3
+          Family                                 Test       Test           BGE                bge-base,               LR=1e-3, B=32
+ 1        Lumma          6,876         1,712     1,814     2,540                              len=512, frozen
+ 2        Form           7,632         1,900     1,342     1,897          W2V                 dim=300,                epochs=10,
+ 3        Snake          8,828         2,198      595       892                               window 5,               C=1.0
+                                                                                              CBOW
+ 4        Tesla          8,860         2,206      575       861
+                                                                           LSTM               hidden=128,             LR=1e-3,
+ 5        Async          8,940         2,228      524       652                               layers=2,               epochs=5
+ 6        Mass           9,028         2,250      469       605                               dropout=0.5
+ 7        Stealc         9,126         2,274      408       462           API2V               dim=128,                window=10,
+ 8        Remcos         9,170         2,284      381       571                               walk=80, n=10           epochs=5
+                                                                           DA-CFG             hidden=256,             epochs=5
+                                                                                              GCN, mean
+4. Experiment Execution: Run Time-OOD and Family-
+   OOD detection sequentially
+5. Results Analysis: Generate metrics and visualizations                   • (C3) The code can reproduce the complete workflow de-
+  Detailed commands and parameters are available in                          scribed in the paper, training and evaluating OOD detec-
+Experiment.md.                                                               tion models and generating the metrics reported in the
+                                                                             paper (verified by E5, E6)
+D.4      Main Claims                                                       • (C4) The system possesses scalability and robustness,
+                                                                             capable of processing large-scale data and outputting de-
+ • (C1) The system can extract semantic features from mal-                   tailed analysis reports (verified by E7)
+   ware behavior reports and generate high-quality represen-
+   tation vectors using Qwen3-0.6B (verified by E1, E2)
+ • (C2) Traditional methods show significant performance                 D.5     Evaluation
+   degradation in OOD scenarios, while MELD can effec-
+   tively detect temporal out-of-distribution and family out-            Please verify the above claims through the following experi-
+   of-distribution samples (verified by E3, E4)                          ments. Specific commands should follow Experiment.md.
+
+
+                                                                    24
+                                         Figure 3: LLama2-7B vs Qwen3-0.6B
+
+
+Table 18: Layer Performance vs. Computational Cost (Sum-         D.5.2 Experiment (E2): Feature Extraction Function
+mary)                                                                  Verification
+
+ Aspect          Finding                                         Objective: Verify the complete pipeline from CAPE reports
+                                                                 to vector representations
+ Best Layer      Layer L15 achieves the highest Macro-F1
+                                                                    Operation: Run system verification scripts covering the
+                 (approx. 99.5%) with lower
+                                                                 extraction pipeline
+                 computational cost compared to
+                                                                    Verification Points: Can process CAPE reports and gener-
+                 full-depth models.
+                                                                 ate valid high-dimensional vectors
+ Early Exit      Mid-layer early exit reduces FLOPs
+                 (approx. 46%) and inference time
+                 (approx. 32%) while maintaining                 D.5.3 Experiment (E3): Temporal Out-of-Distribution
+                 near-peak accuracy.                                   Detection
+
+                                                                 Objective: Evaluate generalization across temporal periods
+                                                                   Operation: Run time-OOD with temporal train/test splits
+D.5.1 Experiment (E1): Environment Verification and                Verification Points: Report AUROC, AUPR, F1, and other
+      Model Loading                                              temporal OOD metrics
+
+
+Objective: Verify environment and Qwen3-0.6B loading             D.5.4   Experiment (E4): Family Out-of-Distribution De-
+  Operation: Run environment detection scripts to confirm                tection
+PyTorch/CUDA and model files                                     Objective: Evaluate detection capability on unseen families
+ Verification Points: Dependencies correctly installed,             Operation: Run Family-OOD using single families as test
+model can be properly initialized                                sets
+
+
+                                                            25
+                 Table 19: Per-family Accuracy, AUROC, AUPR, and TPR@1% (ID vs. OOD, MELD-L15)
+
+                       Family           Accuracy     AUROC       TPR@1%
+                                        ID           OOD         ID             OOD       ID        OOD
+                       AgentTesla       0.9939       0.9954      0.9998         1.0000    0.9957    1.0000
+                       AsyncRAT         0.9954       0.9952      0.9999         0.9990    0.9978    0.9844
+                       Formbook         0.9918       0.9945      0.9998         1.0000    0.9972    1.0000
+                       LummaStealer     0.9972       0.9906      1.0000         0.9996    0.9988    0.9917
+
+
+Table 20: Per-family F1 and TPR@0.1% (ID vs. OOD,                       Operation: Run src/meld/ood_eval.py, first automat-
+MELD-L15)                                                            ically select the best intermediate layer (LEC+PLR) based
+                                                                     on Macro-F1 on ID train/val sets, then compute MSP/Ener-
+ Family        ID F1       OOD          ID     OOD                   gy/Mahalanobis scores (including PCA and layer ensemble
+                            F1        TPR@0.1%TPR@0.1%               within specified layer ranges), and perform threshold calibra-
+ AgentTesla    0.9939      0.9883     0.9725       0.9929            tion using TPR@95% or maximum F1 on validation sets
+                                                                        Verification     Points:      Report AUROC, AUPR,
+ AsyncRAT      0.9954      0.9758     0.9834       0.9531            FPR@95TPR, F1, and other metrics on test sets
+ Formbook      0.9917      0.9911     0.9762       0.9945
+ LummaStealer0.9971        0.9868     0.9951       0.9587            D.5.7   Experiment (E7): System Robustness Testing
+                                                                     Objective: Verify stability under different data scales and
+Table 21: Per-family Precision and Recall (ID vs. OOD,               configurations
+MELD-L15)                                                              Operation: Compare results by changing sample sizes and
+                                                                     other settings
+ Family         ID Pre-      OOD         ID        OOD                 Verification Points: Result consistency and reliability
+                cision       Preci-     Recall     Recall            across different scale scenarios
+                              sion
+ AgentTesla     0.9939      0.9810      0.9938     0.9959            D.6     Expected Runtime
+ AsyncRAT       0.9954      0.9658      0.9954     0.9864
+                                                                     Quick verification: approximately 2 hours (E1/E2/E4 single
+ Formbook       0.9917      0.9858      0.9916     0.9966            family); Complete reproduction: approximately 6–8 hours
+ LummaStealer 0.9972        0.9914      0.9971     0.9824            (including all batch experiments); Minimal verification: ap-
+                                                                     proximately 1 hour (system functionality only).
+
+  Verification Points: Detection effectiveness and robustness
+                                                                     D.7     Technical Key Points and Considerations
+on completely new families
+                                                                     D.7.1   Core Technical Architecture
+D.5.5 Experiment (E5): Batch Family Comparison Ex-
+                                                                     The data pipeline follows "CAPE JSON → Structured Mark-
+      periments
+                                                                     down → Semantic Vectors". Feature extraction employs
+Objective: Generate comprehensive comparison across 8                Qwen3-0.6B, OOD detection covers temporal and family
+major families                                                       dimensions, and evaluation integrates multiple metrics in-
+   Operation: Run batch Family-OOD and aggregate statis-             cluding AUROC, AUPR, and F1.
+tics
+   Verification Points: Obtain metrics and statistics consis-        D.7.2   Important Technical Reminders
+tent with paper tables/figures
+                                                                     Data Preparation The repository includes sample data for
+                                                                     quick experiments (approximately 25GB when extracted);
+D.5.6 Experiment (E6): Advanced OOD Evaluation
+                                                                     CAPE JSON files need to be extracted according to specified
+      (Layer Selection and Ensemble)
+                                                                     directory structure; malicious samples are grouped by family,
+Objective: Optimize OOD detection based on hierarchical              benign samples are placed flat; data conversion stage requires
+feature selection and layer ensemble                                 approximately 700GB disk space.
+
+
+                                                                26
+Model Configuration Qwen3-0.6B is automatically down-
+loaded on first run (approximately 1.2GB); CUDA 12.8+ is
+recommended for optimal performance.
+
+Experiment Execution GPU is recommended for batch
+experiments; -max_samples is convenient for quick verifica-
+tion; complete experiments should be executed in stages (6–8
+hours).
+
+Result Verification JSON contains detailed numerical val-
+ues, Markdown provides visualizations, and summary reports
+support multi-family comparisons.
+
+
+
+
+                                                               27
+

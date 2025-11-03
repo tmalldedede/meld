@@ -1,0 +1,60 @@
+propose an invertible abstract traffic representation called meta- contribution of this work is (by) proposing practical attacks.
+info vector. To address the explainability challenge, we explain Evasion attacks on NIDSs. Evasion attacks on (N)IDS itself
+the fragility of ML-based NIDSs by quantifying the extent to have been extensively studied [20], [28], [29]. There have
+which each feature is manipulated. Based on this, we propose been extensive studies on evading signature-based systems
+a defense scheme to improve system robustness against such [21], [22], [30], [31] and traditional anomaly-based systems
+attacks by removing most vulnerable features. [32]–[36]. However, such evasion attacks are only useful for
+Contributions. Our major contributions involve presenting a signature-based NIDSs without learning models.
+noveladversarialattackframeworkandextensivelyevaluatethe Adversarial attacks on (other) ML-based systems. There
+robustness of ML-based NIDSs, followed by interpretation and have been several works on adversarial attacks against ML-
+improvement of robustness against such attacks. Specifically, based systems in other domains. Adversarial example in the
+they are elaborated as follows: domain of computer vision has been widely studied [12], [13],
+• We present the first practical traffic-space adversarial attack [37],[38].GradientDescentmethod[16]andGeneticProgram-
+on ML-based NIDSs under gray and black box assumptions. ming (GP) [17] were used for evading PDF malware classifier.
+Compared with prior adversarial attacks, our threat model GAN-based methods were used to attack ML-based malware
+provides a more practical assumption of the attacker’s detection [18] and real-time video classification [14]. PSO-
+ability and considers the attacking overhead. Compared based methods were used to attack speech recognition [39],
+with traditional means of crafting test-time evasive traffic, textclassification[40]andobjectdetection[41].[15]leveraged
+our attacks are not simply mimicking normal traffic but stochasticoptimizationmethodtoevadetextsentimentanalysis.
+leverage adversarial machine learning techniques to search However, due to the specificity of network traffic and NIDS,
+features located at the decision boundary of ML models and these methods cannot be directly applied.
+4
+Adversarial attacks on ML-based NIDSs. We propose a
+terminology of Adversarial attacks on ML-based NIDSs, and
+listimpracticalassumptionsofexistingattacksinTableI.Their
+specific definitions and related work are as follows:
+1)Feature-space attacks. Feature-space attacks on evading
+Fig. 1: The general pipeline of ML-based NIDSs.
+ML-based NIDSs assume that attackers can directly modify
+the feature vectors. According to the attacker’s knowledge
+of the targeted NIDS, existing feature-space attacks can be on deep learning models for automatic feature learning. This is
+divided into three categories: because network traffic is more sophisticated for having both
+•Feature-space White-box Attack (FWA). FWA requires textual and temporal characteristics, and its unstructured free
+full knowledge of the targeted NIDS. In [42], four gradient- text is difficult to be directly represented as variables.
+based adversarial example attacks were directly used to Non-payload-based features. In this study, we focus on evad-
+evade an MLP classifier. Likewise, adversarial examples ingML-basedNIDSsinwhichpackets’payloadisnotinspected
+were leveraged in [43] to evade Kitsune. Similar gradient- (called non-payload-based). We think this is reasonable due to
+based methods were also used in [44] to attack NIDSs for twoconsiderations:Firstly,wefindthatmostML-basedNIDSs
+IoT networks, and GAN-based NIDSs [45]. are likely to use non-payload-based features as inspecting
+•Feature-spaceGray-boxAttack(FGA).FGArequiresthe payload is heavy and even impossible for encrypted traffic
+feedbacks of targeted classifier (without other knowledge of nowadays. Secondly, evading payload-based anomaly-based
+the classifier compared with FWA). In [46], a GAN-based NIDSshasbeenwellstudied[35],[36].Notethatnon-payload-
+architecture IDS-GAN was proposed to generate evasive basedNIDSsprefertodetectattacksthatrelyonvolumeand/or
+features. In [47], a boundary-based method was proposed iteration such as DoS/DDoS (Distributed Denial of Service),
+to evade DoS detection systems by perturbing features. scanning, brute force, and Bot/Botnet. Other attacks related to
+•Feature-space Black-box Attack (FBA). FBA neither specific content such as SQL injection are out of the scope of
+requires feedbacks nor any knowledges on the classifier. such NIDSs.
+In [48], features were randomly modified to evade botnet
+detectors. B. Adversarial Robustness Evaluation
+However, feature-space attacks are impractical since feature
+Adversarial Attacks. Adversarial attacks on ML-based sys-
+extraction in ML-based NIDSs is always irreversible.
+tems look for constrained perturbations to normal samples,
+2)Traffic-space attacks. Existing attacks that directly change
+forcingthetargetedmodeltomisclassifytheperturbedsamples.
+network traffic can be divided into three categories:
+In this study, we focus on one of the adversarial attacks
+•Traffic-space White-box Attack (TWA). In [26], a white-
+called evasion attacks, which can force the targeted NIDS
+box attack using similar mutation operators as ours was
+to misclassify malicious traffic variants as benign without loss

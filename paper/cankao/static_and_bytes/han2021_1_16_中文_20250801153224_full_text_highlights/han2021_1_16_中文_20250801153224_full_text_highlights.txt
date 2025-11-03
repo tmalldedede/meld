@@ -1,0 +1,148 @@
+# Highlights for han2021_1_16_中文_20250801153224_full_text
+
+--- snippet 1 ---
+握目标网络入侵检测系统（NIDS）的所有信息，包括已
+使用的特征和机器学习模型的
+0733-8716(c)2021IEEE。允许个人使用，但重新出版/重新分发需获得IEEE许可。更多信息请参见http://www.ieee.org/publications_standards/publications/ri-
+ghts/index.html。
+授权许可使用范围限于：中国吉林大学。下载于2021年6月30日12：21：22（UTC）从IEEEXplore获取，适用相关限制条款。
+
+--- snippet 2 ---
+学习技术搜索位于ML模型决策边界上的特征。
+法无法直接套用。
+0733-8716(c)2021IEEE。允许个人使用，但重新出版/重新分发需要IEEEt许s/可in。de更x.h多tm信l息。请参见http://www.ieee.org/publications_standards/publications/righ-
+授权许可使用范围限于：中国吉林大学。下载于2021年6月30日12：21：22UTC，来源IEEEXplore。适用限制条款。
+本文已被本期刊的未来一期接受发表，但尚未完全编辑。内容在最终发表前可能会发生变化。引用信息：DOI10.1109/JSAC.2021.3087242，IEEEjournal
+
+--- snippet 3 ---
+获流量数据，接着从原始流量中提取特征集并进行筛选，
+最终输入机器学习分类器进行训练或检测。需要特别说明
+0733-8716(c)2021IEEE。允许个人使用，但重新出版/重新分发需获得IgEhEtEs许/in可d。ex更.h多tm信l。息请参见http://www.ieee.org/publications_standards/publications/ri-
+授权许可使用范围限于：中国吉林大学。下载于2021年6月30日12：21：22（UTC）从IEEEXplore获取，受限制条款约束。
+本文已被本期刊的未来一期接受发表，但尚未完全编辑。内容在最终发表前可能会发生变化。引用信息：DOI10.1109/JSAC.2021.3087242，IEEEjournal
+
+--- snippet 4 ---
+和人工特征提取，而不能完全依赖机器学习模型直接运
+行。
+0733-8716(c)2021IEEE。允许个人使用，但重新出版/重新分发需获得IgEhEtEs许/in可d。ex更.h多tm信l。息请参见http://www.ieee.org/publications_standards/publications/ri-
+授权许可使用范围限于：中国吉林大学。下载于2021年6月30日12：21：22（UTC）从IEEEXplore获取，受限制条款约束。
+本文已被本期刊的未来一期接受发表，但尚未完全编辑。内容在最终发表前可能会发生变化。引用信息：DOI10.1109/JSAC.2021.3087242，IEEEjournal
+
+--- snippet 5 ---
+特征知之甚少甚至一无所知。在这种情况下，攻击者只 成一个f★，该特征不仅能够被归类为良性，还能尽可能接
+能基于领域知识构建代理提取器。 近恶意特征。
+0733-8716(c)2021IEEE.允许个人使用，但重新出版/重新分发需获得IEEEt许s/可ind。e更x.h多tm信l息。请参见http://www.ieee.org/publications_standards/publications/righ-
+授权许可使用范围限于：中国吉林大学。下载于2021年6月30日12：21：22（UTC）从IEEEXplore获取，受限制条款约束。
+本文已被本期刊的未来一期接受发表，但尚未完全编辑。内容在最终发表前可能会发生变化。引用信息：DOI10.1109/JSAC.2021.3087242，IEEEjournal
+
+--- snippet 6 ---
+散任务时具有极强的适应性，我们选择其作为解决方案[ 误差L（·；·）。本研究采用均方根误差作为评估指标。
+39]-[41]。具体细节将在第六节中详细阐述。
+0733-8716(c)2021IEEE。允许个人使用，但重新出版/重新分发需获得IgEhEtEs许/in可d。ex更.h多tm信l。息请参见http://www.ieee.org/publications_standards/publications/ri-
+授权许可使用范围限于：中国吉林大学。下载于2021年6月30日12：21：22（UTC）从IEEEXplore获取，受限制条款约束。
+本文已被本期刊的未来一期接受发表，但尚未完全编辑。内容在最终发表前可能会发生变化。引用信息：DOI10.1109/JSAC.2021.3087242，IEEEjournal
+
+--- snippet 7 ---
+改精心设计流量中数据包的协议层#（b3）更改精心设计流量
+能。 中数据包的有效载荷大小
+0733-8716(c)2021IEEE。允许个人使用，但重新出版/重新分发需要IEEEt许s/可in。de更x.h多tm信l息。请参见http://www.ieee.org/publications_standards/publications/righ-
+授权许可使用范围限于：中国吉林大学。下载于2021年6月30日12：21：22（UTC）从IEEEXplore获取，受限制条款约束。
+本文已被本期刊的未来一期接受发表，但尚未完全编辑。内容在最终发表前可能会发生变化。引用信息：DOI10.1109/JSAC.2021.3087242，IEEEjournal
+
+--- snippet 8 ---
+所提出的
+间戳。
+0733-8716(c)2021IEEE。允许个人使用，但重新出版/重新分发需获得IgEhEtEs许/in可d。ex更.h多tm信l。息请参见http://www.ieee.org/publications_standards/publications/ri-
+授权许可使用范围限于：中国吉林大学。下载于2021年6月30日12：21：22UTC，来源IEEEXplore。适用限制条款。
+本文已被本期刊的未来一期接受发表，但尚未完全编辑。内容在最终发表前可能会发生变化。引用信息：DOI10.1109/JSAC.2021.3087242，IEEEjournal
+
+--- snippet 9 ---
+源可通过以下链接获取：https://github.com/dongtsi/TrafficManip- 构建更精准的评估指标。
+ulator
+0733-8716(c)2021IEEE。允许个人使用，但重新出版/重新分发需获得IgEhEtEs许/in可d。ex更.h多tm信l。息请参见http://www.ieee.org/publications_standards/publications/ri-
+授权许可使用范围限于：中国吉林大学。下载于2021年6月30日12：21：22（UTC）从IEEEXplore获取，受限制条款约束。
+本文已被本期刊的未来一期接受发表，但尚未完全编辑。内容在最终发表前可能会发生变化。引用信息：DOI10.1109/JSAC.2021.3087242，IEEEjournal
+
+--- snippet 10 ---
+t
+=5） TWA(lc=0.5,lt=5) PSO(lc=0.2,lt=2) GAN+PSO(lc=0.2,lt=2) GAN+PSO(lc=0.5,lt=5)
+0733-8716(c)2021IEEE。允许个人使用，但重新出版/重新分发需获得IgEhEtEs许/in可d。ex更.h多tm信l。息请参见http://www.ieee.org/publications_standards/publications/ri-
+4057.0
+2499.0
+
+--- snippet 11 ---
+前所述，我们认为相比误报率（MER），漏报率（PDR）
+形式）。
+0733-8716(c)2021IEEE。允许个人使用，但重新出版/重新分发需获得IgEhEtEs许/in可d。ex更更.h多t能m信l有。息效请参反见映ht攻tp击://w的w规w.避iee效e.o果rg。/p如ub图lica所tio示ns_standards/publications/ri-
+授权许可使用范围限于：中国吉林大学。下载于2021年6月30日12：21：22（UTC）从IEEEXplore获取，适用相关限制条款。
+本文已被本期刊的未来一期接受发表，但尚未完全编辑。内容在最终发表前可能会发生变化。引用信息：DOI10.1109/JSAC.2021.3087242，IEEEjournal
+
+--- snippet 12 ---
+101
+100
+0733-8716(c)2021IEEE。允许个人使用，但重新出版/重新分发需获得IgEhEtEs许/in可d。ex更.h多tm信l。息请参见http://www.ieee.org/publications_standards/publications/ri-
+）点个k01每/秒（隔间间时
+性效有避规
+
+--- snippet 13 ---
+意软件分类器”，收录于第29届{USENIX}安全研讨会（{USENIX}
+Security20），第2343-2360页，2020年。
+0733-8716(c)2021IEEE。允许个人使用，但重新出版/重新分发需要IEEEt许s/可in。de更x.h多tm信l息。请参见http://www.ieee.org/publications_standards/publications/righ-
+授权许可使用范围限于：中国吉林大学。下载于2021年6月30日12：21：22UTC，来源：IEEEXplore。适用限制条款。
+本文已被本期刊的未来一期接受发表，但尚未完全编辑。内容在最终发表前可能会发生变化。引用信息：DOI10.1109/JSAC.2021.3087242，IEEEjournal
+
+--- snippet 14 ---
+Xiv：1805.02684,2018。 [49]M.F.Umer、M.Sher和Y.Bi，“基于流的入侵检测：技术和挑
+[26]M.J.Hashemi、G.Cusack和E.Keller，“在对抗环境中对nidss 战”，《计算机与安全》第70卷，第238-254页，2017年。
+的评估”，收录于第三届ACMCoNEXT研讨会论文集，主题为大 [50]J.J.Davis和A.J.Clark，“基于异常的网络入侵检测的数据预处
+数据、机器学习和人工智能在数据通信网络中的应用，第14-21 理：综述”，计算机与安全，第30卷，第6-7期，第353-375页，
+页，2019年。 2011年。
+
+--- snippet 15 ---
+“网络入侵检测：容易受到攻击和逃避的自动和手动方法”，IE- 能研讨会，第1-6页，2009年7月。
+EE安全与隐私（S&P）研讨会，2006年。 [53] I. Goodfellow、J. Pouget-Abadie、M. Mirza、B. Xu、D.
+[30]G.Vigna、W.Robertson和D。Balzarotti，“使用突变漏洞测试 Warde-Farley、S.Ozair、A.Courville和Y。本吉奥，“生成对抗
+基于网络的入侵检测签名”，在ACM计算机和通信安全会议（中 网络”，见《神经信息处理系统进展》（NIPS），第2672-2680
+国化学会），2004年。 页，2014年。
+
+--- snippet 16 ---
+网络安全的深度学习对抗技术”，CoRR，第abs/1903.11688卷，
+2019年。
+0733-8716(c)2021IEEE。允许个人使用，但重新出版/重新分发需要IEEEt许s/可in。de更x.h多tm信l息。请参见http://www.ieee.org/publications_standards/publications/righ-
+授权许可使用范围限于：中国吉林大学。下载于2021年6月30日12：21：22（UTC）从IEEEXplore获取，使用受限。
+本文已被本期刊的未来一期接受发表，但尚未完全编辑。内容在最终发表前可能会发生变化。引用信息：DOI10.1109/JSAC.2021.3087242，IEEEjournal
+
+--- snippet 17 ---
+2
+3
+f 最 o 后 r 部 j 分 =1 to Nswarm do (cid:46) update each v and x
+5) 足 对 1 于 一 保 条件 存 的 的 采 样 样 本 点 点 。 ， L L ( 我 ( f E m (t 们 a ˆ) l , , f f 测 t t a a r r 试 ) ) > 了 0 特 .7. 征 - 空间距离L 1 1 1 1 4 5 6 7 v S v 随 s c . 机 o v o c g j 采 ← ← ← 样 S r ω S (cid:9387) .ˆ S y . ； y . 一 v j r(cid:9388) j − S + p S .x r 均 . j 1 x ； 匀 c j 1 ; （~ vc 0 > o ; g 1 社 ） + 会 。 r 力 2 c 2 量 v > s 认 oc 知 ; 力
+（fmal；f ）与交通空间开销之间的相关性。Ot(tˆ) + 18 S.x j ← UpdateX(S.x j,S.v j,lc,lt).
+
+--- snippet 18 ---
+f 最 o 后 r 部 j 分 =1 to Nswarm do (cid:46) update each v and x
+5) 足 对 1 于 一 保 条件 存 的 的 采 样 样 本 点 点 。 ， L L ( 我 ( f E m (t 们 a ˆ) l , , f f 测 t t a a r r 试 ) ) > 了 0 特 .7. 征 - 空间距离L 1 1 1 1 4 5 6 7 v S v 随 s c . 机 o v o c g j 采 ← ← ← 样 S r ω S (cid:9387) .ˆ S y . ； y . 一 v j r(cid:9388) j − S + p S .x r 均 . j 1 x ； 匀 c j 1 ; （~ vc 0 > o ; g 1 社 ） + 会 。 r 力 2 c 2 量 v > s 认 oc 知 ; 力
+（fmal；f ）与交通空间开销之间的相关性。Ot(tˆ) + 18 S.x j ← UpdateX(S.x j,S.v j,lc,lt).
+tar Ot(t) 19 最后部分
+最后部分
+
+--- snippet 19 ---
+（第14行）。最后根据速度v更新每个粒子的位置x（第
+15行）。
+0733-8716(c)2021IEEE。允许个人使用，但重新出版/重新分发需要IEEEt许s/可in。de更x.h多tm信l息。请参见http://www.ieee.org/publications_standards/publications/righ-
+授权许可使用范围限于：中国吉林大学。下载于2021年6月30日12：21：22（UTC）从IEEEXplore获取，受限制条款约束。
+本文已被本期刊的未来一期接受发表，但尚未完全编辑。内容在最终发表前可能会发生变化。引用信息：DOI10.1109/JSAC.2021.3087242，IEEEjournal
+
+--- snippet 20 ---
+生，研究方向包括机器学习、大数据、网络安
+全、数据分析和挖掘算法及其并行实现。
+0733-8716(c)2021IEEE。允许个人使用，但重新出版/重新分发需要IEEEt许s/可in。de更x.h多tm信l息。请参见http://www.ieee.org/publications_standards/publications/righ-
+授权许可使用范围限于：中国吉林大学。下载于2021年6月30日12：21：22（UTC）从IEEEXplore获取，使用受限。
+本文已被本期刊接受，将在未来的期刊中发表，但尚未完全编辑。内容在最终发表前可能会发生变化。引用信息：DOI10.1109/JSAC.2021.3087242，IEEEjournal
+
+--- snippet 21 ---
+授，研究方向为未来互联网架构、形式化方法、
+协议测试和大规模互联网路由。
+0733-8716(c)2021IEEE。允许个人使用，但重新出版/重新分发需获得IgEhEtEs许/in可d。ex更.h多tm信l。息请参见http://www.ieee.org/publications_standards/publications/ri-
+授权许可使用范围限于：中国吉林大学。下载于2021年6月30日12：21：22（UTC）从IEEEXplore获取，受限制条款约束。
+

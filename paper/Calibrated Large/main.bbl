@@ -1,0 +1,213 @@
+\begin{thebibliography}{35}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Agrawal et~al.(2024)Agrawal, Suzgun, Mackey, and Kalai]{agrawal-etal-2024-language}
+Ayush Agrawal, Mirac Suzgun, Lester Mackey, and Adam Kalai.
+\newblock Do language models know when they{'}re hallucinating references?
+\newblock In Yvette Graham and Matthew Purver, editors, \emph{Findings of the Association for Computational Linguistics: EACL 2024}, pages 912--928, St. Julian{'}s, Malta, March 2024. Association for Computational Linguistics.
+\newblock URL \url{https://aclanthology.org/2024.findings-eacl.62}.
+
+\bibitem[Azaria and Mitchell(2023)]{azaria-mitchell-2023-internal}
+Amos Azaria and Tom Mitchell.
+\newblock The internal state of an {LLM} knows when it{'}s lying.
+\newblock In Houda Bouamor, Juan Pino, and Kalika Bali, editors, \emph{Findings of the Association for Computational Linguistics: EMNLP 2023}, pages 967--976, Singapore, December 2023. Association for Computational Linguistics.
+\newblock \doi{10.18653/v1/2023.findings-emnlp.68}.
+\newblock URL \url{https://aclanthology.org/2023.findings-emnlp.68}.
+
+\bibitem[Brier(1950)]{Brier-VERIFICATIONOFFORECASTSEXPRESSEDINTERMSOFPROBABILITY}
+Glenn~W. Brier.
+\newblock Verification of forecasts expressed in terms of probability.
+\newblock \emph{Monthly Weather Review}, 78\penalty0 (1):\penalty0 1 -- 3, 1950.
+\newblock \doi{10.1175/1520-0493(1950)078<0001:VOFEIT>2.0.CO;2}.
+\newblock URL \url{https://journals.ametsoc.org/view/journals/mwre/78/1/1520-0493_1950_078_0001_vofeit_2_0_co_2.xml}.
+
+\bibitem[Clark et~al.(2019)Clark, Lee, Chang, Kwiatkowski, Collins, and Toutanova]{clark-etal-2019-boolq}
+Christopher Clark, Kenton Lee, Ming-Wei Chang, Tom Kwiatkowski, Michael Collins, and Kristina Toutanova.
+\newblock {B}ool{Q}: Exploring the surprising difficulty of natural yes/no questions.
+\newblock In \emph{Proceedings of the 2019 Conference of the North {A}merican Chapter of the Association for Computational Linguistics: Human Language Technologies, Volume 1 (Long and Short Papers)}, pages 2924--2936, Minneapolis, Minnesota, June 2019. Association for Computational Linguistics.
+\newblock \doi{10.18653/v1/N19-1300}.
+\newblock URL \url{https://aclanthology.org/N19-1300}.
+
+\bibitem[Destercke(2022)]{pmlr-v179-destercke22a}
+S\'{e}bastien Destercke.
+\newblock Uncertain data in learning: challenges and opportunities.
+\newblock In Ulf Johansson, Henrik Boström, Khuong An~Nguyen, Zhiyuan Luo, and Lars Carlsson, editors, \emph{Proceedings of the Eleventh Symposium on Conformal and Probabilistic Prediction with Applications}, volume 179 of \emph{Proceedings of Machine Learning Research}, pages 322--332. PMLR, 24--26 Aug 2022.
+\newblock URL \url{https://proceedings.mlr.press/v179/destercke22a.html}.
+
+\bibitem[Fu et~al.(2023)Fu, Ng, Jiang, and Liu]{fu2023gptscore}
+Jinlan Fu, See-Kiong Ng, Zhengbao Jiang, and Pengfei Liu.
+\newblock Gptscore: Evaluate as you desire.
+\newblock \emph{arXiv preprint arXiv:2302.04166}, 2023.
+
+\bibitem[Gammerman et~al.(1998)Gammerman, Vovk, and Vapnik]{gammerman1998}
+A.~Gammerman, V.~Vovk, and V.~Vapnik.
+\newblock Learning by transduction.
+\newblock In \emph{Proceedings of the Fourteenth Conference on Uncertainty in Artificial Intelligence}, UAI'98, page 148–155, San Francisco, CA, USA, 1998. Morgan Kaufmann Publishers Inc.
+\newblock ISBN 155860555X.
+
+\bibitem[Giovannotti(2022)]{pmlr-v179-giovannotti22a}
+Patrizio Giovannotti.
+\newblock Calibration of natural language understanding models with {V}enn--{A}bers predictors.
+\newblock In Ulf Johansson, Henrik Boström, Khuong An~Nguyen, Zhiyuan Luo, and Lars Carlsson, editors, \emph{Proceedings of the Eleventh Symposium on Conformal and Probabilistic Prediction with Applications}, volume 179 of \emph{Proceedings of Machine Learning Research}, pages 55--71. PMLR, 24--26 Aug 2022.
+\newblock URL \url{https://proceedings.mlr.press/v179/giovannotti22a.html}.
+
+\bibitem[Giovannotti(2023)]{pmlr-v204-giovannotti23a}
+Patrizio Giovannotti.
+\newblock Evaluating machine translation quality with conformal predictive distributions.
+\newblock In Harris Papadopoulos, Khuong~An Nguyen, Henrik Boström, and Lars Carlsson, editors, \emph{Proceedings of the Twelfth Symposium on Conformal and Probabilistic Prediction with Applications}, volume 204 of \emph{Proceedings of Machine Learning Research}, pages 413--429. PMLR, 13--15 Sep 2023.
+\newblock URL \url{https://proceedings.mlr.press/v204/giovannotti23a.html}.
+
+\bibitem[Gou et~al.(2024)Gou, Shao, Gong, yelong shen, Yang, Duan, and Chen]{gou2024critic}
+Zhibin Gou, Zhihong Shao, Yeyun Gong, yelong shen, Yujiu Yang, Nan Duan, and Weizhu Chen.
+\newblock {CRITIC}: Large language models can self-correct with tool-interactive critiquing.
+\newblock In \emph{The Twelfth International Conference on Learning Representations}, 2024.
+\newblock URL \url{https://openreview.net/forum?id=Sx038qxjek}.
+
+\bibitem[Guo et~al.(2017)Guo, Pleiss, Sun, and Weinberger]{pmlr-v70-guo17a}
+Chuan Guo, Geoff Pleiss, Yu~Sun, and Kilian~Q. Weinberger.
+\newblock On calibration of modern neural networks.
+\newblock In \emph{Proceedings of the 34th International Conference on Machine Learning}, volume~70 of \emph{Proceedings of Machine Learning Research}, pages 1321--1330, International Convention Centre, Sydney, Australia, 06--11 Aug 2017. PMLR.
+\newblock URL \url{http://proceedings.mlr.press/v70/guo17a.html}.
+
+\bibitem[Holtzman et~al.(2020)Holtzman, Buys, Du, Forbes, and Choi]{Holtzman2020nucleus}
+Ari Holtzman, Jan Buys, Li~Du, Maxwell Forbes, and Yejin Choi.
+\newblock The curious case of neural text degeneration.
+\newblock In \emph{International Conference on Learning Representations}, 2020.
+\newblock URL \url{https://openreview.net/forum?id=rygGQyrFvH}.
+
+\bibitem[Johansson et~al.(2021)Johansson, L\"{o}fstr\"om, and Bostr\"om]{pmlr-v152-johansson21a}
+Ulf Johansson, Tuwe L\"{o}fstr\"om, and Henrik Bostr\"om.
+\newblock Calibrating multi-class models.
+\newblock In Lars Carlsson, Zhiyuan Luo, Giovanni Cherubin, and Khuong An~Nguyen, editors, \emph{Proceedings of the Tenth Symposium on Conformal and Probabilistic Prediction and Applications}, volume 152 of \emph{Proceedings of Machine Learning Research}, pages 111--130. PMLR, 08--10 Sep 2021.
+\newblock URL \url{https://proceedings.mlr.press/v152/johansson21a.html}.
+
+\bibitem[Jurafsky and Martin(2009)]{jurafsky_speech_2009}
+Daniel Jurafsky and James~H. Martin.
+\newblock \emph{Speech and {Language} {Processing} : an introduction to natural language processing, computational linguistics, and speech recognition}.
+\newblock Pearson international edition. Pearson Prentice Hall/Pearson education international, 2009.
+\newblock URL \url{http://books.google.de/books?id=crxYPgAACAAJ}.
+
+\bibitem[Kadavath et~al.(2022)Kadavath, Conerly, Askell, Henighan, Drain, Perez, Schiefer, Dodds, DasSarma, Tran-Johnson, Johnston, El-Showk, Jones, Elhage, Hume, Chen, Bai, Bowman, Fort, Ganguli, Hernandez, Jacobson, Kernion, Kravec, Lovitt, Ndousse, Olsson, Ringer, Amodei, Brown, Clark, Joseph, Mann, McCandlish, Olah, and Kaplan]{Kadavath2022Mostly}
+Saurav Kadavath, Tom Conerly, Amanda Askell, Tom Henighan, Dawn Drain, Ethan Perez, Nicholas Schiefer, Zachary Dodds, Nova DasSarma, Eli Tran-Johnson, Scott Johnston, Sheer El-Showk, Andy Jones, Nelson Elhage, Tristan Hume, Anna Chen, Yuntao Bai, Sam Bowman, Stanislav Fort, Deep Ganguli, Danny Hernandez, Josh Jacobson, John Kernion, Shauna Kravec, Liane Lovitt, Kamal Ndousse, Catherine Olsson, Sam Ringer, Dario Amodei, Tom~B. Brown, Jack Clark, Nicholas Joseph, Benjamin Mann, Sam McCandlish, Christopher Olah, and Jared Kaplan.
+\newblock Language models (mostly) know what they know.
+\newblock \emph{ArXiv}, abs/2207.05221, 2022.
+\newblock URL \url{https://api.semanticscholar.org/CorpusID:250451161}.
+
+\bibitem[Kapoor et~al.(2024)Kapoor, Gruver, Roberts, Pal, Dooley, Goldblum, and Wilson]{kapoor-etal-2024-calibration-tuning}
+Sanyam Kapoor, Nate Gruver, Manley Roberts, Arka Pal, Samuel Dooley, Micah Goldblum, and Andrew Wilson.
+\newblock Calibration-tuning: Teaching large language models to know what they don{'}t know.
+\newblock In Ra{\'u}l V{\'a}zquez, Hande Celikkanat, Dennis Ulmer, J{\"o}rg Tiedemann, Swabha Swayamdipta, Wilker Aziz, Barbara Plank, Joris Baan, and Marie-Catherine de~Marneffe, editors, \emph{Proceedings of the 1st Workshop on Uncertainty-Aware NLP (UncertaiNLP 2024)}, pages 1--14, St Julians, Malta, March 2024. Association for Computational Linguistics.
+\newblock URL \url{https://aclanthology.org/2024.uncertainlp-1.1}.
+
+\bibitem[Kudo and Richardson(2018)]{kudo-richardson-2018-sentencepiece}
+Taku Kudo and John Richardson.
+\newblock {S}entence{P}iece: A simple and language independent subword tokenizer and detokenizer for neural text processing.
+\newblock In Eduardo Blanco and Wei Lu, editors, \emph{Proceedings of the 2018 Conference on Empirical Methods in Natural Language Processing: System Demonstrations}, pages 66--71, Brussels, Belgium, November 2018. Association for Computational Linguistics.
+\newblock \doi{10.18653/v1/D18-2012}.
+\newblock URL \url{https://aclanthology.org/D18-2012}.
+
+\bibitem[Kuhn et~al.(2023)Kuhn, Gal, and Farquhar]{kuhn2023semantic}
+Lorenz Kuhn, Yarin Gal, and Sebastian Farquhar.
+\newblock Semantic uncertainty: Linguistic invariances for uncertainty estimation in natural language generation.
+\newblock In \emph{The Eleventh International Conference on Learning Representations}, 2023.
+\newblock URL \url{https://openreview.net/forum?id=VD-AYtP0dve}.
+
+\bibitem[Lin et~al.(2022)Lin, Hilton, and Evans]{DBLP:journals/tmlr/LinHE22-teaching}
+Stephanie Lin, Jacob Hilton, and Owain Evans.
+\newblock Teaching models to express their uncertainty in words.
+\newblock \emph{Trans. Mach. Learn. Res.}, 2022, 2022.
+\newblock URL \url{https://openreview.net/forum?id=8s8K2UZGTZ}.
+
+\bibitem[Manakul et~al.(2023)Manakul, Liusie, and Gales]{manakul-etal-2023-selfcheckgpt}
+Potsawee Manakul, Adian Liusie, and Mark Gales.
+\newblock {S}elf{C}heck{GPT}: Zero-resource black-box hallucination detection for generative large language models.
+\newblock In Houda Bouamor, Juan Pino, and Kalika Bali, editors, \emph{Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing}, pages 9004--9017, Singapore, December 2023. Association for Computational Linguistics.
+\newblock \doi{10.18653/v1/2023.emnlp-main.557}.
+\newblock URL \url{https://aclanthology.org/2023.emnlp-main.557}.
+
+\bibitem[Naeini et~al.(2015)Naeini, Cooper, and Hauskrecht]{naeini2015obtaining}
+Mahdi~Pakdaman Naeini, Gregory~F Cooper, and Milos Hauskrecht.
+\newblock Obtaining well calibrated probabilities using bayesian binning.
+\newblock In \emph{Proceedings of the... AAAI Conference on Artificial Intelligence. AAAI Conference on Artificial Intelligence}, volume 2015, page 2901. NIH Public Access, 2015.
+
+\bibitem[Radford et~al.(2019)Radford, Wu, Child, Luan, Amodei, and Sutskever]{Radford2019GPT2}
+Alec Radford, Jeffrey Wu, R.~Child, David Luan, Dario Amodei, and Ilya Sutskever.
+\newblock Language models are unsupervised multitask learners.
+\newblock 2019.
+
+\bibitem[Ravfogel et~al.(2023)Ravfogel, Goldberg, and Goldberger]{ravfogel-etal-2023-conformal}
+Shauli Ravfogel, Yoav Goldberg, and Jacob Goldberger.
+\newblock Conformal nucleus sampling.
+\newblock In Anna Rogers, Jordan Boyd-Graber, and Naoaki Okazaki, editors, \emph{Findings of the Association for Computational Linguistics: ACL 2023}, pages 27--34, Toronto, Canada, July 2023. Association for Computational Linguistics.
+\newblock \doi{10.18653/v1/2023.findings-acl.3}.
+\newblock URL \url{https://aclanthology.org/2023.findings-acl.3}.
+
+\bibitem[Socher et~al.(2013)Socher, Perelygin, Wu, Chuang, Manning, Ng, and Potts]{socher-etal-2013-recursive}
+Richard Socher, Alex Perelygin, Jean Wu, Jason Chuang, Christopher~D. Manning, Andrew Ng, and Christopher Potts.
+\newblock Recursive deep models for semantic compositionality over a sentiment treebank.
+\newblock In \emph{Proceedings of the 2013 Conference on Empirical Methods in Natural Language Processing}, pages 1631--1642, Seattle, Washington, USA, October 2013. Association for Computational Linguistics.
+\newblock URL \url{https://www.aclweb.org/anthology/D13-1170}.
+
+\bibitem[Su et~al.(2024)Su, Luo, Wang, and Cheng]{su2024api-no-logit}
+Jiayuan Su, Jing Luo, Hongwei Wang, and Lu~Cheng.
+\newblock Api is enough: Conformal prediction for large language models without logit-access, 2024.
+\newblock URL \url{https://arxiv.org/abs/2403.01216}.
+
+\bibitem[Sutskever et~al.(2014)Sutskever, Vinyals, and Le]{SutskeverSeqToSeq}
+Ilya Sutskever, Oriol Vinyals, and Quoc~V Le.
+\newblock Sequence to sequence learning with neural networks.
+\newblock In Z.~Ghahramani, M.~Welling, C.~Cortes, N.~Lawrence, and K.~Q. Weinberger, editors, \emph{Advances in Neural Information Processing Systems}, volume~27. Curran Associates, Inc., 2014.
+\newblock URL \url{https://proceedings.neurips.cc/paper/2014/file/a14ac55a4f27472c5d894ec1c3c743d2-Paper.pdf}.
+
+\bibitem[Touvron et~al.(2023)Touvron, Martin, Stone, Albert, Almahairi, Babaei, Bashlykov, Batra, Bhargava, Bhosale, Bikel, Blecher, Ferrer, Chen, Cucurull, Esiobu, Fernandes, Fu, Fu, Fuller, Gao, Goswami, Goyal, Hartshorn, Hosseini, Hou, Inan, Kardas, Kerkez, Khabsa, Kloumann, Korenev, Koura, Lachaux, Lavril, Lee, Liskovich, Lu, Mao, Martinet, Mihaylov, Mishra, Molybog, Nie, Poulton, Reizenstein, Rungta, Saladi, Schelten, Silva, Smith, Subramanian, Tan, Tang, Taylor, Williams, Kuan, Xu, Yan, Zarov, Zhang, Fan, Kambadur, Narang, Rodriguez, Stojnic, Edunov, and Scialom]{touvron2023llama}
+Hugo Touvron, Louis Martin, Kevin Stone, Peter Albert, Amjad Almahairi, Yasmine Babaei, Nikolay Bashlykov, Soumya Batra, Prajjwal Bhargava, Shruti Bhosale, Dan Bikel, Lukas Blecher, Cristian~Canton Ferrer, Moya Chen, Guillem Cucurull, David Esiobu, Jude Fernandes, Jeremy Fu, Wenyin Fu, Brian Fuller, Cynthia Gao, Vedanuj Goswami, Naman Goyal, Anthony Hartshorn, Saghar Hosseini, Rui Hou, Hakan Inan, Marcin Kardas, Viktor Kerkez, Madian Khabsa, Isabel Kloumann, Artem Korenev, Punit~Singh Koura, Marie-Anne Lachaux, Thibaut Lavril, Jenya Lee, Diana Liskovich, Yinghai Lu, Yuning Mao, Xavier Martinet, Todor Mihaylov, Pushkar Mishra, Igor Molybog, Yixin Nie, Andrew Poulton, Jeremy Reizenstein, Rashi Rungta, Kalyan Saladi, Alan Schelten, Ruan Silva, Eric~Michael Smith, Ranjan Subramanian, Xiaoqing~Ellen Tan, Binh Tang, Ross Taylor, Adina Williams, Jian~Xiang Kuan, Puxin Xu, Zheng Yan, Iliyan Zarov, Yuchen Zhang, Angela Fan, Melanie Kambadur, Sharan Narang, Aurelien Rodriguez, Robert Stojnic, Sergey Edunov, and Thomas
+  Scialom.
+\newblock Llama 2: Open foundation and fine-tuned chat models, 2023.
+
+\bibitem[Ulmer et~al.(2024{\natexlab{a}})Ulmer, Gubri, Lee, Yun, and Oh]{ulmer2024calibrating-only}
+Dennis Ulmer, Martin Gubri, Hwaran Lee, Sangdoo Yun, and Seong~Joon Oh.
+\newblock Calibrating large language models using their generations only, 2024{\natexlab{a}}.
+
+\bibitem[Ulmer et~al.(2024{\natexlab{b}})Ulmer, Zerva, and Martins]{ulmer-etal-2024-nonexchangeable-knn}
+Dennis Ulmer, Chrysoula Zerva, and Andre Martins.
+\newblock Non-exchangeable conformal language generation with nearest neighbors.
+\newblock In Yvette Graham and Matthew Purver, editors, \emph{Findings of the Association for Computational Linguistics: EACL 2024}, pages 1909--1929, St. Julian{'}s, Malta, March 2024{\natexlab{b}}. Association for Computational Linguistics.
+\newblock URL \url{https://aclanthology.org/2024.findings-eacl.129}.
+
+\bibitem[Vaswani et~al.(2017)Vaswani, Shazeer, Parmar, Uszkoreit, Jones, Gomez, Kaiser, and Polosukhin]{vaswani2017attention}
+Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan~N Gomez, \L~ukasz Kaiser, and Illia Polosukhin.
+\newblock Attention is all you need.
+\newblock In I.~Guyon, U.~V. Luxburg, S.~Bengio, H.~Wallach, R.~Fergus, S.~Vishwanathan, and R.~Garnett, editors, \emph{Advances in Neural Information Processing Systems}, volume~30. Curran Associates, Inc., 2017.
+\newblock URL \url{https://proceedings.neurips.cc/paper/2017/file/3f5ee243547dee91fbd053c1c4a845aa-Paper.pdf}.
+
+\bibitem[Vovk and Petej(2014)]{Vovk2014VennAbersP}
+V.~Vovk and Ivan Petej.
+\newblock Venn-abers predictors.
+\newblock In \emph{UAI}, 2014.
+\newblock URL \url{http://alrw.net/articles/07.pdf}.
+
+\bibitem[Vovk et~al.(2015)Vovk, Petej, and Fedorova]{vovk2015large}
+Vladimir Vovk, Ivan Petej, and Valentina Fedorova.
+\newblock Large-scale probabilistic predictors with and without guarantees of validity.
+\newblock In \emph{Advances in Neural Information Processing Systems}, pages 892--900, 2015.
+
+\bibitem[Vovk et~al.(2022)Vovk, Gammerman, and Shafer]{vovk2022algorithmic-alrw2}
+Vladimir Vovk, Alex Gammerman, and Glenn Shafer.
+\newblock \emph{Algorithmic learning in a random world}.
+\newblock Springer International Publishing, 2022.
+\newblock \doi{https://doi.org/10.1007/978-3-031-06649-8}.
+
+\bibitem[Zadrozny and Elkan(2002)]{zadrozny2002transforming}
+Bianca Zadrozny and Charles Elkan.
+\newblock Transforming classifier scores into accurate multiclass probability estimates.
+\newblock In \emph{Proceedings of the eighth ACM SIGKDD international conference on Knowledge discovery and data mining}, pages 694--699, 2002.
+
+\bibitem[Zerva and Martins(2023)]{zerva2023conformalizing}
+Chrysoula Zerva and André F.~T. Martins.
+\newblock Conformalizing machine translation evaluation, 2023.
+
+\end{thebibliography}

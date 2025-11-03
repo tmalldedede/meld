@@ -1,0 +1,30 @@
+=== Introduction ===
+1 Introduction
+This paper looks at simple sentence classification tasks, a widespread use-case of natural
+language processing. One model family that can be used for this task are flagship gener-
+ative large language models such as GPT-4 [OpenAI, 2024], Claude 3 [Anthropic, 2024]
+and Gemini [Gemini Team, Google, 2023], which have exhibited impressive zero-shot
+performance across a wide range of tasks1. However, these models have the disadvan-
+∗Theviewsexpressedinthispaperarethoseoftheauthors,andnotnecessarilythoseoftheBankof
+England or its committees.
+1InthisworkwecompareagainstGPT-4becauseinlate2023,whentheworkwasperformed,GPT-4
+wasastrongandstandardbenchmark(andremainssoacrossmanytasks[Anthropic,2024,table1],also
+Section1.1). Explicitly,wearenotspecificallydiscussingtheuse,advantagesordisadvantagesofGPT-4
+
+============================================================
+
+=== Related Work ===
+1.1 Literature review
+Recent studies have shown that large general-purpose LLMs such as GPT-4 are compet-
+itive text classifiers [Rathje et al., 2023], including on tasks that require specialised do-
+mainexpertise[Savelkaetal.,2023]. Zhangetal.[2023]conductedalargescaleempirical
+3
+assessment across 13 sentiment analysis tasks on 26 data sets and conclude that “Even
+in a zero-shot setting, [LLMs’] performance can match or surpass fine-tuned smaller lan-
+guage models, and with little sensitivity to different prompt designs.” However, other
+studies found that human annotators or specialised models calibrated on human anno-
+tations outperform large LLMs [Liyanage et al., 2023, Li et al., 2023, Toney-Wails et al.,
+2024].
+
+============================================================
+

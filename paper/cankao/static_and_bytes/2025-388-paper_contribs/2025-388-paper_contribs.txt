@@ -1,0 +1,60 @@
+In summary, this paper makes the following contributions:
+reach deeper application states.
+We propose one of the first fully automated task-
+• Consider, for example, the web UI of Redacted in Fig-
+driven web application scanning techniques, modeled
+ure 1 and the steps to create a coupon that YURASCANNER
+as a goal-driven agent that can complete multi-step
+discovered to suffer from an XSS vulnerability. To identify
+tasks and follow complex workflows autonomously,
+thevulnerability,acrawlerneedstoexecutesixsteps:clicking
+leveraging a large-language model.
+throughtheToolslink(step1),theEntitieslink(step2),
+WeimplementedourtechniqueinatoolcalledYURA- theEntity Managementlink(step3),theCreatebutton
+•
+SCANNER, which we evaluated against 20 real and (step 4), filling out the form (step 5), and finally clicking the
+diverse web applications. Save button (step 6). The input field Parameter B (step
+5)isneitherserver-sidevalidatednorsanitized,resultinginan
+We comprehensively assessed the task generation and
+• XSS vulnerability. Traditional security scanners cannot detect
+execution with an extensive manual review of all
+this vulnerability because their crawlers cannot perform these
+2,361 tasks generated on ten randomly selected web
+sixstepsinthecorrectorder,thusfailingtoreachandtestthis
+applications.
+field.
+We comprehensively measured and characterized the
+•
+new attack surface discovered by YURASCANNER III. PROBLEMSTATEMENT
+and compared it to three baseline approaches (Black
+In this paper, we tackle the challenge of handling multi-
+Widow, BFS, and Random BFS) across ten applica-
+step tasks and complex workflows in web applications, with
+tions.
+the overarching goal of studying if such task-driven crawling
+We demonstrated how the new attack surface benefits can identify unknown security vulnerabilities. Specifically, we
+•
+vulnerabilitydetectionbycomparingYURASCANNER answer the following research questions:
+with Black Widow, identifying 13 new zero-day XSS
+vulnerabilities, with YURASCANNER uncovering 12 RQ1:AutomatedExtractionofTasks.Howcanweidentifya
+vulnerabilities compared to the three found by Black comprehensive list of tasks and workflows present in a given
+Widow. web application? The first part of our study aims to answer
+2
+4 as URLs and forms, analyzing the unique and shared attack
+surface coverage offered by each approach. Overall, we show
+that our approach increases the coverage of web scanners
+in areas that are hard to reach, including deep and complex
+1 application states, leading to more comprehensive testing.
+2
+3 RQ4: Characterization of the Attack Surface. How does
+thediscoveredattacksurfacecorrelatewiththedepthandcom-
+plexityofapplicationstatesduringtaskexecution?WhileRQ3
+measures the size of the attack surface, this RQ investigates
+howthediscoveredattacksurfacecorrelateswiththeabilityto
+6 explore deeper web application states. Specifically, we aim to
+5 understandhowmuchoftheattacksurfaceisuncoveredasthe
+steps of a task are executed, where state-sensitive operations
+are located, and how accessible they are to security tests. By
+analyzing the complexity of the tasks our scanner completes
+andconsideringthenumberofintermediatestepstaken,wecan
+analyzetheeffortrequiredtouncovervulnerabilitieslocatedin

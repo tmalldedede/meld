@@ -1,0 +1,1946 @@
+# Highlights for 2408.03414v2_full_text
+
+--- snippet 1 ---
+Logistic Regression makes small LLMs
+strong and explainable “tens-of-shot” classifiers
+Marcus Buckmann and Ed Hill
+
+--- snippet 2 ---
+Abstract
+For simple classification tasks, we show that users can benefit from the advan-
+tages of using small, local, generative language models instead of large commercial
+modelswithoutatrade-offinperformanceorintroducingextralabellingcosts. These
+advantages,includingthosearoundprivacy,availability,cost,andexplainability,are
+
+--- snippet 3 ---
+important both in commercial applications and in the broader democratisation of
+AI. Through experiments on 17 sentence classification tasks (2–4 classes), we show
+that penalised logistic regression on the embeddings from a small LLM equals (and
+usually betters) the performance of a large LLM in the “tens-of-shot” regime. This
+requires no more labelled instances than are needed to validate the performance of
+
+--- snippet 4 ---
+AI. Through experiments on 17 sentence classification tasks (2–4 classes), we show
+that penalised logistic regression on the embeddings from a small LLM equals (and
+usually betters) the performance of a large LLM in the “tens-of-shot” regime. This
+requires no more labelled instances than are needed to validate the performance of
+thelargeLLM.Finally,weextractstableandsensibleexplanationsforclassification
+
+--- snippet 5 ---
+that penalised logistic regression on the embeddings from a small LLM equals (and
+usually betters) the performance of a large LLM in the “tens-of-shot” regime. This
+requires no more labelled instances than are needed to validate the performance of
+thelargeLLM.Finally,weextractstableandsensibleexplanationsforclassification
+decisions.
+
+--- snippet 6 ---
+usually betters) the performance of a large LLM in the “tens-of-shot” regime. This
+requires no more labelled instances than are needed to validate the performance of
+thelargeLLM.Finally,weextractstableandsensibleexplanationsforclassification
+decisions.
+1 Introduction
+
+--- snippet 7 ---
+This paper looks at simple sentence classification tasks, a widespread use-case of natural
+language processing. One model family that can be used for this task are flagship gener-
+ative large language models such as GPT-4 [OpenAI, 2024], Claude 3 [Anthropic, 2024]
+and Gemini [Gemini Team, Google, 2023], which have exhibited impressive zero-shot
+performance across a wide range of tasks1. However, these models have the disadvan-
+
+--- snippet 8 ---
+England or its committees.
+1InthisworkwecompareagainstGPT-4becauseinlate2023,whentheworkwasperformed,GPT-4
+wasastrongandstandardbenchmark(andremainssoacrossmanytasks[Anthropic,2024,table1],also
+Section1.1). Explicitly,wearenotspecificallydiscussingtheuse,advantagesordisadvantagesofGPT-4
+versus other flagship LLMs, rather using it as a standard baseline against which to test our methods.
+
+--- snippet 9 ---
+wasastrongandstandardbenchmark(andremainssoacrossmanytasks[Anthropic,2024,table1],also
+Section1.1). Explicitly,wearenotspecificallydiscussingtheuse,advantagesordisadvantagesofGPT-4
+versus other flagship LLMs, rather using it as a standard baseline against which to test our methods.
+1
+4202
+
+--- snippet 10 ---
+financial cost; as well as a lack of explainability and consistency (since changing or
+deprecating the model is outside the control of the end user).
+Alternatively,non-generativetransformermodels,suchasfine-tunedversionsofencoder-
+only models, can achieve good performance in text classification [e.g. Li et al., 2023].
+But fine-tuning such models comes at a significant cost in time, expertise and computa-
+
+--- snippet 11 ---
+Alternatively,non-generativetransformermodels,suchasfine-tunedversionsofencoder-
+only models, can achieve good performance in text classification [e.g. Li et al., 2023].
+But fine-tuning such models comes at a significant cost in time, expertise and computa-
+tion.
+Inthisstudyweshowthatwecanrealisetheadvantagesofusinglocalgenerativemodels
+
+--- snippet 12 ---
+But fine-tuning such models comes at a significant cost in time, expertise and computa-
+tion.
+Inthisstudyweshowthatwecanrealisetheadvantagesofusinglocalgenerativemodels
+for sentence classification , without incurring trade-offs in performance or significant
+other costs.
+
+--- snippet 13 ---
+discussion:
+1. Penalised logistic regression (PLR) on the embeddings produced by a smaller,
+open-source and locally hosted generative model (we use quantised (q.4.0) Llama2
+7B as a baseline [Touvron et al., 2023]) can equal or exceed the performance of
+GPT-4 on sentiment analysis and classification tasks. By contrast, the text output
+
+--- snippet 14 ---
+7B as a baseline [Touvron et al., 2023]) can equal or exceed the performance of
+GPT-4 on sentiment analysis and classification tasks. By contrast, the text output
+of the local models cannot compete with that of GPT-4 in most datasets.
+2. In the majority of datasets, only 60–75 training samples per class are required to
+train a PLR model that beats GPT-4. By contrast, we require substantially more
+
+--- snippet 15 ---
+GPT-4 on sentiment analysis and classification tasks. By contrast, the text output
+of the local models cannot compete with that of GPT-4 in most datasets.
+2. In the majority of datasets, only 60–75 training samples per class are required to
+train a PLR model that beats GPT-4. By contrast, we require substantially more
+instances to obtain small enough confidence bounds to state that GPT-4 has a
+
+--- snippet 16 ---
+Figure 1: Left: Comparing the accuracies from GPT-4 and our method (PLR-E) over the 17
+classificationtasks. Right: Weshow,forincreasingtrainingsamplesizes(dividedbythenumber
+of classes), for how many datasets our method is outperforms than GPT-4 on accuracy, and
+vice versa (solid lines). We also count in how many of these cases we can confidently declare a
+‘winner’ above statistical noise (significance level: α=0.1, two-sided)
+
+--- snippet 17 ---
+statistically better performance than PLR and vice versa.
+3. ThisPLRmodelprovidesstableword-andphrase-levelexplanationsinthis“tens-
+of-shot” regime: We validate that these explanations are sensible against human
+annotations.
+Taken together these results show a lack of performance trade-off (Result 1), or addi-
+
+--- snippet 18 ---
+method.
+The paper is structured as follows: Section 1.1 reviews the literature and Section 1.2
+describes our methodology. Section 2 presents our results, beginning with a standard
+learning curve analysis, where models trained with varying amounts of data are assessed
+on their performance on a large test set. We show how performance is affected by
+
+--- snippet 19 ---
+The paper is structured as follows: Section 1.1 reviews the literature and Section 1.2
+describes our methodology. Section 2 presents our results, beginning with a standard
+learning curve analysis, where models trained with varying amounts of data are assessed
+on their performance on a large test set. We show how performance is affected by
+prompting strategies and the choice of the language model. Section 3 then moves to
+
+--- snippet 20 ---
+learning curve analysis, where models trained with varying amounts of data are assessed
+on their performance on a large test set. We show how performance is affected by
+prompting strategies and the choice of the language model. Section 3 then moves to
+the setting which mimics the case where only limited labelled data is available for both
+training and testing, like when a dataset or task is being approached for the first time.
+
+--- snippet 21 ---
+on their performance on a large test set. We show how performance is affected by
+prompting strategies and the choice of the language model. Section 3 then moves to
+the setting which mimics the case where only limited labelled data is available for both
+training and testing, like when a dataset or task is being approached for the first time.
+In this setting the quantity of labelled data influences both the performance of PLR
+
+--- snippet 22 ---
+prompting strategies and the choice of the language model. Section 3 then moves to
+the setting which mimics the case where only limited labelled data is available for both
+training and testing, like when a dataset or task is being approached for the first time.
+In this setting the quantity of labelled data influences both the performance of PLR
+models and the uncertainty of the performance estimates of both the PLR model and of
+
+--- snippet 23 ---
+the setting which mimics the case where only limited labelled data is available for both
+training and testing, like when a dataset or task is being approached for the first time.
+In this setting the quantity of labelled data influences both the performance of PLR
+models and the uncertainty of the performance estimates of both the PLR model and of
+the large LLM. Section 4 discusses the structure and characteristics of the embeddings
+
+--- snippet 24 ---
+In this setting the quantity of labelled data influences both the performance of PLR
+models and the uncertainty of the performance estimates of both the PLR model and of
+the large LLM. Section 4 discusses the structure and characteristics of the embeddings
+fromlocalmodelandSection5considersthestabilityandaccuracyoffeatureimportance
+explainability methods. Section 6 concludes.
+
+--- snippet 25 ---
+models and the uncertainty of the performance estimates of both the PLR model and of
+the large LLM. Section 4 discusses the structure and characteristics of the embeddings
+fromlocalmodelandSection5considersthestabilityandaccuracyoffeatureimportance
+explainability methods. Section 6 concludes.
+1.1 Literature review
+
+--- snippet 26 ---
+explainability methods. Section 6 concludes.
+1.1 Literature review
+Recent studies have shown that large general-purpose LLMs such as GPT-4 are compet-
+itive text classifiers [Rathje et al., 2023], including on tasks that require specialised do-
+mainexpertise[Savelkaetal.,2023]. Zhangetal.[2023]conductedalargescaleempirical
+
+--- snippet 27 ---
+Recent studies have shown that large general-purpose LLMs such as GPT-4 are compet-
+itive text classifiers [Rathje et al., 2023], including on tasks that require specialised do-
+mainexpertise[Savelkaetal.,2023]. Zhangetal.[2023]conductedalargescaleempirical
+3
+assessment across 13 sentiment analysis tasks on 26 data sets and conclude that “Even
+
+--- snippet 28 ---
+mainexpertise[Savelkaetal.,2023]. Zhangetal.[2023]conductedalargescaleempirical
+3
+assessment across 13 sentiment analysis tasks on 26 data sets and conclude that “Even
+in a zero-shot setting, [LLMs’] performance can match or surpass fine-tuned smaller lan-
+guage models, and with little sensitivity to different prompt designs.” However, other
+
+--- snippet 29 ---
+3
+assessment across 13 sentiment analysis tasks on 26 data sets and conclude that “Even
+in a zero-shot setting, [LLMs’] performance can match or surpass fine-tuned smaller lan-
+guage models, and with little sensitivity to different prompt designs.” However, other
+studies found that human annotators or specialised models calibrated on human anno-
+
+--- snippet 30 ---
+assessment across 13 sentiment analysis tasks on 26 data sets and conclude that “Even
+in a zero-shot setting, [LLMs’] performance can match or surpass fine-tuned smaller lan-
+guage models, and with little sensitivity to different prompt designs.” However, other
+studies found that human annotators or specialised models calibrated on human anno-
+tations outperform large LLMs [Liyanage et al., 2023, Li et al., 2023, Toney-Wails et al.,
+
+--- snippet 31 ---
+guage models, and with little sensitivity to different prompt designs.” However, other
+studies found that human annotators or specialised models calibrated on human anno-
+tations outperform large LLMs [Liyanage et al., 2023, Li et al., 2023, Toney-Wails et al.,
+2024].
+Our approach – learning a linear model on the hidden states of a large neural networks
+
+--- snippet 32 ---
+language models represent [Jawahar et al., 2019, Zhu et al., 2024, Gurnee and Tegmark,
+2023,Chenetal.,2023a,Campbelletal.,2023], buthaspreviouslybeenusedtoimprove
+the accuracy of generative language model predictions: Cho et al. [2023a] used linear
+probing on 12 classification tasks and showed that it outperforms in-context learning
+for both GPT-J and GPT-2. As in our work, the best performance was obtained when
+
+--- snippet 33 ---
+probing on 12 classification tasks and showed that it outperforms in-context learning
+for both GPT-J and GPT-2. As in our work, the best performance was obtained when
+augmentingthetexttoclassifywithapromptstatingtheclassificationtask. Otherwork
+[Jiang et al., 2023, Zhang et al., 2024] similarly uses a surrounding prompt to improve
+the quality of embeddings for downstream tasks.
+
+--- snippet 34 ---
+for both GPT-J and GPT-2. As in our work, the best performance was obtained when
+augmentingthetexttoclassifywithapromptstatingtheclassificationtask. Otherwork
+[Jiang et al., 2023, Zhang et al., 2024] similarly uses a surrounding prompt to improve
+the quality of embeddings for downstream tasks.
+Instead of learning a linear model on the embeddings, Abbas et al. [2024] used linear
+
+--- snippet 35 ---
+probing to calibrate the token probability, an approach we use as a baseline in our paper
+as well (PLR-L below).
+Another strand of the literature aims to improve the predictions of generative models
+using weak supervision on embeddings. Chen et al. [2022] and Cho et al. [2023b] use
+the embeddings of the generative language model and estimate labels exploiting local
+
+--- snippet 36 ---
+Another strand of the literature aims to improve the predictions of generative models
+using weak supervision on embeddings. Chen et al. [2022] and Cho et al. [2023b] use
+the embeddings of the generative language model and estimate labels exploiting local
+smoothness of the embedding space. Guha et al. [2024] use embeddings from other
+models for weak supervision.
+
+--- snippet 37 ---
+models for weak supervision.
+Our paper also relates to the literature on edge computing, and to the cost-effective
+use and ‘democratisation’ of AI. Despite recent advances in the efficiency of fine-tuning
+[Hu et al., 2021, Liu et al., 2024], fine-tuning BERT-type models to a bespoke clas-
+sification problem requires the collection of appropriate data, and access to sufficient
+
+--- snippet 38 ---
+Our paper also relates to the literature on edge computing, and to the cost-effective
+use and ‘democratisation’ of AI. Despite recent advances in the efficiency of fine-tuning
+[Hu et al., 2021, Liu et al., 2024], fine-tuning BERT-type models to a bespoke clas-
+sification problem requires the collection of appropriate data, and access to sufficient
+computational resources and expertise. By contrast, learning a simple linear model on
+
+--- snippet 39 ---
+use and ‘democratisation’ of AI. Despite recent advances in the efficiency of fine-tuning
+[Hu et al., 2021, Liu et al., 2024], fine-tuning BERT-type models to a bespoke clas-
+sification problem requires the collection of appropriate data, and access to sufficient
+computational resources and expertise. By contrast, learning a simple linear model on
+top of the embedding of an open-source generative model is computationally cheap, and
+
+--- snippet 40 ---
+[Hu et al., 2021, Liu et al., 2024], fine-tuning BERT-type models to a bespoke clas-
+sification problem requires the collection of appropriate data, and access to sufficient
+computational resources and expertise. By contrast, learning a simple linear model on
+top of the embedding of an open-source generative model is computationally cheap, and
+penalised logistic regression is amongst the best known and widely understood predic-
+
+--- snippet 41 ---
+sification problem requires the collection of appropriate data, and access to sufficient
+computational resources and expertise. By contrast, learning a simple linear model on
+top of the embedding of an open-source generative model is computationally cheap, and
+penalised logistic regression is amongst the best known and widely understood predic-
+tion methodologies across disciplines. While inference with a several billion parameter
+
+--- snippet 42 ---
+in model quantization and pruning [Lin et al., 2023, Sun et al., 2023, Dettmers et al.,
+2023,Maetal.,2024]andthedevelopmentofmoreefficientmodelarchitectures[Guand
+Dao, 2023, Peng et al., 2023] will continue to decrease the memory and computational
+footprint of models with equivalent performance.
+Furthermore, using proprietary LLMs such as GPT-4 or Gemini for text classification
+
+--- snippet 43 ---
+2023,Maetal.,2024]andthedevelopmentofmoreefficientmodelarchitectures[Guand
+Dao, 2023, Peng et al., 2023] will continue to decrease the memory and computational
+footprint of models with equivalent performance.
+Furthermore, using proprietary LLMs such as GPT-4 or Gemini for text classification
+has several disadvantages including the exposure of private data (both to the provider
+
+--- snippet 44 ---
+Dao, 2023, Peng et al., 2023] will continue to decrease the memory and computational
+footprint of models with equivalent performance.
+Furthermore, using proprietary LLMs such as GPT-4 or Gemini for text classification
+has several disadvantages including the exposure of private data (both to the provider
+4
+
+--- snippet 45 ---
+footprint of models with equivalent performance.
+Furthermore, using proprietary LLMs such as GPT-4 or Gemini for text classification
+has several disadvantages including the exposure of private data (both to the provider
+4
+of the service and, possibly, the communication system), payment for the service, the
+
+--- snippet 46 ---
+of the service and, possibly, the communication system), payment for the service, the
+requirement of (stable) internet access, and the lack of model consistency against dep-
+recation or updating. Not having access to the model’s parameters removes flexibility,
+limiting options around fine-tuning and model adaptation, and also means that tasks
+which cannot be easily expressed as a prompt (for example classifying text according to
+
+--- snippet 47 ---
+requirement of (stable) internet access, and the lack of model consistency against dep-
+recation or updating. Not having access to the model’s parameters removes flexibility,
+limiting options around fine-tuning and model adaptation, and also means that tasks
+which cannot be easily expressed as a prompt (for example classifying text according to
+anindividual’spersonalpreferences)cannotbeperformed.2 Andwhilemanyapproaches
+
+--- snippet 48 ---
+recation or updating. Not having access to the model’s parameters removes flexibility,
+limiting options around fine-tuning and model adaptation, and also means that tasks
+which cannot be easily expressed as a prompt (for example classifying text according to
+anindividual’spersonalpreferences)cannotbeperformed.2 Andwhilemanyapproaches
+exist to explain various aspects of the behaviours and limitations of LLMs [Zhao et al.,
+
+--- snippet 49 ---
+which cannot be easily expressed as a prompt (for example classifying text according to
+anindividual’spersonalpreferences)cannotbeperformed.2 Andwhilemanyapproaches
+exist to explain various aspects of the behaviours and limitations of LLMs [Zhao et al.,
+2023], these usually cannot be applied without having access to the full model. Explain-
+abilty is important both to inform their practical commercial use, and for diagnosing
+
+--- snippet 50 ---
+2023], these usually cannot be applied without having access to the full model. Explain-
+abilty is important both to inform their practical commercial use, and for diagnosing
+and avoiding pathological behaviours for robust performance [e.g. Du et al., 2023] and
+legal compliance [EU AI Act, 2024].
+Our case study around explainability in Section 5 uses the Financial Phrases dataset
+
+--- snippet 51 ---
+and avoiding pathological behaviours for robust performance [e.g. Du et al., 2023] and
+legal compliance [EU AI Act, 2024].
+Our case study around explainability in Section 5 uses the Financial Phrases dataset
+[Malo et al., 2014] which is of interest to us due to our field of work within the United
+Kingdom’s Central Bank, and this paper therefore links specifically to the widespread
+
+--- snippet 52 ---
+text classification has been used on central bank communications for sentiment analysis
+[Bennani and Neuenkirch, 2017, Picault and Renault, 2017, Lee et al., 2021, Chen et al.,
+2023c] and other classification tasks [Bertsch et al., 2022, Pfeifer and Marohl, 2023].
+Furthermore, text classification models can play a crucial role in banking supervision by
+helping to detect the sentiment and topics in reports or minutes of board meetings of
+
+--- snippet 53 ---
+that learn from text [Kalamara et al., 2022, Ellingsen et al., 2022].
+1.2 Methodology
+Ourmethodhasthreesteps: promptconstruction,textembedding,andpenalisedlogistic
+regression (PLR). We will describe these steps with signposts to the robustness and
+other checks. We will evaluate performance, using accuracy as the primary metric, on
+
+--- snippet 54 ---
+1.2 Methodology
+Ourmethodhasthreesteps: promptconstruction,textembedding,andpenalisedlogistic
+regression (PLR). We will describe these steps with signposts to the robustness and
+other checks. We will evaluate performance, using accuracy as the primary metric, on
+17 classification tasks from diverse domains, including movie reviews, news headlines,
+
+--- snippet 55 ---
+17 classification tasks from diverse domains, including movie reviews, news headlines,
+Youtube comments, tweets, and Reddit posts. We do not make use of all instance of the
+larger data sets but rely on sub-sampling. The data sets and the sizes of the samples we
+draw are described in detail in Appendix A.
+1.2.1 Prompt construction
+
+--- snippet 56 ---
+larger data sets but rely on sub-sampling. The data sets and the sizes of the samples we
+draw are described in detail in Appendix A.
+1.2.1 Prompt construction
+We add a contextualising prefix and a suffix indicating the classification task to be
+performed around the text to be classified. An example from the Financial Phrases
+
+--- snippet 57 ---
+We add a contextualising prefix and a suffix indicating the classification task to be
+performed around the text to be classified. An example from the Financial Phrases
+dataset is
+I am extremely delighted with this project and the continuation of cooperation with
+2The relative importance of these issues will depend on the user’s situation. Regarding cases where
+
+--- snippet 58 ---
+I am extremely delighted with this project and the continuation of cooperation with
+2The relative importance of these issues will depend on the user’s situation. Regarding cases where
+the user wants to limit, but need not eliminate, external LLM usage, this work complements model
+cascade and selection methods [Chen et al., 2023b, Sˇakota et al., 2023], possibly superseding them in
+the simple classification case.
+
+--- snippet 59 ---
+project and the continuation of cooperation with Viking Line. Does the sentence
+have (a) positive, (b) negative, (c) neutral sentiment? Answer: (
+Similarly, for a classification problem with two classes, such as the irony data set we
+extend the text
+Today is going to be a great day . #not.
+
+--- snippet 60 ---
+Similarly, for a classification problem with two classes, such as the irony data set we
+extend the text
+Today is going to be a great day . #not.
+to
+Consider the following tweet: Today is going to be a great day . #not. Is this
+
+--- snippet 61 ---
+Today is going to be a great day . #not.
+to
+Consider the following tweet: Today is going to be a great day . #not. Is this
+tweet ironic? Answer with Yes or No. Answer:
+We show that adding this surrounding text substantially improves performance relative
+
+--- snippet 62 ---
+tweet ironic? Answer with Yes or No. Answer:
+We show that adding this surrounding text substantially improves performance relative
+tousingjustthetextandthattheresultsarerobusttotheprecisewordinganddirection
+of the surrounding prompt (Section 2.3).
+1.2.2 Embedding
+
+--- snippet 63 ---
+We show that adding this surrounding text substantially improves performance relative
+tousingjustthetextandthattheresultsarerobusttotheprecisewordinganddirection
+of the surrounding prompt (Section 2.3).
+1.2.2 Embedding
+The prompt is sent to the LLM which outputs the embedding which will be used for
+
+--- snippet 64 ---
+of the surrounding prompt (Section 2.3).
+1.2.2 Embedding
+The prompt is sent to the LLM which outputs the embedding which will be used for
+the classification task. The embedding is the final layer activations before the prediction
+head, which is 4096 dimensional for our baseline model. We show that our results are
+
+--- snippet 65 ---
+the classification task. The embedding is the final layer activations before the prediction
+head, which is 4096 dimensional for our baseline model. We show that our results are
+robust to the size and quantisation of the model in Section 2.4.
+1.2.3 Text prediction
+We also assess the quality of the text output. The LLMs usually provide an answer
+
+--- snippet 66 ---
+robust to the size and quantisation of the model in Section 2.4.
+1.2.3 Text prediction
+We also assess the quality of the text output. The LLMs usually provide an answer
+where the first token is one of the candidate tokens specificed in the prompt (e.g. “Yes”,
+or “No” for binary classification tasks or “a”, “b”, or “c” for a three-class task). To
+
+--- snippet 67 ---
+1.2.3 Text prediction
+We also assess the quality of the text output. The LLMs usually provide an answer
+where the first token is one of the candidate tokens specificed in the prompt (e.g. “Yes”,
+or “No” for binary classification tasks or “a”, “b”, or “c” for a three-class task). To
+catch cases where the token with the maximum logit out of all possible tokens is not in
+
+--- snippet 68 ---
+or “No” for binary classification tasks or “a”, “b”, or “c” for a three-class task). To
+catch cases where the token with the maximum logit out of all possible tokens is not in
+the candidate set, we instead record as the answer the token with the maximum logit
+out of the relevant candidate tokens.
+1.2.4 Penalised logistic regression
+
+--- snippet 69 ---
+catch cases where the token with the maximum logit out of all possible tokens is not in
+the candidate set, we instead record as the answer the token with the maximum logit
+out of the relevant candidate tokens.
+1.2.4 Penalised logistic regression
+Finally, we perform penalised logistic regression (PLR) on the embeddings. Specifically,
+
+--- snippet 70 ---
+odds.
+1.2.5 Implementation
+Language models. We use the quantisation of the generative language models
+provided by TheBloke on Hugging Face. For the Llama models we use the ggml quan-
+tisation, for the Zephyr model, which we tested at later point in time, we use the more
+
+--- snippet 71 ---
+bedding model that performed best on the MTEB benchmark [Muennighoff et al., 2022]
+bothacrossalltasksandonclassificationtasksspecifically, asofSeptember9, 2023. The
+model can be downloaded from Hugging Face. Second, we tested the ada2 embedding
+model, which is accessible via the OpenAI API.
+Penalised logistic regression. We estimate ridge regression using the R package
+
+--- snippet 72 ---
+glmnet. Unless stated otherwise, we use the default regularisation path (100 differ-
+ent values for λ and choose the model with the lowest degree of regularisation instead
+of conducting a hyperparameter search. Section 4 shows that our model is robust to
+the choice of λ: fixing its value makes our approach computationally cheaper and less
+complex, increasing its value for practitioners.
+
+--- snippet 73 ---
+We begin in the usual setting in the literature, examining the learning curves as we
+increase the training set size, with a large pool of samples to draw the training and test
+set from. Specifically, we sample 20% of the observations of a data set as the test set
+and sample training samples of increasing size from the remaining 80% of observations.
+To obtain stable performance estimates we repeat this procedure 50 times. Confidence
+
+--- snippet 74 ---
+and sample training samples of increasing size from the remaining 80% of observations.
+To obtain stable performance estimates we repeat this procedure 50 times. Confidence
+intervals show ±1.96 standard errors around the mean performance estimate and are
+estimated using bootstrapping.
+Figure 2 demonstrates the main result in this section for 12 classification problems (the
+
+--- snippet 75 ---
+of GPT-4 as the training sample size is increased. PLR-L is inferior to PLR-E but
+significantly exceeds the performance of the baseline model’s next token prediction in
+several data sets.
+Evenwithsamplesizesof10observations, PLR-Eoutperformsthebaselinemodel’snext
+token prediction in 9 of the 17 data sets. This is surprising due to the very small sample
+
+--- snippet 76 ---
+several data sets.
+Evenwithsamplesizesof10observations, PLR-Eoutperformsthebaselinemodel’snext
+token prediction in 9 of the 17 data sets. This is surprising due to the very small sample
+size and the high dimensionality of the embedding space.
+These results also hold when using the F1 macro score as performance metric – the
+
+--- snippet 77 ---
+Table1showstheperformanceofPLR-Eatdifferentsamplesizes. Thelasttwocolumns
+show at what sample size (divided by the number of classes) PLR-E outperforms GPT-
+4. We observe that PLR-E eventually beats GPT-4 in all but four datasets.3 The last
+column replicates this analysis but here the embeddings on which we train PLR-E are
+only based on the sentences, omitting the instructions (see Section 2.2).
+
+--- snippet 78 ---
+4. We observe that PLR-E eventually beats GPT-4 in all but four datasets.3 The last
+column replicates this analysis but here the embeddings on which we train PLR-E are
+only based on the sentences, omitting the instructions (see Section 2.2).
+2.1 Relating next token prediction, logits, and embeddings
+Considering a two-class problem, we can decompose the performance gap between next-
+
+--- snippet 79 ---
+‘b’, for example), and e is the vector used in the prediction head to extract the logits
++
+3Note that the Central Banking data set constitutes a substantially more complex classification
+problem than the other data sets in our pool. See data set descriptions in Appendix A
+9
+
+--- snippet 80 ---
++
+3Note that the Central Banking data set constitutes a substantially more complex classification
+problem than the other data sets in our pool. See data set descriptions in Appendix A
+9
+Dataset Classes Sample size GPT-4 Min. sample (per class)
+
+--- snippet 81 ---
+problem than the other data sets in our pool. See data set descriptions in Appendix A
+9
+Dataset Classes Sample size GPT-4 Min. sample (per class)
+(PLR-E, full prompt) Token for PLR-E win
+10 30 100 250 400 Full prompt Sentence
+
+--- snippet 82 ---
+9
+Dataset Classes Sample size GPT-4 Min. sample (per class)
+(PLR-E, full prompt) Token for PLR-E win
+10 30 100 250 400 Full prompt Sentence
+Central banking 3 0.46 0.53 0.58 0.62 0.63 0.67 - -
+
+--- snippet 83 ---
+Dataset Classes Sample size GPT-4 Min. sample (per class)
+(PLR-E, full prompt) Token for PLR-E win
+10 30 100 250 400 Full prompt Sentence
+Central banking 3 0.46 0.53 0.58 0.62 0.63 0.67 - -
+Clickbait 2 0.86 0.93 0.97 0.98 0.99 0.72 2 5
+
+--- snippet 84 ---
+Median 2 0.70 0.77 0.81 0.83 0.84 0.75
+Table 1: The accuracy of PLR-E at different sample sizes, the accuracy of GPT-4’s next-token
+prediction, and the minimum sample size (per class, for the full prompt and with the sentence
+only) where PLR-E wins versus GPT-4’s next token prediction.
+10
+
+--- snippet 85 ---
+The first square-bracketed term still only considers the log-odds but represents the
+learned correction to the position of the classification surface, which may need trans-
+lating and rotating in the {l ,l }-space to best fit the data. Figure 2 shows that the
++ −
+model was well positioned in some cases (i.e. a , a −1, and a −1 are all small) and
+
+--- snippet 86 ---
+being in the logit directions these features are generally well separated, leading to the
+model learning rapidly with new training instances.
+2.2 Robustness: Omitting instructions from the prompt
+To investigate the role of the instructions for the accuracy of PLR-E we replicate the
+analysis, but now train PLR-E on embeddings found when omitting the surrounding
+
+--- snippet 87 ---
+model learning rapidly with new training instances.
+2.2 Robustness: Omitting instructions from the prompt
+To investigate the role of the instructions for the accuracy of PLR-E we replicate the
+analysis, but now train PLR-E on embeddings found when omitting the surrounding
+instructions from the prompt. Additionally, we train PLR-E models (both on the full
+
+--- snippet 88 ---
+To investigate the role of the instructions for the accuracy of PLR-E we replicate the
+analysis, but now train PLR-E on embeddings found when omitting the surrounding
+instructions from the prompt. Additionally, we train PLR-E models (both on the full
+promptandthesentenceonly)ontheembeddingsfromtwostandardnon-generativesen-
+tence embedding models, bge-large-en-v1.5 and ada-002. Neither embedding model
+
+--- snippet 89 ---
+analysis, but now train PLR-E on embeddings found when omitting the surrounding
+instructions from the prompt. Additionally, we train PLR-E models (both on the full
+promptandthesentenceonly)ontheembeddingsfromtwostandardnon-generativesen-
+tence embedding models, bge-large-en-v1.5 and ada-002. Neither embedding model
+is instruction-tuned but both have different sizes and lineages.
+
+--- snippet 90 ---
+instructions from the prompt. Additionally, we train PLR-E models (both on the full
+promptandthesentenceonly)ontheembeddingsfromtwostandardnon-generativesen-
+tence embedding models, bge-large-en-v1.5 and ada-002. Neither embedding model
+is instruction-tuned but both have different sizes and lineages.
+Figure 4 compares the different models and prompts in learning curves for 12 data sets
+
+--- snippet 91 ---
+promptandthesentenceonly)ontheembeddingsfromtwostandardnon-generativesen-
+tence embedding models, bge-large-en-v1.5 and ada-002. Neither embedding model
+is instruction-tuned but both have different sizes and lineages.
+Figure 4 compares the different models and prompts in learning curves for 12 data sets
+with the remaining datasets shown in Figure C.2 in the appendix. First, we observe
+
+--- snippet 92 ---
+tence embedding models, bge-large-en-v1.5 and ada-002. Neither embedding model
+is instruction-tuned but both have different sizes and lineages.
+Figure 4 compares the different models and prompts in learning curves for 12 data sets
+with the remaining datasets shown in Figure C.2 in the appendix. First, we observe
+that in most datasets PLR-E on Llama2 embeddings is more accurate when including
+
+--- snippet 93 ---
+is instruction-tuned but both have different sizes and lineages.
+Figure 4 compares the different models and prompts in learning curves for 12 data sets
+with the remaining datasets shown in Figure C.2 in the appendix. First, we observe
+that in most datasets PLR-E on Llama2 embeddings is more accurate when including
+the instructions in the prompt. Second, we find that the sentence embedding models
+
+--- snippet 94 ---
+Figure 4 compares the different models and prompts in learning curves for 12 data sets
+with the remaining datasets shown in Figure C.2 in the appendix. First, we observe
+that in most datasets PLR-E on Llama2 embeddings is more accurate when including
+the instructions in the prompt. Second, we find that the sentence embedding models
+bge and ada2 are mostly inferior to PLR-E, particularly at small sample sizes. For both
+
+--- snippet 95 ---
+with the remaining datasets shown in Figure C.2 in the appendix. First, we observe
+that in most datasets PLR-E on Llama2 embeddings is more accurate when including
+the instructions in the prompt. Second, we find that the sentence embedding models
+bge and ada2 are mostly inferior to PLR-E, particularly at small sample sizes. For both
+sentence embedding models adding the contextualising prompt does not improve, and
+
+--- snippet 96 ---
+that in most datasets PLR-E on Llama2 embeddings is more accurate when including
+the instructions in the prompt. Second, we find that the sentence embedding models
+bge and ada2 are mostly inferior to PLR-E, particularly at small sample sizes. For both
+sentence embedding models adding the contextualising prompt does not improve, and
+often hurts, the performance.
+
+--- snippet 97 ---
+the instructions in the prompt. Second, we find that the sentence embedding models
+bge and ada2 are mostly inferior to PLR-E, particularly at small sample sizes. For both
+sentence embedding models adding the contextualising prompt does not improve, and
+often hurts, the performance.
+Figure 5 summarise the findings from the learning curves. It compares our baseline ap-
+
+--- snippet 98 ---
+often hurts, the performance.
+Figure 5 summarise the findings from the learning curves. It compares our baseline ap-
+proach (horizontal axis) to PLR-E trained on Llama-2 embeddings without instructions
+11
+(first row) and to PLR-E trained on bge (second row) and ada2 (thrid row) embed-
+
+--- snippet 99 ---
+proach (horizontal axis) to PLR-E trained on Llama-2 embeddings without instructions
+11
+(first row) and to PLR-E trained on bge (second row) and ada2 (thrid row) embed-
+dings.
+2.3 Robustness: Choice of prefix and suffix
+
+--- snippet 100 ---
+(first row) and to PLR-E trained on bge (second row) and ada2 (thrid row) embed-
+dings.
+2.3 Robustness: Choice of prefix and suffix
+At small sample sizes, adding instructions boosts the performance of PLR-E. But are
+the models also sensitive to the wording of the instructions? To test this, we attach
+
+--- snippet 101 ---
+dings.
+2.3 Robustness: Choice of prefix and suffix
+At small sample sizes, adding instructions boosts the performance of PLR-E. But are
+the models also sensitive to the wording of the instructions? To test this, we attach
+different prefixes and suffixes, shown in Table 2, to the sentence.
+
+--- snippet 102 ---
+2.3 Robustness: Choice of prefix and suffix
+At small sample sizes, adding instructions boosts the performance of PLR-E. But are
+the models also sensitive to the wording of the instructions? To test this, we attach
+different prefixes and suffixes, shown in Table 2, to the sentence.
+Figure 6 shows learning curves of PLR-E model for the different prompts in two data
+
+--- snippet 103 ---
+the models also sensitive to the wording of the instructions? To test this, we attach
+different prefixes and suffixes, shown in Table 2, to the sentence.
+Figure 6 shows learning curves of PLR-E model for the different prompts in two data
+sets. In both data sets, we observe that those prompts with minimal or no instructions
+(curves5-7)performworse, withaccuraciesbetween0.1and0.2lowerforsmalltraining
+
+--- snippet 104 ---
+different prefixes and suffixes, shown in Table 2, to the sentence.
+Figure 6 shows learning curves of PLR-E model for the different prompts in two data
+sets. In both data sets, we observe that those prompts with minimal or no instructions
+(curves5-7)performworse, withaccuraciesbetween0.1and0.2lowerforsmalltraining
+set sizes. For other prompt configurations we do not observe substantial differences in
+
+--- snippet 105 ---
+sets. In both data sets, we observe that those prompts with minimal or no instructions
+(curves5-7)performworse, withaccuraciesbetween0.1and0.2lowerforsmalltraining
+set sizes. For other prompt configurations we do not observe substantial differences in
+their performance (with a spread in accuracies of around 0.05) suggesting that PLR-E is
+robust to the exact prompt specification as long as the instructions are complete.
+
+--- snippet 106 ---
+set sizes. For other prompt configurations we do not observe substantial differences in
+their performance (with a spread in accuracies of around 0.05) suggesting that PLR-E is
+robust to the exact prompt specification as long as the instructions are complete.
+Type Prefix Suffix
+Baseline The following sentence contains fi- Does the sentence have (a) positive,
+
+--- snippet 107 ---
+nancial news (b) negative, (c) neutral sentiment?
+X9asd7bV
+No instructions – –
+No instructions – X9asd7bV
++ distortion
+
+--- snippet 108 ---
+X9asd7bV
+No instructions – –
+No instructions – X9asd7bV
++ distortion
+Table 2: Differenttypesofpromptsareshowninacasewherethepossibleanswersarepositive,
+
+--- snippet 109 ---
+No instructions – X9asd7bV
++ distortion
+Table 2: Differenttypesofpromptsareshowninacasewherethepossibleanswersarepositive,
+negativeandneutral. ‘X9asd7bV’isanexamplerandomalphanumericstringofthatformwhich
+is inserted into the prompt in that position.
+
+--- snippet 110 ---
+Table 2: Differenttypesofpromptsareshowninacasewherethepossibleanswersarepositive,
+negativeandneutral. ‘X9asd7bV’isanexamplerandomalphanumericstringofthatformwhich
+is inserted into the prompt in that position.
+2.4 Robustness: Model size and quantization
+We test whether our results hold for different generative language models. Specifically,
+
+--- snippet 111 ---
+negativeandneutral. ‘X9asd7bV’isanexamplerandomalphanumericstringofthatformwhich
+is inserted into the prompt in that position.
+2.4 Robustness: Model size and quantization
+We test whether our results hold for different generative language models. Specifically,
+we compare the larger Llama2 13B-chat (q4.0) and the smaller, but more recent, Stable
+
+--- snippet 112 ---
+is inserted into the prompt in that position.
+2.4 Robustness: Model size and quantization
+We test whether our results hold for different generative language models. Specifically,
+we compare the larger Llama2 13B-chat (q4.0) and the smaller, but more recent, Stable
+12
+
+--- snippet 113 ---
+ycaruccA
+Emotions (Tweets)
+Full prompt
+Sentence
+Llama2−7B
+
+--- snippet 114 ---
+Llama2−7B
+bge
+ada2
+2 5 10 20 50 100
+7.0
+
+--- snippet 115 ---
+ycaruccA
+Figure 4: The accuracy of PLR-E when trained on embeddings from different models and
+promptings, c.f. Figure 2.
+13
+0.0 0.2 0.4 0.6 0.8 1.0
+
+--- snippet 116 ---
+2.0
+0.0
+PLR−E Llama2−7B (full prompt)
+)ylno
+ecnetnes(
+
+--- snippet 117 ---
+2.0
+0.0
+PLR−E Llama2−7B (full prompt)
+egb
+E−RLP
+
+--- snippet 118 ---
+n = 10
+bge, sentence
+bge, full prompt
+0.0 0.2 0.4 0.6 0.8 1.0
+0.1
+
+--- snippet 119 ---
+2.0
+0.0
+PLR−E Llama2−7B (full prompt)
+2ada
+E−RLP
+
+--- snippet 120 ---
+0.0
+PLR−E Llama2−7B (full prompt)
+2ada
+E−RLP
+n = 10
+
+--- snippet 121 ---
+E−RLP
+n = 10
+ada2, sentence
+ada2, full prompt
+0.0 0.2 0.4 0.6 0.8 1.0
+
+--- snippet 122 ---
+n = 10
+ada2, sentence
+ada2, full prompt
+0.0 0.2 0.4 0.6 0.8 1.0
+0.1
+
+--- snippet 123 ---
+0.0
+PLR−E Llama2−7B (full prompt)
+2ada
+E−RLP
+n = 30
+
+--- snippet 124 ---
+0.0
+PLR−E Llama2−7B (full prompt)
+2ada
+E−RLP
+n = 100
+
+--- snippet 125 ---
+E−RLP
+n = 100
+Figure 5: Instruction prompting. Top panel: Comparing the performance when using PLR-E
+on our baseline model with and without surrounding instructions. Middle and bottom panels:
+Comparing our baseline PLR-E (with instructions) against applying PLR-E to the embeddings
+
+--- snippet 126 ---
+n = 100
+Figure 5: Instruction prompting. Top panel: Comparing the performance when using PLR-E
+on our baseline model with and without surrounding instructions. Middle and bottom panels:
+Comparing our baseline PLR-E (with instructions) against applying PLR-E to the embeddings
+fromtwosentenceembeddingmodelswith(redarrows)andwithoutinstructions(blackcrosses).
+
+--- snippet 127 ---
+Figure 5: Instruction prompting. Top panel: Comparing the performance when using PLR-E
+on our baseline model with and without surrounding instructions. Middle and bottom panels:
+Comparing our baseline PLR-E (with instructions) against applying PLR-E to the embeddings
+fromtwosentenceembeddingmodelswith(redarrows)andwithoutinstructions(blackcrosses).
+LM Zephyr 3B (q5.0) to our baseline model. The results are shown in the top two rows
+
+--- snippet 128 ---
+on our baseline model with and without surrounding instructions. Middle and bottom panels:
+Comparing our baseline PLR-E (with instructions) against applying PLR-E to the embeddings
+fromtwosentenceembeddingmodelswith(redarrows)andwithoutinstructions(blackcrosses).
+LM Zephyr 3B (q5.0) to our baseline model. The results are shown in the top two rows
+of Figure 7. Considering next token prediction, Llama2 13B outperforms the baseline
+
+--- snippet 129 ---
+LM Zephyr 3B (q5.0) to our baseline model. The results are shown in the top two rows
+of Figure 7. Considering next token prediction, Llama2 13B outperforms the baseline
+model in most data sets. However, when evaluating the performance of PLR-E, the
+larger model is not superior and the performance difference decreases with increasing
+sample size. Comparing Zephyr 3B and Llama2 7B, we do not see a clear winner in next
+
+--- snippet 130 ---
+No a,b,c,d, no prefix
+No choices
+Minimal instructions
+No instructions
+No instruction + distortion
+
+--- snippet 131 ---
+No choices
+Minimal instructions
+No instructions
+No instruction + distortion
+2 5 10 20 50 100
+
+--- snippet 132 ---
+Minimal instructions
+No instructions
+No instruction + distortion
+2 5 10 20 50 100
+0.1
+
+--- snippet 133 ---
+Sample size
+ycaruccA
+Figure 6: Learning curves for surrounding prompts with different prefix and suffix. See Table 2
+for the specifications of the prompts in the legend.
+Table 3 shows the performance of PLR-E and next token prediction on the different
+
+--- snippet 134 ---
+ycaruccA
+Figure 6: Learning curves for surrounding prompts with different prefix and suffix. See Table 2
+for the specifications of the prompts in the legend.
+Table 3 shows the performance of PLR-E and next token prediction on the different
+models and compares it to the next token prediction of GPT-4. If our baseline PLR-E
+
+--- snippet 135 ---
+models and compares it to the next token prediction of GPT-4. If our baseline PLR-E
+(Llama2 7B) beats GPT-4 the accuracy score is underlined and vice versa. The best
+performing model on a data set model is highlighted in bold. Table 4 in the appendix
+replicates this table using the macro F1 score as a performance metric.
+Our baseline model uses 4-bit quantisation, next we test whether our results hold for
+
+--- snippet 136 ---
+replicates this table using the macro F1 score as a performance metric.
+Our baseline model uses 4-bit quantisation, next we test whether our results hold for
+2-bit and 8-bit quantisations on our key data sets. Figure 7 (bottom panel) shows that
+for the majority of the classification tasks we observe a substantial improvement in the
+zero-shot next token predictive accuracy when using the 8-bit model and a correspond-
+
+--- snippet 137 ---
+the performance differences between models are less pronounced, particularly at larger
+sample sizes. Note that the degree of quantisation influences processing speed as well
+as the memory footprint: going from the 4 to the 8 bit model also increases the average
+token generation time by 30%.
+Insummary,havingcomparedmodelsofdifferentlineages,sizes,anddegreesofquantisa-
+
+--- snippet 138 ---
+tion,weconcludethatwhilethesedifferencesaffecttheaccuracyofnexttokenpredictions
+they make relatively little difference to the performance of the PLR-E method.
+2.5 Robustness: In-context few-shot learning
+In-context few-shot learning [Brown et al., 2020] works by showing the generative model
+examples of prompts and responses. We test this calibration approach approach using
+
+--- snippet 139 ---
+they make relatively little difference to the performance of the PLR-E method.
+2.5 Robustness: In-context few-shot learning
+In-context few-shot learning [Brown et al., 2020] works by showing the generative model
+examples of prompts and responses. We test this calibration approach approach using
+m ∈ {2,3,5}shotsperclass andcompareitsperformanceagainstPLRtrainedonexactly
+
+--- snippet 140 ---
+2.5 Robustness: In-context few-shot learning
+In-context few-shot learning [Brown et al., 2020] works by showing the generative model
+examples of prompts and responses. We test this calibration approach approach using
+m ∈ {2,3,5}shotsperclass andcompareitsperformanceagainstPLRtrainedonexactly
+15
+
+--- snippet 141 ---
+q2
+Figure 7: The accuracy of PLR-E at different sample sizes when using the embeddings from
+the baseline model is compared against PLR-E using embeddings from other generative models
+(top two panels) or different quantisations of the baseline model (bottom panel).
+thesamenumberofzero-shottextembeddingsperclass4. Duetothehighcomputational
+
+--- snippet 142 ---
+(top two panels) or different quantisations of the baseline model (bottom panel).
+thesamenumberofzero-shottextembeddingsperclass4. Duetothehighcomputational
+cost of few-shot learning, we only conduct the experiments on six of our data sets.
+Figure 8 shows that few-shot learning leads to substantial performance improvements
+over the zero shot case in four of the six data sets (orange line). Comparing few shot
+
+--- snippet 143 ---
+cost of few-shot learning, we only conduct the experiments on six of our data sets.
+Figure 8 shows that few-shot learning leads to substantial performance improvements
+over the zero shot case in four of the six data sets (orange line). Comparing few shot
+learning against PLR-E zero-shot (black curve), we only observe a consistently better
+performance of few-shot learning in two data sets. In both datasets, the performance of
+
+--- snippet 144 ---
+over the zero shot case in four of the six data sets (orange line). Comparing few shot
+learning against PLR-E zero-shot (black curve), we only observe a consistently better
+performance of few-shot learning in two data sets. In both datasets, the performance of
+4Notethatthisdiffersfromourotheranalyses,wherewerandomlysampleobservationsacrossclasses.
+16
+
+--- snippet 145 ---
+4Notethatthisdiffersfromourotheranalyses,wherewerandomlysampleobservationsacrossclasses.
+16
+Datasets GPT-4 Llama2 7B Llama2 13B Zephyr 3B Ada2 BGE
+Token PRL-E Token PLR-E Token PLR-E Token PLR-E PLR-E
+Central banking 0.67 0.58 0.43 0.58 0.44 0.60 0.48 0.55 0.52
+
+--- snippet 146 ---
+better with more training samples.
+In Figure C.4 in the appendix we combine the in-context and PLR-E approaches by
+calibrating PLR-E on the embeddings produced from few-shot prompts. While few-shot
+prompts rarely lead to better performance at any point along the learning curves, they
+introduce a substantial computational overhead at inference time, since in a k−class, m-
+
+--- snippet 147 ---
+In Figure C.4 in the appendix we combine the in-context and PLR-E approaches by
+calibrating PLR-E on the embeddings produced from few-shot prompts. While few-shot
+prompts rarely lead to better performance at any point along the learning curves, they
+introduce a substantial computational overhead at inference time, since in a k−class, m-
+shot-per-class case, the prompt will typically be km times longer, making tens-of-shot
+
+--- snippet 148 ---
+calibrating PLR-E on the embeddings produced from few-shot prompts. While few-shot
+prompts rarely lead to better performance at any point along the learning curves, they
+introduce a substantial computational overhead at inference time, since in a k−class, m-
+shot-per-class case, the prompt will typically be km times longer, making tens-of-shot
+cases very costly.
+
+--- snippet 149 ---
+prompts rarely lead to better performance at any point along the learning curves, they
+introduce a substantial computational overhead at inference time, since in a k−class, m-
+shot-per-class case, the prompt will typically be km times longer, making tens-of-shot
+cases very costly.
+3 Performance comparison: “tens-of-shot” labelled data – small train-
+
+--- snippet 150 ---
+shot-per-class case, the prompt will typically be km times longer, making tens-of-shot
+cases very costly.
+3 Performance comparison: “tens-of-shot” labelled data – small train-
+ing and test sets
+TheprevioussectionshowedthatthePLR-Emethodcanequalorbettertheperformance
+
+--- snippet 151 ---
+ycaruccA
+Figure 8: Comparison of zero-shot and few-shot next token prediction of the baseline model
+and the PLR-E (zero-shot prompts) when calibrated on the same number of examples.
+their chosen model is indeed a good classifier.
+In this section we show that the number of labelled instances needed as a test set to
+
+--- snippet 152 ---
+their chosen model is indeed a good classifier.
+In this section we show that the number of labelled instances needed as a test set to
+validate the performance GPT-4 (or any other zero-shot model) is large enough that,
+if those instances are used instead to train and test the PLR-E method, the methods
+are then in “competition” (where we define competition as there being no statistically
+
+--- snippet 153 ---
+provided enough labelled instances to resolve that competition, that the number of
+instancesislargeenoughthatthePLR-EmethodequalsorbettersGPT-4’sperformance
+in all but one data set.
+3.1 Validating zero-shot performance
+Even if no actual competitor model exists, there is a natural limiting classification be-
+
+--- snippet 154 ---
+instancesislargeenoughthatthePLR-EmethodequalsorbettersGPT-4’sperformance
+in all but one data set.
+3.1 Validating zero-shot performance
+Even if no actual competitor model exists, there is a natural limiting classification be-
+haviour against which we can evaluate a model: the random baseline accuracy a , which
+
+--- snippet 155 ---
+r
+is0.5inabalanced, 2-classcase. Dependingontheaccuracyofourmodel, weneedsome
+number of labelled data points to statistically show that the model performs better than
+random. To illustrate this, we model the true accuracy of the classifier aˆ as a binomial
+variablewithanunknownsuccessprobabilityaˆ. Ourpointestimateforaˆ istheobserved
+
+--- snippet 156 ---
+sesarhp
+laicnaniF
+senildaeH
+ynorI
+sweiver
+
+--- snippet 157 ---
+ingatightboundonthemaximumuncertaintyaroundtheobservedmodelperformance,
+which requires a sizeable set of labelled instances. For example, with 25, 50, 100, and
+250 labelled data points, the width of the 95% confidence interval around an observed
+accuracy of 0.75 is 0.36, 0.25, 0.18, and 0.11, respectively.
+In this scenario we only need to estimate aˆ and its uncertainty but if we compare two
+
+--- snippet 158 ---
+and PLR-E by repeated sampling.
+3.2 Statistical comparison of baseline model and GPT-4
+For a given training sample of size n, we use k-fold cross-validation to obtain a point
+estimate of the performance of PLR-E, where k = min(20,n). For GPT-4, we just
+measure the accuracy across all n observations. To estimate the variance of these point
+
+--- snippet 159 ---
+measure the accuracy across all n observations. To estimate the variance of these point
+estimates we replicate this procedure on 250 randomly drawn training sets. We reject
+training samples that do not have at least two data points of each class in the sample,
+ensuring at least one observation per class in each training set.
+The left-hand side of Figure 9 shows the mean and the 5th and 95th percentiles of
+
+--- snippet 160 ---
+is 400. While GPT-4 generally performs better in the mean than PLR-E at the smallest
+sample size, that mean cannot be observed in practice. The 5th quantile of the difference
+inperformanceislowerorequaltozeroinalldatasets, tellingusthatwecannotreliably
+state in practice that GPT-4 outperforms PLR-E.5 With increasing sample size, the
+uncertainty interval around the performance difference shrinks but so does the GPT-4’s
+
+--- snippet 161 ---
+advantage. GPT-4 is only the “statistical winner” ( i.e. the uncertainty interval of the
+performance difference is strictly positive at any point of the learning curve) in three of
+the 17 data sets. The opposite – PLR-E being the statistical winner over GPT-4 – can
+be observed in seven data sets by the end of the learning curve.
+5NotethatatsmallsamplesizestheuncertaintyintervalaroundthePLR-Eperformanceestimateis
+
+--- snippet 162 ---
+performance difference is strictly positive at any point of the learning curve) in three of
+the 17 data sets. The opposite – PLR-E being the statistical winner over GPT-4 – can
+be observed in seven data sets by the end of the learning curve.
+5NotethatatsmallsamplesizestheuncertaintyintervalaroundthePLR-Eperformanceestimateis
+generallylargerthanthatofGPT-4duetotheadditionaluncertaintycreatedbythemodelestimation.
+
+--- snippet 163 ---
+The high performance of the regression, albeit penalised, on a 4096-dimensional space
+with tens of training points, is surprising.
+Consider a 2-class data set with n observations per class. With non-duplicated values on
+each dimension, there are (2n)! possible permutations of values of which 2(n!)2 separate
+the classes linearly. Thus, the expected number of embedding dimensions in which the
+
+--- snippet 164 ---
+percent, when using the first and the first 10 components, respectively.
+Figure 11 shows the predictive accuracy as a function of the number of principle compo-
+nents for a given sample size (colour and symbol). The PCA is fitted to all data points
+rather than only to a smaller, labelled, training set. Furthermore, we do not normalise
+the components before we train the ridge regression. In this way, the regularisation im-
+
+--- snippet 165 ---
+as dotted horizontal lines). When increasing the training sample, we often observe that
+the maximum performance is reached when using 30–50 components.
+In some datasets we find that the performance deteriorates with a large number of
+components. This is much more pronounced, with an earlier onset, when we normalise
+the PCA components to have unit variance (see Figure C.5 in the appendix). This is
+
+--- snippet 166 ---
+the PCA components to have unit variance (see Figure C.5 in the appendix). This is
+expected since the linear model will give weight to spurious correlations in the training
+data by the permutation-based argument at the beginning of this section. In contrast
+to the collinear embedding matrix, most of the orthogonal PCA components explain
+only little variance in the embeddings and have a small correlation with the class labels.
+
+--- snippet 167 ---
+Therefore, ‘accidentally’ giving them weight in the regression model can have a strong
+21
+Sentence + instructions Sentence
+Weather
+(Tweets)
+
+--- snippet 168 ---
+Components 1 5 10 50 100
+Figure 10: The cumulative explained variance of PCAs on the embeddings produced by our
+baseline model with (left panel), and without (right panel), a surrounding prompt.
+negative impact on performance.
+We also test whether we can use sparse models directly on the embedding space. Specif-
+
+--- snippet 169 ---
+given sample size (colour and symbol).
+23
+prompt (see Figure C.6 in the appendix).
+Clickbait
+Number of non−zero coefficients
+
+--- snippet 170 ---
+Finally, we test the regularisation paths which show how sensitive the performance of
+our PLR-E model is to the regularisation parameter λ (Equation 1). In Figure 13, each
+line corresponds to a different dataset and shows how the accuracy of PLR-E, trained on
+10 instances (left panel) and 100 instances (right panel), changes with the regularisation
+parameter6. At both sample sizes, the performance is insensitive to the regularisation
+
+--- snippet 171 ---
+5 Explainability
+Explainability is important for our model. In a in commercial context, it is required
+for robust decision making, and for fulfilling legal and ethical responsibilities. And,
+given that our model works by classifying based on training data, we need to check that
+the model is not attaching importance to features unrelated to the task, for example
+
+--- snippet 172 ---
+Explainability is important for our model. In a in commercial context, it is required
+for robust decision making, and for fulfilling legal and ethical responsibilities. And,
+given that our model works by classifying based on training data, we need to check that
+the model is not attaching importance to features unrelated to the task, for example
+grammatical or formatting differences between different classes [Du et al., 2023].
+
+--- snippet 173 ---
+produce explanations which are (a) stable between models created using training sets of
+the same size, and (b) converge quickly to the explanations given in the large training
+set limit. We focus on the Financial Phrases dataset and manually annotate a set of 30
+examples (15 positive and 15 negative, listed in Appendix B) with our perception of the
+positivity or negativity of parts of the example at the word level. We quantify the agree-
+
+--- snippet 174 ---
+underperforms relative to the baseline model by 1%.)
+We take an example phrase, e, and tokenise it into words and symbols (i.e. not the
+tokenisation used in an LLM, but in the more conventional meaning). We define feature
+importanceusingthedecisionfunction(a.eabove). Wecalculatethefeatureimportance
+of the kth token by deleting it and finding the decision function d (k,e,c) for a given
+
+--- snippet 175 ---
+of the kth token by deleting it and finding the decision function d (k,e,c) for a given
+m
+class, c and model m(t), a model with training data size t. Then, with d (,e,c) being
+m
+the decision function for the complete phrase, the feature importance of token k is
+
+--- snippet 176 ---
+portances for a given example and class F (e,c) = {f (k,e,c)|k ∈ 1,...,|e|} and
+m m
+then normalising the standard deviation of the members of F (e,c) to 1, obtaining
+m
+F˜ (e,c).
+
+--- snippet 177 ---
+We take the average of feature importances over 20 independent models with large (200
+instances) training set size as our baseline, F˜∞(e,c). The error for a single model with a
+smallertrainingsamplesizetcanbedecomposedasF˜ (e,c) = [F˜ (e,c)−F˜t(e,c)]+
+m(t) m(t)
+[F˜t(e,c)−F˜∞(e,c)], whereadditionandsubractionareelement-wiseink. Thefirstterm
+
+--- snippet 178 ---
+model, but also benefits from stable and sensible explanations.
+6 Conclusion
+We have shown that a penalised regression on embeddings allows local, generative lan-
+guage models to achieve comparable performance to the flagship GPT-4 model in text
+classification problems. In fact, no more labelled instances are required than are needed
+
+--- snippet 179 ---
+guage models to achieve comparable performance to the flagship GPT-4 model in text
+classification problems. In fact, no more labelled instances are required than are needed
+for statistically validating the performance of GPT-4. A large number of experiments
+demonstrated the robustness of our results. An analysis of the embedding space reveals
+that a handful of the 4096 embedding vectors often suffice to train an accurate linear
+
+--- snippet 180 ---
+classification problems. In fact, no more labelled instances are required than are needed
+for statistically validating the performance of GPT-4. A large number of experiments
+demonstrated the robustness of our results. An analysis of the embedding space reveals
+that a handful of the 4096 embedding vectors often suffice to train an accurate linear
+model on the embeddings. In addition to general advantages of locally hosted models
+
+--- snippet 181 ---
+AI Anthropic. The claude 3 model family: Opus, sonnet, haiku. Claude-3 Model Card,
+2024.
+Gemini Team, Google. Gemini: a family of highly capable multimodal models. arXiv
+preprint arXiv:2312.11805, 2023.
+Xianzhi Li, Xiaodan Zhu, Zhiqiang Ma, Xiaomo Liu, and Sameena Shah. Are Chatgpt
+
+--- snippet 182 ---
+Gemini Team, Google. Gemini: a family of highly capable multimodal models. arXiv
+preprint arXiv:2312.11805, 2023.
+Xianzhi Li, Xiaodan Zhu, Zhiqiang Ma, Xiaomo Liu, and Sameena Shah. Are Chatgpt
+and GPT-4 general-purpose solvers for financial text analytics? an examination on
+several typical tasks. arXiv preprint arXiv:2305.05862, 2023.
+
+--- snippet 183 ---
+and GPT-4 general-purpose solvers for financial text analytics? an examination on
+several typical tasks. arXiv preprint arXiv:2305.05862, 2023.
+Hugo Touvron, Louis Martin, Kevin Stone, Peter Albert, Amjad Almahairi, Yasmine
+Babaei, Nikolay Bashlykov, Soumya Batra, Prajjwal Bhargava, Shruti Bhosale, Dan
+Bikel, Lukas Blecher, Cristian Canton Ferrer, Moya Chen, Guillem Cucurull, David
+
+--- snippet 184 ---
+several typical tasks. arXiv preprint arXiv:2305.05862, 2023.
+Hugo Touvron, Louis Martin, Kevin Stone, Peter Albert, Amjad Almahairi, Yasmine
+Babaei, Nikolay Bashlykov, Soumya Batra, Prajjwal Bhargava, Shruti Bhosale, Dan
+Bikel, Lukas Blecher, Cristian Canton Ferrer, Moya Chen, Guillem Cucurull, David
+Esiobu, Jude Fernandes, Jeremy Fu, Wenyin Fu, Brian Fuller, Cynthia Gao, Vedanuj
+
+--- snippet 185 ---
+Hugo Touvron, Louis Martin, Kevin Stone, Peter Albert, Amjad Almahairi, Yasmine
+Babaei, Nikolay Bashlykov, Soumya Batra, Prajjwal Bhargava, Shruti Bhosale, Dan
+Bikel, Lukas Blecher, Cristian Canton Ferrer, Moya Chen, Guillem Cucurull, David
+Esiobu, Jude Fernandes, Jeremy Fu, Wenyin Fu, Brian Fuller, Cynthia Gao, Vedanuj
+Goswami, Naman Goyal, Anthony Hartshorn, Saghar Hosseini, Rui Hou, Hakan Inan,
+
+--- snippet 186 ---
+Babaei, Nikolay Bashlykov, Soumya Batra, Prajjwal Bhargava, Shruti Bhosale, Dan
+Bikel, Lukas Blecher, Cristian Canton Ferrer, Moya Chen, Guillem Cucurull, David
+Esiobu, Jude Fernandes, Jeremy Fu, Wenyin Fu, Brian Fuller, Cynthia Gao, Vedanuj
+Goswami, Naman Goyal, Anthony Hartshorn, Saghar Hosseini, Rui Hou, Hakan Inan,
+Marcin Kardas, Viktor Kerkez, Madian Khabsa, Isabel Kloumann, Artem Korenev,
+
+--- snippet 187 ---
+Esiobu, Jude Fernandes, Jeremy Fu, Wenyin Fu, Brian Fuller, Cynthia Gao, Vedanuj
+Goswami, Naman Goyal, Anthony Hartshorn, Saghar Hosseini, Rui Hou, Hakan Inan,
+Marcin Kardas, Viktor Kerkez, Madian Khabsa, Isabel Kloumann, Artem Korenev,
+PunitSinghKoura,Marie-AnneLachaux,ThibautLavril,JenyaLee,DianaLiskovich,
+Yinghai Lu, Yuning Mao, Xavier Martinet, Todor Mihaylov, Pushkar Mishra, Igor
+
+--- snippet 188 ---
+qing Ellen Tan, Binh Tang, Ross Taylor, Adina Williams, Jian Xiang Kuan, Puxin
+Xu, Zheng Yan, Iliyan Zarov, Yuchen Zhang, Angela Fan, Melanie Kambadur, Sharan
+Narang, Aurelien Rodriguez, Robert Stojnic, Sergey Edunov, and Thomas Scialom.
+Llama 2: Open foundation and fine-tuned chat models, 2023.
+Steve Rathje, Dan-Mircea Mirea, Ilia Sucholutsky, Raja Marjieh, Claire Robertson, and
+
+--- snippet 189 ---
+Xu, Zheng Yan, Iliyan Zarov, Yuchen Zhang, Angela Fan, Melanie Kambadur, Sharan
+Narang, Aurelien Rodriguez, Robert Stojnic, Sergey Edunov, and Thomas Scialom.
+Llama 2: Open foundation and fine-tuned chat models, 2023.
+Steve Rathje, Dan-Mircea Mirea, Ilia Sucholutsky, Raja Marjieh, Claire Robertson, and
+Jay J Van Bavel. GPT is an effective tool for multilingual psychological text analysis.
+
+--- snippet 190 ---
+Narang, Aurelien Rodriguez, Robert Stojnic, Sergey Edunov, and Thomas Scialom.
+Llama 2: Open foundation and fine-tuned chat models, 2023.
+Steve Rathje, Dan-Mircea Mirea, Ilia Sucholutsky, Raja Marjieh, Claire Robertson, and
+Jay J Van Bavel. GPT is an effective tool for multilingual psychological text analysis.
+2023.
+
+--- snippet 191 ---
+2023.
+Jaromir Savelka, Kevin D Ashley, Morgan A Gray, Hannes Westermann, and Huihui
+Xu. Can GPT-4 support analysis of textual data in tasks requiring highly specialized
+domain expertise? arXiv preprint arXiv:2306.13906, 2023.
+Wenxuan Zhang, Yue Deng, Bing Liu, Sinno Jialin Pan, and Lidong Bing. Senti-
+
+--- snippet 192 ---
+domain expertise? arXiv preprint arXiv:2306.13906, 2023.
+Wenxuan Zhang, Yue Deng, Bing Liu, Sinno Jialin Pan, and Lidong Bing. Senti-
+ment analysis in the era of large language models: A reality check. arXiv preprint
+arXiv:2305.15005, 2023.
+ChandreenLiyanage, RaviGokani, andVijayMago. GPT-4asatwitterdataannotator:
+
+--- snippet 193 ---
+ment analysis in the era of large language models: A reality check. arXiv preprint
+arXiv:2305.15005, 2023.
+ChandreenLiyanage, RaviGokani, andVijayMago. GPT-4asatwitterdataannotator:
+Unraveling its performance on a stance classification task. Authorea Preprints, 2023.
+Autumn Toney-Wails, Christian Schoeberl, and James Dunham. Ai on ai: Explor-
+
+--- snippet 194 ---
+Guillaume Alain and Yoshua Bengio. Understanding intermediate layers using linear
+classifier probes. arXiv preprint arXiv:1610.01644, 2016.
+Ganesh Jawahar, Benoˆıt Sagot, and Djam´e Seddah. What does bert learn about the
+structure of language? In ACL 2019-57th Annual Meeting of the Association for
+Computational Linguistics, 2019.
+
+--- snippet 195 ---
+structure of language? In ACL 2019-57th Annual Meeting of the Association for
+Computational Linguistics, 2019.
+Fangwei Zhu, Damai Dai, and Zhifang Sui. Language models understand numbers, at
+least partially. arXiv preprint arXiv:2401.03735, 2024.
+Wes Gurnee and Max Tegmark. Language models represent space and time. arXiv
+
+--- snippet 196 ---
+arXiv:2312.04333, 2023a.
+James Campbell, Richard Ren, and Phillip Guo. Localizing lying in llama: Understand-
+ing instructed dishonesty on true-false questions through prompting, probing, and
+patching. arXiv preprint arXiv:2311.15131, 2023.
+30
+
+--- snippet 197 ---
+30
+HyunsooCho,HyuhngJoonKim,JunyeobKim,Sang-WooLee,Sang-gooLee,KangMin
+Yoo, and Taeuk Kim. Prompt-augmented linear probing: Scaling beyond the limit
+of few-shot in-context learners. In Proceedings of the AAAI Conference on Artificial
+Intelligence, volume 37, pages 12709–12718, 2023a.
+
+--- snippet 198 ---
+Intelligence, volume 37, pages 12709–12718, 2023a.
+TingJiang,ShaohanHuang,ZhongzhiLuan,DeqingWang,andFuzhenZhuang. Scaling
+sentence embeddings with large language models, 2023.
+BowenZhang,KehuaChang,andChunpingLi. Simpletechniquesforenhancingsentence
+embeddings in generative language models. arXiv preprint arXiv:2404.03921, 2024.
+
+--- snippet 199 ---
+sentence embeddings with large language models, 2023.
+BowenZhang,KehuaChang,andChunpingLi. Simpletechniquesforenhancingsentence
+embeddings in generative language models. arXiv preprint arXiv:2404.03921, 2024.
+Momin Abbas, Yi Zhou, Parikshit Ram, Nathalie Baracaldo, Horst Samulowitz,
+TheodorosSalonidis, andTianyiChen. Enhancingin-contextlearningvialinearprobe
+
+--- snippet 200 ---
+Momin Abbas, Yi Zhou, Parikshit Ram, Nathalie Baracaldo, Horst Samulowitz,
+TheodorosSalonidis, andTianyiChen. Enhancingin-contextlearningvialinearprobe
+calibration. arXiv preprint arXiv:2401.12406, 2024.
+Mayee F Chen, Daniel Y Fu, Dyah Adila, Michael Zhang, Frederic Sala, Kayvon Fata-
+halian, and Christopher R´e. Shoring up the foundations: Fusing model embeddings
+
+--- snippet 201 ---
+TheodorosSalonidis, andTianyiChen. Enhancingin-contextlearningvialinearprobe
+calibration. arXiv preprint arXiv:2401.12406, 2024.
+Mayee F Chen, Daniel Y Fu, Dyah Adila, Michael Zhang, Frederic Sala, Kayvon Fata-
+halian, and Christopher R´e. Shoring up the foundations: Fusing model embeddings
+andweaksupervision. InUncertainty in Artificial Intelligence, pages357–367.PMLR,
+
+--- snippet 202 ---
+calibration. arXiv preprint arXiv:2401.12406, 2024.
+Mayee F Chen, Daniel Y Fu, Dyah Adila, Michael Zhang, Frederic Sala, Kayvon Fata-
+halian, and Christopher R´e. Shoring up the foundations: Fusing model embeddings
+andweaksupervision. InUncertainty in Artificial Intelligence, pages357–367.PMLR,
+2022.
+
+--- snippet 203 ---
+andweaksupervision. InUncertainty in Artificial Intelligence, pages357–367.PMLR,
+2022.
+Hyunsoo Cho, Youna Kim, and Sang-goo Lee. Celda: Leveraging black-box language
+model as enhanced classifier without labels. arXiv preprint arXiv:2306.02693, 2023b.
+NeelGuha,MayeeChen,KushBhatia,AzaliaMirhoseini,FredericSala,andChristopher
+
+--- snippet 204 ---
+Advances in Neural Information Processing Systems, 36, 2024.
+Edward J Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean Wang,
+Lu Wang, and Weizhu Chen. Lora: Low-rank adaptation of large language models.
+arXiv preprint arXiv:2106.09685, 2021.
+Shih-YangLiu,Chien-YiWang,HongxuYin,PavloMolchanov,Yu-ChiangFrankWang,
+
+--- snippet 205 ---
+arXiv preprint arXiv:2106.09685, 2021.
+Shih-YangLiu,Chien-YiWang,HongxuYin,PavloMolchanov,Yu-ChiangFrankWang,
+Kwang-Ting Cheng, and Min-Hung Chen. Dora: Weight-decomposed low-rank adap-
+tation. arXiv preprint arXiv:2402.09353, 2024.
+Ji Lin, Jiaming Tang, Haotian Tang, Shang Yang, Xingyu Dang, and Song Han. Awq:
+
+--- snippet 206 ---
+Kwang-Ting Cheng, and Min-Hung Chen. Dora: Weight-decomposed low-rank adap-
+tation. arXiv preprint arXiv:2402.09353, 2024.
+Ji Lin, Jiaming Tang, Haotian Tang, Shang Yang, Xingyu Dang, and Song Han. Awq:
+Activation-aware weight quantization for llm compression and acceleration. arXiv
+preprint arXiv:2306.00978, 2023.
+
+--- snippet 207 ---
+tation. arXiv preprint arXiv:2402.09353, 2024.
+Ji Lin, Jiaming Tang, Haotian Tang, Shang Yang, Xingyu Dang, and Song Han. Awq:
+Activation-aware weight quantization for llm compression and acceleration. arXiv
+preprint arXiv:2306.00978, 2023.
+Mingjie Sun, Zhuang Liu, Anna Bair, and J Zico Kolter. A simple and effective pruning
+
+--- snippet 208 ---
+preprint arXiv:2306.00978, 2023.
+Mingjie Sun, Zhuang Liu, Anna Bair, and J Zico Kolter. A simple and effective pruning
+approach for large language models. arXiv preprint arXiv:2306.11695, 2023.
+Tim Dettmers, Ruslan Svirschevski, Vage Egiazarian, Denis Kuznedelev, Elias Frantar,
+Saleh Ashkboos, Alexander Borzunov, Torsten Hoefler, and Dan Alistarh. SpQR: A
+
+--- snippet 209 ---
+approach for large language models. arXiv preprint arXiv:2306.11695, 2023.
+Tim Dettmers, Ruslan Svirschevski, Vage Egiazarian, Denis Kuznedelev, Elias Frantar,
+Saleh Ashkboos, Alexander Borzunov, Torsten Hoefler, and Dan Alistarh. SpQR: A
+sparse-quantized representation for near-lossless LLM weight compression, 2023.
+Shuming Ma, Hongyu Wang, Lingxiao Ma, Lei Wang, Wenhui Wang, Shaohan Huang,
+
+--- snippet 210 ---
+Tim Dettmers, Ruslan Svirschevski, Vage Egiazarian, Denis Kuznedelev, Elias Frantar,
+Saleh Ashkboos, Alexander Borzunov, Torsten Hoefler, and Dan Alistarh. SpQR: A
+sparse-quantized representation for near-lossless LLM weight compression, 2023.
+Shuming Ma, Hongyu Wang, Lingxiao Ma, Lei Wang, Wenhui Wang, Shaohan Huang,
+Li Dong, Ruiping Wang, Jilong Xue, and Furu Wei. The era of 1-bit llms: All large
+
+--- snippet 211 ---
+sparse-quantized representation for near-lossless LLM weight compression, 2023.
+Shuming Ma, Hongyu Wang, Lingxiao Ma, Lei Wang, Wenhui Wang, Shaohan Huang,
+Li Dong, Ruiping Wang, Jilong Xue, and Furu Wei. The era of 1-bit llms: All large
+language models are in 1.58 bits. arXiv preprint arXiv:2402.17764, 2024.
+31
+
+--- snippet 212 ---
+language models are in 1.58 bits. arXiv preprint arXiv:2402.17764, 2024.
+31
+Albert Gu and Tri Dao. Mamba: Linear-time sequence modeling with selective state
+spaces. arXiv preprint arXiv:2312.00752, 2023.
+Bo Peng, Eric Alcaide, Quentin Anthony, Alon Albalak, Samuel Arcadinho, Huanqi
+
+--- snippet 213 ---
+guage models while reducing cost and improving performance. arXiv preprint
+arXiv:2305.05176, 2023b.
+Marija Sˇakota, Maxime Peyrard, and Robert West. Fly-swat or cannon? cost-effective
+language model choice via meta-modeling. arXiv preprint arXiv:2308.06077, 2023.
+HaiyanZhao, HanjieChen, FanYang, NinghaoLiu, HuiqiDeng, HengyiCai, Shuaiqiang
+
+--- snippet 214 ---
+language model choice via meta-modeling. arXiv preprint arXiv:2308.06077, 2023.
+HaiyanZhao, HanjieChen, FanYang, NinghaoLiu, HuiqiDeng, HengyiCai, Shuaiqiang
+Wang, Dawei Yin, and Mengnan Du. Explainability for large language models: A
+survey, 2023.
+Mengnan Du, Fengxiang He, Na Zou, Dacheng Tao, and Xia Hu. Shortcut learning of
+
+--- snippet 215 ---
+Wang, Dawei Yin, and Mengnan Du. Explainability for large language models: A
+survey, 2023.
+Mengnan Du, Fengxiang He, Na Zou, Dacheng Tao, and Xia Hu. Shortcut learning of
+large language models in natural language understanding, 2023.
+EU AI Act. EU AI Act. https://www.europarl.europa.eu/doceo/document/
+
+--- snippet 216 ---
+survey, 2023.
+Mengnan Du, Fengxiang He, Na Zou, Dacheng Tao, and Xia Hu. Shortcut learning of
+large language models in natural language understanding, 2023.
+EU AI Act. EU AI Act. https://www.europarl.europa.eu/doceo/document/
+TA-9-2024-0138_EN.html, 2024.
+
+--- snippet 217 ---
+Detecting semantic orientations in economic texts. Journal of the Association for
+Information Science and Technology, 65, 2014.
+HamzaBennaniandMatthiasNeuenkirch. The(home)biasofeuropeancentralbankers:
+new evidence based on speeches. Applied Economics, 49(11):1114–1131, 2017.
+MatthieuPicault and ThomasRenault. Wordsare notallcreated equal: Anewmeasure
+
+--- snippet 218 ---
+velopment in Information Retrieval, pages 2560–2564, 2021.
+Ziwei Chen, Sandro G¨ossi, Wonseong Kim, Bernhard Bermeitinger, and Siegfried Hand-
+schuh. Finbert-fomc: Fine-tuned finbert model with sentiment focus method for en-
+hancing sentiment analysis of fomc minutes. 2023c.
+Christoph Bertsch, Isaiah Hull, Robin L Lumsdaine, and Xin Zhang. Central bank
+
+--- snippet 219 ---
+schuh. Finbert-fomc: Fine-tuned finbert model with sentiment focus method for en-
+hancing sentiment analysis of fomc minutes. 2023c.
+Christoph Bertsch, Isaiah Hull, Robin L Lumsdaine, and Xin Zhang. Central bank
+mandates and monetary policy stances: Through the lens of federal reserve speeches.
+Sveriges Riksbank, 2022.
+
+--- snippet 220 ---
+hancing sentiment analysis of fomc minutes. 2023c.
+Christoph Bertsch, Isaiah Hull, Robin L Lumsdaine, and Xin Zhang. Central bank
+mandates and monetary policy stances: Through the lens of federal reserve speeches.
+Sveriges Riksbank, 2022.
+32
+
+--- snippet 221 ---
+Sveriges Riksbank, 2022.
+32
+Moritz Pfeifer and Vincent P Marohl. Centralbankroberta: A fine-tuned large language
+model for central bank communications. The Journal of Finance and Data Science,
+9:100114, 2023.
+
+--- snippet 222 ---
+32
+Moritz Pfeifer and Vincent P Marohl. Centralbankroberta: A fine-tuned large language
+model for central bank communications. The Journal of Finance and Data Science,
+9:100114, 2023.
+Eleni Kalamara, Arthur Turrell, Chris Redl, George Kapetanios, and Sujit Kapadia.
+
+--- snippet 223 ---
+2022.
+Shitao Xiao, Zheng Liu, Peitian Zhang, and Niklas Muennighoff. C-pack: Packaged
+resources to advance general chinese embedding, 2023.
+Niklas Muennighoff, Nouamane Tazi, Lo¨ıc Magne, and Nils Reimers. Mteb: Massive
+text embedding benchmark. arXiv preprint arXiv:2210.07316, 2022.
+
+--- snippet 224 ---
+text embedding benchmark. arXiv preprint arXiv:2210.07316, 2022.
+Tom B. Brown, Benjamin Mann, Nick Ryder, Melanie Subbiah, Jared Kaplan, Pra-
+fulla Dhariwal, Arvind Neelakantan, Pranav Shyam, Girish Sastry, Amanda Askell,
+Sandhini Agarwal, Ariel Herbert-Voss, Gretchen Krueger, Tom Henighan, Rewon
+Child, Aditya Ramesh, Daniel M. Ziegler, Jeffrey Wu, Clemens Winter, Christopher
+
+--- snippet 225 ---
+Tom B. Brown, Benjamin Mann, Nick Ryder, Melanie Subbiah, Jared Kaplan, Pra-
+fulla Dhariwal, Arvind Neelakantan, Pranav Shyam, Girish Sastry, Amanda Askell,
+Sandhini Agarwal, Ariel Herbert-Voss, Gretchen Krueger, Tom Henighan, Rewon
+Child, Aditya Ramesh, Daniel M. Ziegler, Jeffrey Wu, Clemens Winter, Christopher
+Hesse, Mark Chen, Eric Sigler, Mateusz Litwin, Scott Gray, Benjamin Chess, Jack
+
+--- snippet 226 ---
+fulla Dhariwal, Arvind Neelakantan, Pranav Shyam, Girish Sastry, Amanda Askell,
+Sandhini Agarwal, Ariel Herbert-Voss, Gretchen Krueger, Tom Henighan, Rewon
+Child, Aditya Ramesh, Daniel M. Ziegler, Jeffrey Wu, Clemens Winter, Christopher
+Hesse, Mark Chen, Eric Sigler, Mateusz Litwin, Scott Gray, Benjamin Chess, Jack
+Clark, Christopher Berner, Sam McCandlish, Alec Radford, Ilya Sutskever, and Dario
+
+--- snippet 227 ---
+Child, Aditya Ramesh, Daniel M. Ziegler, Jeffrey Wu, Clemens Winter, Christopher
+Hesse, Mark Chen, Eric Sigler, Mateusz Litwin, Scott Gray, Benjamin Chess, Jack
+Clark, Christopher Berner, Sam McCandlish, Alec Radford, Ilya Sutskever, and Dario
+Amodei. Language models are few-shot learners, 2020.
+Robert G Newcombe. Two-sided confidence intervals for the single proportion: compar-
+
+--- snippet 228 ---
+Clark, Christopher Berner, Sam McCandlish, Alec Radford, Ilya Sutskever, and Dario
+Amodei. Language models are few-shot learners, 2020.
+Robert G Newcombe. Two-sided confidence intervals for the single proportion: compar-
+ison of seven methods. Statistics in medicine, 17(8):857–872, 1998.
+Trevor Hastie, Robert Tibshirani, and Ryan J Tibshirani. Extended comparisons
+
+--- snippet 229 ---
+Robert G Newcombe. Two-sided confidence intervals for the single proportion: compar-
+ison of seven methods. Statistics in medicine, 17(8):857–872, 1998.
+Trevor Hastie, Robert Tibshirani, and Ryan J Tibshirani. Extended comparisons
+of best subset selection, forward stepwise selection, and the lasso. arXiv preprint
+arXiv:1707.08692, 2017.
+
+--- snippet 230 ---
+qi2020stanza.pdf.
+Agam Shah, Suvan Paturi, and Sudheer Chava. Trillion dollar words: A new financial
+dataset, task & market analysis. arXiv preprint arXiv:2305.07972, 2023.
+Abhijnan Chakraborty, Bhargavi Paranjape, Sourya Kakarla, and Niloy Ganguly.
+Stop clickbait: Detecting and preventing clickbaits in online news media. In 2016
+
+--- snippet 231 ---
+ing (ASONAM), pages 9–16. IEEE, 2016.
+33
+AnkurSinhaandTanmayKhandait. Impactofnewsonthecommoditymarket: Dataset
+and results. In Advances in Information and Communication: Proceedings of the 2021
+Future of Information and Communication Conference (FICC), Volume 2, pages 589–
+
+--- snippet 232 ---
+tioninenglishtweets. InProceedings of The 12th International Workshop on Semantic
+Evaluation, pages 39–50, 2018.
+Saif Mohammad, Svetlana Kiritchenko, Parinaz Sobhani, Xiaodan Zhu, and Colin
+Cherry. SemEval-2016 task 6: Detecting stance in tweets. In Steven Bethard, Marine
+Carpuat, Daniel Cer, David Jurgens, Preslav Nakov, and Torsten Zesch, editors, Pro-
+
+--- snippet 233 ---
+Saif Mohammad, Svetlana Kiritchenko, Parinaz Sobhani, Xiaodan Zhu, and Colin
+Cherry. SemEval-2016 task 6: Detecting stance in tweets. In Steven Bethard, Marine
+Carpuat, Daniel Cer, David Jurgens, Preslav Nakov, and Torsten Zesch, editors, Pro-
+ceedings of the 10th International Workshop on Semantic Evaluation (SemEval-2016),
+pages 31–41, San Diego, California, June 2016. Association for Computational Lin-
+
+--- snippet 234 ---
+categorization with respect to rating scales. In Proceedings of the ACL, 2005.
+Appendix
+A Datasets
+Financial Phrases. The dataset contains 4,843 English financial news sentences cate-
+gorised into positive, negative, and neutral sentiment by 16 annotators. The data set
+
+--- snippet 235 ---
+Appendix
+A Datasets
+Financial Phrases. The dataset contains 4,843 English financial news sentences cate-
+gorised into positive, negative, and neutral sentiment by 16 annotators. The data set
+was assembled by Malo et al. [2014] and can be downloaded from Huggingface. We
+
+--- snippet 236 ---
+A Datasets
+Financial Phrases. The dataset contains 4,843 English financial news sentences cate-
+gorised into positive, negative, and neutral sentiment by 16 annotators. The data set
+was assembled by Malo et al. [2014] and can be downloaded from Huggingface. We
+sample of random subset of 4,838 of the sentences of this dataset.
+
+--- snippet 237 ---
+gorised into positive, negative, and neutral sentiment by 16 annotators. The data set
+was assembled by Malo et al. [2014] and can be downloaded from Huggingface. We
+sample of random subset of 4,838 of the sentences of this dataset.
+34
+Central Banking. This dataset contains 2,480 statements of the Federal Open Market
+
+--- snippet 238 ---
+sample of random subset of 4,838 of the sentences of this dataset.
+34
+Central Banking. This dataset contains 2,480 statements of the Federal Open Market
+Committee based on speeches, meeting minutes and press conferences. The statements
+have been labelled as having a hawkish, negative or a neutral monetary policy stance.
+
+--- snippet 239 ---
+eightdifferentcategories(economicstatus, dollarvaluechange, energy/houseprices, for-
+eignnations. Fedexpectations/actions/assets,moneysupply,keywords/phrases,labour),
+which illustrates the complexity of the classification problem. This dataset has been as-
+sembled by Shah et al. [2023] and is made available on Github Github.
+Clickbait. This data set contains headlines of 32,000 articles. The prediction task is
+
+--- snippet 240 ---
+which illustrates the complexity of the classification problem. This dataset has been as-
+sembled by Shah et al. [2023] and is made available on Github Github.
+Clickbait. This data set contains headlines of 32,000 articles. The prediction task is
+to predict whether a headline is clickbait or not, where clickbait is defined as a catchy
+headline that lures readers to click on a link. This dataset has been assembled by
+
+--- snippet 241 ---
+Clickbait. This data set contains headlines of 32,000 articles. The prediction task is
+to predict whether a headline is clickbait or not, where clickbait is defined as a catchy
+headline that lures readers to click on a link. This dataset has been assembled by
+Chakraborty et al. [2016] and is made available from the one of the author’s Github
+page. We sample of random subset of 800 of the sentences of this dataset, balancing the
+
+--- snippet 242 ---
+headline that lures readers to click on a link. This dataset has been assembled by
+Chakraborty et al. [2016] and is made available from the one of the author’s Github
+page. We sample of random subset of 800 of the sentences of this dataset, balancing the
+two classes.
+Weather (Tweets). The dataset contains 1000 tweets that were assigned to the labels
+
+--- snippet 243 ---
+page. We sample of random subset of 800 of the sentences of this dataset, balancing the
+two classes.
+Weather (Tweets). The dataset contains 1000 tweets that were assigned to the labels
+positive sentiment, negative sentiment, neutral sentiment, I can’t tell, tweet not related
+to weather by 20 human annotators. The data can be downloaded from data.world. We
+
+--- snippet 244 ---
+Weather (Tweets). The dataset contains 1000 tweets that were assigned to the labels
+positive sentiment, negative sentiment, neutral sentiment, I can’t tell, tweet not related
+to weather by 20 human annotators. The data can be downloaded from data.world. We
+removed the 238 tweets in the categories I can’t tell, tweet not related to weather from
+the data set.
+
+--- snippet 245 ---
+to weather by 20 human annotators. The data can be downloaded from data.world. We
+removed the 238 tweets in the categories I can’t tell, tweet not related to weather from
+the data set.
+Headlines. The dataset contains 10,570 news headlines on gold in its role as a commod-
+ity. Human annotators have annotated the price sentiment (positive, negative, neural,
+
+--- snippet 246 ---
+removed the 238 tweets in the categories I can’t tell, tweet not related to weather from
+the data set.
+Headlines. The dataset contains 10,570 news headlines on gold in its role as a commod-
+ity. Human annotators have annotated the price sentiment (positive, negative, neural,
+none) and six boolean variables reflecting the content of the tweet: price direction up,
+
+--- snippet 247 ---
+none) and six boolean variables reflecting the content of the tweet: price direction up,
+price direction constant, price direction down, asset comparison, past information, future
+information. The dataset has been assembled by Sinha and Khandait [2021] and can be
+downloaded from Kaggle. We use the mutally exclusive variables past information and
+future information as our binary classes. We randomly sample a subset of 639 headlines,
+
+--- snippet 248 ---
+contains seven heterogeneous tweet classification tasks from which we used five in our
+study, all of which can be downloaded from Github.
+Emotions. The dataset contains 5,052 tweets, each expressing one of four emotions:
+anger, joy, sadness, optimism. The data was assembled by Mohammad et al. [2018].
+We randomly sample 4,653 tweets from the dataset.
+
+--- snippet 249 ---
+study, all of which can be downloaded from Github.
+Emotions. The dataset contains 5,052 tweets, each expressing one of four emotions:
+anger, joy, sadness, optimism. The data was assembled by Mohammad et al. [2018].
+We randomly sample 4,653 tweets from the dataset.
+Irony. The dataset contains 4,601 tweets which are either ironic or not. The dataset
+
+--- snippet 250 ---
+Emotions. The dataset contains 5,052 tweets, each expressing one of four emotions:
+anger, joy, sadness, optimism. The data was assembled by Mohammad et al. [2018].
+We randomly sample 4,653 tweets from the dataset.
+Irony. The dataset contains 4,601 tweets which are either ironic or not. The dataset
+was assembled by Van Hee et al. [2018]. We randomly sample 2,526 tweets from the
+
+--- snippet 251 ---
+anger, joy, sadness, optimism. The data was assembled by Mohammad et al. [2018].
+We randomly sample 4,653 tweets from the dataset.
+Irony. The dataset contains 4,601 tweets which are either ironic or not. The dataset
+was assembled by Van Hee et al. [2018]. We randomly sample 2,526 tweets from the
+data, balancing the two classes.
+
+--- snippet 252 ---
+Irony. The dataset contains 4,601 tweets which are either ironic or not. The dataset
+was assembled by Van Hee et al. [2018]. We randomly sample 2,526 tweets from the
+data, balancing the two classes.
+35
+Stance (Abortion, Atheism, Feminism). The dataset contains 4,870 annotated tweets
+
+--- snippet 253 ---
+data, balancing the two classes.
+35
+Stance (Abortion, Atheism, Feminism). The dataset contains 4,870 annotated tweets
+that express a stance (favour, against, neutral) towards six targets in the United States:
+atheism, feminism, abortion, climate change, Hillary Clinton. We use the first three
+
+--- snippet 254 ---
+that express a stance (favour, against, neutral) towards six targets in the United States:
+atheism, feminism, abortion, climate change, Hillary Clinton. We use the first three
+in our analysis, respectively subsampling 867, 681, and 881 tweets. The dataset was
+assembled by Mohammad et al. [2016]
+Offensive. The dataset contains 14,100 tweets which human annotators have labelled
+
+--- snippet 255 ---
+in our analysis, respectively subsampling 867, 681, and 881 tweets. The dataset was
+assembled by Mohammad et al. [2016]
+Offensive. The dataset contains 14,100 tweets which human annotators have labelled
+as offensive or not. The dataset was assembled by Zampieri et al. [2019]. We randomly
+sampled 2,014 sentences, balancing the classes.
+
+--- snippet 256 ---
+assembled by Mohammad et al. [2016]
+Offensive. The dataset contains 14,100 tweets which human annotators have labelled
+as offensive or not. The dataset was assembled by Zampieri et al. [2019]. We randomly
+sampled 2,014 sentences, balancing the classes.
+Hate. The dataset contains 13,000 tweets which human annotators have labelled as
+
+--- snippet 257 ---
+as offensive or not. The dataset was assembled by Zampieri et al. [2019]. We randomly
+sampled 2,014 sentences, balancing the classes.
+Hate. The dataset contains 13,000 tweets which human annotators have labelled as
+hate speech or not. The dataset was assembled by Basile et al. [2019]. We randomly
+sampled 2,007 sentences, balancing the classes.
+
+--- snippet 258 ---
+sampled 2,014 sentences, balancing the classes.
+Hate. The dataset contains 13,000 tweets which human annotators have labelled as
+hate speech or not. The dataset was assembled by Basile et al. [2019]. We randomly
+sampled 2,007 sentences, balancing the classes.
+Spam. This dataset contains 1,956 comments under YouTube videos. The task is to
+
+--- snippet 259 ---
+hate speech or not. The dataset was assembled by Basile et al. [2019]. We randomly
+sampled 2,007 sentences, balancing the classes.
+Spam. This dataset contains 1,956 comments under YouTube videos. The task is to
+identify whether these are spam or not. The data set was assembled by T.C. Alberto
+and J. V. Lochter and is available from the UCI machine learning repository [Frank,
+
+--- snippet 260 ---
+sampled 2,007 sentences, balancing the classes.
+Spam. This dataset contains 1,956 comments under YouTube videos. The task is to
+identify whether these are spam or not. The data set was assembled by T.C. Alberto
+and J. V. Lochter and is available from the UCI machine learning repository [Frank,
+2010] under the name YouTube Spam Collection. We randomly sampled 743 sentences,
+
+--- snippet 261 ---
+2010] under the name YouTube Spam Collection. We randomly sampled 743 sentences,
+balancing the classes.
+Movie reviews. This dataset contains 10,662 sentences from Rotten Tomatoes movie
+reviews with either positive or negative sentiment. The dataset was assembled by Pang
+and Lee [2005] and can be downloaded from Huggingface. We randomly sampled 2,000
+
+--- snippet 262 ---
+balancing the classes.
+Movie reviews. This dataset contains 10,662 sentences from Rotten Tomatoes movie
+reviews with either positive or negative sentiment. The dataset was assembled by Pang
+and Lee [2005] and can be downloaded from Huggingface. We randomly sampled 2,000
+sentences, balancing the classes.
+
+--- snippet 263 ---
+and Lee [2005] and can be downloaded from Huggingface. We randomly sampled 2,000
+sentences, balancing the classes.
+Legal. The dataset contains 2,811 legal questions by laypeople that have been assigned
+to non-mutually-exclusive labels (drawn from the Legal Issues Taxonomy) using crowd-
+sourcing. We create three binary classification tasks based on the labels: payment and
+
+--- snippet 264 ---
+sub-sample 728, 724, and 648 legal questions for the three tasks, balancing the classes.
+The legal questions are often long, which is why we only use the first few sentences
+until 100 tokens are reached. The dataset is named Learned Hands Data and has been
+assembled by the the Legal Innovation & Technology Lab’ of Suffolk Law School and
+Stanford’s Legal Design Lab, with the former institute providing a download link.
+
+--- snippet 265 ---
+These are the sentences which were classified for the explainability section. The first
+15 have positive sentiment, and the rest have negative sentiment. Please contact the
+authors to discuss the segmentation and labelling, and the data produced from that
+exercise.
+36
+
+--- snippet 266 ---
+5. Inthereportingperiod,thecompany’soperatingprofitgrewby43.2%toEUR6million
+.
+6. FinnishMetsoPaperhasbeenawardedacontractfortherebuildofSabahForestIndustries
+’ ( SFI ) pulp mill in Sabah , Malaysia .
+7. The agreement strengthens our long-term partnership with Nokia Siemens Networks .
+
+--- snippet 267 ---
+8. The diluted loss per share narrowed to EUR 0.27 from EUR 0.86 .
+9. Operating profit rose from EUR 1.94 mn to EUR 2.45 mn .
+10. NokiaboughtChicago-basedNavteqin2008, acquiringamapsdatabasetocompetewith
+Google s maps as well as with navigation device companies such as TomTom NV and
+Garmin Ltd. .
+
+--- snippet 268 ---
+elections .
+14. Finnish electronics manufacturer PKC Group Oyj ( OMX Helsinki : PKC1V ) said on
+Wednesday ( 31 December ) that it has completed the acquisition of MAN Nutzfahrzeuge
+AG ’s cable harness business from MAN Star Trucks & Buses Spolka zoo in Poland .
+15. ‘ For Nordea , moving into the new headquarters signifies the beginning of a new era .
+
+--- snippet 269 ---
+of 2007 from EUR 5.6 mn in the third quarter of 2006 .
+18. stores 16 March 2010 - Finnish stationery and gift retailer Tiimari HEL : TII1V said
+yesterday that it will cut a total of 28 jobs in its units Tiimari Retail Ltd and Gallerix
+Finland Ltd as a result of the closure of shops .
+19. In October , UPM reported a third-quarter net loss of euro86 million $ 110 million com-
+
+--- snippet 270 ---
+ycaruccA
+Legal (Work)
+Full prompt
+Sentence
+Llama2−7B
+
+--- snippet 271 ---
+Sentence
+Llama2−7B
+bge ada2
+2 5 10 20 50 100
+9.0
+
+--- snippet 272 ---
+ycaruccA
+Figure C.2: Continues Figure 4. The accuracy of PLR-E when trained on embeddings from
+different models and promptings.
+40
+Central banking
+
+--- snippet 273 ---
+Figures 2 and C.1.
+41
+Datasets GPT-4 Llama2 7B Llama2 13B Zephyr 3B Ada2 BGE
+Token PRL-E Token PLR-E Token PLR-E Token PLR-E PLR-E
+Central banking 0.65 0.54 0.32 0.56 0.42 0.56 0.24 0.50 0.45
+
+--- snippet 274 ---
+Sample size
+ycaruccA
+FigureC.4: UsingPLR-Eontheembeddingsfromzero-andfew-shotpromptingofourbaseline
+model.
+43
+
+--- snippet 275 ---
+Figure C.6: The accuracy of the Lasso regression as a function of the number of non-zero
+coefficientsfordifferentsamplesizes(colourandsymbol). Theembeddingsareproducedwithout
+the surrounding prompt, c.f. Figure 12.
+45
+Label: positive Label: negative
+
+--- snippet 276 ---
+said : that
+on TII1V the
+Wednesday said last
+( yesterday three
+31 that months
+
+--- snippet 277 ---
+on TII1V the
+Wednesday said last
+( yesterday three
+31 that months
+December it of
+
+--- snippet 278 ---
+a 15 taxes
+maps % of
+database and EUR
+to sales 70
+compete for mn
+

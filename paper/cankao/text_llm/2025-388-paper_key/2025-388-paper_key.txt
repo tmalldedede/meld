@@ -1,0 +1,35 @@
+# Highlights for 2025-388-paper_full_text
+
+====
+
+1 ---
+Y S : Leveraging LLMs for
+URA CANNER
+Task-driven Web App Scanning
+
+====
+
+2 ---
+URA CANNER
+Task-driven Web App Scanning
+Aleksei Stafeev, Tim Recktenwald, Gianluca De Stefano, Soheil Khodayari, Giancarlo Pellegrino
+CISPA Helmholtz Center for Information Security
+aleksei.stafeev, tim.recktenwald, gianluca.de-stefano, soheil.khodayari, pellegrino @cispa.de
+
+====
+
+3 ---
+Aleksei Stafeev, Tim Recktenwald, Gianluca De Stefano, Soheil Khodayari, Giancarlo Pellegrino
+CISPA Helmholtz Center for Information Security
+aleksei.stafeev, tim.recktenwald, gianluca.de-stefano, soheil.khodayari, pellegrino @cispa.de
+{ }
+Abstract—Webapplicationscannersarepopularandeffective add products to a shopping cart before proceeding with the
+
+====
+
+4 ---
+fectiveness,thesescannersstrugglewithdiscoveringdeeperstates and random strategies [4], making it unlikely for a scanner
+in modern web applications due to their limited understanding
+to execute the correct sequence of actions. Recently, model-
+ofworkflows.Thisstudyaddressesthislimitationbyintroducing
+based methods have been proposed to guide crawlers through

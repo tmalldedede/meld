@@ -1,0 +1,37 @@
+# Highlights for 2412.13435v1_full_text
+
+====
+
+1 ---
+jim.brown@neudesic.com
+ABSTRACT
+Inthispaper,weintroduceanoveltechniqueforcontentsafetyandpromptinjectionclassificationfor
+LargeLanguageModels. Ourtechnique,LayerEnhancedClassification(LEC),trainsaPenalized
+LogisticRegression(PLR)classifieronthehiddenstateofanLLM’soptimalintermediatetransformer
+
+====
+
+2 ---
+Inthispaper,weintroduceanoveltechniqueforcontentsafetyandpromptinjectionclassificationfor
+LargeLanguageModels. Ourtechnique,LayerEnhancedClassification(LEC),trainsaPenalized
+LogisticRegression(PLR)classifieronthehiddenstateofanLLM’soptimalintermediatetransformer
+layer. BycombiningthecomputationalefficiencyofastreamlinedPLRclassifierwiththesophisti-
+catedlanguageunderstandingofanLLM,ourapproachdeliverssuperiorperformancesurpassing
+
+====
+
+3 ---
+LogisticRegression(PLR)classifieronthehiddenstateofanLLM’soptimalintermediatetransformer
+layer. BycombiningthecomputationalefficiencyofastreamlinedPLRclassifierwiththesophisti-
+catedlanguageunderstandingofanLLM,ourapproachdeliverssuperiorperformancesurpassing
+GPT-4oandspecial-purposemodelsfine-tunedforeachtask. Wefindthatsmallgeneral-purpose
+models(Qwen2.5Instructsizes0.5B,1.5B,and3B)andothertransformer-basedarchitectureslike
+
+====
+
+4 ---
+catedlanguageunderstandingofanLLM,ourapproachdeliverssuperiorperformancesurpassing
+GPT-4oandspecial-purposemodelsfine-tunedforeachtask. Wefindthatsmallgeneral-purpose
+models(Qwen2.5Instructsizes0.5B,1.5B,and3B)andothertransformer-basedarchitectureslike
+DeBERTav3arerobustfeatureextractorsallowingsimpleclassifierstobeeffectivelytrainedon
+fewer than 100 high-quality examples. Importantly, the intermediate transformer layers of these

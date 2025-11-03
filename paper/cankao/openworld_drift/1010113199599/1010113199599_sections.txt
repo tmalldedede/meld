@@ -1,0 +1,16 @@
+=== Introduction ===
+1 Introduction
+Malwareisanumbrellatermthatdescribesanysoftware,firmware,orcodeintendedtoperforma
+maliciousunauthorizedprocessthatwillhaveanadverseimpactontheconfidentiality,integrity,or
+availabilityofasystem[15].Asthemostwidelyusedoperatingsystemintheworld,Windowshasa
+hugeuserbase.However,duetothewiderangeofsoftwaresourcesandtheopen-useenvironment
+ofWindows,itsusersecurityhaslongbeenthreatenedbymalware.Therefore,theanalysisand
+classificationofPortableExecutable(PE)malwarehavealwaysbeenasignificantresearchfield.
+TheclassificationmethodsofPEmalwarearegenerallydividedintostaticanalysis-basedand
+dynamicanalysis-based[19].Comparedwithdynamicanalysis,staticanalysishaswiderpractical
+applicationsinlargesamplesizesandheavytaskprocessing.Inrecentyears,withthedevelopment
+ofMachineLearning(ML),learning-basedmalwareclassificationmethods[19,53]areachieving
+increasinglyexcellentperformance.Comparedwiththetraditionalrule-basedorheuristic-based
+
+============================================================
+

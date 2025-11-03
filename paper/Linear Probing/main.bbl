@@ -1,0 +1,326 @@
+\begin{thebibliography}{60}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Aghajanyan et~al.(2021)Aghajanyan, Gupta, and Zettlemoyer]{aghajanyan-etal-2021-intrinsic}
+Armen Aghajanyan, Sonal Gupta, and Luke Zettlemoyer.
+\newblock Intrinsic dimensionality explains the effectiveness of language model fine-tuning.
+\newblock In Chengqing Zong, Fei Xia, Wenjie Li, and Roberto Navigli, editors, \emph{Proceedings of the 59th Annual Meeting of the Association for Computational Linguistics and the 11th International Joint Conference on Natural Language Processing (Volume 1: Long Papers)}, pages 7319--7328, Online, August 2021. Association for Computational Linguistics.
+\newblock \doi{10.18653/v1/2021.acl-long.568}.
+\newblock URL \url{https://aclanthology.org/2021.acl-long.568}.
+
+\bibitem[Arora et~al.(2019)Arora, Du, Hu, Li, Salakhutdinov, and Wang]{arora2019exact}
+Sanjeev Arora, Simon~S Du, Wei Hu, Zhiyuan Li, Russ~R Salakhutdinov, and Ruosong Wang.
+\newblock On exact computation with an infinitely wide neural net.
+\newblock \emph{Advances in neural information processing systems}, 32, 2019.
+
+\bibitem[Bar-Haim et~al.(2006)Bar-Haim, Dagan, Dolan, Ferro, and Giampiccolo]{rte2}
+Roy Bar-Haim, Ido Dagan, Bill Dolan, Lisa Ferro, and Danilo Giampiccolo.
+\newblock The second pascal recognising textual entailment challenge.
+\newblock \emph{Proceedings of the Second PASCAL Challenges Workshop on Recognising Textual Entailment}, 01 2006.
+
+\bibitem[Bentivogli et~al.(2009)Bentivogli, Clark, Dagan, and Giampiccolo]{bentivogli2009fifth}
+Luisa Bentivogli, Peter Clark, Ido Dagan, and Danilo Giampiccolo.
+\newblock The fifth pascal recognizing textual entailment challenge.
+\newblock \emph{TAC}, 7\penalty0 (8):\penalty0 1, 2009.
+
+\bibitem[Burstein et~al.(2019)Burstein, Doran, and Solorio]{burstein2019proceedings}
+Jill Burstein, Christy Doran, and Thamar Solorio.
+\newblock Proceedings of the 2019 conference of the north american chapter of the association for computational linguistics: Human language technologies, volume 1 (long and short papers).
+\newblock In \emph{Proceedings of the 2019 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies, Volume 1 (Long and Short Papers)}, 2019.
+
+\bibitem[Chen et~al.(2022)Chen, Liu, Meng, and Liang]{chen-etal-2022-revisiting}
+Guanzheng Chen, Fangyu Liu, Zaiqiao Meng, and Shangsong Liang.
+\newblock Revisiting parameter-efficient tuning: Are we really there yet?
+\newblock In Yoav Goldberg, Zornitsa Kozareva, and Yue Zhang, editors, \emph{Proceedings of the 2022 Conference on Empirical Methods in Natural Language Processing}, pages 2612--2626, Abu Dhabi, United Arab Emirates, December 2022. Association for Computational Linguistics.
+\newblock \doi{10.18653/v1/2022.emnlp-main.168}.
+\newblock URL \url{https://aclanthology.org/2022.emnlp-main.168}.
+
+\bibitem[Clark et~al.(2019)Clark, Lee, Chang, Kwiatkowski, Collins, and Toutanova]{clark-etal-2019-boolq}
+Christopher Clark, Kenton Lee, Ming-Wei Chang, Tom Kwiatkowski, Michael Collins, and Kristina Toutanova.
+\newblock {B}ool{Q}: Exploring the surprising difficulty of natural yes/no questions.
+\newblock In Jill Burstein, Christy Doran, and Thamar Solorio, editors, \emph{Proceedings of the 2019 Conference of the North {A}merican Chapter of the Association for Computational Linguistics: Human Language Technologies, Volume 1 (Long and Short Papers)}, pages 2924--2936, Minneapolis, Minnesota, June 2019. Association for Computational Linguistics.
+\newblock \doi{10.18653/v1/N19-1300}.
+\newblock URL \url{https://aclanthology.org/N19-1300}.
+
+\bibitem[Dagan et~al.(2005)Dagan, Glickman, and Magnini]{dagan2005pascal}
+Ido Dagan, Oren Glickman, and Bernardo Magnini.
+\newblock The pascal recognising textual entailment challenge.
+\newblock In \emph{Machine learning challenges workshop}, pages 177--190. Springer, 2005.
+
+\bibitem[De~Marneffe et~al.(2019)De~Marneffe, Simons, and Tonhauser]{de2019commitmentbank}
+Marie-Catherine De~Marneffe, Mandy Simons, and Judith Tonhauser.
+\newblock The commitmentbank: Investigating projection in naturally occurring discourse.
+\newblock In \emph{proceedings of Sinn und Bedeutung}, volume~23, pages 107--124, 2019.
+
+\bibitem[Dernoncourt and Lee(2017)]{dernoncourt2017pubmed}
+Franck Dernoncourt and Ji~Young Lee.
+\newblock Pubmed 200k rct: a dataset for sequential sentence classification in medical abstracts, 2017.
+
+\bibitem[Dolan and Brockett(2005)]{dolan2005automatically}
+Bill Dolan and Chris Brockett.
+\newblock Automatically constructing a corpus of sentential paraphrases.
+\newblock In \emph{Third international workshop on paraphrasing (IWP2005)}, 2005.
+
+\bibitem[Fisher(1936)]{fisher1936use}
+Ronald~A Fisher.
+\newblock The use of multiple measurements in taxonomic problems.
+\newblock \emph{Annals of eugenics}, 7\penalty0 (2):\penalty0 179--188, 1936.
+
+\bibitem[Fort et~al.(2020)Fort, Dziugaite, Paul, Kharaghani, Roy, and Ganguli]{fort2020deep}
+Stanislav Fort, Gintare~Karolina Dziugaite, Mansheej Paul, Sepideh Kharaghani, Daniel~M. Roy, and Surya Ganguli.
+\newblock Deep learning versus kernel learning: an empirical study of loss landscape geometry and the time evolution of the neural tangent kernel, 2020.
+
+\bibitem[Giampiccolo et~al.(2007)Giampiccolo, Magnini, Dagan, and Dolan]{giampiccolo2007third}
+Danilo Giampiccolo, Bernardo Magnini, Ido Dagan, and William~B Dolan.
+\newblock The third pascal recognizing textual entailment challenge.
+\newblock In \emph{Proceedings of the ACL-PASCAL workshop on textual entailment and paraphrasing}, pages 1--9, 2007.
+
+\bibitem[Guo et~al.(2017)Guo, Pleiss, Sun, and Weinberger]{pmlr-v70-guo17a}
+Chuan Guo, Geoff Pleiss, Yu~Sun, and Kilian~Q. Weinberger.
+\newblock On calibration of modern neural networks.
+\newblock In Doina Precup and Yee~Whye Teh, editors, \emph{Proceedings of the 34th International Conference on Machine Learning}, volume~70 of \emph{Proceedings of Machine Learning Research}, pages 1321--1330. PMLR, 06--11 Aug 2017.
+\newblock URL \url{https://proceedings.mlr.press/v70/guo17a.html}.
+
+\bibitem[Ha et~al.(2024)Ha, Jeong, and Lee]{ha2024domain}
+Seokhyeon Ha, Sunbeom Jeong, and Jungwoo Lee.
+\newblock Domain-aware fine-tuning: Enhancing neural network adaptability.
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial Intelligence}, volume~38, pages 12261--12269, 2024.
+
+\bibitem[He et~al.(2022)He, Zhou, Ma, Berg-Kirkpatrick, and Neubig]{he2022towards}
+Junxian He, Chunting Zhou, Xuezhe Ma, Taylor Berg-Kirkpatrick, and Graham Neubig.
+\newblock Towards a unified view of parameter-efficient transfer learning.
+\newblock In \emph{International Conference on Learning Representations}, 2022.
+\newblock URL \url{https://openreview.net/forum?id=0RDcd5Axok}.
+
+\bibitem[Horace~He(2021)]{functorch2021}
+Richard~Zou Horace~He.
+\newblock functorch: Jax-like composable function transforms for pytorch.
+\newblock \url{https://github.com/pytorch/functorch}, 2021.
+
+\bibitem[Houlsby et~al.(2019)Houlsby, Giurgiu, Jastrzebski, Morrone, De~Laroussilhe, Gesmundo, Attariyan, and Gelly]{pmlr-v97-houlsby19a}
+Neil Houlsby, Andrei Giurgiu, Stanislaw Jastrzebski, Bruna Morrone, Quentin De~Laroussilhe, Andrea Gesmundo, Mona Attariyan, and Sylvain Gelly.
+\newblock Parameter-efficient transfer learning for {NLP}.
+\newblock In Kamalika Chaudhuri and Ruslan Salakhutdinov, editors, \emph{Proceedings of the 36th International Conference on Machine Learning}, volume~97 of \emph{Proceedings of Machine Learning Research}, pages 2790--2799. PMLR, 09--15 Jun 2019.
+\newblock URL \url{https://proceedings.mlr.press/v97/houlsby19a.html}.
+
+\bibitem[Hu et~al.(2022)Hu, yelong shen, Wallis, Allen-Zhu, Li, Wang, Wang, and Chen]{hu2022lora}
+Edward~J Hu, yelong shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean Wang, Lu~Wang, and Weizhu Chen.
+\newblock Lo{RA}: Low-rank adaptation of large language models.
+\newblock In \emph{International Conference on Learning Representations}, 2022.
+\newblock URL \url{https://openreview.net/forum?id=nZeVKeeFYf9}.
+
+\bibitem[Jacot et~al.(2018)Jacot, Gabriel, and Hongler]{jacot2018neural}
+Arthur Jacot, Franck Gabriel, and Cl{\'e}ment Hongler.
+\newblock Neural tangent kernel: Convergence and generalization in neural networks.
+\newblock \emph{Advances in neural information processing systems}, 31, 2018.
+
+\bibitem[Jang et~al.(2024)Jang, Lee, and Ryu]{jang2024lora}
+Uijeong Jang, Jason~D. Lee, and Ernest~K. Ryu.
+\newblock Lora training in the ntk regime has no spurious local minima, 2024.
+
+\bibitem[Jiang et~al.(2019)Jiang, He, Chen, Liu, Gao, and Zhao]{jiang2019smart}
+Haoming Jiang, Pengcheng He, Weizhu Chen, Xiaodong Liu, Jianfeng Gao, and Tuo Zhao.
+\newblock Smart: Robust and efficient fine-tuning for pre-trained natural language models through principled regularized optimization.
+\newblock \emph{arXiv preprint arXiv:1911.03437}, 2019.
+
+\bibitem[Kim and Kim(2020)]{kim2020adjusting}
+Byungju Kim and Junmo Kim.
+\newblock Adjusting decision boundary for class imbalanced learning.
+\newblock \emph{IEEE Access}, 8:\penalty0 81674--81685, 2020.
+
+\bibitem[Kingma and Ba(2017)]{kingma2017adam}
+Diederik~P. Kingma and Jimmy Ba.
+\newblock Adam: A method for stochastic optimization, 2017.
+
+\bibitem[Kirichenko et~al.(2023)Kirichenko, Izmailov, and Wilson]{kirichenko2023last}
+Polina Kirichenko, Pavel Izmailov, and Andrew~Gordon Wilson.
+\newblock Last layer re-training is sufficient for robustness to spurious correlations.
+\newblock In \emph{The Eleventh International Conference on Learning Representations}, 2023.
+\newblock URL \url{https://openreview.net/forum?id=Zb6c8A-Fghk}.
+
+\bibitem[Kornblith et~al.(2019)Kornblith, Shlens, and Le]{kornblith2019better}
+Simon Kornblith, Jonathon Shlens, and Quoc~V Le.
+\newblock Do better imagenet models transfer better?
+\newblock In \emph{Proceedings of the IEEE/CVF conference on computer vision and pattern recognition}, pages 2661--2671, 2019.
+
+\bibitem[Kumar et~al.(2022)Kumar, Raghunathan, Jones, Ma, and Liang]{kumar2022fine}
+Ananya Kumar, Aditi Raghunathan, Robbie Jones, Tengyu Ma, and Percy Liang.
+\newblock Fine-tuning can distort pretrained features and underperform out-of-distribution.
+\newblock \emph{arXiv preprint arXiv:2202.10054}, 2022.
+
+\bibitem[Lee et~al.(2019)Lee, Xiao, Schoenholz, Bahri, Novak, Sohl-Dickstein, and Pennington]{lee2019wide}
+Jaehoon Lee, Lechao Xiao, Samuel Schoenholz, Yasaman Bahri, Roman Novak, Jascha Sohl-Dickstein, and Jeffrey Pennington.
+\newblock Wide neural networks of any depth evolve as linear models under gradient descent.
+\newblock \emph{Advances in neural information processing systems}, 32, 2019.
+
+\bibitem[Lee et~al.(2023)Lee, Chen, Tajwar, Kumar, Yao, Liang, and Finn]{lee2023surgical}
+Yoonho Lee, Annie~S Chen, Fahim Tajwar, Ananya Kumar, Huaxiu Yao, Percy Liang, and Chelsea Finn.
+\newblock Surgical fine-tuning improves adaptation to distribution shifts.
+\newblock In \emph{The Eleventh International Conference on Learning Representations}, 2023.
+\newblock URL \url{https://openreview.net/forum?id=APuPRxjHvZ}.
+
+\bibitem[Levesque et~al.(2012)Levesque, Davis, and Morgenstern]{levesque2012winograd}
+Hector Levesque, Ernest Davis, and Leora Morgenstern.
+\newblock The winograd schema challenge.
+\newblock In \emph{Thirteenth international conference on the principles of knowledge representation and reasoning}, 2012.
+
+\bibitem[Li et~al.(2020)Li, Chaudhari, Yang, Lam, Ravichandran, Bhotika, and Soatto]{Li2020Rethinking}
+Hao Li, Pratik Chaudhari, Hao Yang, Michael Lam, Avinash Ravichandran, Rahul Bhotika, and Stefano Soatto.
+\newblock Rethinking the hyperparameters for fine-tuning.
+\newblock In \emph{International Conference on Learning Representations}, 2020.
+\newblock URL \url{https://openreview.net/forum?id=B1g8VkHFPH}.
+
+\bibitem[Liu et~al.(2020)Liu, Ott, Goyal, Du, Joshi, Chen, Levy, Lewis, Zettlemoyer, and Stoyanov]{liu2020roberta}
+Yinhan Liu, Myle Ott, Naman Goyal, Jingfei Du, Mandar Joshi, Danqi Chen, Omer Levy, Mike Lewis, Luke Zettlemoyer, and Veselin Stoyanov.
+\newblock Ro{\{}bert{\}}a: A robustly optimized {\{}bert{\}} pretraining approach, 2020.
+\newblock URL \url{https://openreview.net/forum?id=SyxS0T4tvS}.
+
+\bibitem[Malladi et~al.(2023)Malladi, Wettig, Yu, Chen, and Arora]{malladi2023kernel}
+Sadhika Malladi, Alexander Wettig, Dingli Yu, Danqi Chen, and Sanjeev Arora.
+\newblock A kernel-based view of language model fine-tuning.
+\newblock In \emph{International Conference on Machine Learning}, pages 23610--23641. PMLR, 2023.
+
+\bibitem[Malladi et~al.(2024)Malladi, Gao, Nichani, Damian, Lee, Chen, and Arora]{malladi2024fine}
+Sadhika Malladi, Tianyu Gao, Eshaan Nichani, Alex Damian, Jason~D Lee, Danqi Chen, and Sanjeev Arora.
+\newblock Fine-tuning language models with just forward passes.
+\newblock \emph{Advances in Neural Information Processing Systems}, 36, 2024.
+
+\bibitem[McAuley and Leskovec(2013)]{mcAuley2013hidden}
+Julian McAuley and Jure Leskovec.
+\newblock Hidden factors and hidden topics: Understanding rating dimensions with review text.
+\newblock In \emph{Proceedings of ACM Conference on Recommender Systems}, 2013.
+
+\bibitem[Mohamadi and Sutherland(2023)]{mohamadi2023a}
+Mohamad~Amin Mohamadi and Danica~J. Sutherland.
+\newblock A fast, well-founded approximation to the empirical neural tangent kernel, 2023.
+\newblock URL \url{https://openreview.net/forum?id=HN0ehX-ov5Q}.
+
+\bibitem[Naeini et~al.(2015)Naeini, Cooper, and Hauskrecht]{naeini2015obtaining}
+Mahdi~Pakdaman Naeini, Gregory Cooper, and Milos Hauskrecht.
+\newblock Obtaining well calibrated probabilities using bayesian binning.
+\newblock In \emph{Proceedings of the AAAI conference on artificial intelligence}, volume~29, 2015.
+
+\bibitem[Nakov et~al.(2016)Nakov, Ritter, Rosenthal, Sebastiani, and Stoyanov]{nakov-etal-2016-semeval}
+Preslav Nakov, Alan Ritter, Sara Rosenthal, Fabrizio Sebastiani, and Veselin Stoyanov.
+\newblock {S}em{E}val-2016 task 4: Sentiment analysis in {T}witter.
+\newblock In \emph{Proceedings of International Workshop on Semantic Evaluation ({S}em{E}val)}, 2016.
+
+\bibitem[Novak et~al.(2022)Novak, Sohl-Dickstein, and Schoenholz]{pmlr-v162-novak22a}
+Roman Novak, Jascha Sohl-Dickstein, and Samuel~S Schoenholz.
+\newblock Fast finite width neural tangent kernel.
+\newblock In Kamalika Chaudhuri, Stefanie Jegelka, Le~Song, Csaba Szepesvari, Gang Niu, and Sivan Sabato, editors, \emph{Proceedings of the 39th International Conference on Machine Learning}, volume 162 of \emph{Proceedings of Machine Learning Research}, pages 17018--17044. PMLR, 17--23 Jul 2022.
+\newblock URL \url{https://proceedings.mlr.press/v162/novak22a.html}.
+
+\bibitem[Paszke et~al.(2019)Paszke, Gross, Massa, Lerer, Bradbury, Chanan, Killeen, Lin, Gimelshein, Antiga, Desmaison, Köpf, Yang, DeVito, Raison, Tejani, Chilamkurthy, Steiner, Fang, Bai, and Chintala]{paszke2019pytorch}
+Adam Paszke, Sam Gross, Francisco Massa, Adam Lerer, James Bradbury, Gregory Chanan, Trevor Killeen, Zeming Lin, Natalia Gimelshein, Luca Antiga, Alban Desmaison, Andreas Köpf, Edward Yang, Zach DeVito, Martin Raison, Alykhan Tejani, Sasank Chilamkurthy, Benoit Steiner, Lu~Fang, Junjie Bai, and Soumith Chintala.
+\newblock Pytorch: An imperative style, high-performance deep learning library, 2019.
+
+\bibitem[Pedregosa et~al.(2011)Pedregosa, Varoquaux, Gramfort, Michel, Thirion, Grisel, Blondel, Prettenhofer, Weiss, Dubourg, Vanderplas, Passos, Cournapeau, Brucher, Perrot, and Duchesnay]{scikit-learn}
+F.~Pedregosa, G.~Varoquaux, A.~Gramfort, V.~Michel, B.~Thirion, O.~Grisel, M.~Blondel, P.~Prettenhofer, R.~Weiss, V.~Dubourg, J.~Vanderplas, A.~Passos, D.~Cournapeau, M.~Brucher, M.~Perrot, and E.~Duchesnay.
+\newblock Scikit-learn: Machine learning in {P}ython.
+\newblock \emph{Journal of Machine Learning Research}, 12:\penalty0 2825--2830, 2011.
+
+\bibitem[Pfeiffer et~al.(2020)Pfeiffer, R{\"u}ckl{\'e}, Poth, Kamath, Vuli{\'c}, Ruder, Cho, and Gurevych]{pfeiffer-etal-2020-adapterhub}
+Jonas Pfeiffer, Andreas R{\"u}ckl{\'e}, Clifton Poth, Aishwarya Kamath, Ivan Vuli{\'c}, Sebastian Ruder, Kyunghyun Cho, and Iryna Gurevych.
+\newblock {A}dapter{H}ub: A framework for adapting transformers.
+\newblock In Qun Liu and David Schlangen, editors, \emph{Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing: System Demonstrations}, pages 46--54, Online, October 2020. Association for Computational Linguistics.
+\newblock \doi{10.18653/v1/2020.emnlp-demos.7}.
+\newblock URL \url{https://aclanthology.org/2020.emnlp-demos.7}.
+
+\bibitem[Potts et~al.(2021)Potts, Wu, Geiger, and Kiela]{potts-etal-2021-dynasent}
+Christopher Potts, Zhengxuan Wu, Atticus Geiger, and Douwe Kiela.
+\newblock {D}yna{S}ent: A dynamic benchmark for sentiment analysis.
+\newblock In \emph{Proceedings of ACL-IJCNLP}, 2021.
+
+\bibitem[Ren et~al.(2022)Ren, Guo, and Sutherland]{ren2022better}
+Yi~Ren, Shangmin Guo, and Danica~J. Sutherland.
+\newblock Better supervisory signals by observing learning paths, 2022.
+
+\bibitem[Ren et~al.(2023)Ren, Guo, Bae, and Sutherland]{ren2023how}
+Yi~Ren, Shangmin Guo, Wonho Bae, and Danica~J. Sutherland.
+\newblock How to prepare your task head for finetuning.
+\newblock In \emph{The Eleventh International Conference on Learning Representations}, 2023.
+\newblock URL \url{https://openreview.net/forum?id=gVOXZproe-e}.
+
+\bibitem[Socher et~al.(2013)Socher, Perelygin, Wu, Chuang, Manning, Ng, and Potts]{socher-etal-2013-recursive}
+Richard Socher, Alex Perelygin, Jean Wu, Jason Chuang, Christopher~D. Manning, Andrew Ng, and Christopher Potts.
+\newblock Recursive deep models for semantic compositionality over a sentiment treebank.
+\newblock In \emph{Proceedings of EMNLP}, 2013.
+
+\bibitem[Soudry et~al.(2018)Soudry, Hoffer, and Srebro]{soudry2018the}
+Daniel Soudry, Elad Hoffer, and Nathan Srebro.
+\newblock The implicit bias of gradient descent on separable data.
+\newblock In \emph{International Conference on Learning Representations}, 2018.
+\newblock URL \url{https://openreview.net/forum?id=r1q7n9gAb}.
+
+\bibitem[Tripuraneni et~al.(2020)Tripuraneni, Jordan, and Jin]{tripuraneni2020theory}
+Nilesh Tripuraneni, Michael Jordan, and Chi Jin.
+\newblock On the theory of transfer learning: The importance of task diversity.
+\newblock \emph{Advances in neural information processing systems}, 33:\penalty0 7852--7862, 2020.
+
+\bibitem[Trivedi et~al.(2023)Trivedi, Koutra, and Thiagarajan]{trivedi2023a}
+Puja Trivedi, Danai Koutra, and Jayaraman~J. Thiagarajan.
+\newblock A closer look at model adaptation using feature distortion and simplicity bias.
+\newblock In \emph{The Eleventh International Conference on Learning Representations}, 2023.
+\newblock URL \url{https://openreview.net/forum?id=wkg_b4-IwTZ}.
+
+\bibitem[Vaswani et~al.(2017)Vaswani, Shazeer, Parmar, Uszkoreit, Jones, Gomez, Kaiser, and Polosukhin]{vaswani2017attention}
+Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan~N Gomez, \L~ukasz Kaiser, and Illia Polosukhin.
+\newblock Attention is all you need.
+\newblock In I.~Guyon, U.~Von Luxburg, S.~Bengio, H.~Wallach, R.~Fergus, S.~Vishwanathan, and R.~Garnett, editors, \emph{Advances in Neural Information Processing Systems}, volume~30. Curran Associates, Inc., 2017.
+\newblock URL \url{https://proceedings.neurips.cc/paper_files/paper/2017/file/3f5ee243547dee91fbd053c1c4a845aa-Paper.pdf}.
+
+\bibitem[Wang et~al.(2018)Wang, Singh, Michael, Hill, Levy, and Bowman]{wang2018glue}
+Alex Wang, Amanpreet Singh, Julian Michael, Felix Hill, Omer Levy, and Samuel~R Bowman.
+\newblock Glue: A multi-task benchmark and analysis platform for natural language understanding.
+\newblock \emph{arXiv preprint arXiv:1804.07461}, 2018.
+
+\bibitem[Wang et~al.(2019)Wang, Pruksachatkun, Nangia, Singh, Michael, Hill, Levy, and Bowman]{wang2019superglue}
+Alex Wang, Yada Pruksachatkun, Nikita Nangia, Amanpreet Singh, Julian Michael, Felix Hill, Omer Levy, and Samuel Bowman.
+\newblock Superglue: A stickier benchmark for general-purpose language understanding systems.
+\newblock \emph{Advances in neural information processing systems}, 32, 2019.
+
+\bibitem[Warstadt et~al.(2019)Warstadt, Singh, and Bowman]{warstadt-etal-2019-neural}
+Alex Warstadt, Amanpreet Singh, and Samuel~R. Bowman.
+\newblock Neural network acceptability judgments.
+\newblock \emph{Transactions of the Association for Computational Linguistics}, 7:\penalty0 625--641, 2019.
+\newblock \doi{10.1162/tacl_a_00290}.
+\newblock URL \url{https://aclanthology.org/Q19-1040}.
+
+\bibitem[Wei et~al.(2022)Wei, Hu, and Steinhardt]{wei2022more}
+Alexander Wei, Wei Hu, and Jacob Steinhardt.
+\newblock More than a toy: Random matrix models predict how real-world neural representations generalize.
+\newblock In \emph{Proceedings of the 39th International Conference on Machine Learning}, 2022.
+
+\bibitem[Wolf et~al.(2020)Wolf, Debut, Sanh, Chaumond, Delangue, Moi, Cistac, Rault, Louf, Funtowicz, Davison, Shleifer, von Platen, Ma, Jernite, Plu, Xu, Scao, Gugger, Drame, Lhoest, and Rush]{wolf-etal-2020-transformers}
+Thomas Wolf, Lysandre Debut, Victor Sanh, Julien Chaumond, Clement Delangue, Anthony Moi, Pierric Cistac, Tim Rault, Rémi Louf, Morgan Funtowicz, Joe Davison, Sam Shleifer, Patrick von Platen, Clara Ma, Yacine Jernite, Julien Plu, Canwen Xu, Teven~Le Scao, Sylvain Gugger, Mariama Drame, Quentin Lhoest, and Alexander~M. Rush.
+\newblock Transformers: State-of-the-art natural language processing.
+\newblock In \emph{Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing: System Demonstrations}, pages 38--45, Online, October 2020. Association for Computational Linguistics.
+\newblock URL \url{https://www.aclweb.org/anthology/2020.emnlp-demos.6}.
+
+\bibitem[Yuan et~al.(2023)Yuan, Chen, Cui, Gao, Zou, Cheng, Ji, Liu, and Sun]{yuan2023revisiting}
+Lifan Yuan, Yangyi Chen, Ganqu Cui, Hongcheng Gao, Fangyuan Zou, Xingyi Cheng, Heng Ji, Zhiyuan Liu, and Maosong Sun.
+\newblock Revisiting out-of-distribution robustness in nlp: Benchmark, analysis, and llms evaluations.
+\newblock \emph{arXiv preprint arXiv:2306.04618}, 2023.
+
+\bibitem[Zeng and Lee(2024)]{zeng2024the}
+Yuchen Zeng and Kangwook Lee.
+\newblock The expressive power of low-rank adaptation.
+\newblock In \emph{The Twelfth International Conference on Learning Representations}, 2024.
+\newblock URL \url{https://openreview.net/forum?id=likXVjmh3E}.
+
+\bibitem[Zhang et~al.(2020)Zhang, Sax, Zamir, Guibas, and Malik]{zhang2020side}
+Jeffrey~O Zhang, Alexander Sax, Amir Zamir, Leonidas Guibas, and Jitendra Malik.
+\newblock Side-tuning: a baseline for network adaptation via additive side networks.
+\newblock In \emph{Computer Vision--ECCV 2020: 16th European Conference, Glasgow, UK, August 23--28, 2020, Proceedings, Part III 16}, pages 698--714. Springer, 2020.
+
+\bibitem[Zhuang et~al.(2020)Zhuang, Qi, Duan, Xi, Zhu, Zhu, Xiong, and He]{zhuang2020comprehensive}
+Fuzhen Zhuang, Zhiyuan Qi, Keyu Duan, Dongbo Xi, Yongchun Zhu, Hengshu Zhu, Hui Xiong, and Qing He.
+\newblock A comprehensive survey on transfer learning.
+\newblock \emph{Proceedings of the IEEE}, 109\penalty0 (1):\penalty0 43--76, 2020.
+
+\end{thebibliography}

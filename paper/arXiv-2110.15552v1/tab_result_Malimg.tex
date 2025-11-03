@@ -1,0 +1,261 @@
+\begin{table*}[t]
+\centering
+\footnotesize
+\begin{threeparttable}
+\caption{Performance Comparison on Malimg Dataset (10-fold cross-validation)}
+\label{tab:Malimg}
+\begin{tabular}{c|c|c|cccc|c|ccc}
+\toprule
+\hline
+\multirow{2}{*}{\textbf{Category}} & \multirow{2}{*}{\textbf{Model}} & \multirow{2}{*}{\textbf{Training Strategy}} & \multicolumn{4}{c|}{\textbf{Classification Performance (\%)}}     & \multirow{2}{*}{\textbf{Train Time (min)}} & \multicolumn{3}{c}{\textbf{Resource Overhead}} \\ \cline{4-7} \cline{9-11} 
+                                   &                                 &                                             & \textbf{$A$}     & \textbf{$P_{macro}$}     & \textbf{$R_{macro}$}     & \textbf{$F1_{macro}$}    &                                            & \textbf{Mem (GB)}      & \textbf{GPU.Mem (GB)}      & \textbf{GPU (\%)}     \\ \hline
+\multirow{20}{*}{Image}            & \multirow{5}{*}{ResNet-50}      & From Scratch                                & 98.14          & 95.48          & 95.06          & 95.21          & 140.02                                     & 32.77         & 10.77           & 95           \\
+                                   &                                 & 10\% TL                                     & 97.34          & 93.79          & 92.77          & 93.21          & 5.29                                       & 19.46         & 10.56           & 7            \\
+                                   &                                 & 50\% TL                                     & 98.02          & 95.61          & 94.46          & 94.93          & 29.61                                      & 19.46         & 10.56           & 5            \\
+                                   &                                 & 80\% TL                                     & \textbf{98.59} & \textbf{96.37} & \textbf{96.23} & \textbf{96.29} & 44.65                                      & 19.46         & 10.56           & 8            \\
+                                   &                                 & 100\% TL                                    & 98.49          & 96.33          & 95.88          & 96.10          & 70.80                                      & 20.48         & 10.56           & 7            \\ \cline{2-11} 
+                                   & \multirow{5}{*}{VGG-16}         & From Scratch                                & \textbf{99.08} & \textbf{97.71} & \textbf{97.74} & \textbf{97.73} & 58.63                                      & 32.77         & 10.77           & 94           \\
+                                   &                                 & 10\% TL                                     & 96.37          & 90.05          & 89.24          & 89.50          & 2.40                                       & 17.41         & 10.44           & 7            \\
+                                   &                                 & 50\% TL                                     & 97.24          & 91.29          & 91.64          & 91.41          & 7.32                                       & 16.38         & 10.44           & 5            \\
+                                   &                                 & 80\% TL                                     & 98.58          & 96.35          & 96.23          & 96.28          & 11.46                                      & 17.41         & 10.44           & 20           \\
+                                   &                                 & 100\% TL                                    & 98.63          & 96.47          & 96.40          & 96.42          & 14.16                                      & 19.46         & 10.44           & 52           \\ \cline{2-11} 
+                                   & \multirow{5}{*}{Inception-V3}   & From Scratch                                & \textbf{97.77} & \textbf{96.29} & \textbf{93.82} & \textbf{93.98} & 273.12                                     & 32.77         & 10.77           & 94           \\
+                                   &                                 & 10\% TL                                     & 93.82          & 87.07          & 83.93          & 85.05          & 3.93                                       & 16.38         & 10.56           & 6            \\
+                                   &                                 & 50\% TL                                     & 95.75          & 89.23          & 88.63          & 88.86          & 11.04                                      & 17.41         & 10.56           & 2            \\
+                                   &                                 & 80\% TL                                     & 96.17          & 90.15          & 89.61          & 89.84          & 16.32                                      & 20.48         & 10.56           & 12           \\
+                                   &                                 & 100\% TL                                    & 96.43          & 90.62          & 90.28          & 90.41          & 18.96                                      & 18.43         & 10.56           & 7            \\ \cline{2-11} 
+                                   & \multirow{5}{*}{IMCFN}          & From Scratch                                & \textbf{99.13} & \textbf{98.08} & \textbf{97.62} & \textbf{97.84} & 34.95                                      & 43.01         & 10.77           & 96           \\
+                                   &                                 & 10\% TL                                     & 91.48          & 74.18          & 74.05          & 73.35          & 4.63                                       & 18.43         & 10.44           & 26           \\
+                                   &                                 & 50\% TL                                     & 96.67          & 90.70          & 90.06          & 90.27          & 12.66                                      & 22.52         & 10.44           & 35           \\
+                                   &                                 & 80\% TL                                     & 96.96          & 91.17          & 90.85          & 90.93          & 18.41                                      & 22.53         & 10.44           & 39           \\
+                                   &                                 & 100\% TL                                    & 97.13          & 91.29          & 91.33          & 91.25          & 18.55                                      & 23.55         & 10.44           & 40           \\ \hline \bottomrule
+\end{tabular}
+\footnotesize
+\end{threeparttable}
+\end{table*}
+
+
+
+
+
+
+
+
+
+
+
+\begin{comment}
+\begin{table*}[t]
+\centering
+\footnotesize
+\begin{threeparttable}
+\caption{Comparison of Classification Performance of Various Methods Based on 10-fold Cross-validation on the Malimg Dataset}
+\label{tab:Malimg-11}
+\begin{tabular}{c|c|c|cccc|c|ccc}
+\toprule
+\hline
+                                    &                                  &                                              & \multicolumn{4}{c|}{\textbf{Classification Performance (\%)}}                                                             &                                             & \multicolumn{3}{c}{\textbf{Resource Overhead}}                                          \\ \cline{4-7} \cline{9-11} 
+\multirow{-2}{*}{\textbf{Category}} & \multirow{-2}{*}{\textbf{Model}} & \multirow{-2}{*}{\textbf{Training Strategy}} & \textbf{A}                   & \textbf{P}                   & \textbf{R}                   & \textbf{F1}                  & \multirow{-2}{*}{\textbf{Train Time (min)}} & Mem (GB)                     & G.Mem (GB)                   & GPU (\%)                  \\ \hline
+                                    &                                  & From Scratch                                 & 98.14                        & 95.48                        & 95.06                        & 95.21                        & 140.02                                      & 32.77                        & 10.77                        & 95                        \\
+                                    &                                  & 10\% TL                                      & 97.34                        & 93.79                        & 92.77                        & 93.21                        & 5.29                                        & 19.46                        & 10.56                        & 7                         \\
+                                    &                                  & 50\% TL                                      & 98.02                        & 95.61                        & 94.46                        & 94.93                        & 29.61                                       & 19.46                        & 10.56                        & 5                         \\
+                                    &                                  & 80\% TL                                      & \textbf{98.59}               & \textbf{96.37}               & \textbf{96.23}               & \textbf{96.29}               & 44.65                                       & 19.46                        & 10.56                        & 8                         \\
+                                    & \multirow{-5}{*}{ResNet-50}      & 100\% TL                                     & 98.49                        & 96.33                        & 95.88                        & 96.10                        & 70.80                                       & 20.48                        & 10.56                        & 7                         \\ \cline{2-11} 
+                                    &                                  & From Scratch                                 & \textbf{99.08}               & \textbf{97.71}               & \textbf{97.74}               & \textbf{97.73}               & 58.63                                       & 32.77                        & 10.77                        & 94                        \\
+                                    &                                  & 10\% TL                                      & 96.37                        & 90.05                        & 89.24                        & 89.50                        & 2.40                                        & 17.41                        & 10.44                        & 7                         \\
+                                    &                                  & 50\% TL                                      & 97.24                        & 91.29                        & 91.64                        & 91.41                        & 7.32                                        & 16.38                        & 10.44                        & 5                         \\
+                                    &                                  & 80\% TL                                      & 98.58                        & 96.35                        & 96.23                        & 96.28                        & 11.46                                       & 17.41                        & 10.44                        & 20                        \\
+                                    & \multirow{-5}{*}{VGG-16}         & 100\% TL                                     & 98.63                        & 96.47                        & 96.40                        & 96.42                        & 14.16                                       & 19.46                        & 10.44                        & 52                        \\ \cline{2-11} 
+                                    &                                  & From Scratch                                 & \textbf{97.77}               & \textbf{96.29}               & \textbf{93.82}               & \textbf{93.98}               & 273.12                                      & 32.77                        & 10.77                        & 94                        \\
+                                    &                                  & 10\% TL                                      & 93.82                        & 87.07                        & 83.93                        & 85.05                        & 3.93                                        & 16.38                        & 10.56                        & 6                         \\
+                                    &                                  & 50\% TL                                      & 95.75                        & 89.23                        & 88.63                        & 88.86                        & 11.04                                       & 17.41                        & 10.56                        & 2                         \\
+                                    &                                  & 80\% TL                                      & 96.17                        & 90.15                        & 89.61                        & 89.84                        & 16.32                                       & 20.48                        & 10.56                        & 12                        \\
+                                    & \multirow{-5}{*}{Inception-V3}   & 100\% TL                                     & 96.43                        & 90.62                        & 90.28                        & 90.41                        & 18.96                                       & 18.43                        & 10.56                        & 7                         \\ \cline{2-11} 
+                                    &                                  & From Scratch                                 & \textbf{99.13}               & \textbf{98.08}               & \textbf{97.62}               & \textbf{97.84}               & 34.95                                       & 43.01                        & 10.77                        & 96                        \\ \cline{3-11} 
+                                    &                                  & {\color[HTML]{FE0000} 10\% TL}               & {\color[HTML]{FE0000} 91.48} & {\color[HTML]{FE0000} 74.18} & {\color[HTML]{FE0000} 74.05} & {\color[HTML]{FE0000} 73.35} & {\color[HTML]{FE0000} 4.63}                 & {\color[HTML]{FE0000} 18.43} & {\color[HTML]{FE0000} 10.44} & {\color[HTML]{FE0000} 26} \\
+                                    &                                  & {\color[HTML]{FE0000} 50\% TL}               & {\color[HTML]{FE0000} 96.67} & {\color[HTML]{FE0000} 90.70} & {\color[HTML]{FE0000} 90.06} & {\color[HTML]{FE0000} 90.27} & {\color[HTML]{FE0000} 12.66}                & {\color[HTML]{FE0000} 22.52} & {\color[HTML]{FE0000} 10.44} & {\color[HTML]{FE0000} 35} \\
+                                    &                                  & {\color[HTML]{FE0000} 80\% TL}               & {\color[HTML]{FE0000} 96.96} & {\color[HTML]{FE0000} 91.17} & {\color[HTML]{FE0000} 90.85} & {\color[HTML]{FE0000} 90.93} & {\color[HTML]{FE0000} 18.41}                & {\color[HTML]{FE0000} 22.53} & {\color[HTML]{FE0000} 10.44} & {\color[HTML]{FE0000} 39} \\
+                                    &                                  & {\color[HTML]{FE0000} 100\% TL}              & {\color[HTML]{FE0000} 97.13} & {\color[HTML]{FE0000} 91.29} & {\color[HTML]{FE0000} 91.33} & {\color[HTML]{FE0000} 91.25} & {\color[HTML]{FE0000} 18.55}                & {\color[HTML]{FE0000} 23.55} & {\color[HTML]{FE0000} 10.44} & {\color[HTML]{FE0000} 40} \\ \cline{3-11} 
+                                    &                                  & 10\% TL                                      & 97.19                        & 94.41                        & 91.82                        & 92.60                        & 12.64                                       & 39.94                        & 10.77                        & 88                        \\
+                                    &                                  & 50\% TL                                      & 98.64                        & 96.41                        & \multicolumn{1}{l}{96.35}    & 96.37                        & 16.60                                       & 48.13                        & 10.77                        & 90                        \\
+                                    &                                  & 80\% TL                                      & 99.00                        & 97.42                        & 97.40                        & 97.41                        & 22.59                                       & 49.15                        & 10.77                        & 92                        \\
+\multirow{-24}{*}{Image}            & \multirow{-9}{*}{IMCFN}          & 100\% TL                                     & 99.08                        & 97.62                        & 97.57                        & 97.59                        & 21.75                                       & 50.18                        & 10.77                        & 91                        \\ \hline
+\bottomrule
+\end{tabular}
+\footnotesize
+\yx{red data: IMCFN doesn't open the last feature extraction block (setting is consistent with other models). 
+~\\
+black data: IMCFN open the last feature extraction block.
+~\\
+Malimg dataset is imbalanced.}
+\end{threeparttable}
+\end{table*}
+\end{comment}
+
+
+
+
+
+
+
+
+
+\begin{comment}
+\begin{table*}[t]
+\centering
+\footnotesize
+\begin{threeparttable}
+\caption{Comparison of Classification Performance of Various Methods Based on 10-fold Cross-validation on the Malimg Dataset}
+\label{tab:Malimg-2}
+\begin{tabular}{c|c|c|cccc|c|ccc}
+\toprule
+\hline
+\multirow{2}{*}{\textbf{Category}} & \multirow{2}{*}{\textbf{Model}} & \multirow{2}{*}{\textbf{Training Strategy}} & \multicolumn{4}{c|}{\textbf{Classification Performance (\%)}}                & \multirow{2}{*}{\textbf{Train Time (min)}} & \multicolumn{3}{c}{\textbf{Resource Overhead}} \\ \cline{4-7} \cline{9-11} 
+                                   &                                 &                                             & \textbf{A}     & \textbf{P}     & \textbf{R}                & \textbf{F1}    &                                            & Mem (GB)      & G.Mem (MiB)     & GPU (\%)     \\ \hline
+\multirow{20}{*}{Image}            & \multirow{5}{*}{ResNet-50}      & From Scratch                                & 98.14          & 95.48          & 95.06                     & 95.21          & 140.02                                     & 32.77         & 10.77           & 95           \\
+                                   &                                 & 10\% TL                                     & 97.34          & 93.79          & 92.77                     & 93.21          & 5.29                                       & 19.46         & 10.56           & 7            \\
+                                   &                                 & 50\% TL                                     & 98.02          & 95.61          & 94.46                     & 94.93          & 29.61                                      & 19.46         & 10.56           & 5            \\
+                                   &                                 & 80\% TL                                     & \textbf{98.59} & \textbf{96.37} & \textbf{96.23}            & \textbf{96.29} & 44.65                                      & 19.46         & 10.56           & 8            \\
+                                   &                                 & 100\% TL                                    & 98.49          & 96.33          & 95.88                     & 96.10          & 70.80                                      & 20.48         & 10.56           & 7            \\ \cline{2-11} 
+                                   & \multirow{5}{*}{VGG-16}         & From Scratch                                & \textbf{99.08} & \textbf{97.71} & \textbf{97.74}            & \textbf{97.73} & 58.63                                      & 32.77         & 10.77           & 94           \\
+                                   &                                 & 10\% TL                                     & 96.37          & 90.05          & 89.24                     & 89.50          & 2.40                                       & 17.41         & 10.44           & 7            \\
+                                   &                                 & 50\% TL                                     & 97.24          & 91.29          & 91.64                     & 91.41          & 7.32                                       & 16.38         & 10.44           & 5            \\
+                                   &                                 & 80\% TL                                     & 98.58          & 96.35          & 96.23                     & 96.28          & 11.46                                      & 17.41         & 10.44           & 20           \\
+                                   &                                 & 100\% TL                                    & 98.63          & 96.47          & 96.40                     & 96.42          & 14.16                                      & 19.46         & 10.44           & 52           \\ \cline{2-11} 
+                                   & \multirow{5}{*}{Inception-V3}   & From Scratch                                & \textbf{97.77} & \textbf{96.29} & \textbf{93.82}            & \textbf{93.98} & 273.12                                     & 32.77         & 10.77           & 94           \\
+                                   &                                 & 10\% TL                                     & 93.82          & 87.07          & 83.93                     & 85.05          & 3.93                                       & 16.38         & 10.56           & 6            \\
+                                   &                                 & 50\% TL                                     & 95.75          & 89.23          & 88.63                     & 88.86          & 11.04                                      & 17.41         & 10.56           & 2            \\
+                                   &                                 & 80\% TL                                     & 96.17          & 90.15          & 89.61                     & 89.84          & 16.32                                      & 20.48         & 10.56           & 12           \\
+                                   &                                 & 100\% TL                                    & 96.43          & 90.62          & 90.28                     & 90.41          & 18.96                                      & 18.43         & 10.56           & 7            \\ \cline{2-11} 
+                                   & \multirow{5}{*}{IMCFN}          & From Scratch                                & \textbf{99.13} & \textbf{98.08} & \textbf{97.62}            & \textbf{97.84} & 34.95                                      & 43.01         & 10.77           & 96           \\
+                                   &                                 & 10\% TL                                     & 97.19          & 94.41          & 91.82                     & 92.60          & 12.64                                      & 39.94         & 10.77           & 88           \\
+                                   &                                 & 50\% TL                                     & 98.64          & 96.41          & \multicolumn{1}{l}{96.35} & 96.37          & 16.60                                      & 48.13         & 10.77           & 90           \\
+                                   &                                 & 80\% TL                                     & 99.00          & 97.42          & 97.40                     & 97.41          & 22.59                                      & 49.15         & 10.77           & 92           \\
+                                   &                                 & 100\% TL                                    & 99.08          & 97.62          & 97.57                     & 97.59(\yx{91.51$^\star$})           & 21.75                                      & 50.18         & 10.77           & 91           \\ \hline
+\bottomrule
+\end{tabular}
+\footnotesize
+\yx{$^\star$ IMCFN doesn't open the last feature extraction block (setting is consistent with other models). IMCFN is not the best in 100\% TL compared with other models.
+~\\
+Malimg dataset is imbalanced.}
+\end{threeparttable}
+\end{table*}
+\end{comment}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{comment}
+\begin{table*}[t]
+\centering\scriptsize
+\begin{threeparttable}
+\caption{Comparison of Classification Performance of Various Methods Based on 10-fold Cross-validation on the Malimg Dataset}
+\label{tab:Compare-Malimg-early stop epoch}
+\begin{tabular}{c|c|c|cccc|c}
+\toprule
+\hline
+\multirow{2}{*}{\textbf{Category}} & \multirow{2}{*}{\textbf{Model}} & \multirow{2}{*}{\textbf{Training Strategy}} & \multicolumn{4}{c|}{\textbf{Classification Performance (\%)}}                & \textbf{Time}        \\ \cline{4-8} 
+                                   &                                 &                                             & \textbf{A}     & \textbf{P}     & \textbf{R}                & \textbf{F1}    & \textbf{Train (min)} \\ \hline
+\multirow{20}{*}{Image}            & \multirow{5}{*}{ResNet-50}      & From Scratch                                & 98.14          & 95.48          & 95.06                     & 95.21          & 140.02               \\
+                                   &                                 & 10\%-Transfer                               & 97.34          & 93.79          & 92.77                     & 93.21          & 5.29                 \\
+                                   &                                 & 50\%-Transfer                               & 98.02          & 95.61          & 94.46                     & 94.93          & 29.61                \\
+                                   &                                 & 80\%-Transfer                               & \textbf{98.59} & \textbf{96.37} & \textbf{96.23}            & \textbf{96.29} & 44.65                \\
+                                   &                                 & 100\%-Transfer                              & 98.49          & 96.33          & 95.88                     & 96.10          & 70.80                \\ \cline{2-8} 
+                                   & \multirow{5}{*}{VGG-16}         & From Scratch                                & \textbf{99.08} & \textbf{97.71} & \textbf{97.74}            & \textbf{97.73} & 58.63                \\
+                                   &                                 & 10\%-Transfer                               & 96.37          & 90.05          & 89.24                     & 89.50          & 2.40                 \\
+                                   &                                 & 50\%-Transfer                               & 97.24          & 91.29          & 91.64                     & 91.41          & 7.32                 \\
+                                   &                                 & 80\%-Transfer                               & 98.58          & 96.35          & 96.23                     & 96.28          & 11.46                \\
+                                   &                                 & 100\%-Transfer                              & 98.63          & 96.47          & 96.40                     & 96.42          & 14.16                \\ \cline{2-8} 
+                                   & \multirow{5}{*}{Inception-V3}   & From Scratch                                & \textbf{97.77} & \textbf{96.29} & \textbf{93.82}            & \textbf{93.98} & 273.12               \\
+                                   &                                 & 10\%-Transfer                               & 93.82          & 87.07          & 83.93                     & 85.05          & 3.93                 \\
+                                   &                                 & 50\%-Transfer                               & 95.75          & 89.23          & 88.63                     & 88.86          & 11.04                \\
+                                   &                                 & 80\%-Transfer                               & 96.17          & 90.15          & 89.61                     & 89.84          & 16.32                \\
+                                   &                                 & 100\%-Transfer                              & 96.43          & 90.62          & 90.28                     & 90.41          & 18.96                \\ \cline{2-8} 
+                                   & \multirow{5}{*}{IMCFN}          & From Scratch                                & \textbf{99.13} & \textbf{98.08} & \textbf{97.62}            & \textbf{97.84} & 34.95                \\
+                                   &                                 & 10\%-Transfer                               & 97.19          & 94.41          & 91.82                     & 92.60          & 12.64                \\
+                                   &                                 & 50\%-Transfer                               & 98.64          & 96.41          & \multicolumn{1}{l}{96.35} & 96.37          & 16.60                \\
+                                   &                                 & 80\%-Transfer                               & 99.00          & 97.42          & 97.40                     & 97.41          & 22.59                \\
+                                   &                                 & 100\%-Transfer                              & 99.08          & 97.62          & 97.57                     & 97.59        & 21.75                \\ \hline
+\bottomrule
+\end{tabular}
+\footnotesize
+\end{threeparttable}
+\end{table*}
+\end{comment}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{comment}
+\begin{table*}[t]
+\centering\scriptsize
+\begin{threeparttable}
+\caption{Comparison of Classification Performance of Various Methods Based on 10-fold Cross-validation on the Malimg Dataset}
+\label{tab:Compare-Malimg-the original epoch}
+\begin{tabular}{l|c|c|cccc|c|c|}
+\toprule
+\hline
+\multicolumn{1}{c|}{\multirow{2}{*}{\textbf{Category}}} & \multirow{2}{*}{\textbf{Model}} & \multirow{2}{*}{\textbf{Training Strategy}}  & \multicolumn{4}{c|}{\textbf{Classification Performance (\%)}}     & \multicolumn{2}{c|}{\textbf{Time}}     \\ \cline{4-9} 
+\multicolumn{1}{c|}{}                                   &                                 &                                              & \textbf{A}     & \textbf{P}     & \textbf{R}     & \textbf{F1}    & \textbf{Pre(s)} & \textbf{Train (min)} \\ \hline
+\multirow{20}{*}{Image}                                 & \multirow{5}{*}{ResNet-50}      & Train From Scretch                           & 98.14          & 95.48          & 95.06          & 95.21          &                 & 175.02               \\
+                                                        &                                 & 10\%-Transfer Learning                       & 97.34          & 93.79          & 92.77          & 93.21          &                 & 15.12                \\
+                                                        &                                 & 50\%-Transfer Learning                       & 98.02          & 95.61          & 94.46          & 94.93          & \textbf{}       & 42.30                \\
+                                                        &                                 & 80\%-Transfer Learning                       & 98.59          & 96.37          & 96.23          & 96.29          &                 & 63.78                \\
+                                                        &                                 & \multicolumn{1}{l|}{100\%-Transfer Learning} & 98.49          & 96.33          & 95.88          & 96.10          &                 & 70.80                \\ \cline{2-7} \cline{9-9} 
+                                                        & \multirow{5}{*}{VGG-16}         & Train From Scretch                           & 99.08          & 97.71          & \textbf{97.74} & 97.73          &                 & 94.56                \\
+                                                        &                                 & 10\%-Transfer Learning                       & 96.37          & 90.05          & 89.24          & 89.50          & \textbf{}       & 2.40                 \\
+                                                        &                                 & 50\%-Transfer Learning                       & 97.24          & 91.29          & 91.64          & 91.41          & \textbf{}       & 7.32                 \\
+                                                        &                                 & 80\%-Transfer Learning                       & 98.58          & 96.35          & 96.23          & 96.28          & \textbf{}       & 11.46                \\
+                                                        &                                 & \multicolumn{1}{l|}{100\%-Transfer Learning} & 98.63          & 96.47          & 96.40          & 96.42          & \textbf{}       & 14.16                \\ \cline{2-7}
+                                                        & \multirow{5}{*}{Inception-V3}   & Train From Scretch                           & 97.77          & 96.29          & 93.82          & 93.98          & \textbf{}       & 273.12               \\
+                                                        &                                 & 10\%-Transfer Learning                       & 93.82          & 87.07          & 83.93          & 85.05          &                 & 3.93                 \\
+                                                        &                                 & 50\%-Transfer Learning                       & 95.75          & 89.23          & 88.63          & 88.86          & \textbf{}       & 11.04                \\
+                                                        &                                 & 80\%-Transfer Learning                       & 96.17          & 90.15          & 89.61          & 89.84          &                 & 16.32                \\
+                                                        &                                 & \multicolumn{1}{l|}{100\%-Transfer Learning} & 96.43          & 90.62          & 90.28          & 90.41          & \textbf{}       & 18.96                \\ \cline{2-7}
+                                                        & \multirow{5}{*}{IMCFN}          & Train From Scretch                           & \textbf{99.13} & \textbf{98.08} & 97.62          & \textbf{97.84} & \textbf{}       & 79.44                \\
+                                                        &                                 & 10\%-Transfer Learning                       & 97.19          & 94.41          & 91.82          & 92.60          &                 & 26.34                \\
+                                                        &                                 & 50\%-Transfer Learning                       & 98.64          & 96.41          & 96.35          & 96.37          &                 & 79.80                \\
+                                                        &                                 & 80\%-Transfer Learning                       & 99.00          & 97.42          & 97.40          & 97.41          & \textbf{}       & 117.66               \\
+                                                        &                                 & \multicolumn{1}{l|}{100\%-Transfer Learning} & 99.08          & 97.62          & 97.57          & 97.59          &                 & 146.94               \\ \hline
+\bottomrule
+\end{tabular}
+\footnotesize
+\end{threeparttable}
+\end{table*}
+\end{comment}

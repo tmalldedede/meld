@@ -1,0 +1,1358 @@
+# Highlights for 2025-388-paper_full_text
+
+--- snippet 1 ---
+Y S : Leveraging LLMs for
+URA CANNER
+Task-driven Web App Scanning
+
+--- snippet 2 ---
+URA CANNER
+Task-driven Web App Scanning
+Aleksei Stafeev, Tim Recktenwald, Gianluca De Stefano, Soheil Khodayari, Giancarlo Pellegrino
+CISPA Helmholtz Center for Information Security
+aleksei.stafeev, tim.recktenwald, gianluca.de-stefano, soheil.khodayari, pellegrino @cispa.de
+
+--- snippet 3 ---
+Aleksei Stafeev, Tim Recktenwald, Gianluca De Stefano, Soheil Khodayari, Giancarlo Pellegrino
+CISPA Helmholtz Center for Information Security
+aleksei.stafeev, tim.recktenwald, gianluca.de-stefano, soheil.khodayari, pellegrino @cispa.de
+{ }
+Abstract—Webapplicationscannersarepopularandeffective add products to a shopping cart before proceeding with the
+
+--- snippet 4 ---
+fectiveness,thesescannersstrugglewithdiscoveringdeeperstates and random strategies [4], making it unlikely for a scanner
+in modern web applications due to their limited understanding
+to execute the correct sequence of actions. Recently, model-
+ofworkflows.Thisstudyaddressesthislimitationbyintroducing
+based methods have been proposed to guide crawlers through
+
+--- snippet 5 ---
+YURASCANNER, a task-driven web application scanner that
+workflows. These models can be state machines learned
+leverageslarge-languagemodels(LLMs)toautonomouslyexecute
+during crawling (e.g., [5], [6]), user-provided traces that a
+tasks and workflows.
+
+--- snippet 6 ---
+extractsemanticinformation.Unliketraditionalmethodsthatrely
+well because models and traces are not easily transferable
+on user-provided traces, YURASCANNER uses LLMs to bridge
+across different web applications, and web applications can
+the semantic gap, making it web application-agnostic. Using the
+
+--- snippet 7 ---
+XSS engine of Black Widow, YURASCANNER tests discovered
+inputpointsforvulnerabilities,enhancingthescanningprocess’s generation challenging. Recently, non-academic approaches
+comprehensiveness and accuracy. have proposed using large language models (LLMs) to assist
+users during interactions with websites, such as Natbot [9].
+WeevaluatedYURASCANNERon20diversewebapplications,
+
+--- snippet 8 ---
+indiscoveringnewattacksurfacesanddeeperstates,significantly
+improvingvulnerabilitydetection.Notably,YURASCANNERiden- Thismakesthemunsuitableforautonomouslyexploringaweb
+tified 12 unique zero-day XSS vulnerabilities, compared to three application in a task-driven manner.
+by Black Widow. This study highlights YURASCANNER’s poten-
+tialtorevolutionizewebapplicationscanningwithitsautomated, In this paper, we address the challenge of creating a task-
+
+--- snippet 9 ---
+web applications and detect vulnerabilities in an automated the next action to bring the scanner closer to its objective.
+manner. Starting from a seed webpage, they iteratively search Instead of building a model to select the next action, we use
+for forms and URLs by interacting with the user interfaces. LLMsbasedontheintuitionthatLLMsaretrainedonpublicly
+Then, they inject special inputs into these forms and URLs available documents describing workflows and functionalities
+to search for vulnerabilities. While web scanners have been ofwebapplications.Wepresentamethodtorepresentactions,
+
+--- snippet 10 ---
+to search for vulnerabilities. While web scanners have been ofwebapplications.Wepresentamethodtorepresentactions,
+proven effective in the detection of web vulnerabilities, they states, and objectives at a semantic level aligned with these
+still perform poorly or even fail in automatically discovering documentsandqueryanLLMtoguideexplorationtowardsthe
+deeper states, leaving potential vulnerabilities undetected. objectives. To bridge the semantic gap between the real web
+application and the LLM, we employ sensors and actuators to
+
+--- snippet 11 ---
+still perform poorly or even fail in automatically discovering documentsandqueryanLLMtoguideexplorationtowardsthe
+deeper states, leaving potential vulnerabilities undetected. objectives. To bridge the semantic gap between the real web
+application and the LLM, we employ sensors and actuators to
+One of the main shortcomings of web scanners is their
+process webpages, extract semantic information, and execute
+
+--- snippet 12 ---
+modern web applications. These workflows require web scan-
+advantagesofatask-drivenwebapplicationscannerinasecu-
+ners to understand the sequence of various steps and execute
+rity context, we integrated the vulnerability detection engine
+them in the correct order. For example, a scanner needs to
+
+--- snippet 13 ---
+of Black Widow [3] into YURASCANNER to detect cross-
+site scripting (XSS) vulnerabilities using the forms discovered
+through our task-driven exploration.
+NetworkandDistributedSystemSecurity(NDSS)Symposium2025
+24-28February2025,SanDiego,CA,USA
+
+--- snippet 14 ---
+(URLs) of the total attack surface discovered jointly by both the source code without running it, security scanners identify
+YURASCANNER and baseline tools, reflecting an average vulnerabilities that only manifest during program execution,
+increase of 55.19% (Forms) and 35.16% (URLs). resulting in little-to-no false positives and a PoC exploitation
+Third, the newly-discovered attack surfaces by YURA- input.
+SCANNER are deeper than those discovered by other tools,
+
+--- snippet 15 ---
+perior performance in vulnerability detection over Black of-the-art security scanners like Black Widow [3] use a ran-
+Widow. Notably, YURASCANNER and Black Widow found domizedBFSapproach,whichselectsthenextactionrandomly
+13 unique, zero-day XSS vulnerabilities across three applica- from the available options. Another popular example includes
+tions:Redacted,Moodle,andLeantime,with YURASCANNER crawlers, such as Arachni [12], ZAP [13], and w3af [14], that
+discovering 12 new vulnerabilities compared to the three use a BFS approach by storing new URLs in a queue with a
+
+--- snippet 16 ---
+Widow. Notably, YURASCANNER and Black Widow found domizedBFSapproach,whichselectsthenextactionrandomly
+13 unique, zero-day XSS vulnerabilities across three applica- from the available options. Another popular example includes
+tions:Redacted,Moodle,andLeantime,with YURASCANNER crawlers, such as Arachni [12], ZAP [13], and w3af [14], that
+discovering 12 new vulnerabilities compared to the three use a BFS approach by storing new URLs in a queue with a
+vulnerabilities found by Black Widow. first-in-first-out (FIFO) policy. These strategies seldom result
+
+--- snippet 17 ---
+discovering 12 new vulnerabilities compared to the three use a BFS approach by storing new URLs in a queue with a
+vulnerabilities found by Black Widow. first-in-first-out (FIFO) policy. These strategies seldom result
+in the appropriate sequence of steps needed for the crawler to
+In summary, this paper makes the following contributions:
+reach deeper application states.
+
+--- snippet 18 ---
+reach deeper application states.
+We propose one of the first fully automated task-
+• Consider, for example, the web UI of Redacted in Fig-
+driven web application scanning techniques, modeled
+ure 1 and the steps to create a coupon that YURASCANNER
+
+--- snippet 19 ---
+SCANNER, which we evaluated against 20 real and (step 4), filling out the form (step 5), and finally clicking the
+diverse web applications. Save button (step 6). The input field Parameter B (step
+5)isneitherserver-sidevalidatednorsanitized,resultinginan
+We comprehensively assessed the task generation and
+• XSS vulnerability. Traditional security scanners cannot detect
+
+--- snippet 20 ---
+•
+vulnerabilitydetectionbycomparingYURASCANNER answer the following research questions:
+with Black Widow, identifying 13 new zero-day XSS
+vulnerabilities, with YURASCANNER uncovering 12 RQ1:AutomatedExtractionofTasks.Howcanweidentifya
+vulnerabilities compared to the three found by Black comprehensive list of tasks and workflows present in a given
+
+--- snippet 21 ---
+2
+3 RQ4: Characterization of the Attack Surface. How does
+thediscoveredattacksurfacecorrelatewiththedepthandcom-
+plexityofapplicationstatesduringtaskexecution?WhileRQ3
+measures the size of the attack surface, this RQ investigates
+
+--- snippet 22 ---
+plexityofapplicationstatesduringtaskexecution?WhileRQ3
+measures the size of the attack surface, this RQ investigates
+howthediscoveredattacksurfacecorrelateswiththeabilityto
+6 explore deeper web application states. Specifically, we aim to
+5 understandhowmuchoftheattacksurfaceisuncoveredasthe
+
+--- snippet 23 ---
+howthediscoveredattacksurfacecorrelateswiththeabilityto
+6 explore deeper web application states. Specifically, we aim to
+5 understandhowmuchoftheattacksurfaceisuncoveredasthe
+steps of a task are executed, where state-sensitive operations
+are located, and how accessible they are to security tests. By
+
+--- snippet 24 ---
+the hard-to-reach attack surface, which often requires specific
+conditions or user interactions to be exposed.
+RQ5: Vulnerability Detection. Is our task-driven exploration
+Fig. 1: Overview of a real XSS vulnerability we discovered in approach helpful for vulnerability detection? In this RQ, we
+Redacted. want to determine whether our approach can uncover new
+
+--- snippet 25 ---
+RQ5: Vulnerability Detection. Is our task-driven exploration
+Fig. 1: Overview of a real XSS vulnerability we discovered in approach helpful for vulnerability detection? In this RQ, we
+Redacted. want to determine whether our approach can uncover new
+vulnerabilitiesthattraditionalsecurityscannersmightmiss.By
+enablingthewebagenttonavigatedeepapplicationstates,we
+
+--- snippet 26 ---
+ment handling in e-commerce checkouts or insufficient input
+crawltogatherprimarywebpagesoftheapplication,extracting
+validation in multi-step forms. In addition, understanding the
+text content including menus, links, and buttons.
+context in which web elements operate is crucial for accurate
+
+--- snippet 27 ---
+text content including menus, links, and buttons.
+context in which web elements operate is crucial for accurate
+WethenprocessthiscontentusingLLMstounderstandthe vulnerabilitydetection.Forinstance,identifyingwhetheratext
+semanticfunctionalitiesofferedbytheapplication.Finally,we input field is part of a form or a search box can significantly
+organize the extracted functionalities into a catalog of tasks influence the type of security tests performed. Current tools
+
+--- snippet 28 ---
+state and past states. Specifically, we leverage the advanced
+task(SectionIV-A),thewayYURASCANNERgatherspotential
+semantic understanding capabilities of LLMs, using one-shot
+tasks of a given application (Section IV-B), and the way
+prompting with history, to identify which action to perform
+
+--- snippet 29 ---
+semantic understanding capabilities of LLMs, using one-shot
+tasks of a given application (Section IV-B), and the way
+prompting with history, to identify which action to perform
+securitytestingcanbeinterwovenwithYURASCANNER’snav-
+next in a given workflow and webpage, ultimately interacting
+
+--- snippet 30 ---
+with the application in a more human-like manner. The key
+of our approach.
+insightofourapproachisthatLLMslikeGPT-4aretrainedon
+documentation files of a plethora of web applications, thereby
+A. Task Execution
+
+--- snippet 31 ---
+documentation files of a plethora of web applications, thereby
+A. Task Execution
+they likely possess a foundational knowledge of common
+application functionalities and how they are structured and Thissectionpresentsourapproachwhenexecutingagiven
+operate, which enhances their ability to accurately interpret task t. We start presenting the main design decisions and the
+
+--- snippet 32 ---
+task-driven crawling on attack surface coverage? In this RQ, 1)Design Decisions and Approach Overview: Executing
+weaimtoquantifyimprovementsorimplicationsinattacksur- a task on a web application means correctly selecting the
+face coverage offered by a task-driven scanner by comparing sequenceofUIactions,e.g.,mouseclicksorformsubmissions.
+it to state-of-the-art scanners like Black Widow [3]. Similarly Eachactionwillbringthescannerclosertocompletingthetask
+to prior work [2]–[4], we use common coverage metrics, such t. This problem can be conveniently modeled as a rational,
+
+--- snippet 33 ---
+Payloads
+Web Apps Tasks URLs Exploits
+Task Prompts Forms
+Tasks
+Process LLM Dynamic Testing
+
+--- snippet 34 ---
+Task Prompts Forms
+Tasks
+Process LLM Dynamic Testing
+Fig. 2: Overview of YURASCANNER.
+The Bridge Sensors usersinnavigatingwebpages.However,weverifiedthatNatbot
+
+--- snippet 35 ---
+Mapping Click on element crawlingproblem,makingthisapproachunfittoautonomously
+Submit a form explore in a task-driven manner a web application. Accord-
+abs(a) Action a ingly,werevisitedthetemplateofNatbotandperformedaddi-
+Memory Stop
+tionalexperimentsusingOpenAIGPT-4,consideringdifferent
+
+--- snippet 36 ---
+Submit a form explore in a task-driven manner a web application. Accord-
+abs(a) Action a ingly,werevisitedthetemplateofNatbotandperformedaddi-
+Memory Stop
+tionalexperimentsusingOpenAIGPT-4,consideringdifferent
+Fig.3:Designofthetask-drivencrawlercomponentofYURA- abstraction levels when integrating pages and actions in the
+
+--- snippet 37 ---
+tionalexperimentsusingOpenAIGPT-4,consideringdifferent
+Fig.3:Designofthetask-drivencrawlercomponentofYURA- abstraction levels when integrating pages and actions in the
+SCANNER modeled as a rational, goal-based agent. LLMprompt,e.g.,removingunnecessarytags,keepingtextual
+descriptions of actions (e.g., anchors and forms), introducing
+theconceptofmemory,andengineeringtheprompttokeepthe
+
+--- snippet 38 ---
+SCANNER modeled as a rational, goal-based agent. LLMprompt,e.g.,removingunnecessarytags,keepingtextual
+descriptions of actions (e.g., anchors and forms), introducing
+theconceptofmemory,andengineeringtheprompttokeepthe
+model focussed throughout the execution. Our results showed
+goal-basedagent[10].However,implementingarationalgoal- the viability of this approach. We discuss the technical details
+
+--- snippet 39 ---
+theconceptofmemory,andengineeringtheprompttokeepthe
+model focussed throughout the execution. Our results showed
+goal-basedagent[10].However,implementingarationalgoal- the viability of this approach. We discuss the technical details
+based agent requires addressing two key challenges: (1) How of our choices in the rest of this section.
+aredecisionstaken?and(2)Whatistherightabstractionlevel
+
+--- snippet 40 ---
+for an agent?. Overview — Figure 3 shows the high-level architecture
+of the crawler component of YURASCANNER. We model it
+Design Decisions — Prior work in web exploration has as an agent with three main modules. The Bridge is the
+module that, given an appropriate description of the task, the
+proposed reinforcement learning (RL) approaches to create
+
+--- snippet 41 ---
+available documents, such as user manuals and developer
+one page and until the bridge issues a stop action. Below, we
+documentation, describing the expected sequence of actions.
+present each module in that order.
+Unfortunately,thesedocumentsarewritteninnaturallanguage
+
+--- snippet 42 ---
+closer to the descriptions of these documents, we could use the semantics of the available actions in p.
+a language model to predict the next action as the next most
+probable sequence of tokens. In addition, as documentation Actions — The module identifies all HTML elements a
+aboutwebapplicationsandtheirworkflowsarepubliclyavail- userinteractswithwhennavigatingapage.First,itgathersall
+able, current large-language models may have been already anchor tags, buttons, inputs of type “button” or “submit,” and
+
+--- snippet 43 ---
+able, current large-language models may have been already anchor tags, buttons, inputs of type “button” or “submit,” and
+trainedonthem,sparingusfromrunningexpensiveoperations elements containing the onclick attribute using CSS query
+such as model training or fine-tuning. To further support our selectors.However,modernwebapplicationsincreasinglyrely
+intuition, a recent GitHub project showed the viability of on event handlers attached to HTML elements, which would
+controllingabrowserthroughanLLM,i.e.,Natbot[9],toassist be missed by only considering a limited set of static HTML
+
+--- snippet 44 ---
+such as model training or fine-tuning. To further support our selectors.However,modernwebapplicationsincreasinglyrely
+intuition, a recent GitHub project showed the viability of on event handlers attached to HTML elements, which would
+controllingabrowserthroughanLLM,i.e.,Natbot[9],toassist be missed by only considering a limited set of static HTML
+4
+clickables.Thus,weoptedtoreusetheeventhandlercollection 3)The Bridge: The bridge is responsible for the decision-
+
+--- snippet 45 ---
+clickables.Thus,weoptedtoreusetheeventhandlercollection 3)The Bridge: The bridge is responsible for the decision-
+scripts by jA¨k [2] and Black Widow [3], which rely on making at each step of a task execution. The bridge uses an
+JavaScript function hooking of the event registration APIs of LLM to predict the next action. This prediction is made using
+theHTMLElementobject.Wemodifiedthefunctionhooking the prompt shown in Figure 4, which we engineered using
+routinesothatwecollecttheHTMLelementwherethehandler a one-shot [15] prompting technique and persona assignment
+
+--- snippet 46 ---
+scripts by jA¨k [2] and Black Widow [3], which rely on making at each step of a task execution. The bridge uses an
+JavaScript function hooking of the event registration APIs of LLM to predict the next action. This prediction is made using
+theHTMLElementobject.Wemodifiedthefunctionhooking the prompt shown in Figure 4, which we engineered using
+routinesothatwecollecttheHTMLelementwherethehandler a one-shot [15] prompting technique and persona assignment
+is registered. Finally, we identify all HTML forms via CSS [16] to increase focus and task compliance.
+
+--- snippet 47 ---
+JavaScript function hooking of the event registration APIs of LLM to predict the next action. This prediction is made using
+theHTMLElementobject.Wemodifiedthefunctionhooking the prompt shown in Figure 4, which we engineered using
+routinesothatwecollecttheHTMLelementwherethehandler a one-shot [15] prompting technique and persona assignment
+is registered. Finally, we identify all HTML forms via CSS [16] to increase focus and task compliance.
+selectors.
+
+--- snippet 48 ---
+is registered. Finally, we identify all HTML forms via CSS [16] to increase focus and task compliance.
+selectors.
+We divide the prompt into three sections. In the first
+The collected HTML elements may contain items that are section, we assign the model a persona, i.e., “You are Yura,
+not displayed, such as those with visibility set to false, or an agent controlling a web browser,” to improve instruction
+
+--- snippet 49 ---
+We divide the prompt into three sections. In the first
+The collected HTML elements may contain items that are section, we assign the model a persona, i.e., “You are Yura,
+not displayed, such as those with visibility set to false, or an agent controlling a web browser,” to improve instruction
+elements not visible due to being occluded by other HTML compliance. This section includes the task instructions the
+elements,e.g.,thosewithalowz-indexvalue.Theseelements model is expected to execute, the content of the abstract
+
+--- snippet 50 ---
+The collected HTML elements may contain items that are section, we assign the model a persona, i.e., “You are Yura,
+not displayed, such as those with visibility set to false, or an agent controlling a web browser,” to improve instruction
+elements not visible due to being occluded by other HTML compliance. This section includes the task instructions the
+elements,e.g.,thosewithalowz-indexvalue.Theseelements model is expected to execute, the content of the abstract
+arenotrelevanttothelogicoftheworkflowandmayintroduce page (i.e., URL, title, and HTML-like actions), and the types
+
+--- snippet 51 ---
+element’s functionality, therefore, the corresponding element execution.
+cannot be used meaningfully. On the other hand, overly long
+The second section of the prompt contains one example
+strings have to be omitted in order to stay within the token
+of an interaction, including an example of an abstract page,
+
+--- snippet 52 ---
+with a reminder of the possible command types, i.e., click, fill
+of JavaScript HTMLElement instances, one for each HTML
+and submit, or stop. The third part of the prompt is the actual
+tag representing an action. We associate each object with a
+query for the LLM, which includes the current abstract page
+
+--- snippet 53 ---
+and submit, or stop. The third part of the prompt is the actual
+tag representing an action. We associate each object with a
+query for the LLM, which includes the current abstract page
+unique per-page identifier, which is an incremental integer.
+and the previous actions (retrieved from the local memory).
+
+--- snippet 54 ---
+query for the LLM, which includes the current abstract page
+unique per-page identifier, which is an incremental integer.
+and the previous actions (retrieved from the local memory).
+Themappingobject-IDisstoredintheActionsMapping.This
+We observed that the model tends to lose focus after issuing
+
+--- snippet 55 ---
+the semantics of the actions implemented via these HTML
+elements. We do this by searching for the first non-empty After the model selects a command and the ID, the bridge
+strings in tag attributes and properties in the following order: stores the selected action and page in the local memory.
+accessibility attributes (e.g., the aria-label attribute), at- We empirically tested on a few examples that a history of
+tributes with advisory information about an element (e.g., the six previous actions provides an adequate balance between
+
+--- snippet 56 ---
+function of the Puppeteer API. Anchors may have set the
+The process of eliminating any other attributes of an
+target attribute, which instructs the browser where to dis-
+element or form keeps the textual representation concise and
+play the linked page, e.g., in a new tab (_blank) or on the
+
+--- snippet 57 ---
+handling), therefore we override the target attribute and
+create an abstract action abs(a), which is an HTML-like
+replace it with _self, which instructs the browser to reuse
+representationoftheoriginaltag.Thisabstractactioncontains
+the current context.
+
+--- snippet 58 ---
+abstract actions. JavaScript handler and, in the case of a top-level navigation
+5
+event,toloadthenecessaryresourcestorenderthepagewhen
+the web application under test runs on the same machine as
+You are Yura, an agent controlling a web ←(cid:45) YURASCANNER. However, the parameter is configurable and
+
+--- snippet 59 ---
+FILL & SUBMIT FORM X - fill and submit the ←(cid:45) FIELD x and SUBMIT FORM. While these form-specific
+form with id X.
+commands work well, they overload the LLM prompt with
+STOP - stop when you think you cannot proceed ←(cid:45)
+additional task instructions, decreasing LLM compliance with
+
+--- snippet 60 ---
+commands work well, they overload the LLM prompt with
+STOP - stop when you think you cannot proceed ←(cid:45)
+additional task instructions, decreasing LLM compliance with
+further, e.g., a functionality is missing
+our workflow instructions and reducing the task completion
+
+--- snippet 61 ---
+additional task instructions, decreasing LLM compliance with
+further, e.g., a functionality is missing
+our workflow instructions and reducing the task completion
+The current browser content is provided in a ←(cid:45) rate. The second strategy splits the instructions and respon-
+simplified HTML-like syntax. Clickable elements ←(cid:45) sibilities between the bridge and the actuators. The bridge is
+
+--- snippet 62 ---
+further, e.g., a functionality is missing
+our workflow instructions and reducing the task completion
+The current browser content is provided in a ←(cid:45) rate. The second strategy splits the instructions and respon-
+simplified HTML-like syntax. Clickable elements ←(cid:45) sibilities between the bridge and the actuators. The bridge is
+such as links and buttons are represented like ←(cid:45)
+
+--- snippet 63 ---
+<form id=2 name="search" action="search/" [...]>
+increasing the number of completed tasks.
+The last line of every prompt is as follows:
+YOUR COMMAND: (CLICK {id} / FILL & SUBMIT ←(cid:45) More specifically, whenever the bridge issues a fill and
+FORM {id} / STOP) submit command, the actuator submits a prompt to the LLM.
+
+--- snippet 64 ---
+The last line of every prompt is as follows:
+YOUR COMMAND: (CLICK {id} / FILL & SUBMIT ←(cid:45) More specifically, whenever the bridge issues a fill and
+FORM {id} / STOP) submit command, the actuator submits a prompt to the LLM.
+We design the prompt as a one-shot prompt (providing an
+Whenever you see this string, issue the command ←(cid:45) example of a form with the desired output). A simplified
+
+--- snippet 65 ---
+YOUR COMMAND: (CLICK {id} / FILL & SUBMIT ←(cid:45) More specifically, whenever the bridge issues a fill and
+FORM {id} / STOP) submit command, the actuator submits a prompt to the LLM.
+We design the prompt as a one-shot prompt (providing an
+Whenever you see this string, issue the command ←(cid:45) example of a form with the desired output). A simplified
+that will get you the closest to achieving the ←(cid:45)
+
+--- snippet 66 ---
+Whenever you see this string, issue the command ←(cid:45) example of a form with the desired output). A simplified
+that will get you the closest to achieving the ←(cid:45)
+version of our prompt is shown in Figure 5. Forms can also
+current task based on the given browser ←(cid:45)
+information. Only give one single command per ←(cid:45) include fields other than text input boxes such as drop-down
+
+--- snippet 67 ---
+current task based on the given browser ←(cid:45)
+information. Only give one single command per ←(cid:45) include fields other than text input boxes such as drop-down
+prompt. For example, you might issue the ←(cid:45) selections (e.g., country) and checkboxes (e.g., accept terms
+command "CLICK 0" to click on a shopping cart ←(cid:45) and conditions), which are clickables. When expanding the
+button with id=0 or ’FILL & SUBMIT FORM 3’ to ←(cid:45)
+
+--- snippet 68 ---
+action space to fill forms with click actions, we observed that
+let another module fill and submit the form ←(cid:45)
+element with id=3. If you think the current ←(cid:45) the LLM did not always confidently handle them correctly.
+task is finished or the task is impossible to ←(cid:45) Accordingly, we do not provide these fields to the LLM
+achieve, you are expected to issue the STOP ←(cid:45) but handle them algorithmically. For checkboxes and radio
+
+--- snippet 69 ---
+let another module fill and submit the form ←(cid:45)
+element with id=3. If you think the current ←(cid:45) the LLM did not always confidently handle them correctly.
+task is finished or the task is impossible to ←(cid:45) Accordingly, we do not provide these fields to the LLM
+achieve, you are expected to issue the STOP ←(cid:45) but handle them algorithmically. For checkboxes and radio
+command.
+
+--- snippet 70 ---
+Fig. 4: A simplified template showing the three main parts
+not exist in practice. One approach is to manually enumerate
+of the LLM prompt: the initial part is the preamble with the
+the workflows by identifying the entities handled by the web
+instructions, an example of input and expected out, and the
+
+--- snippet 71 ---
+of the LLM prompt: the initial part is the preamble with the
+the workflows by identifying the entities handled by the web
+instructions, an example of input and expected out, and the
+application, e.g., products, customers, and wiki pages, and the
+current input.
+
+--- snippet 72 ---
+recent works, i.e., the XSS engine of Black Widow [3]. The
+You can issue this command multiple times (each ←(cid:45)
+XSS engine uses a database of XSS payloads that call the
+command in a new line):
+oracle function xss(id) where the ID is unique for each
+
+--- snippet 73 ---
+YOUR LIST OF COMMANDS: upload file fields.
+We combine this XSS engine with YURASCANNER as
+Fig. 5: A template showing the form module LLM prompt. follows. First, at each iteration of the task execution (see
+The overall structure is similar to the bridge LLM prompt. Section IV-A), we log the URLs of web pages containing
+forms,thepositionoftheformsinthepages,andthesequence
+
+--- snippet 74 ---
+We combine this XSS engine with YURASCANNER as
+Fig. 5: A template showing the form module LLM prompt. follows. First, at each iteration of the task execution (see
+The overall structure is similar to the bridge LLM prompt. Section IV-A), we log the URLs of web pages containing
+forms,thepositionoftheformsinthepages,andthesequence
+of concrete actions the actuators executed to reach that URL.
+
+--- snippet 75 ---
+Fig. 5: A template showing the form module LLM prompt. follows. First, at each iteration of the task execution (see
+The overall structure is similar to the bridge LLM prompt. Section IV-A), we log the URLs of web pages containing
+forms,thepositionoftheformsinthepages,andthesequence
+of concrete actions the actuators executed to reach that URL.
+After the task execution, we loop over all forms. For each of
+
+--- snippet 76 ---
+from the seed URL of the web application under test and viding a characterization of the surface that YURASCANNER
+perform a shallow crawl of depth one to gather the primary can now discover (Section V-E). Finally, we address RQ5,
+webpages of the application, extracting text content including evaluatingtheimpactofourtask-drivenexplorationstrategyin
+menus,links,andbuttons.Weusethesensorsmoduletolocate detectingvulnerabilitiesinthesein-depthstates(SectionV-F).
+interactable HTML elements and keep the elements that have
+
+--- snippet 77 ---
+generating duplicate tasks.
+the results of state-of-the-art tools and techniques.
+We then process this content using an LLM to understand
+the semantic functionalities offered by the application and
+A. Implementation of YURASCANNER
+
+--- snippet 78 ---
+thatcertaintasksmayhavedependencies(e.g.,adeleteoredit under test. Optionally, it can also take a single task or a list
+operation can only be executed after creating an object), we of tasks as input. If no task is provided, YURASCANNER
+asktheLLMtosortthesetasksbasedonbasicCRUD(Create, generates a catalog of tasks as presented in Section IV-B.
+Read,Update,Delete)operations.Thisstructuredapproachen-
+sures that YURASCANNER can navigate and interact with the LLM Interface — YURASCANNER interacts with an
+
+--- snippet 79 ---
+operation can only be executed after creating an object), we of tasks as input. If no task is provided, YURASCANNER
+asktheLLMtosortthesetasksbasedonbasicCRUD(Create, generates a catalog of tasks as presented in Section IV-B.
+Read,Update,Delete)operations.Thisstructuredapproachen-
+sures that YURASCANNER can navigate and interact with the LLM Interface — YURASCANNER interacts with an
+application logically and efficiently, adhering to the inherent LLM through the OpenAI SDK. By changing the base_url
+
+--- snippet 80 ---
+asktheLLMtosortthesetasksbasedonbasicCRUD(Create, generates a catalog of tasks as presented in Section IV-B.
+Read,Update,Delete)operations.Thisstructuredapproachen-
+sures that YURASCANNER can navigate and interact with the LLM Interface — YURASCANNER interacts with an
+application logically and efficiently, adhering to the inherent LLM through the OpenAI SDK. By changing the base_url
+dependencies between tasks. Figure 6 shows the prompt we configurationparameteroftheSDK,YURASCANNERcanalso
+
+--- snippet 81 ---
+Read,Update,Delete)operations.Thisstructuredapproachen-
+sures that YURASCANNER can navigate and interact with the LLM Interface — YURASCANNER interacts with an
+application logically and efficiently, adhering to the inherent LLM through the OpenAI SDK. By changing the base_url
+dependencies between tasks. Figure 6 shows the prompt we configurationparameteroftheSDK,YURASCANNERcanalso
+used for the generation. useotheropen-sourcemodels.LLMAPIscompatiblewiththe
+
+--- snippet 82 ---
+sures that YURASCANNER can navigate and interact with the LLM Interface — YURASCANNER interacts with an
+application logically and efficiently, adhering to the inherent LLM through the OpenAI SDK. By changing the base_url
+dependencies between tasks. Figure 6 shows the prompt we configurationparameteroftheSDK,YURASCANNERcanalso
+used for the generation. useotheropen-sourcemodels.LLMAPIscompatiblewiththe
+7
+
+--- snippet 83 ---
+application logically and efficiently, adhering to the inherent LLM through the OpenAI SDK. By changing the base_url
+dependencies between tasks. Figure 6 shows the prompt we configurationparameteroftheSDK,YURASCANNERcanalso
+used for the generation. useotheropen-sourcemodels.LLMAPIscompatiblewiththe
+7
+OpenAI API include the Fastchat API [17]1, which enabled Dataset Name Version Category
+
+--- snippet 84 ---
+used for the generation. useotheropen-sourcemodels.LLMAPIscompatiblewiththe
+7
+OpenAI API include the Fastchat API [17]1, which enabled Dataset Name Version Category
+us to support open-source models like the Llama models TE+VD Redacted Redacted Redacted
+using the VLLM2 backend. When selecting the model, we TE+VD GitLab 16.11.2-ce.0 VCS
+
+--- snippet 85 ---
+7
+OpenAI API include the Fastchat API [17]1, which enabled Dataset Name Version Category
+us to support open-source models like the Llama models TE+VD Redacted Redacted Redacted
+using the VLLM2 backend. When selecting the model, we TE+VD GitLab 16.11.2-ce.0 VCS
+TE+VD OpenCart 4.0.2-3 eCommerce
+
+--- snippet 86 ---
+OpenAI API include the Fastchat API [17]1, which enabled Dataset Name Version Category
+us to support open-source models like the Llama models TE+VD Redacted Redacted Redacted
+using the VLLM2 backend. When selecting the model, we TE+VD GitLab 16.11.2-ce.0 VCS
+TE+VD OpenCart 4.0.2-3 eCommerce
+considered GPT-4, a closed-source model, and three state-of-
+
+--- snippet 87 ---
+We evaluated YURASCANNER with these four models TE+VD OwnCloud 10.14.0 Mediasharing
+TE+VD LimeSurvey 6.5.3 Polls
+against Redacted and compared the success rate of the exe-
+TE+VD phpBB 3.3.11 Forum
+cution of 20 randomly selected tasks. GPT-4 had the highest
+
+--- snippet 88 ---
+DebugInterface—Debuggingatask-drivenscannerisnot VD EspoCRM 8.2.5 CRM
+VD iTop 3.1.1 IT
+trivial due to the stochastic behavior introduced by a model.
+VD MintHCM 4.0.4 HCM
+YURASCANNER aids users with two main debug features. VD Mautic 5.0.4 Marketing
+
+--- snippet 89 ---
+superimposethenameofthetaskonthescreenshottoprovide
+fullawarenesstotheuserabouttheobjective YURASCANNER
+hadwhenreviewingthem.Thisdebuginterfaceisfundamental
+in helping the user to evaluate the task execution capabilities. 2)Tools: We also conduct a comparative evaluation of
+Furthermore, YURASCANNER supports a debug mode in the YURASCANNER against state-of-the-art tools. Prior work [3]
+
+--- snippet 90 ---
+in helping the user to evaluate the task execution capabilities. 2)Tools: We also conduct a comparative evaluation of
+Furthermore, YURASCANNER supports a debug mode in the YURASCANNER against state-of-the-art tools. Prior work [3]
+LLM interface, in which the model is replaced by the user showed that Black Widow performed better than other scan-
+through an interactive console. This interface helps evaluate ners (academic, open source, and industrial ones) such as
+the behavior of the sensors and actuators. Arachni [12], EotS [5], jA¨k [2], Skipfish [23], w3af [14],
+
+--- snippet 91 ---
+LLM interface, in which the model is replaced by the user showed that Black Widow performed better than other scan-
+through an interactive console. This interface helps evaluate ners (academic, open source, and industrial ones) such as
+the behavior of the sensors and actuators. Arachni [12], EotS [5], jA¨k [2], Skipfish [23], w3af [14],
+and ZAP [13]. An explanation of these performances has
+Security Tests — We integrated the XSS detection engine been suggested by recent work, showing that one of the best-
+
+--- snippet 92 ---
+with the applications selected in Black Widow [3] and re-
+our server. We also deployed the tools in Section V-B2 and
+movedthosethatarenolongerupdated(e.g.,WackoPickoand
+SCARF). Then, we selected other applications from online
+YURASCANNERasDockercontainers.Weconfiguredtheweb
+
+--- snippet 93 ---
+credentials or valid session cookies and manually scripted the
+tation of the used theme in an input field. That caused the
+sequence of actions to authenticate in each app.
+prompt to reach the maximum size allowed by the LLM, thus
+receiving 400 error codes from the LLM API. Accordingly,
+
+--- snippet 94 ---
+tation of the used theme in an input field. That caused the
+sequence of actions to authenticate in each app.
+prompt to reach the maximum size allowed by the LLM, thus
+receiving 400 error codes from the LLM API. Accordingly,
+C. RQ2: Execution of Tasks
+
+--- snippet 95 ---
+sequence of actions to authenticate in each app.
+prompt to reach the maximum size allowed by the LLM, thus
+receiving 400 error codes from the LLM API. Accordingly,
+C. RQ2: Execution of Tasks
+we decided to discard WordPress from our experiments.
+
+--- snippet 96 ---
+C. RQ2: Execution of Tasks
+we decided to discard WordPress from our experiments.
+Methodology—Thefirstexperimentweconductedaimed
+We divided our testbed into two distinct sets. The first set
+to precisely measure the accuracy of generating and executing
+
+--- snippet 97 ---
+to precisely measure the accuracy of generating and executing
+contains ten randomly selected web applications that we will
+tasks against the entire VE dataset (ten web applications). We
+use to validate manually the success rates and errors in the
+assessed accuracy by manually reviewing all task executions
+
+--- snippet 98 ---
+contains ten randomly selected web applications that we will
+tasks against the entire VE dataset (ten web applications). We
+use to validate manually the success rates and errors in the
+assessed accuracy by manually reviewing all task executions
+task execution phase of our tool (i.e., TE dataset). The second
+
+--- snippet 99 ---
+use to validate manually the success rates and errors in the
+assessed accuracy by manually reviewing all task executions
+task execution phase of our tool (i.e., TE dataset). The second
+by reviewing the augmented screenshots created by YURA-
+setcontainsallwebapplications(i.e.,theTE+VDdataset)that
+
+--- snippet 100 ---
+task execution phase of our tool (i.e., TE dataset). The second
+by reviewing the augmented screenshots created by YURA-
+setcontainsallwebapplications(i.e.,theTE+VDdataset)that
+SCANNER when running in debug mode. Two co-authors
+we will use in the vulnerability detection phase.
+
+--- snippet 101 ---
+we will use in the vulnerability detection phase.
+reviewed the screenshots, each covering the tasks of five web
+1https://github.com/lm-sys/FastChat applications. They then cross-validated each other’s work on
+2https://github.com/vllm-project/vllm a random sample of tasks. When labeling unclear cases, the
+8
+
+--- snippet 102 ---
+reviewed the screenshots, each covering the tasks of five web
+1https://github.com/lm-sys/FastChat applications. They then cross-validated each other’s work on
+2https://github.com/vllm-project/vllm a random sample of tasks. When labeling unclear cases, the
+8
+App Success Partial Failed Total
+
+--- snippet 103 ---
+examiningthereasonsforfailure,thetwomostdominanterrors
+(covering 75% of the total errors) were missing state (i.e.,
+the LLM failed to either ensure the correct order of the tasks
+or establish a state with the other task) and no action (e.g.,
+YURASCANNER issuedaSTOPactioninsteadofavalidclick
+
+--- snippet 104 ---
+the LLM failed to either ensure the correct order of the tasks
+or establish a state with the other task) and no action (e.g.,
+YURASCANNER issuedaSTOPactioninsteadofavalidclick
+or form command). Deviations from the expected sequence of
+Redacted 76 51 8 27 58 220
+
+--- snippet 105 ---
+or establish a state with the other task) and no action (e.g.,
+YURASCANNER issuedaSTOPactioninsteadofavalidclick
+or form command). Deviations from the expected sequence of
+Redacted 76 51 8 27 58 220
+OpenCart 50 45 15 4 2 116 stepsaccountedforabout25%oftheerrors.Theresultsofthe
+
+--- snippet 106 ---
+YURASCANNER issuedaSTOPactioninsteadofavalidclick
+or form command). Deviations from the expected sequence of
+Redacted 76 51 8 27 58 220
+OpenCart 50 45 15 4 2 116 stepsaccountedforabout25%oftheerrors.Theresultsofthe
+GitLab 73 31 77 0 2 183 review per application are shown in Table II.
+
+--- snippet 107 ---
+Total 667 448 287 172 244 1,818
+driven crawling in terms of attack surface coverage using
+TABLE II: Task execution classification. the VD dataset. A common strategy to measure coverage in
+a black-box manner is by counting the number of unique
+resources collected by a crawler. Determining similarity be-
+
+--- snippet 108 ---
+TABLE II: Task execution classification. the VD dataset. A common strategy to measure coverage in
+a black-box manner is by counting the number of unique
+resources collected by a crawler. Determining similarity be-
+tween resources is not trivial, and prior work has shown that
+reviewers reached a consensus through discussion; the final URL-based comparisons are a sufficiently strong signal for
+
+--- snippet 109 ---
+a black-box manner is by counting the number of unique
+resources collected by a crawler. Determining similarity be-
+tween resources is not trivial, and prior work has shown that
+reviewers reached a consensus through discussion; the final URL-based comparisons are a sufficiently strong signal for
+random sampling cross-validation showed no disagreements uniqueness.Accordingly,weselectedURL-basedcomparisons
+
+--- snippet 110 ---
+tween resources is not trivial, and prior work has shown that
+reviewers reached a consensus through discussion; the final URL-based comparisons are a sufficiently strong signal for
+random sampling cross-validation showed no disagreements uniqueness.Accordingly,weselectedURL-basedcomparisons
+in labeling decisions. to measure coverage. Since URLs can contain pseudo-random
+parameters (e.g., session identifiers or security tokens), we
+
+--- snippet 111 ---
+No action — The only action issued by the tool was shallow areas of web applications.
+• the STOP command.
+Themoststrikingresultisthatthenewlydiscoveredattack
+Results — In total, the task generation produced 2,361 surfaceisverysignificant,accountingfor35.46%(Forms)and
+tasks. The manual review of these tasks found that 543 were 25.7% (URLs) of the combined attack surface discovered by
+
+--- snippet 112 ---
+OpenCart Forms 82 1 184 78 5 52 71 12 72
+URL 394 90 217 378 106 399 266 218 901
+Redacted Forms 117 15 101 122 10 31 107 25 108
+URL 346 260 256 373 233 170 199 407 476
+OwnCloud Forms 2 10 52 2 10 29 1 11 47 101
+
+--- snippet 113 ---
+The fact that YURASCANNER discovers fewer URLs and
+forms than the other tools may lead to wrong conclusions
+about performances. This result is a direct consequence of the
+unfocused crawling strategy implemented by the other tools:
+all clickables are equivalent and equally probable to be the
+
+--- snippet 114 ---
+Out of the 15 reports, four referred to two unique vul-
+nerabilities, resulting in a total of 13 unique vulnerabilities.
+All these vulnerabilities are zero-day, with 12 discovered by
+YURASCANNER. These vulnerabilities are located between
+four and two clicks away from the main page: three vul-
+
+--- snippet 115 ---
+VI. DISCUSSION
+A. Results
+Redacted 12 11 4 7 - 1
+GitLab - - - - - - In this section, we discuss the main results of this paper.
+OpenCart - - - - - -
+
+--- snippet 116 ---
+Mautic - - - - - -
+SCANNER can successfully generate tasks with the aid of an
+GLPI - - - - - - LLM. 77% of them are tasks associated with valid function-
+Silverpeas - - - - - - alities offered by the web applications. The invalid tasks were
+Monica - - - - - -
+
+--- snippet 117 ---
+TABLE V: Discovered vulnerabilities. incoherent and inconsistent answers (i.e., hallucinations). For
+example, if the page representation consists of a single Login
+button, LLM could reply with a list of tasks that are irrelevant
+to the application under test.
+F. RQ5: Vulnerability Detection
+
+--- snippet 118 ---
+Methodology — We now look at the detection of XSS cuting tasks, managing to execute correctly or partially 61.3%
+vulnerabilities in all 20 web applications of the TE+VD of the valid tasks. The remaining errors are a combination of
+dataset.Forthisexperiment,wecomparedourtoolwithBlack direct failure, e.g., deviations and no actions, or indirect, a
+Widow only. Both tools were let run for four hours each. state missing because of a previous error (direct).
+We pointed the tools to the admin section of a website to Execution Accuracy and Tasks Dependency — This
+
+--- snippet 119 ---
+ticated users could exploit by sending a vulnerable link to an execution accuracy and the dependency between tasks. First,
+admin user. if a state-changing task fails (e.g., adding an item to the
+database),thenallothertasksrelyingonthattask(e.g.,viewing
+Results — In total, YURASCANNER and Black Widow or modifying that item) will also fail. This is evident from the
+reported 15 XSS vulnerabilities across three web applications: spike in missed state errors likely caused by deviations and
+
+--- snippet 120 ---
+Results — In total, YURASCANNER and Black Widow or modifying that item) will also fail. This is evident from the
+reported 15 XSS vulnerabilities across three web applications: spike in missed state errors likely caused by deviations and
+Redacted(YURASCANNER11andBlackWidowone),Moodle no action errors. Second, task generation can produce tasks
+(YURASCANNER one and Black Widow one), and Leantime that block other tasks. For example, when testing Leantime,
+(Black Widow one). We manually reviewed all reports to an application from the VD dataset, a task was to “Delete a
+
+--- snippet 121 ---
+Redacted(YURASCANNER11andBlackWidowone),Moodle no action errors. Second, task generation can produce tasks
+(YURASCANNER one and Black Widow one), and Leantime that block other tasks. For example, when testing Leantime,
+(Black Widow one). We manually reviewed all reports to an application from the VD dataset, a task was to “Delete a
+confirm the presence of the vulnerabilities. All identified vul- user from the management section,” which YURASCANNER
+11
+
+--- snippet 122 ---
+proach is more effective for deeper areas.
+TraditionalTechniques—Traditionalwebscanningtech-
+NewAttackSurface—YURASCANNERdiscoveredabout
+niques have been a cornerstone of web application security
++55.19% more forms and +35% more URLs when compared
+
+--- snippet 123 ---
+for many years. Early scanners like w3af [14], Skipfish [23],
+with the other tools.
+Wapiti [25] and ZAP [13] set the foundation by performing
+commonchecksforknownvulnerabilitiessuchSQLi[26],file
+New Attack Surface is Deeper — The attack surface
+
+--- snippet 124 ---
+targeted real-size, modern web applications, used by millions
+scanner [5] utilizes a heuristic-based approach to deduce the
+ofusers.Theseapplicationsshowedahigherresiliencetowards
+server’s state by analyzing how different requests lead to
+the payloads used by Black Widow. Nevertheless, our task-
+
+--- snippet 125 ---
+the payloads used by Black Widow. Nevertheless, our task-
+variationsinthelinkspresentonwebpages.However,reliance
+drivenapproachwasabletofind11vulnerabilitiesinRedacted
+on heuristic methods often leads to incomplete or inaccurate
+(four stored XSS and seven reflected XSS). A closer look at
+
+--- snippet 126 ---
+emy of the State, w3af, and ZAP can handle JavaScript-based
+UIs, but they do not model events, thereby failing to detect
+Experiments Overhead — The experiments described in vulnerabilities that depend on them (e.g., form submissions,
+this paper were conducted on web applications installed on clicks, etc).
+our servers. The overhead caused by our experiments, such
+
+--- snippet 127 ---
+Experiments Overhead — The experiments described in vulnerabilities that depend on them (e.g., form submissions,
+this paper were conducted on web applications installed on clicks, etc).
+our servers. The overhead caused by our experiments, such
+as additional network traffic and CPU and memory workload, State-of-the-art Scanners — A more recent line of work
+was sustained by the internal infrastructure of our institution
+
+--- snippet 128 ---
+this paper were conducted on web applications installed on clicks, etc).
+our servers. The overhead caused by our experiments, such
+as additional network traffic and CPU and memory workload, State-of-the-art Scanners — A more recent line of work
+was sustained by the internal infrastructure of our institution
+combined dictionary-based scanning with in-browser dynamic
+
+--- snippet 129 ---
+For example, Black Widow [3] is one of such approaches. It
+Vulnerability Notification — Our experiments identified creates a navigation model of the application by triggering
+previously unknown vulnerabilities in Redacted, Moodle, and static structures in the UI (e.g., anchors, forms, etc) and
+Leantime. We have established communication channels with JavaScriptevents(e.g.,mouseclicks),enablingittoretraceits
+the developers and reported the vulnerabilities. Leantime de- steps. Then, during the page visit, it enriches the model with
+
+--- snippet 130 ---
+Leantime. We have established communication channels with JavaScriptevents(e.g.,mouseclicks),enablingittoretraceits
+the developers and reported the vulnerabilities. Leantime de- steps. Then, during the page visit, it enriches the model with
+velopers have fixed the vulnerability in version 3.3.0. Moodle dataflowinformationusingdynamictesting.Itidentifiesinput
+developers have replied that the vulnerability has no impact fields, probes them with test values, and then monitors their
+undertheapplication’sthreatmodel.Redacteddevelopershave
+
+--- snippet 131 ---
+velopers have fixed the vulnerability in version 3.3.0. Moodle dataflowinformationusingdynamictesting.Itidentifiesinput
+developers have replied that the vulnerability has no impact fields, probes them with test values, and then monitors their
+undertheapplication’sthreatmodel.Redacteddevelopershave
+reappearance in the HTML document (i.e., reflected XSS).
+acknowledged the presence of vulnerabilities and their impact Black Ostrich [33] extends Black Widow by improving the
+
+--- snippet 132 ---
+reappearance in the HTML document (i.e., reflected XSS).
+acknowledged the presence of vulnerabilities and their impact Black Ostrich [33] extends Black Widow by improving the
+but did not provide a timeline for the fix. Therefore, we crawler’s ability to pass validation checks on input fields. It
+anonymized the name of their application in the paper. incorporatesstringconstraintsolvingtodynamicallyinfervalid
+inputs from regular expression patterns in web applications.
+
+--- snippet 133 ---
+approaches do not scale due to manual analysis requirements. This paper presents one of the first task-driven scanning
+The second category scanners leverage SSOs for automated approaches and implementation (YURASCANNER), providing
+login (e.g., [36]). However, these scanners often struggle with afoundationalsolutiontothechallengeofdefining,generating,
+the diverse and evolving SSO protocols, requiring frequent and executing tasks on web applications. Our methodology
+updates and limiting their effectiveness to only applications leverages large-language models to autonomously navigate
+
+--- snippet 134 ---
+login (e.g., [36]). However, these scanners often struggle with afoundationalsolutiontothechallengeofdefining,generating,
+the diverse and evolving SSO protocols, requiring frequent and executing tasks on web applications. Our methodology
+updates and limiting their effectiveness to only applications leverages large-language models to autonomously navigate
+using SSOs, leaving out many that use custom authentication complex workflows, offering significant improvements in at-
+mechanisms. The third category consists of the scanners rely- tack surface coverage, particularly in areas that traditional
+
+--- snippet 135 ---
+workflows to reach deeper areas for security scans.
+intodeeper,moreintricateregions.Thiscomplementarynature
+results in a more thorough exploration of web applications, as
+Using LLMs for Web Interactions — Recently, we have evidenced by YURASCANNER discovering a substantial num-
+seen new ideas using LLMs to visit pages. Deng et al. [39] ber of new attack surfaces and zero-day XSS vulnerabilities.
+
+--- snippet 136 ---
+intodeeper,moreintricateregions.Thiscomplementarynature
+results in a more thorough exploration of web applications, as
+Using LLMs for Web Interactions — Recently, we have evidenced by YURASCANNER discovering a substantial num-
+seen new ideas using LLMs to visit pages. Deng et al. [39] ber of new attack surfaces and zero-day XSS vulnerabilities.
+introducedMind2Web,adatasetforevaluatingwebagentsthat Thesefindingsunderscorethepotentialoftask-drivenscanning
+
+--- snippet 137 ---
+results in a more thorough exploration of web applications, as
+Using LLMs for Web Interactions — Recently, we have evidenced by YURASCANNER discovering a substantial num-
+seen new ideas using LLMs to visit pages. Deng et al. [39] ber of new attack surfaces and zero-day XSS vulnerabilities.
+introducedMind2Web,adatasetforevaluatingwebagentsthat Thesefindingsunderscorethepotentialoftask-drivenscanning
+canfollowlanguageinstructionstocompletetasksonwebsites. to enhance web security by addressing previously unexplored
+
+--- snippet 138 ---
+Using LLMs for Web Interactions — Recently, we have evidenced by YURASCANNER discovering a substantial num-
+seen new ideas using LLMs to visit pages. Deng et al. [39] ber of new attack surfaces and zero-day XSS vulnerabilities.
+introducedMind2Web,adatasetforevaluatingwebagentsthat Thesefindingsunderscorethepotentialoftask-drivenscanning
+canfollowlanguageinstructionstocompletetasksonwebsites. to enhance web security by addressing previously unexplored
+As part of the same work, they implemented MindAct, an areas and improving overall vulnerability detection.
+
+--- snippet 139 ---
+seen new ideas using LLMs to visit pages. Deng et al. [39] ber of new attack surfaces and zero-day XSS vulnerabilities.
+introducedMind2Web,adatasetforevaluatingwebagentsthat Thesefindingsunderscorethepotentialoftask-drivenscanning
+canfollowlanguageinstructionstocompletetasksonwebsites. to enhance web security by addressing previously unexplored
+As part of the same work, they implemented MindAct, an areas and improving overall vulnerability detection.
+agentthatuseslanguagemodelstopredictthenextactionona
+
+--- snippet 140 ---
+introducedMind2Web,adatasetforevaluatingwebagentsthat Thesefindingsunderscorethepotentialoftask-drivenscanning
+canfollowlanguageinstructionstocompletetasksonwebsites. to enhance web security by addressing previously unexplored
+As part of the same work, they implemented MindAct, an areas and improving overall vulnerability detection.
+agentthatuseslanguagemodelstopredictthenextactionona
+webpage given a task. Deng et al. proposed PentestGPT [40],
+
+--- snippet 141 ---
+webpage given a task. Deng et al. proposed PentestGPT [40],
+a semi-automated and interactive penetration testing tool that ACKNOWLEDGMENT
+relies on LLM to guide testers in order to streamline the
+Funded by the Deutsche Forschungsgemeinschaft (DFG,
+penetration testing process. For instance, given an IP address
+
+--- snippet 142 ---
+Funded by the Deutsche Forschungsgemeinschaft (DFG,
+penetration testing process. For instance, given an IP address
+German Research Foundation) – 452850842.
+asinputfortesting,itoutputsstep-by-stepguidanceforvarious
+tests (e.g., nmap scan, identifying open ports, enumerating
+
+--- snippet 143 ---
+penetration testing process. For instance, given an IP address
+German Research Foundation) – 452850842.
+asinputfortesting,itoutputsstep-by-stepguidanceforvarious
+tests (e.g., nmap scan, identifying open ports, enumerating
+FTP services, etc). Finally, Fang et. al. [41] explored whether
+
+--- snippet 144 ---
+tests (e.g., nmap scan, identifying open ports, enumerating
+FTP services, etc). Finally, Fang et. al. [41] explored whether
+LLM agents can be abused for autonomous website hacking.
+REFERENCES
+Theirworkexploresthepotentialformaliciousapplicationsof
+
+--- snippet 145 ---
+REFERENCES
+Theirworkexploresthepotentialformaliciousapplicationsof
+[1] A. Mesbah, E. Bozdag, and A. van Deursen, “Crawling AJAX by
+LLMs, while ours focuses on leveraging their capabilities for Inferring User Interface State Changes,” in 2008 Eighth International
+ethical security testing, increasing the coverage by reaching ConferenceonWebEngineering,2008,pp.122–134.
+
+--- snippet 146 ---
+Theirworkexploresthepotentialformaliciousapplicationsof
+[1] A. Mesbah, E. Bozdag, and A. van Deursen, “Crawling AJAX by
+LLMs, while ours focuses on leveraging their capabilities for Inferring User Interface State Changes,” in 2008 Eighth International
+ethical security testing, increasing the coverage by reaching ConferenceonWebEngineering,2008,pp.122–134.
+deep application states. [2] G. Pellegrino, C. Tschu¨rtz, E. Bodden, and C. Rossow, “jA¨k: Using
+
+--- snippet 147 ---
+ethical security testing, increasing the coverage by reaching ConferenceonWebEngineering,2008,pp.122–134.
+deep application states. [2] G. Pellegrino, C. Tschu¨rtz, E. Bodden, and C. Rossow, “jA¨k: Using
+Dynamic Analysis to Crawl and Test Modern Web Applications,” in
+ResearchinAttacks,Intrusions,andDefenses,H.Bos,F.Monrose,and
+Other non-academic works have demonstrated how LLMs
+
+--- snippet 148 ---
+Dynamic Analysis to Crawl and Test Modern Web Applications,” in
+ResearchinAttacks,Intrusions,andDefenses,H.Bos,F.Monrose,and
+Other non-academic works have demonstrated how LLMs
+G. Blanc, Eds. Cham: Springer International Publishing, 2015, pp.
+can be utilized to scrape content from webpages [42], [43], 295–316.
+
+--- snippet 149 ---
+G. Blanc, Eds. Cham: Springer International Publishing, 2015, pp.
+can be utilized to scrape content from webpages [42], [43], 295–316.
+whileprojectssuchasNatbot[9]andSkyvern[44]assistusers [3] B.Eriksson,G.Pellegrino,andA.Sabelfeld,“BlackWidow:Blackbox
+in navigating pages. Data-drivenWebScanning,”in2021IEEESymposiumonSecurityand
+Privacy(SP),2021,pp.1125–1142.
+
+--- snippet 150 ---
+can be utilized to scrape content from webpages [42], [43], 295–316.
+whileprojectssuchasNatbot[9]andSkyvern[44]assistusers [3] B.Eriksson,G.Pellegrino,andA.Sabelfeld,“BlackWidow:Blackbox
+in navigating pages. Data-drivenWebScanning,”in2021IEEESymposiumonSecurityand
+Privacy(SP),2021,pp.1125–1142.
+Out of the tools mentioned above, MindAct, Natbot, and [4] A. Stafeev and G. Pellegrino, “SoK: State of the Krawlers –
+
+--- snippet 151 ---
+in navigating pages. Data-drivenWebScanning,”in2021IEEESymposiumonSecurityand
+Privacy(SP),2021,pp.1125–1142.
+Out of the tools mentioned above, MindAct, Natbot, and [4] A. Stafeev and G. Pellegrino, “SoK: State of the Krawlers –
+EvaluatingtheEffectivenessofCrawlingAlgorithmsforWebSecurity
+Skyvern share the most similarities to YURASCANNER since
+
+--- snippet 152 ---
+Measurements,” in 33rd USENIX Security Symposium (USENIX
+they aim to execute diverse tasks in web applications using Security 24). Philadelphia, PA: USENIX Association, Aug. 2024,
+LLMs. However, their main objective is to assist users in per- pp. 719–737. [Online]. Available: https://www.usenix.org/conference/
+formingmanuallyprovidedtasks.Incontrast,YURASCANNER usenixsecurity24/presentation/stafeev
+targets web application coverage and does not rely on user- [5] A. Doupe´, L. Cavedon, C. Kruegel, and G. Vigna, “Enemy
+
+--- snippet 153 ---
+automaticallyandexecutesthemtoexplorethewebapplication
+Security 12). Bellevue, WA: USENIX Association, 2012, pp.
+without human guidance.
+523–538. [Online]. Available: https://www.usenix.org/conference/
+usenixsecurity12/technical-sessions/presentation/doupe
+
+--- snippet 154 ---
+usenixsecurity12/technical-sessions/presentation/doupe
+Additionally,themostsignificantdifferenceishowYURA- [6] Y.Zheng,Y.Liu,X.Xie,Y.Liu,L.Ma,J.Hao,andY.Liu,“Automatic
+SCANNER handles form submissions. Natbot, MindAct, and WebTestingUsingCuriosity-DrivenReinforcementLearning,”in2021
+IEEE/ACM 43rd International Conference on Software Engineering
+Skyvern fill out forms using the same prompt they use for
+
+--- snippet 155 ---
+SCANNER handles form submissions. Natbot, MindAct, and WebTestingUsingCuriosity-DrivenReinforcementLearning,”in2021
+IEEE/ACM 43rd International Conference on Software Engineering
+Skyvern fill out forms using the same prompt they use for
+(ICSE),2021,pp.423–435.
+navigation. Moreover, in the case of Natbot and MindAct,
+
+--- snippet 156 ---
+Skyvern fill out forms using the same prompt they use for
+(ICSE),2021,pp.423–435.
+navigation. Moreover, in the case of Natbot and MindAct,
+[7] S.McAllister,E.Kirda,andC.Kruegel,“LeveragingUserInteractions
+each navigation action can only fill out a single input field.
+
+--- snippet 157 ---
+(ICSE),2021,pp.423–435.
+navigation. Moreover, in the case of Natbot and MindAct,
+[7] S.McAllister,E.Kirda,andC.Kruegel,“LeveragingUserInteractions
+each navigation action can only fill out a single input field.
+for In-Depth Testing of Web Applications,” in Recent Advances in
+
+--- snippet 158 ---
+each navigation action can only fill out a single input field.
+for In-Depth Testing of Web Applications,” in Recent Advances in
+In contrast, YURASCANNER uses a separate prompt to fill a IntrusionDetection,R.Lippmann,E.Kirda,andA.Trachtenberg,Eds.
+form in one go. Berlin,Heidelberg:SpringerBerlinHeidelberg,2008,pp.191–210.
+13
+
+--- snippet 159 ---
+13
+[8] E. Z. Liu, K. Guu, P. Pasupat, T. Shi, and P. Liang, “Reinforcement of the 2012 ACM Conference on Computer and Communications
+Learning on Web Interfaces using Workflow-Guided Exploration,” Security, ser. CCS ’12. New York, NY, USA: Association for
+in 6th International Conference on Learning Representations, ICLR Computing Machinery, 2012, p. 736–747. [Online]. Available:
+2018, Vancouver, BC, Canada, April 30 - May 3, 2018, Conference https://doi.org/10.1145/2382196.2382274
+
+--- snippet 160 ---
+Learning on Web Interfaces using Workflow-Guided Exploration,” Security, ser. CCS ’12. New York, NY, USA: Association for
+in 6th International Conference on Learning Representations, ICLR Computing Machinery, 2012, p. 736–747. [Online]. Available:
+2018, Vancouver, BC, Canada, April 30 - May 3, 2018, Conference https://doi.org/10.1145/2382196.2382274
+Track Proceedings. OpenReview.net, 2018. [Online]. Available: [30] BurpSuite. Last accessed June 2024. [Online]. Available: https:
+https://openreview.net/forum?id=ryTp3f-0- //portswigger.net/burp
+
+--- snippet 161 ---
+[11] A. Doupe´, M. Cova, and G. Vigna, “Why Johnny Can’t Pentest: An
+Privacy(EuroS&P),2022,pp.236–250.
+Analysis of Black-Box Web Vulnerability Scanners,” in International [32] S. Khodayari, T. Barber, and G. Pellegrino, “The Great Request
+ConferenceonDetectionofIntrusionsandMalware,andVulnerability Robbery: An Empirical Study of Client-side Request Hijacking Vul-
+Assessment,2010. nerabilities on the Web,” in 2024 IEEE Symposium on Security and
+
+--- snippet 162 ---
+Privacy(SP),2024,pp.166–184.
+[12] T. Laskos. Arachni. [Online]. Available: https://www.arachni-scanner.
+com/ [33] B.Eriksson,A.Stjerna,R.DeMasellis,P.Ru¨emmer,andA.Sabelfeld,
+“Black Ostrich: Web Application Scanning with String Solvers,” in
+[13] (2010)OWASPZedAttackProxy.https://www.zaproxy.org/.
+
+--- snippet 163 ---
+com/ [33] B.Eriksson,A.Stjerna,R.DeMasellis,P.Ru¨emmer,andA.Sabelfeld,
+“Black Ostrich: Web Application Scanning with String Solvers,” in
+[13] (2010)OWASPZedAttackProxy.https://www.zaproxy.org/.
+Proceedings of the 2023 ACM SIGSAC Conference on Computer and
+[14] A. Riancho. (2007) w3af: Open Source Web Application Security CommunicationsSecurity,2023,pp.549–563.
+
+--- snippet 164 ---
+“To Auth or Not To Auth? A Comparative Analysis of the Pre- and
+A. Neelakantan, P. Shyam, G. Sastry, A. Askell, S. Agarwal, Post-LoginSecurityLandscape,”in2024IEEESymposiumonSecurity
+A. Herbert-Voss, G. Krueger, T. Henighan, R. Child, A. Ramesh, andPrivacy(SP),2024.
+D. M. Ziegler, J. Wu, C. Winter, C. Hesse, M. Chen, E. Sigler,
+[35] A. Sudhodanan, S. Khodayari, and J. Caballero, “Cross-Origin State
+
+--- snippet 165 ---
+A. Herbert-Voss, G. Krueger, T. Henighan, R. Child, A. Ramesh, andPrivacy(SP),2024.
+D. M. Ziegler, J. Wu, C. Winter, C. Hesse, M. Chen, E. Sigler,
+[35] A. Sudhodanan, S. Khodayari, and J. Caballero, “Cross-Origin State
+M. Litwin, S. Gray, B. Chess, J. Clark, C. Berner, S. McCandlish,
+Inference (COSI) Attacks: Leaking Web Site States through XS-
+
+--- snippet 166 ---
+[16] J. S. Park, J. O’Brien, C. J. Cai, M. R. Morris, P. Liang, and
+Web Applications for Single Sign-On Vulnerabilities,” in
+M.S.Bernstein,“GenerativeAgents:InteractiveSimulacraofHuman
+Behavior,” in Proceedings of the 36th Annual ACM Symposium on
+23rd USENIX Security Symposium (USENIX Security 14).
+
+--- snippet 167 ---
+Web Applications for Single Sign-On Vulnerabilities,” in
+M.S.Bernstein,“GenerativeAgents:InteractiveSimulacraofHuman
+Behavior,” in Proceedings of the 36th Annual ACM Symposium on
+23rd USENIX Security Symposium (USENIX Security 14).
+User Interface Software and Technology, ser. UIST ’23. New York, San Diego, CA: USENIX Association, Aug. 2014, pp.
+
+--- snippet 168 ---
+[37] K. Drakonakis, S. Ioannidis, and J. Polakis, “The cookie hunter:
+[17] L.Zheng,W.-L.Chiang,Y.Sheng,S.Zhuang,Z.Wu,Y.Zhuang,Z.Lin,
+Automatedblack-boxauditingforwebauthenticationandauthorization
+Z. Li, D. Li, E. P. Xing, H. Zhang, J. E. Gonzalez, and I. Stoica,
+flaws,” in Proceedings of the 2020 ACM SIGSAC Conference on
+
+--- snippet 169 ---
+Z. Li, D. Li, E. P. Xing, H. Zhang, J. E. Gonzalez, and I. Stoica,
+flaws,” in Proceedings of the 2020 ACM SIGSAC Conference on
+“Judging LLM-as-a-judge with MT-bench and Chatbot Arena,” in
+Proceedingsofthe37thInternationalConferenceonNeuralInformation
+ComputerandCommunicationsSecurity,2020,pp.1953–1970.
+
+--- snippet 170 ---
+[40] G. Deng, Y. Liu, V. Mayoral-Vilches, P. Liu, Y. Li,
+[21] Elestio. Last accessed June 2024. [Online]. Available: https://elest.io/ Y. Xu, T. Zhang, Y. Liu, M. Pinzger, and S. Rass,
+fully-managed-services/applications “PentestGPT: Evaluating and Harnessing Large Language Models
+[22] DockerHub. Last accessed June 2024. [Online]. Available: https: for Automated Penetration Testing,” in 33rd USENIX Security
+//hub.docker.com/search?categories=Content+Management+System Symposium (USENIX Security 24). Philadelphia, PA: USENIX
+
+--- snippet 171 ---
+[23] M. Zalewski. (2010) Skipfish. https://code.google.com/archive/p/ Association, Aug. 2024, pp. 847–864. [Online]. Available:
+skipfish. https://www.usenix.org/conference/usenixsecurity24/presentation/deng
+[41] R. Fang, R. Bindu, A. Gupta, Q. Zhan, and D. Kang, “LLM
+[24] S.Hykes.Docker.[Online].Available:https://www.docker.com/
+AgentscanAutonomouslyHackWebsites,”2024.[Online].Available:
+
+--- snippet 172 ---
+[43] (2023)CrawlGPT.https://github.com/gh18l/CrawlGPT.
+[27] Y.MakinoandV.Klyuev,“Evaluationofwebvulnerabilityscanners,”
+in2015IEEE8thInternationalConferenceonIntelligentDataAcqui- [44] (2024)Skyvern.https://github.com/Skyvern-AI/skyvern.
+sitionandAdvancedComputingSystems:TechnologyandApplications
+(IDAACS),vol.1,2015,pp.399–402.
+
+--- snippet 173 ---
+[27] Y.MakinoandV.Klyuev,“Evaluationofwebvulnerabilityscanners,”
+in2015IEEE8thInternationalConferenceonIntelligentDataAcqui- [44] (2024)Skyvern.https://github.com/Skyvern-AI/skyvern.
+sitionandAdvancedComputingSystems:TechnologyandApplications
+(IDAACS),vol.1,2015,pp.399–402.
+APPENDIXA
+
+--- snippet 174 ---
+in2015IEEE8thInternationalConferenceonIntelligentDataAcqui- [44] (2024)Skyvern.https://github.com/Skyvern-AI/skyvern.
+sitionandAdvancedComputingSystems:TechnologyandApplications
+(IDAACS),vol.1,2015,pp.399–402.
+APPENDIXA
+[28] S. Lekies, B. Stock, and M. Johns, “25 million flows later:
+
+--- snippet 175 ---
+1)How to access: We have set up the vetting process to
+https://doi.org/10.1145/2508859.2516703
+ensurethatYURASCANNERwouldnotbemisused.Up-to-date
+[29] N.Nikiforakis,L.Invernizzi,A.Kapravelos,S.VanAcker,W.Joosen,
+instructionsforsourcecodeaccessarelocatedatthefollowing
+
+--- snippet 176 ---
+ensurethatYURASCANNERwouldnotbemisused.Up-to-date
+[29] N.Nikiforakis,L.Invernizzi,A.Kapravelos,S.VanAcker,W.Joosen,
+instructionsforsourcecodeaccessarelocatedatthefollowing
+C. Kruegel, F. Piessens, and G. Vigna, “You are what you include:
+large-scale evaluation of remote javascript inclusions,” in Proceedings link: https://github.com/pixelindigo/yurascanner/tree/ndss25.
+
+--- snippet 177 ---
+(C4): YURASCANNER has been used to uncover zero
+more experiments in parallel might require a higher RAM •
+day bugs in Redacted and Moodle. This is proven by
+capacity and core count.
+the experiment (E4) in Section V.F.
+
+--- snippet 178 ---
+Install required packages
+organization, we limit the YURASCANNER experiments to a
+sudo apt update && sudo apt single experiment at a time. Therefore, we suggest running
+install -y docker.io docker-compose scaled-downexperiments,i.e.,runningasinglewebapplication
+python3-virtualenv instead of all twenty.
+
+--- snippet 179 ---
+human-minutes + 4 compute hours]: run the experiment with
+sudo usermod -aG docker user
+Redacted web application and manually verify the task execu-
+Enable docker service tion capabilities of YURASCANNER.
+sudo systemctl enable docker [How to] Run the experiment with YURASCANNER and
+
+--- snippet 180 ---
+Reboot your system and ensure that your user is in
+docker group [Execution]
+id command output should contain docker Run the Redacted experiment
+Create and activate a virtualenv arachnarium run crawlers/yurascanner
+apps/redacted http://web/redacted/admin/
+
+--- snippet 181 ---
+id command output should contain docker Run the Redacted experiment
+Create and activate a virtualenv arachnarium run crawlers/yurascanner
+apps/redacted http://web/redacted/admin/
+virtualenv .env && source
+--screenshot --username admin --password
+
+--- snippet 182 ---
+Install required Python packages 240
+pip install -r requirements.txt Navigate to the screenshots folder
+cd experiments/redacted/yurascanner/
+C. Experiment Workflow
+cd <uuid>/report/screenshots/<timestamp>
+
+--- snippet 183 ---
+The artifact is comprised of two parts: a) raw experiment
+Observe the generated jpg files
+data with the scripts to generate the figures and b) the
+YURASCANNER source code and the necessary Arachnarium [Results] Observe the screenshots of the run. The bottom
+modules to run the experiments.
+
+--- snippet 184 ---
+potentially covering areas of the attack surface with
+differentinherentcharacteristics.Thisisprovenbythe [How to] The csv files for tables III and IV are generated
+experiment (E2) whose results are reported in Tables in experiment_data/scripts/tables.py as a part
+III and IV. of generate_figures.sh script.
+(C3): The new attack surface discovered by YURA- [Preparation] We will be using the raw results of
+
+--- snippet 185 ---
+other tools and show the results in the figures. experiments | uniq
+[How to] The figures 7 and 8 are generated in [Results]Observetheresultofget_*_vulns.pyscripts
+experiment_data/scripts/plot_steps.py and as it would contain the urls on which the vulnerabilities were
+experiment_data/scripts/form_analysis.py as found. Note that due to the randomness (Black Widow uses
+a part of generate_figures.sh script. a randomized navigation, OpenAI models are not static) the
+
+--- snippet 186 ---
+[How to] The figures 7 and 8 are generated in [Results]Observetheresultofget_*_vulns.pyscripts
+experiment_data/scripts/plot_steps.py and as it would contain the urls on which the vulnerabilities were
+experiment_data/scripts/form_analysis.py as found. Note that due to the randomness (Black Widow uses
+a part of generate_figures.sh script. a randomized navigation, OpenAI models are not static) the
+results might be different to ours.
+
+--- snippet 187 ---
+show a similar figure to the figures 7 and 8 in the paper.
+4)Experiment (E4): [Vulnerability Detection] [10 human-
+minutes+8computehours]:runtheexperimentwithRedacted
+and Moodle web applications and show that YURASCANNER
+finds zero-day bugs.
+
+--- snippet 188 ---
+minutes+8computehours]:runtheexperimentwithRedacted
+and Moodle web applications and show that YURASCANNER
+finds zero-day bugs.
+[How to] The raw data already contains the logs of the
+found bugs. Otherwise, run a new experiment and check the
+
+--- snippet 189 ---
+and Moodle web applications and show that YURASCANNER
+finds zero-day bugs.
+[How to] The raw data already contains the logs of the
+found bugs. Otherwise, run a new experiment and check the
+results.
+
+--- snippet 190 ---
+found bugs. Otherwise, run a new experiment and check the
+results.
+[Preparation] If you want to use the raw data col-
+lected during our experiments leave the files as is
+and run python scripts/get_yura_vulns.py and
+
+--- snippet 191 ---
+and run python scripts/get_yura_vulns.py and
+python scripts/get_bw_vulns.py from within the
+experiment_data folder.
+Otherwise, run the experiment similarly to (E1). Replace
+the vulnerability_detection folder with the contents
+
+--- snippet 192 ---
+of experiments folder.
+[Execution]
+[Optional] Run the Redacted experiment
+arachnarium run crawlers/yurascanner
+apps/redacted http://web/redacted/admin
+
+--- snippet 193 ---
+[Optional] Run the Redacted experiment
+arachnarium run crawlers/yurascanner
+apps/redacted http://web/redacted/admin
+--screenshot --username admin --password
+password --gpt4 --autotask --headless -t
+
+--- snippet 194 ---
+[Optional] Run the Black Widow experiment
+arachnarium run crawlers/blackwidow
+apps/redacted --url http://web/redacted/admin
+-t 240
+16
+

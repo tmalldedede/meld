@@ -1,0 +1,83 @@
+\begin{table*}[t]
+\setlength{\abovecaptionskip}{0.15cm}
+\centering
+\begin{threeparttable}
+\small
+\caption{The resource consumption of various methods in runtime}
+\label{tab:model-deployment}
+\begin{tabular}{c|c|c|c|cc|cc|c}
+\toprule
+\hline
+\multirow{3}{*}{Category}    & \multirow{3}{*}{Model} & \multicolumn{2}{c|}{Time}                                        & \multicolumn{4}{c|}{Saved Model Size (MB)}                                      & \multicolumn{1}{l}{\multirow{3}{*}{Runtime memory (MB)}} \\ \cline{3-8}
+                             &                        & \multirow{2}{*}{Pre-process (s)} & \multirow{2}{*}{Predict (ms)} & \multicolumn{2}{c|}{Save Weights Only} & \multicolumn{2}{c|}{Save Entire Model} & \multicolumn{1}{l}{}                                       \\ \cline{5-8}
+                             &                        &                                  &                               & From Scratch         & Transfer        & From Scratch         & Transfer        & \multicolumn{1}{l}{}                                       \\ \hline
+\multirow{4}{*}{Image}       & ResNet-50              & \multirow{4}{*}{0.7}             & 2.62                          & 90.27                & 90.45           & 270.51               & 180.94          & 2359.50                                                    \\
+                             & VGG-16                 &                                  & 2.21                          & 512.36               & 512.36          & 1024.00              & 1024.73         & 2312.17                                                    \\
+                             & Inception-V3           &                                  & 2.03                          & 83.91                & 83.91           & 250.77               & 168.04          & 2369.00                                                    \\
+                             & IMCFN                  &                                  & 2.23                          & 268.28               & 268.28          & 536.57               & 536.57          & 2299.00                                                    \\ \hline
+\multirow{2}{*}{Binary}      & CBOW+MLP               & 1.09                             & 5441.02                       & \multicolumn{2}{c|}{129.03}            & \multicolumn{2}{c|}{258.07}            & 1406.67                                                    \\
+                             & MalConv                & 0.28                             & 14.02                         & \multicolumn{2}{c|}{3.96}              & \multicolumn{2}{c|}{7.91}              & 2378.50                                                    \\ \hline
+\multirow{3}{*}{Disassembly} & MAGIC                  & 17.78                            & 23.63                         & \multicolumn{2}{c|}{412.14}            & \multicolumn{2}{c|}{1239.04}           & 3898.83                                                    \\
+                             & Word2Vec+KNN           & 17.72                            & 95243.31$^\star$                     & \multicolumn{2}{c|}{-}                & \multicolumn{2}{c|}{-}                & -                                                         \\
+                             & MCSC                   & 4.49                             & 3477.77                       & \multicolumn{2}{c|}{3.63}              & \multicolumn{2}{c|}{7.27}              & 2275.67                                                    \\ \hline
+\bottomrule
+\end{tabular}
+\footnotesize
+ We report the average time taken to process and predict one sample; $^\star$: Contains the time to calculate 6893 document distances;$-$: KNN cannot generate a model that can be saved;
+The sizes reported on transfer learning contain the parameters of the pre-trained feature extraction layers, the fine-tuned classification layer and the model structure (for the entire model setting only).
+%\\
+%\yx{The pre-processing time of MCSC is much less than Word2Vec+KNN which also extract Opcode sequences for classification. The reason is that MCSC uses the Major Block Selection mode which can decrease the number of opcodes extracted and therefore save much time while affects the performance only a little.}
+% \yx{ Conversion time from PE file to disassembly file: 3.91s per sample}
+\end{threeparttable}
+\vspace{-3mm}
+\end{table*}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{comment}
+\begin{table*}[t]
+\centering
+\begin{threeparttable}
+\footnotesize
+\caption{The resource consumption of various methods in runtime}
+\label{tab:model-deployment-1}
+\begin{tabular}{c|c|c|c|cccc}
+\toprule
+\hline
+\multirow{3}{*}{Category}    & \multirow{3}{*}{Model} & \multicolumn{2}{c|}{Time}                                          & \multicolumn{4}{c}{Saved Model Size (MB)}                                            \\ \cline{3-8} 
+                             &                        & \multirow{2}{*}{Pre-process (s)} & \multirow{2}{*}{Predict (ms)} & \multicolumn{2}{c|}{Save Weights Only}       & \multicolumn{2}{c}{Save Entire Model} \\ \cline{5-8} 
+                             &                        &                                   &                                & From Scratch & \multicolumn{1}{c|}{Transfer Learning} & From Scratch        & Transfer Learning        \\ \hline
+\multirow{4}{*}{Image}       & ResNet-50              & \multirow{4}{*}{0.7}              & 2.62                           & 90.27        & \multicolumn{1}{c|}{90.45}    & 270.51              & 180.94           \\
+                             & VGG-16                 &                                   & 2.21                           & 512.36       & \multicolumn{1}{c|}{512.36}   & 1024.00             & 1024.73          \\
+                             & Inception-V3           &                                   & 2.03                           & 83.91        & \multicolumn{1}{c|}{83.91}    & 250.77%\yx{parameters:21,786,793}              
+                             & 168.04          \\
+                             & IMCFN                  &                                   & 2.23                           & 268.28       & \multicolumn{1}{c|}{268.28}   & 536.57              & 563.57          \\ \hline
+\multirow{2}{*}{Binary}      & CBOW+MLP               & 1.09                              & 5441.02                           & \multicolumn{2}{c|}{129.03}                  & \multicolumn{2}{c}{258.07%\yx{parameters:33,821,191}
+}            \\
+                          
+                         & MalConv                & 0.28                              & 14.02                          & \multicolumn{2}{c|}{3.96}                    & \multicolumn{2}{c}{7.91}              \\ \hline
+\multirow{3}{*}{Disassembly} & MAGIC                  & 13.87                             & 23.63                          & \multicolumn{2}{c|}{412.14}                       & \multicolumn{2}{c}{1239.04}            \\
+                             & Word2Vec+KNN           & 13.81                         & 95243.31$^\star$                           & \multicolumn{2}{c|}{-$^{*}$}                       & \multicolumn{2}{c}{-$^{*}$}                 \\
+                             & MCSC                   & 0.58                              & 3477.77                           & \multicolumn{2}{c|}{3.63}                    & \multicolumn{2}{c}{7.27}              \\ \hline
+\bottomrule
+\end{tabular}
+\footnotesize
+ We report the average time taken to process one sample; $^\star$ Contains the time to calculate 6893 document distances;$^{*}$ KNN cannot generate a model that can be saved;
+The sizes reported on transfer learning contain the parameters of the pre-trained feature extraction layers, the fine-tuned classification layer and the model structure (for the entire model setting only).
+%models contains the size of the saved model trained on malware dataset and the size of the downloaded model trained on ImageNet dataset. 
+\\
+\yx{The pre-processing time of MCSC is much less than Word2Vec+KNN which also extract Opcode sequences for classification. The reason is that MCSC uses the Major Block Selection mode which can decrease the number of opcodes extracted and therefore save much time while affects the performance only a little.}
+\end{threeparttable}
+\end{table*}
+\end{comment}

@@ -1,0 +1,187 @@
+\subsection{Experimental Setup}
+\label{subsec:config}
+
+
+
+%\input{tab_settings}
+\input{tab_result_three_datasets}
+\subsubsection{Data Pre-processing}
+In order to conform to the requirement of different methods and provide a consistent experiment setting, we first perform data pre-processing for the adopted datasets. (1) For image-based methods, we  first transform the malware files into the color image format as it has been shown that color images achieve better performance than greyscale images on the malware family classification task~\cite{vasan2020imcfn}. More concretely, we first transform the files into images of different width according to the file size, and then adopt the Nearest Neighbor interpolation image resize method~\cite{nearest1983comparison} to resize the image into the size of 224*224. 
+%\ls{It has been shown that the resize method can reserve the original features to the maximal extend~\cite{}.} \yx{Done.} 
+It has been shown that the original texture features remain sharp with this resize method~\cite{vasan2020imcfn}. (2) For the Word2Vec+MLP method,  we follow the original settings~\cite{qiao2020malware} to remove all `0x00' and `0xcc' bytes that consecutively appear more than 5 times, and employ the Gensim library~\cite{gensim} for byte embedding. (3) For MalConv, we limit the malware file size to less than 2MB due to the reason  %\jj{Is it reasonable?} \yx{Done.} 
+that larger file sizes cause excessive GPU memory consumption~\cite{raff2017malware}. (4) For MAGIC, we adopt IDA pro~\cite{ida} to extract the Attributed Control Flow Graph (ACFG) for all malware files into documents. (5) For the Word2Vec+KNN method, we use the 
+sed stream editor~\cite{sed} written in shell script to convert all assembly code to x86-64 opcode sequences. (6) For MCSC method, we apply SimHash-768~\cite{hash} to convert the Opcode sequence into a SimHash sequence, and then convert it to a black and white image and utilize the bilinear interpolation to uniformly zoom the original image to the size of 32x32. %\jj{The input of MCSC is opcode images?} \yx{Done.}
+
+%\jj{The detailed description is commented out here.}
+% \noindent\textbf{Image-based Methods}
+% %\ls{For each type of method, we need to report the following settings: (1) hyper-parameter for training the model; (2) input format, pre-processing; (3) any other specific settings regarding a method.} \yx{Done.}
+
+
+% %Specifically, during pre-processing, we first convert the malware into color images. We determine the width of a image according to the size of the malware sample. For files less than 10KB, 10KB~30KB, 30KB~60KB, 60~100KB, 100~200KB, 200~500KB, 500~1000KB, and greater than 1000KB, we fix the width to 32, 64, 128, 256, 384, 512, 768 and 1024 respectively, then determine the height based on the quotient of file size over the width. Then, we unify all the images into 224*224 size, which are used as the input of each classification model. 
+% The malware files are first converted to color images during pre-processing. We adopt color images as input as it has been shown that color images achieve better performance than grey-scale images on the malware family classification task\ls{~\cite{}}. Following the standard pre-processing steps\ls{~\cite{}}, we first transform the files of different sizes into images of different width, and then adopt the Inter\_Nearest image resize method\ls{~\cite{}} to resize the image into the size of 224*224. \ls{It has been shown that the resize method can reserve the original features to the maximal extend~\cite{}. }
+% %\yx{Why determine the corresponding width based on the size of the malware in the first place, rather than setting it to a uniform width. (1) This setting is based on empirical observations in order to obtain an easily observable image. If we use a uniform width for files of different sizes, we might see something like Figure~\ref{width} for large files that the texture of the fixed width (of 256) conversion method is not clear.  (2) When the image is resized to 224*224, as shown in Figure~\ref{resize}, the fixed width (of 256) conversion method loses the original texture features of the image. (3) About resize: Inter\_Nearest image resize method.}
+
+% % \begin{figure}
+% %     \centering
+% %     \begin{subfigure}{0.3\columnwidth}
+% %         \includegraphics[scale=0.2]{different-widths.png}
+% %         \caption{Caption}
+% %         \label{fig:my_label}
+% %     \end{subfigure}
+% %     \hfill
+% %     \begin{subfigure}{0.65\columnwidth}
+% %         \includegraphics[scale=0.3]{after-resize.png}
+% %         \caption{Caption}
+% %         \label{fig:my_label}
+% %     \end{subfigure}
+% % \end{figure}
+
+% %\begin{figure}
+% %    \centering
+% %    \includegraphics[scale=0.5]{different-widths.png}
+% %    \caption{fix the width to 256 for big file  v.s. depend the width on the file size}
+% %    \label{width}
+% %\end{figure}
+
+% %\begin{figure}
+% %    \centering
+% %    \includegraphics[scale=0.3]{after-resize.png}
+% %    \caption{fix the width to 256 for big file  v.s. depend the width on the file size}
+% %    \label{resize}
+% %\end{figure}
+
+% Among all image-based models, we only select the model with the best performance to participate in this comparative experiment.
+
+% For Word2Vec+MLP method, we reproduce this work according to the description in the paper. During data pre-processing, we remove '0x00' and '0xCC' bytes that are repeated 5 or more times consecutively in a malware binary file. Then, we treat every binary file as a corpus and uses the Word2Vec model in Gensim Python library~\cite{gensim} to represent each binary file as a 256*256 dimensional ascending matrix of byte vectors. For files with fewer than 256 bytes, we first embed the existing bytes, then pad the missing bytes vector with zero vector. We utilize the default parameters in Word2Vec package since the images converted with the byte vector ascending matrix generated by these parameters is the most similar to the results reported in original paper. In training process, we expand the 256*256 dimensional matrix to a vector of 65536 dimensions as the input of MLP. We use a SGD optimizer with a learning rate of 1e$^{-3}$ and set a batchsize of 128 to obtain the best performance.
+
+% For MalConv method, in the data preparation phase, we only load the first 10,215 binary files in BIG-15 dataset (sorted from small to large size) since this method consumes large memory and more samples can not be loaded to be processed (even if GPU data parallelism is used). Besides, the largest input feature space this model can handle is 2 million time steps. So we truncate the files that are larger than 2MB, and pad the files that are less than 2MB to unify the input format. When train the MalConv, we use multi-GPU data parallelism (4 GPUs). We set the SGD optimizer learning rate to 1e$^{-3}$ and a batchsize of 32 to train the model with 30 epochs. The reason we only use a batchsize of 32 instead of more is that even with multi-GPU data parallelism, our GPU could not handle such a large consumption.
+
+% For MAGIC method, in the process of data preparation, we firstly extract the ACFGs of the malware samples which are saved in a text document. 
+% Then, we use the optimal values of the hyper-parameters reported in the original work~\cite{yan2019classifying} to train the MAGIC model and classify malware ACFGs. 
+
+% For Word2vec+KNN method, when prepare the data, we firstly uses the sed stream editor written in shell script to convert all disassembly files to malware-documents (i.e., opcode sequences). The first design of malware-language only extracts x86-64 opcode while the second one extracts the concatenation of the opcode and abstractions of operands. We applied the first design in this experiment since the second design's word dictionary is much larger and thus calculating the document-distance is time consuming. When train the KNN, we refer to the best parameters reported in this work and then fix a window size of 5 and a value 1 for $k$ in KNN.
+
+% For MCSC method, according to the conclusions based on experiments of the original paper, we apply SimHash-768 to generate 24*16 size opcode image and then utilize the bilinear interpolation to zoom the original image to 32*32 size as the input of the CNN model. Then we repeat the CNN model described in the paper. We set the learning rate of SGD optimizer to 5e$^{-3}$ and a batch size of 64. 
+
+% %\subsubsection{Comparative Experiments of All Classification Methods Under concept Drift Scenario}
+
+%\input{tab_result_BIG-15}
+
+
+\subsubsection{Configurations}
+In order to provide a fair comparison, we adopt the default hyper-parameter settings for the methods if they are released in the original paper~\cite{yan2019classifying, awad2018modeling, ni2018malware}, which are said to achieve the best performance of the corresponding  methods. We only extract the opcode sequences in the Word2Vec+KNN approach~\cite{awad2018modeling} for the sake of time. 
+For the other methods which do not report the hyper-parameters leading to the best performance, we perform an intensive manual tuning process and employ the settings that achieve the best performance. Particularly, we apply the early stopping mechanism to fairly compare the learning efficiency for different methods. 
+Due to the space limit, we do not report the detailed experiment settings in the paper, the information is available in our open-source repository.
+%summarized in Table~\ref{tab:setting}. 
+
+
+%As introduced in Section~\ref{subsec:rq}, we are expected to evaluate the effectiveness of 
+As transfer learning is usually adopted for image-based methods in the malware family classification task to enhance the performance. We also evaluate the effect of transfer learning in our study. Following the standard process, we fix the structure (i.e., the number of layers and neurons per layer) of each model. We first perform pre-training with the ImageNet dataset~\cite{imagenet2009imagenet} and then fine tune the models with our malware datasets in image format. To explore the effect of dataset size on performance, we use 10\%, 50\%, 80\% and 100\%  of the malware data, respectively, for fine-tuning.
+
+% For each model, we fix the model structure (i.e. the number of model layers and the number of neurons per layer) and use two kinds of training strategies to train the same model, namely, training from scratch and training by transfer learning. For the first strategy, we directly use all of the malware images to train models from scratch. For the transfer learning training strategy, we initialize the weights of the model (without top layers) with the pre-trained weights on ImageNet dataset and then fine-tune it with our malware image datasets. In order to study the few-shot case, we consider the training scenarios using partial data, including 10$\%$, 50$\%$, 80$\%$ and 100$\%$ malware data for transfer training. 
+
+Particularly, to evaluate the performance of different methods in  the concept drift scenario, we use the pre-drift samples to train a model following a standard data partition of 8:2 for training and testing, and report the performance of models on the pre-drift data. Then, we load the trained model and test it on the post-drift data. 
+%In this way, we can study how concept drift affects the classification performance of certain methods. 
+
+Following the standard paradigm, we apply 10-fold cross-validation in our experimental comparison among different methods on different datasets, and 5-fold cross-validation on the concept drift experiment. We utilize the Macro Average Metrics of Precision ($P_{macro}$), Recall ($R_{macro}$) and F1-Score ($F1_{macro}$) to measure the multi-classification performance of a model on multiple malware families. 
+%, which was widely used by prior studies.  
+%The definitions are presented as follows. 
+Suppose there are $N$ malware families (with a total of $S$ samples) and we conduct $M$-fold cross-validation. First we calculate the total Precision ($P_n$), Recall ($R_n$) and F1-Score ($F1_n$) of $M$-fold cross-validation for each family class $n$ ($1 \leq n \leq N$). 
+The formulas used to calculate the metrics are shown in fomulas~\ref{eq:P}-\ref{eq:F}, where \textbf{$TP_{mn}$}, \textbf{$FP_{mn}$} and \textbf{$FN_{mn}$} represent the true positive, false positive and false negative of malware family $n$ in the $m$-fold. 
+%\textbf{$TP_{mn}$}: means correct detection of family $n$ in $m$-fold. \textbf{$FP_{mn}$}: means false identification of malware as family class $n$ in $m$-fold.  \textbf{$FN_{mn}$}: means false identification of the family class $n$ as other classes in $m$-fold. ($1 \leq m \leq M$) 
+
+
+\begin{equation}
+\small{
+\centering
+\label{eq:P}
+% Pr_{n}=\dfrac{\sum_{m=1}^M TP_{mn}}{\sum_{m=1}^M (TP_{mn}+FP_{mn})}
+P_{n}=(\sum_{m=1}^M TP_{mn}) / (\sum_{m=1}^M (TP_{mn}+FP_{mn}))
+}
+\end{equation}
+
+\begin{equation}
+\small{
+\centering
+\label{eq:R}
+% Re_{n}=\dfrac{\sum_{m=1}^M TP_{mn}}{\sum_{m=1}^M (TP_{mn}+FN_{mn})}
+R_{n}=(\sum_{m=1}^M TP_{mn}) / (\sum_{m=1}^M (TP_{mn}+FN_{mn}))
+}
+\end{equation}
+
+\begin{equation}
+\small{
+\centering
+\label{eq:F}
+% F1_{n}=\dfrac{2*Pr_{n}*Re_{n}}{P_{n}+R_{n}}
+F1_{n}=(2*P_{n}*R_{n}) / (P_{n}+R_{n})
+}
+\end{equation}
+
+
+
+Based on the per-family precision ($P_n$), recall ($R_n$) and F1-score ($F_n$) ($1 \leq n \leq N$) computed with the $M$-fold data, the Macro Average of Precision, Recall and F1-score for multiple families are  calculated with formula~\ref{eq:PM}-\ref{eq:FM}. We also compute the  accuracy with formula~\ref{eq:A}. 
+%In the following, we refer F1-score to $F1_{macro}$.
+
+\begin{equation}
+\small{
+\centering
+\label{eq:A}
+A=(\sum_{n=1}^N \sum_{m=1}^M TP_{mn}) / S
+}
+\end{equation}
+
+
+\begin{equation}
+\small{
+\centering
+\label{eq:PM}
+% Precision_{macro}=\dfrac{\sum_{n=1}^N Pr_n}{N}
+P_{macro}=(\sum_{n=1}^N P_n) / N
+}
+\end{equation}
+
+
+\begin{equation}
+\small{
+\centering
+\label{eq:RM}
+% Recall_{macro}=\dfrac{\sum_{n=1}^N Re_n}{N}
+R_{macro}=(\sum_{n=1}^N R_n) / N
+}
+\end{equation}
+
+\begin{equation}
+\small{
+\centering
+\label{eq:FM}
+% F1-Score_{macro}=\dfrac{\sum_{n=1}^N F1_n}{N}
+F1_{macro}=(\sum_{n=1}^N F1_n) / N
+}
+\end{equation}
+
+
+
+% In order to reduce the experimental contingency, we uniformly applied the 10-fold cross-validation technique. In addition to precision, we utilized the Macro Average Metrics (precision, recall and F1-score) to evaluate the muti-classification performance of a model on multiple malware families per cross-validation, and finally measured the accuracy,  precision, recall and F1-score averaged over the 10 validation sets (also referred to cross-validation scores). 
+
+
+\subsubsection{Executing Environment}
+%\subsubsection{Comparative Experiments of Image-based Classification Models}
+%To answer RQ1 and RQ2, we experimented with all image-based models using BIG-15 dataset and Malimg dataset, respectively.
+%\ls{Report the general setting here, e.g., CPU, memory...} \yx{Done} 
+All of our experiments are conducted on a server with 2 Intel Xeon Platinum 8260 CPU @2.30GHz, 8 Nvidia GeForce RTX2080 Ti GPU (11GB memory), and 512GB RAM.  
+
+
+
+%\jj{Here is the configuration description that have been commented out.}
+% During training, we first construct four models according to the model structure in~\cite{vasan2020imcfn}. 
+% For ResNet-50, we use the Adaptive moment estimation (Adam) optimizer to learn. We set the batchsize to 64 and stop the training process at 300 epochs for training from scratch strategy, but in transfer learning strategy, we input all the training images at once for training and stop at 500 epochs.
+% For VGG-16, we use the stochastic gradient descent (SGD) optimizer with a learning rate of 5e$^{-6}$. We set the batchsize to 64 and train 300 epochs in both training strategies. When these parameters are used on the Malimg dataset, we increase the learning rate to 5e$^{-6}$, and train only 100 epochs under the training from scratch strategy.
+% For Inception-V3, we utilize an Adam optimizer. We set the batchsize to 64 and stop our training at 300 epochs for the training from scratch strategy, but in transfer learning, we change the batchsize to all training images and train 300 epochs.
+% For IMCFN model, we apply the SGD optimizer with a learning rate of 5e$^{-6}$. We set the batsize to 32 and train 300 epochs for training from scratch strategy. In transfer learning with 10\%, 50\% and 80\% training data, we only train 300 epochs to prevent overfitting, but with 100\% training data, we train 500 epochs.
+% On Malimg dataset, we just train 100 epochs in training from scratch strategy.
+% Under these hyper-parameters, we can obtain the best classification performance of each model on different data sets.
+% \jj{Stop $\Uparrow$}
+
+%\subsubsection{Comparative Experiments of All Classification Methods}
+%To answer RQ3, we ran the first comparative experiments on all classification methods using BIG-15 dataset and new dataset. 

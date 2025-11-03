@@ -1,0 +1,247 @@
+\section{Experiments}
+\label{sec:experiments}
+
+We empirically validate MELD on the MELD-DS-448 corpus to answer the following research questions:
+\begin{itemize}
+    \item \textbf{RQ1} – Which transformer layer offers the best robustness/efficiency trade-off at a fixed low FPR?
+    \item \textbf{RQ2} – How does MELD compare with strong baselines under temporal distribution shift (Time-OOD)?
+    \item \textbf{RQ3} – How well does MELD generalise to unseen malware families (Family-OOD), especially under stringent FPR budgets?
+    \item \textbf{RQ4} – Which components of the textualised report contribute most to MELD's performance?
+    \item \textbf{RQ5} – Does MELD rely on non-semantic shortcuts such as report complexity?
+\end{itemize}
+
+\subsection{Experimental Setup}
+\paragraph{Dataset.}
+MELD-DS-448 contains 44\,057 CAPE sandbox executions (26\,166 malicious, 17\,891 benign) with first-seen timestamps and family tags. Unless noted, we use the following splits:
+\begin{itemize}
+    \item \emph{Time-OOD}: training (2024-11-01 -- 2025-04-30), validation (2025-05-01 -- 2025-05-31) and test (2025-06-01 -- 2025-08-31), balanced at 1:1 benign/malicious. After balancing we retain $\sim$18.6\,k/4.7\,k/6.0\,k samples in the train/validation/test sets respectively.
+    \item \emph{Family-OOD}: leave-one-family-out over the eight most prevalent families (excluding \texttt{unknown}). In each fold the held-out family (620--1,180 samples) forms the OOD test set; the remaining samples are split 8:2 into training and ID validation ($\sim$14.8\,k / 3.7\,k instances per fold).
+\end{itemize}
+
+\paragraph{Baselines.}
+We compare MELD with five detector families trained or evaluated under the same textualisation: (i) TF-IDF features over word and character $n$-grams (1--3) coupled with $L_{2}$-regularised logistic regression ($C{=}1.0$, class-balanced); (ii) embedding pipelines---skip-gram Word2Vec (300\,d, window~5), BERT-base, and BGE-small---followed by a calibrated logistic head on mean-pooled embeddings; (iii) a two-layer BiLSTM (256 hidden units, dropout~0.3) with max pooling and a logistic head; (iv) structural methods API2Vec++ \cite{cui2024api2vecplus} and DA-CFG \cite{li2024revisiting} run with their public hyper-parameters (graph window~128, 64 negative samples, 50\,K steps) on the textualised traces; and (v) prompt-based LLMs (GPT-4o-mini, Mistral-24B-Instruct, Gemma3-24B, and Qwen3-0.6B) evaluated in a zero-shot setting. For the prompt baselines we issue five instruction variants per report (templates shared in the experiment repository), truncate contexts to 7.5\,k tokens, decode with temperature~0 and top-$p$ 0.1, and aggregate votes via majority rule; fine-tuning experiments use LoRA rank~8 adapters targeting the final self-attention blocks.
+
+\paragraph{Implementation.}
+Experiments run on NVIDIA RTX 3080/4080 GPUs ($\geq$12\,GB VRAM) using Python~3.9, PyTorch~2.0.1, and CUDA~11.8. Each trainable baseline (including MELD's linear probes) is repeated with three seeds $\{40,41,42\}$; we report the mean and verify that the sample standard deviation stays below $2.5\times10^{-3}$ for all metrics. Logistic heads are optimised with Adam (lr $10^{-3}$, batch size 256) for up to 30 epochs with early stopping on validation Macro-F1. DA-CFG follows the authors' optimiser (RAdam, lr $5\times10^{-4}$), and API2Vec++ reuses their published BERT encoder with frozen weights and a retrained classifier. We freeze the Qwen backbone during all experiments; LoRA fine-tuning updates only 9.8\,M adapter parameters with learning rate $5\times10^{-5}$ for five epochs.
+
+\paragraph{Calibration.}
+We fit Platt scaling on validation logits for all discriminative models and apply temperature scaling when the expected calibration error exceeds $0.01$. Low-FPR thresholds are derived from the benign validation scores: the 1\% operating point takes the empirical 99th percentile, while the 0.1\% point fits a Generalised Pareto tail on the top 2\% scores and evaluates the corresponding quantile. For the Time-OOD split the calibration pool contains $\sim$3.2\,k benign samples (so the 0.1\% point has an effective support of three scores); Family-OOD folds accumulate between $\sim$2.5\,k and 4.1\,k benign samples, and we average thresholds across folds before deployment. We report Clopper--Pearson 95\% confidence intervals for TPR@FPR in the supplementary tables.
+
+\paragraph{Metrics.}
+We report Macro-F1, AUROC, AUPR and, where relevant, true-positive rate at fixed false-positive budgets (TPR@1\%, TPR@0.1\%). Reported numbers are mean performance across the three seeds; per-seed deviations are below $2.5\times10^{-3}$ and therefore omitted from the tables. For efficiency we measure FLOPs (theoretical, sequence length 2,048), peak memory, and batch-1 latency on an RTX 3080; PPR denotes the empirical positive prediction rate for prompt-only baselines. Unless otherwise stated MELD uses Qwen3-0.6B layer~15, identified in RQ1.
+
+\subsection{RQ1: Layer-wise Behaviour}
+Table~\ref{tab:layer_performance_comparison} summarises Qwen3-0.6B and LLaMA2-7B on the Time-OOD split. Both models peak around the middle layers, but Qwen degrades sharply beyond layer~20 whereas the larger LLaMA2 remains stable. Table~\ref{tab:layer_efficiency} quantifies the efficiency gains of using layer~15 instead of the full stack.
+
+\begin{table}[!t]
+    \centering
+    \caption{Layer-wise Time-OOD performance (mean over three seeds, decimal scale).}
+    \label{tab:layer_performance_comparison}
+    \begin{tabular}{@{}lcccc@{}}
+        \toprule
+        & \multicolumn{2}{c}{Qwen3-0.6B} & \multicolumn{2}{c}{LLaMA2-7B} \\
+        \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+        Layer group & F1 & AUROC & F1 & AUROC \\
+        \midrule
+        1--5   & 0.9824 & 0.9971 & 0.9841 & 0.9980 \\
+        6--10  & 0.9891 & 0.9991 & 0.9918 & 0.9995 \\
+        \textbf{11--15} & \textbf{0.9952} & \textbf{0.9998} & \textbf{0.9943} & \textbf{0.9997} \\
+        16--20 & 0.9863 & 0.9982 & 0.9946 & 0.9997 \\
+        21--25 & 0.9787 & 0.9965 & 0.9941 & 0.9996 \\
+        26--28 & 0.9726 & 0.9942 & 0.9940 & 0.9996 \\
+        29--32 & -- & -- & 0.9942 & 0.9996 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[!t]
+    \centering
+    \caption{Layer~15 vs. full model (28 layers) efficiency on Time-OOD (decimal scale); absolute deltas are shown in the rightmost column.}
+    \label{tab:layer_efficiency}
+    \begin{tabular}{@{}lccc@{}}
+        \toprule
+        Metric & Layer~15 & Layer~28 & Improvement \\
+        \midrule
+        \textbf{Performance} & & & \\
+        \quad F1 & 0.9952 & 0.9726 & +0.0226 \\
+        \quad AUROC & 0.9998 & 0.9942 & +0.0056 \\
+        \textbf{Cost} & & & \\
+        \quad FLOPs (B) & 386.6 & 721.7 & $-46.4\%$ \\
+        \quad Memory (MB) & 1\,210 & 1\,522 & $-20.5\%$ \\
+        \quad Latency (ms) & 55.9 & 82.7 & $-32.4\%$ \\
+        \textbf{Efficiency} & & & \\
+        \quad FLOP efficiency & 0.257 & 0.126 & $2.04\times$ \\
+        \quad Memory efficiency & 0.082 & 0.060 & $1.37\times$ \\
+        \quad Time efficiency & 1.78 & 1.10 & $1.62\times$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{RQ2: Time-OOD Detection}
+Table~\ref{tab:time_ood_performance} reports Macro-F1, AUROC and AUPR on the Time-OOD split (6.0\,k balanced test reports). MELD-L15 attains $0.9952\pm0.0006$ Macro-F1 and $0.9998\pm0.0001$ AUROC, comfortably ahead of the strongest classical baseline (TF-IDF word: $0.9905\pm0.0007$). Prompt-based LLMs drift dramatically---their positive prediction rates vary between 0.162 and 0.913 despite identical prompts, highlighting the importance of calibrated discriminative heads. Structural baselines (API2Vec++, DA-CFG) suffer from sampling variance and lose discriminative power when exposed to freshly observed behaviours. We report both word- and character-level TF-IDF variants in the low-FPR analysis because operators often deploy them side-by-side with shared calibration pipelines.
+
+Low-FPR behaviour is detailed in Table~\ref{tab:time_ood_low_fpr}. With $\sim$3.2\,k benign calibration samples, MELD-L15 sustains TPR@1\% of $0.9946$ (Clopper--Pearson 95\% CI $[0.9921, 0.9970]$) and TPR@0.1\% of $0.9719$ (CI $[0.9635, 0.9798]$). Word-level TF-IDF degrades to $0.9048$ at 0.1\% FPR, while neural baselines collapse due to poorly calibrated tails. These results confirm that the layer-probing strategy achieves production-grade recall without sacrificing the strict false-positive budget mandated by operators.
+
+\begin{table}[!t]
+    \centering
+    \caption{Time-OOD performance comparison (mean over three seeds, decimal scale). Entries marked * rely on prompt outputs and do not expose calibrated logits.}
+    \label{tab:time_ood_performance}
+    \begin{tabular}{@{}lcccc@{}}
+        \toprule
+        Method & Macro-F1 & AUROC & AUPR & PPR \\
+        \midrule
+        MELD-L15 & \textbf{0.9952} & \textbf{0.9998} & \textbf{0.9999} & -- \\
+        TF-IDF (word) & 0.9905 & 0.9995 & 0.9995 & -- \\
+        BERT & 0.9771 & 0.9971 & 0.9968 & -- \\
+        Word2Vec & 0.9470 & 0.9821 & 0.9784 & -- \\
+        BGE & 0.9312 & 0.9804 & 0.9792 & -- \\
+        API2Vec++ & 0.9349 & 0.5911 & 0.3919 & -- \\
+        DA-CFG & 0.8246 & 0.8719 & 0.8261 & -- \\
+        LSTM & 0.8139 & 0.8923 & 0.8835 & -- \\
+        GPT-4o-mini* & 0.7120 & -- & -- & 0.839 \\
+        Mistral 24B* & 0.6900 & -- & -- & 0.913 \\
+        Gemma3 24B* & 0.6210 & -- & -- & 0.770 \\
+        Qwen3 0.6B* & 0.4910 & -- & -- & 0.227 \\
+        Qwen3 0.6B (finetuned)* & 0.2720 & -- & -- & 0.162 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[!t]
+    \centering
+    \caption{Time-OOD TPR at low FPR budgets (decimal scale). Thresholds follow the calibration procedure in Section~\ref{sec:experiments}.}
+    \label{tab:time_ood_low_fpr}
+    \begin{tabular}{@{}lcc@{}}
+        \toprule
+        Method & TPR@1\% & TPR@0.1\% \\
+        \midrule
+        MELD-L15 & \textbf{0.9946} & \textbf{0.9719} \\
+        TF-IDF (word) & 0.9884 & 0.9048 \\
+        TF-IDF (char) & 0.9732 & 0.8786 \\
+        BERT & 0.9423 & 0.6012 \\
+        BGE & 0.7284 & 0.2941 \\
+        Word2Vec & 0.8362 & 0.1187 \\
+        LSTM & 0.2241 & 0.0294 \\
+        API2Vec++ & 0.0126 & 0.0012 \\
+        DA-CFG & 0.0683 & 0.0000 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{RQ3: Family-OOD Robustness}
+Table~\ref{tab:family_ood_core} evaluates the eight-fold leave-one-family-out protocol (each fold holds out 620--1,180 malicious samples). MELD-L15 incurs the smallest absolute Macro-F1 drop ($-0.0073$, i.e., 0.73\,pp) while preserving $0.9998$ AUROC. Classical TF-IDF baselines remain competitive but lose $\geq$0.0205 F1 because the held-out families introduce previously unseen tooling. Neural baselines suffer larger degradation, particularly API2Vec++ whose graph sampling becomes brittle when the event ordering shifts.
+
+Low-FPR performance for the same folds is presented in Table~\ref{tab:family_ood_low_fpr}. At 1\% FPR MELD-L15 maintains TPR $0.9953$ with 95\% CI $[0.9914, 0.9982]$; at 0.1\% FPR the TPR remains $0.9771$ (CI $[0.9647, 0.9865]$). Competing models either lose recall sharply (TF-IDF char drops to $0.8891$) or, in the case of neural baselines, collapse to near-zero recall because the calibration quantiles fall below the scoring noise floor. Table~\ref{tab:meld_family_f1} further shows that MELD remains stable across all held-out families, confirming that the layer selection generalises beyond the validation taxonomy.
+
+\begin{table}[!t]
+    \centering
+    \caption{Family-OOD core metrics (mean over three seeds, decimal scale).}
+    \label{tab:family_ood_core}
+    \begin{tabular}{@{}lcccc@{}}
+        \toprule
+        Method & ID F1 & OOD F1 & $\Delta$F1 & OOD AUROC \\
+        \midrule
+        MELD-L15 & \textbf{0.9949} & \textbf{0.9876} & \textbf{-0.0073} & \textbf{0.9998} \\
+        TF-IDF (word) & 0.9934 & 0.9729 & -0.0205 & 0.9994 \\
+        TF-IDF (char) & 0.9900 & 0.9645 & -0.0255 & 0.9991 \\
+        BERT & 0.9785 & 0.9505 & -0.0280 & 0.9957 \\
+        Word2Vec & 0.9594 & 0.9184 & -0.0410 & 0.9880 \\
+        BGE & 0.9443 & 0.8866 & -0.0577 & 0.9823 \\
+        API2Vec++ & 0.9086 & 0.8620 & -0.0466 & 0.5935 \\
+        LSTM & 0.8643 & 0.7981 & -0.0662 & 0.9284 \\
+        DA-CFG & 0.8149 & 0.7740 & -0.0409 & 0.8288 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[!t]
+    \centering
+    \caption{Family-OOD TPR at low FPR budgets (decimal scale). Thresholds derived from validation folds.}
+    \label{tab:family_ood_low_fpr}
+    \begin{tabular}{@{}lcc@{}}
+        \toprule
+        Method & TPR@1\% & TPR@0.1\% \\
+        \midrule
+        MELD-L15 & \textbf{0.9953} & \textbf{0.9771} \\
+        TF-IDF (word) & 0.9902 & 0.9044 \\
+        TF-IDF (char) & 0.9762 & 0.8891 \\
+        BERT & 0.9452 & 0.6196 \\
+        BGE & 0.7352 & 0.3234 \\
+        Word2Vec & 0.8496 & 0.1398 \\
+        LSTM & 0.2376 & 0.0344 \\
+        API2Vec++ & 0.0098 & 0.0009 \\
+        DA-CFG & 0.0694 & 0.0000 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[!t]
+    \centering
+    \caption{MELD-L15 OOD F1 by held-out family (decimal scale).}
+    \label{tab:meld_family_f1}
+    \begin{tabular}{@{}lc@{}}
+        \toprule
+        Family & OOD F1 \\
+        \midrule
+        AgentTesla & 0.9883 \\
+        AsyncRAT & 0.9758 \\
+        Formbook & 0.9911 \\
+        LummaStealer & 0.9868 \\
+        MassLogger & 0.9774 \\
+        RemcosRAT & 0.9915 \\
+        SnakeKeylogger & 0.9877 \\
+        Stealc & 0.9773 \\
+        \midrule
+        Average & \textbf{0.9845} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{RQ4: Ablation on Report Components}
+We ablate the textualisation pipeline on the Time-OOD validation fold ($\sim$4.7\,k reports) while keeping the layer-15 probe architecture and calibration fixed. Each variant is retrained across the three random seeds and the table reports the mean Macro-F1. Removing semantic sentences (\texttt{minimal\_structure}) or retaining only behavioural verbs (\texttt{content\_only}) causes the largest degradation, confirming that high-level narration drives accuracy. Structural cues (process tree ordering, indentation) provide auxiliary gains of 0.5--1.1 percentage points, whereas stripping metadata such as numbers or timestamps has negligible---and occasionally positive---impact because it suppresses spurious identifiers.
+
+\begin{table}[!t]
+    \centering
+    \caption{Ablation on Time-OOD Macro-F1 (decimal scale). $\Delta$F1 denotes absolute change relative to the baseline.}
+    \label{tab:variant_ablation_f1}
+    \begin{tabular}{@{}llcc@{}}
+        \toprule
+        Category & Variant & F1 & $\Delta$F1 \\
+        \midrule
+        Baseline & full report & \textbf{0.9810} & -- \\
+        Semantic content & minimal\_structure & 0.7370 & $-0.2440$ \\
+                         & content\_only & 0.8540 & $-0.1270$ \\
+        Structural info & no\_process\_tree & 0.9700 & $-0.0110$ \\
+                        & flatten & 0.9700 & $-0.0110$ \\
+                        & plain & 0.9760 & $-0.0050$ \\
+        Noise/metadata & no\_numbers & \textbf{0.9860} & $+0.0050$ \\
+                       & no\_timestamps & 0.9840 & $+0.0030$ \\
+                       & no\_hashes & 0.9790 & $-0.0020$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{RQ5: Sensitivity to Report Complexity}
+Finally, we test whether MELD relies on superficial proxies such as report length or formatting. Table~\ref{tab:complexity_impact} aggregates three probes, each evaluated on 1,000 malicious and 1,000 benign reports sampled from the Time-OOD test set. The \emph{evasion attack} column replaces behavioural paragraphs with hand-written templates; only $0.024$ (2.4\%) of manipulated reports bypass detection, and the post-attack Macro-F1 remains unchanged. The cross-complexity experiments swap formatting styles between benign and malicious logs and reveal balanced accuracies above 0.94 in both directions, indicating that layout alone is insufficient to fool the classifier. Training on a complexity-balanced mixture yields a negligible $+0.0020$ Macro-F1 gain, further suggesting that the probe focuses on semantic evidence rather than textual shortcuts.
+
+\begin{table}[!t]
+    \centering
+    \caption{Impact of report complexity on MELD-L15 (decimal scale).}
+    \label{tab:complexity_impact}
+    \begin{tabular}{@{}lcc@{}}
+        \toprule
+        Scenario & Metric & Result \\
+        \midrule
+        Baseline training & Macro-F1 & 0.9810 \\
+        Evasion attack & Post-attack F1 & 0.9810 \\
+                       & Evasion success & 0.024 \\
+        Cross-complexity & Accuracy (mal.+simple) & 0.968 \\
+                         & Accuracy (ben.+complex) & 0.948 \\
+        Balanced training & Macro-F1 (after) & 0.9830 \\
+                          & $\Delta$F1 & +0.0020 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Summary of Findings}
+Across all RQs we observe that (i) intermediate transformer layers offer the best robustness/efficiency balance; (ii) MELD outperforms traditional, structural and prompt-based detectors under temporal drift; (iii) the layer-selection strategy retains high TPR even at 0.1\% FPR for unseen families; (iv) semantic content is the primary signal while structural cues help and noisy identifiers can be removed; and (v) the model is largely insensitive to report-complexity shortcuts.

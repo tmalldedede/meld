@@ -1,0 +1,18 @@
+{
+  "model_dir": "microsoft/DialoGPT-medium",
+  "md_dir": "data/cape_md/md_dir",
+  "split_mode": "cv",
+  "seed": 42,
+  "limit": 100,
+  "max_tokens": 512,
+  "stride": 128,
+  "clf": "logreg",
+  "n_splits": 3,
+  "th_step": 0.01,
+  "until_layer": 8,
+  "out": "results/test_md_dir",
+  "gpu": 0,
+  "progress": true,
+  "save_raw": false,
+  "run_tag": "test_md_dir_format"
+}

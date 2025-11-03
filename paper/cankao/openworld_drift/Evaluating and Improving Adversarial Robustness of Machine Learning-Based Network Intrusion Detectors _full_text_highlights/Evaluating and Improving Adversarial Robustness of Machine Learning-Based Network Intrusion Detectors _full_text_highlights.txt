@@ -1,0 +1,1948 @@
+# Highlights for Evaluating and Improving Adversarial Robustness of Machine Learning-Based Network Intrusion Detectors _full_text
+
+--- snippet 1 ---
+4v91570.5002:viXra
+2
+Evaluating and Improving Adversarial Robustness
+of Machine Learning-Based Network
+Intrusion Detectors
+
+--- snippet 2 ---
+(DL) techniques have been increasingly used in anomaly-based andrecentlydeeplearning(DL)techniques,arereceivingmore
+network intrusion detection systems (NIDS). However, ML/DL
+and more attention due to the generalization ability to detect
+has shown to be extremely vulnerable to adversarial attacks,
+new and unknown attacks [2]–[8].
+
+--- snippet 3 ---
+network intrusion detection systems (NIDS). However, ML/DL
+and more attention due to the generalization ability to detect
+has shown to be extremely vulnerable to adversarial attacks,
+new and unknown attacks [2]–[8].
+especially in such security-sensitive systems. Many adversarial
+
+--- snippet 4 ---
+has shown to be extremely vulnerable to adversarial attacks,
+new and unknown attacks [2]–[8].
+especially in such security-sensitive systems. Many adversarial
+attacks have been proposed to evaluate the robustness of ML- While intrigued by the great promise and performance, ML
+based NIDSs. Unfortunately, existing attacks mostly focused on and DL models have shown to be extremely vulnerable to
+
+--- snippet 5 ---
+new and unknown attacks [2]–[8].
+especially in such security-sensitive systems. Many adversarial
+attacks have been proposed to evaluate the robustness of ML- While intrigued by the great promise and performance, ML
+based NIDSs. Unfortunately, existing attacks mostly focused on and DL models have shown to be extremely vulnerable to
+feature-space and/or white-box attacks, which make impractical adversarial attacks—well-designed small changes of input can
+
+--- snippet 6 ---
+attacks have been proposed to evaluate the robustness of ML- While intrigued by the great promise and performance, ML
+based NIDSs. Unfortunately, existing attacks mostly focused on and DL models have shown to be extremely vulnerable to
+feature-space and/or white-box attacks, which make impractical adversarial attacks—well-designed small changes of input can
+assumptions in real-world scenarios, leaving the study on practi-
+inducesignificantchangesintheoutputofMLmodels[9]–[11].
+
+--- snippet 7 ---
+inducesignificantchangesintheoutputofMLmodels[9]–[11].
+cal gray/black-box attacks largely unexplored.
+To evaluate the robustness of ML-based systems, the widely-
+To bridge this gap, we conduct the first systematic study of
+the gray/black-box traffic-space adversarial attacks to evaluate usedapproachisconstructingadversarialattackstodemonstrate
+
+--- snippet 8 ---
+To evaluate the robustness of ML-based systems, the widely-
+To bridge this gap, we conduct the first systematic study of
+the gray/black-box traffic-space adversarial attacks to evaluate usedapproachisconstructingadversarialattackstodemonstrate
+the robustness of ML-based NIDSs. Our work outperforms the upper bound of the robustness [12]. Such attacks must
+previousonesinthefollowingaspects:(i)practical—theproposed sufficiently reflect the adversary’s ability in practical settings,
+
+--- snippet 9 ---
+To bridge this gap, we conduct the first systematic study of
+the gray/black-box traffic-space adversarial attacks to evaluate usedapproachisconstructingadversarialattackstodemonstrate
+the robustness of ML-based NIDSs. Our work outperforms the upper bound of the robustness [12]. Such attacks must
+previousonesinthefollowingaspects:(i)practical—theproposed sufficiently reflect the adversary’s ability in practical settings,
+attack can automatically mutate original traffic with extremely
+
+--- snippet 10 ---
+attack can automatically mutate original traffic with extremely
+otherwise will be useless for real-world systems.
+limited knowledge and affordable overhead while preserving its
+Several adversarial attacks have been proposed for ML-
+functionality; (ii) generic—the proposed attack is effective for
+
+--- snippet 11 ---
+otherwise will be useless for real-world systems.
+limited knowledge and affordable overhead while preserving its
+Several adversarial attacks have been proposed for ML-
+functionality; (ii) generic—the proposed attack is effective for
+evaluatingtherobustnessofvariousNIDSsusingdiverseML/DL based systems in other domains such as computer vision [12]–
+
+--- snippet 12 ---
+Several adversarial attacks have been proposed for ML-
+functionality; (ii) generic—the proposed attack is effective for
+evaluatingtherobustnessofvariousNIDSsusingdiverseML/DL based systems in other domains such as computer vision [12]–
+models and non-payload-based features; (iii) explainable—we [14], natural language processing [15], and malware detection
+propose an explanation method for the fragile robustness of [16]–[19]. However, these methods are ill-suited for network
+
+--- snippet 13 ---
+evaluatingtherobustnessofvariousNIDSsusingdiverseML/DL based systems in other domains such as computer vision [12]–
+models and non-payload-based features; (iii) explainable—we [14], natural language processing [15], and malware detection
+propose an explanation method for the fragile robustness of [16]–[19]. However, these methods are ill-suited for network
+ML-based NIDSs. Based on this, we also propose a defense
+intrusion detection for two reasons. Firstly, such attacks are
+
+--- snippet 14 ---
+ML-based NIDSs. Based on this, we also propose a defense
+intrusion detection for two reasons. Firstly, such attacks are
+schemeagainstadversarialattackstoimprovesystemrobustness.
+modifying feature vectors (we refer these to feature-space
+We extensively evaluate the robustness of various NIDSs using
+
+--- snippet 15 ---
+schemeagainstadversarialattackstoimprovesystemrobustness.
+modifying feature vectors (we refer these to feature-space
+We extensively evaluate the robustness of various NIDSs using
+diverse feature sets and ML/DL models. Experimental results attacks) instead of real input space (namely raw traffic for
+showourattackiseffective(e.g.,>97%evasionrateinhalfcases NIDSs). This is because in other domains the feature mapping
+
+--- snippet 16 ---
+We extensively evaluate the robustness of various NIDSs using
+diverse feature sets and ML/DL models. Experimental results attacks) instead of real input space (namely raw traffic for
+showourattackiseffective(e.g.,>97%evasionrateinhalfcases NIDSs). This is because in other domains the feature mapping
+for Kitsune, a state-of-the-art NIDS) with affordable execution from input space to feature space is reversible or can be
+cost and the proposed defense method can effectively mitigate
+
+--- snippet 17 ---
+diverse feature sets and ML/DL models. Experimental results attacks) instead of real input space (namely raw traffic for
+showourattackiseffective(e.g.,>97%evasionrateinhalfcases NIDSs). This is because in other domains the feature mapping
+for Kitsune, a state-of-the-art NIDS) with affordable execution from input space to feature space is reversible or can be
+cost and the proposed defense method can effectively mitigate
+easilyformalizedasdifferentiablefunctions.Incontrast,feature
+
+--- snippet 18 ---
+for Kitsune, a state-of-the-art NIDS) with affordable execution from input space to feature space is reversible or can be
+cost and the proposed defense method can effectively mitigate
+easilyformalizedasdifferentiablefunctions.Incontrast,feature
+such attacks (evasion rate is reduced by >50% in most cases).
+extraction from network traffic to features in NIDS is neither
+
+--- snippet 19 ---
+cost and the proposed defense method can effectively mitigate
+easilyformalizedasdifferentiablefunctions.Incontrast,feature
+such attacks (evasion rate is reduced by >50% in most cases).
+extraction from network traffic to features in NIDS is neither
+Index Terms—Network anomaly detection, network intrusion invertible nor differentiable. As a result, feature-space attacks
+
+--- snippet 20 ---
+extraction from network traffic to features in NIDS is neither
+Index Terms—Network anomaly detection, network intrusion invertible nor differentiable. As a result, feature-space attacks
+detection systems, adversarial machine learning, machine learn-
+for NIDS are impractical in practice since adversarial traffic is
+ing security, evasion attack.
+
+--- snippet 21 ---
+Index Terms—Network anomaly detection, network intrusion invertible nor differentiable. As a result, feature-space attacks
+detection systems, adversarial machine learning, machine learn-
+for NIDS are impractical in practice since adversarial traffic is
+ing security, evasion attack.
+difficult to derive from features. Secondly, we need to ensure
+
+--- snippet 22 ---
+detection systems, adversarial machine learning, machine learn-
+for NIDS are impractical in practice since adversarial traffic is
+ing security, evasion attack.
+difficult to derive from features. Secondly, we need to ensure
+that there is no communication violation or compromise of
+
+--- snippet 23 ---
+critical role in detecting malicious activities in networks. As for traffic-space attacks (i.e., directly modifying traffic)
+Based on the detection mechanism, NIDSs can be generally against ML-based NIDSs, existing studies can be divided into
+classified into two types [1]. Signature-based NIDSs have three categories. Firstly, evasion attacks on traditional NIDSs
+traditionally been used to detect known malicious traffic, but have been well-studied [20]–[22], but they are only useful
+are unable to detect new attacks or advanced variants. By for signature-based NIDSs without learning models. Secondly,
+
+--- snippet 24 ---
+several traffic obfuscation and mutation methods have been
+This work was supported in part by the National Key Research and proposed for evading traffic analysis based detection [23]–[25].
+DevelopmentProgramofChinaunderGrant2018YFB1800205.(Corresponding
+However,theyaresimplymimickingbenigntrafficorrandomly
+author:ZhiliangWang).
+
+--- snippet 25 ---
+author:ZhiliangWang).
+Dongqi Han, Zhiliang Wang, Ying Zhong, Wenqi Chen, Jiahai mutatinginsteadofexploitingvulnerabilitiesofML/DLmodels
+Yang, and Xingang Shi are with the Institute for Network with adversarial machine learning techniques. As a result, such
+Sciences and Cyberspace, Tsinghua University, Beijing 100084,
+attacks are very costly and inefficient, but attackers always
+
+--- snippet 26 ---
+attacks are very costly and inefficient, but attackers always
+China (e-mail: handq19@mails.tsinghua.edu.cn, wzl@cernet.edu.cn,
+zhongy18@mails.tsinghua.edu.cn, chenwq19@mails.tsinghua.edu.cn; considerattackingoverheadinpractice.Thirdly,theonlytraffic-
+yang@cernet.edu.cn,shixg@cernet.edu.cn). space attack leveraging adversarial ML is a white-box attack
+Shuqiang Lu and Xia Yin are with the Department of Com-
+
+--- snippet 27 ---
+China (e-mail: handq19@mails.tsinghua.edu.cn, wzl@cernet.edu.cn,
+zhongy18@mails.tsinghua.edu.cn, chenwq19@mails.tsinghua.edu.cn; considerattackingoverheadinpractice.Thirdly,theonlytraffic-
+yang@cernet.edu.cn,shixg@cernet.edu.cn). space attack leveraging adversarial ML is a white-box attack
+Shuqiang Lu and Xia Yin are with the Department of Com-
+[26]. Specifically, it assumes the attacker has all knowledge of
+
+--- snippet 28 ---
+TABLEI
+architecture and parameters. However, such information is
+COMPARISONOFASSUMPTIONSINADVERSARIALATTACKSAGAINSTML-
+usually inaccessible for attackers in real-world scenarios. BASEDNIDSS
+In summary, existing adversarial attacks (whether feature-
+
+--- snippet 29 ---
+COMPARISONOFASSUMPTIONSINADVERSARIALATTACKSAGAINSTML-
+usually inaccessible for attackers in real-world scenarios. BASEDNIDSS
+In summary, existing adversarial attacks (whether feature-
+Impractical Assumptions FWA FGA FBA TWA PGA PBA†
+space or traffic-space) on ML-based NIDSs failed to perform
+
+--- snippet 30 ---
+aspects of challenges to conduct a practical study on the
+Knowledgeonclassifiers∗
+adversarial robustness of ML-based NIDSs: Knowledgeonfeatureextractors
+• Practicability. How to perform a functionality-preserving †FWA/FGA/FBA/TWA:Feature/Traffic-spaceWhite/Gray/BlackboxAttack
+PGA/PBA(Ours):Practical(traffic-space)Gray/BlackboxAttack
+
+--- snippet 31 ---
+PGA/PBA(Ours):Practical(traffic-space)Gray/BlackboxAttack
+traffic-space (under irreversible feature extraction) attack ∗Underthisassumption, meanstheattackerhasfullknowledgeabouttheMLmodel
+with extremely limited knowledge and affordable overhead? (includingparameters,outputs,etc.), canonlyacquiretheoutputprobabilities,and
+neitherhasanyknowledgenorcanaccesstotheMLmodel.
+• Generality. How to propose a generic framework effective
+
+--- snippet 32 ---
+neitherhasanyknowledgenorcanaccesstotheMLmodel.
+• Generality. How to propose a generic framework effective
+for evaluating the robustness of NIDSs using various ML can automatically search evasive traffic mutations and are
+models and features? adaptive for dealing with different malicious traffic.
+• Explainability. How to interpret the fragility and then • Weproposeanexplanationmethodforthefragilerobustness
+
+--- snippet 33 ---
+• Generality. How to propose a generic framework effective
+for evaluating the robustness of NIDSs using various ML can automatically search evasive traffic mutations and are
+models and features? adaptive for dealing with different malicious traffic.
+• Explainability. How to interpret the fragility and then • Weproposeanexplanationmethodforthefragilerobustness
+improve the robustness of ML-based NIDSs against such of ML-based NIDSs. Based on this, a defense scheme was
+
+--- snippet 34 ---
+for evaluating the robustness of NIDSs using various ML can automatically search evasive traffic mutations and are
+models and features? adaptive for dealing with different malicious traffic.
+• Explainability. How to interpret the fragility and then • Weproposeanexplanationmethodforthefragilerobustness
+improve the robustness of ML-based NIDSs against such of ML-based NIDSs. Based on this, a defense scheme was
+adversarial attacks? proposed to improve system robustness against the proposed
+
+--- snippet 35 ---
+models and features? adaptive for dealing with different malicious traffic.
+• Explainability. How to interpret the fragility and then • Weproposeanexplanationmethodforthefragilerobustness
+improve the robustness of ML-based NIDSs against such of ML-based NIDSs. Based on this, a defense scheme was
+adversarial attacks? proposed to improve system robustness against the proposed
+In this paper, we propose a novel practical adversarial adversarial attacks.
+
+--- snippet 36 ---
+• Explainability. How to interpret the fragility and then • Weproposeanexplanationmethodforthefragilerobustness
+improve the robustness of ML-based NIDSs against such of ML-based NIDSs. Based on this, a defense scheme was
+adversarial attacks? proposed to improve system robustness against the proposed
+In this paper, we propose a novel practical adversarial adversarial attacks.
+attack by formulating it as a bi-level optimization problem • We extensively evaluate our attack and defense method on
+
+--- snippet 37 ---
+improve the robustness of ML-based NIDSs against such of ML-based NIDSs. Based on this, a defense scheme was
+adversarial attacks? proposed to improve system robustness against the proposed
+In this paper, we propose a novel practical adversarial adversarial attacks.
+attack by formulating it as a bi-level optimization problem • We extensively evaluate our attack and defense method on
+with a two-step solution, which firstly solves the so-called a state-of-the-art NIDS Kitsune, as well as various ML-
+
+--- snippet 38 ---
+attack by formulating it as a bi-level optimization problem • We extensively evaluate our attack and defense method on
+with a two-step solution, which firstly solves the so-called a state-of-the-art NIDS Kitsune, as well as various ML-
+adversarial features with small potential traffic-space mutation based NIDSs including six typical ML classifiers (including
+overhead and secondly searches the best traffic variant with statisticalmodelsanddeepneuralnetworks)andtwokindsof
+the closest feature-space distance to the adversarial features. featuresets(packet-levelandflow-level).Significantinsights
+
+--- snippet 39 ---
+with a two-step solution, which firstly solves the so-called a state-of-the-art NIDS Kitsune, as well as various ML-
+adversarial features with small potential traffic-space mutation based NIDSs including six typical ML classifiers (including
+overhead and secondly searches the best traffic variant with statisticalmodelsanddeepneuralnetworks)andtwokindsof
+the closest feature-space distance to the adversarial features. featuresets(packet-levelandflow-level).Significantinsights
+(This addressed affordable overhead challenge). behind the attack are also explored through analysis.
+
+--- snippet 40 ---
+adversarial features with small potential traffic-space mutation based NIDSs including six typical ML classifiers (including
+overhead and secondly searches the best traffic variant with statisticalmodelsanddeepneuralnetworks)andtwokindsof
+the closest feature-space distance to the adversarial features. featuresets(packet-levelandflow-level).Significantinsights
+(This addressed affordable overhead challenge). behind the attack are also explored through analysis.
+Inthefirststep,weextendthepriorideasofusingGenerative Therestofthepaperisorganizedasfollows:Wesummarize
+
+--- snippet 41 ---
+overhead and secondly searches the best traffic variant with statisticalmodelsanddeepneuralnetworks)andtwokindsof
+the closest feature-space distance to the adversarial features. featuresets(packet-levelandflow-level).Significantinsights
+(This addressed affordable overhead challenge). behind the attack are also explored through analysis.
+Inthefirststep,weextendthepriorideasofusingGenerative Therestofthepaperisorganizedasfollows:Wesummarize
+Adversarial Network (GAN) to treat the targeted ML model the related work in Section II and provide backgrounds and
+
+--- snippet 42 ---
+the closest feature-space distance to the adversarial features. featuresets(packet-levelandflow-level).Significantinsights
+(This addressed affordable overhead challenge). behind the attack are also explored through analysis.
+Inthefirststep,weextendthepriorideasofusingGenerative Therestofthepaperisorganizedasfollows:Wesummarize
+Adversarial Network (GAN) to treat the targeted ML model the related work in Section II and provide backgrounds and
+as a black box and search adversarial features located at the motivations in Section III. Section IV introduces the threat
+
+--- snippet 43 ---
+(This addressed affordable overhead challenge). behind the attack are also explored through analysis.
+Inthefirststep,weextendthepriorideasofusingGenerative Therestofthepaperisorganizedasfollows:Wesummarize
+Adversarial Network (GAN) to treat the targeted ML model the related work in Section II and provide backgrounds and
+as a black box and search adversarial features located at the motivations in Section III. Section IV introduces the threat
+low-confidence region of the surrogate model. Based on the model and problem statement, as well as motivation and
+
+--- snippet 44 ---
+Inthefirststep,weextendthepriorideasofusingGenerative Therestofthepaperisorganizedasfollows:Wesummarize
+Adversarial Network (GAN) to treat the targeted ML model the related work in Section II and provide backgrounds and
+as a black box and search adversarial features located at the motivations in Section III. Section IV introduces the threat
+low-confidence region of the surrogate model. Based on the model and problem statement, as well as motivation and
+transferable property [27] of adversarial attacks, the attack overview of our attack framework. Section V and Section
+
+--- snippet 45 ---
+as a black box and search adversarial features located at the motivations in Section III. Section IV introduces the threat
+low-confidence region of the surrogate model. Based on the model and problem statement, as well as motivation and
+transferable property [27] of adversarial attacks, the attack overview of our attack framework. Section V and Section
+effect can be transferable to other ML models (addressing VI elaborate two steps in our attack. The defense schemes are
+limited knowledge and model generality challenges). In the provided in Section VII. Experimental results and findings are
+
+--- snippet 46 ---
+summarized features without breaking malicious functionality
+(addressing functionality-preserving and feature generality). We primarily introduce related work from the perspective of
+To address irreversible feature extraction challenge, we adversarial attacks since the robustness evaluation and primary
+propose an invertible abstract traffic representation called meta- contribution of this work is (by) proposing practical attacks.
+info vector. To address the explainability challenge, we explain Evasion attacks on NIDSs. Evasion attacks on (N)IDS itself
+
+--- snippet 47 ---
+To address irreversible feature extraction challenge, we adversarial attacks since the robustness evaluation and primary
+propose an invertible abstract traffic representation called meta- contribution of this work is (by) proposing practical attacks.
+info vector. To address the explainability challenge, we explain Evasion attacks on NIDSs. Evasion attacks on (N)IDS itself
+the fragility of ML-based NIDSs by quantifying the extent to have been extensively studied [20], [28], [29]. There have
+which each feature is manipulated. Based on this, we propose been extensive studies on evading signature-based systems
+
+--- snippet 48 ---
+the fragility of ML-based NIDSs by quantifying the extent to have been extensively studied [20], [28], [29]. There have
+which each feature is manipulated. Based on this, we propose been extensive studies on evading signature-based systems
+a defense scheme to improve system robustness against such [21], [22], [30], [31] and traditional anomaly-based systems
+attacks by removing most vulnerable features. [32]–[36]. However, such evasion attacks are only useful for
+Contributions. Our major contributions involve presenting a signature-based NIDSs without learning models.
+
+--- snippet 49 ---
+which each feature is manipulated. Based on this, we propose been extensive studies on evading signature-based systems
+a defense scheme to improve system robustness against such [21], [22], [30], [31] and traditional anomaly-based systems
+attacks by removing most vulnerable features. [32]–[36]. However, such evasion attacks are only useful for
+Contributions. Our major contributions involve presenting a signature-based NIDSs without learning models.
+noveladversarialattackframeworkandextensivelyevaluatethe Adversarial attacks on (other) ML-based systems. There
+
+--- snippet 50 ---
+attacks by removing most vulnerable features. [32]–[36]. However, such evasion attacks are only useful for
+Contributions. Our major contributions involve presenting a signature-based NIDSs without learning models.
+noveladversarialattackframeworkandextensivelyevaluatethe Adversarial attacks on (other) ML-based systems. There
+robustness of ML-based NIDSs, followed by interpretation and have been several works on adversarial attacks against ML-
+improvement of robustness against such attacks. Specifically, based systems in other domains. Adversarial example in the
+
+--- snippet 51 ---
+Contributions. Our major contributions involve presenting a signature-based NIDSs without learning models.
+noveladversarialattackframeworkandextensivelyevaluatethe Adversarial attacks on (other) ML-based systems. There
+robustness of ML-based NIDSs, followed by interpretation and have been several works on adversarial attacks against ML-
+improvement of robustness against such attacks. Specifically, based systems in other domains. Adversarial example in the
+they are elaborated as follows: domain of computer vision has been widely studied [12], [13],
+
+--- snippet 52 ---
+noveladversarialattackframeworkandextensivelyevaluatethe Adversarial attacks on (other) ML-based systems. There
+robustness of ML-based NIDSs, followed by interpretation and have been several works on adversarial attacks against ML-
+improvement of robustness against such attacks. Specifically, based systems in other domains. Adversarial example in the
+they are elaborated as follows: domain of computer vision has been widely studied [12], [13],
+• We present the first practical traffic-space adversarial attack [37],[38].GradientDescentmethod[16]andGeneticProgram-
+
+--- snippet 53 ---
+improvement of robustness against such attacks. Specifically, based systems in other domains. Adversarial example in the
+they are elaborated as follows: domain of computer vision has been widely studied [12], [13],
+• We present the first practical traffic-space adversarial attack [37],[38].GradientDescentmethod[16]andGeneticProgram-
+on ML-based NIDSs under gray and black box assumptions. ming (GP) [17] were used for evading PDF malware classifier.
+Compared with prior adversarial attacks, our threat model GAN-based methods were used to attack ML-based malware
+
+--- snippet 54 ---
+• We present the first practical traffic-space adversarial attack [37],[38].GradientDescentmethod[16]andGeneticProgram-
+on ML-based NIDSs under gray and black box assumptions. ming (GP) [17] were used for evading PDF malware classifier.
+Compared with prior adversarial attacks, our threat model GAN-based methods were used to attack ML-based malware
+provides a more practical assumption of the attacker’s detection [18] and real-time video classification [14]. PSO-
+ability and considers the attacking overhead. Compared based methods were used to attack speech recognition [39],
+
+--- snippet 55 ---
+on ML-based NIDSs under gray and black box assumptions. ming (GP) [17] were used for evading PDF malware classifier.
+Compared with prior adversarial attacks, our threat model GAN-based methods were used to attack ML-based malware
+provides a more practical assumption of the attacker’s detection [18] and real-time video classification [14]. PSO-
+ability and considers the attacking overhead. Compared based methods were used to attack speech recognition [39],
+with traditional means of crafting test-time evasive traffic, textclassification[40]andobjectdetection[41].[15]leveraged
+
+--- snippet 56 ---
+Compared with prior adversarial attacks, our threat model GAN-based methods were used to attack ML-based malware
+provides a more practical assumption of the attacker’s detection [18] and real-time video classification [14]. PSO-
+ability and considers the attacking overhead. Compared based methods were used to attack speech recognition [39],
+with traditional means of crafting test-time evasive traffic, textclassification[40]andobjectdetection[41].[15]leveraged
+our attacks are not simply mimicking normal traffic but stochasticoptimizationmethodtoevadetextsentimentanalysis.
+
+--- snippet 57 ---
+with traditional means of crafting test-time evasive traffic, textclassification[40]andobjectdetection[41].[15]leveraged
+our attacks are not simply mimicking normal traffic but stochasticoptimizationmethodtoevadetextsentimentanalysis.
+leverage adversarial machine learning techniques to search However, due to the specificity of network traffic and NIDS,
+features located at the decision boundary of ML models and these methods cannot be directly applied.
+4
+
+--- snippet 58 ---
+our attacks are not simply mimicking normal traffic but stochasticoptimizationmethodtoevadetextsentimentanalysis.
+leverage adversarial machine learning techniques to search However, due to the specificity of network traffic and NIDS,
+features located at the decision boundary of ML models and these methods cannot be directly applied.
+4
+Adversarial attacks on ML-based NIDSs. We propose a
+
+--- snippet 59 ---
+features located at the decision boundary of ML models and these methods cannot be directly applied.
+4
+Adversarial attacks on ML-based NIDSs. We propose a
+terminology of Adversarial attacks on ML-based NIDSs, and
+listimpracticalassumptionsofexistingattacksinTableI.Their
+
+--- snippet 60 ---
+4
+Adversarial attacks on ML-based NIDSs. We propose a
+terminology of Adversarial attacks on ML-based NIDSs, and
+listimpracticalassumptionsofexistingattacksinTableI.Their
+specific definitions and related work are as follows:
+
+--- snippet 61 ---
+•Feature-space White-box Attack (FWA). FWA requires textual and temporal characteristics, and its unstructured free
+full knowledge of the targeted NIDS. In [42], four gradient- text is difficult to be directly represented as variables.
+based adversarial example attacks were directly used to Non-payload-based features. In this study, we focus on evad-
+evade an MLP classifier. Likewise, adversarial examples ingML-basedNIDSsinwhichpackets’payloadisnotinspected
+were leveraged in [43] to evade Kitsune. Similar gradient- (called non-payload-based). We think this is reasonable due to
+
+--- snippet 62 ---
+full knowledge of the targeted NIDS. In [42], four gradient- text is difficult to be directly represented as variables.
+based adversarial example attacks were directly used to Non-payload-based features. In this study, we focus on evad-
+evade an MLP classifier. Likewise, adversarial examples ingML-basedNIDSsinwhichpackets’payloadisnotinspected
+were leveraged in [43] to evade Kitsune. Similar gradient- (called non-payload-based). We think this is reasonable due to
+based methods were also used in [44] to attack NIDSs for twoconsiderations:Firstly,wefindthatmostML-basedNIDSs
+
+--- snippet 63 ---
+IoT networks, and GAN-based NIDSs [45]. are likely to use non-payload-based features as inspecting
+•Feature-spaceGray-boxAttack(FGA).FGArequiresthe payload is heavy and even impossible for encrypted traffic
+feedbacks of targeted classifier (without other knowledge of nowadays. Secondly, evading payload-based anomaly-based
+the classifier compared with FWA). In [46], a GAN-based NIDSshasbeenwellstudied[35],[36].Notethatnon-payload-
+architecture IDS-GAN was proposed to generate evasive basedNIDSsprefertodetectattacksthatrelyonvolumeand/or
+
+--- snippet 64 ---
+the classifier compared with FWA). In [46], a GAN-based NIDSshasbeenwellstudied[35],[36].Notethatnon-payload-
+architecture IDS-GAN was proposed to generate evasive basedNIDSsprefertodetectattacksthatrelyonvolumeand/or
+features. In [47], a boundary-based method was proposed iteration such as DoS/DDoS (Distributed Denial of Service),
+to evade DoS detection systems by perturbing features. scanning, brute force, and Bot/Botnet. Other attacks related to
+•Feature-space Black-box Attack (FBA). FBA neither specific content such as SQL injection are out of the scope of
+
+--- snippet 65 ---
+requires feedbacks nor any knowledges on the classifier. such NIDSs.
+In [48], features were randomly modified to evade botnet
+detectors. B. Adversarial Robustness Evaluation
+However, feature-space attacks are impractical since feature
+Adversarial Attacks. Adversarial attacks on ML-based sys-
+
+--- snippet 66 ---
+detectors. B. Adversarial Robustness Evaluation
+However, feature-space attacks are impractical since feature
+Adversarial Attacks. Adversarial attacks on ML-based sys-
+extraction in ML-based NIDSs is always irreversible.
+tems look for constrained perturbations to normal samples,
+
+--- snippet 67 ---
+forcingthetargetedmodeltomisclassifytheperturbedsamples.
+network traffic can be divided into three categories:
+In this study, we focus on one of the adversarial attacks
+•Traffic-space White-box Attack (TWA). In [26], a white-
+called evasion attacks, which can force the targeted NIDS
+
+--- snippet 68 ---
+In this study, we focus on one of the adversarial attacks
+•Traffic-space White-box Attack (TWA). In [26], a white-
+called evasion attacks, which can force the targeted NIDS
+box attack using similar mutation operators as ours was
+to misclassify malicious traffic variants as benign without loss
+
+--- snippet 69 ---
+of functionality of original malicious traffic.
+full knowledge of the NIDS is hard to achieve in practice.
+Robustness Evaluation. In general, there are two approaches
+•Random mutations. Several mutations were proposed in
+for evaluating the robustness of ML-based systems [12]. The
+
+--- snippet 70 ---
+Robustness Evaluation. In general, there are two approaches
+•Random mutations. Several mutations were proposed in
+for evaluating the robustness of ML-based systems [12]. The
+[23] to evade botnet detectors. Random obfuscations on
+first one is to theoretically prove the lower bound of the
+
+--- snippet 71 ---
+first one is to theoretically prove the lower bound of the
+traffic were proposed in [25]. However, these methods are
+robustnessthroughformalandmathematicalmethods.Although
+purely stochastic and lack of theoretical guidance.
+lower bound is more rigorous for security analysis, such
+
+--- snippet 72 ---
+traffic were proposed in [25]. However, these methods are
+robustnessthroughformalandmathematicalmethods.Although
+purely stochastic and lack of theoretical guidance.
+lower bound is more rigorous for security analysis, such
+•Traffic obfuscation. Several traffic obfuscation methods
+
+--- snippet 73 ---
+systems [12]. By contrast, the second one, which constructs a
+based detection. However, they were simply mimicking
+reasonable adversarial attack and evaluates it on the targeted
+benign traffic and randomly mutation without exploiting
+systems to demonstrate the upper bound of robustness (i.e.,
+
+--- snippet 74 ---
+reasonable adversarial attack and evaluates it on the targeted
+benign traffic and randomly mutation without exploiting
+systems to demonstrate the upper bound of robustness (i.e.,
+vulnerabilities of ML/DL models. leveraging adversarial
+the robustness is no greater than whatever the attack can do if
+
+--- snippet 75 ---
+benign traffic and randomly mutation without exploiting
+systems to demonstrate the upper bound of robustness (i.e.,
+vulnerabilities of ML/DL models. leveraging adversarial
+the robustness is no greater than whatever the attack can do if
+machine learning techniques.
+
+--- snippet 76 ---
+systems to demonstrate the upper bound of robustness (i.e.,
+vulnerabilities of ML/DL models. leveraging adversarial
+the robustness is no greater than whatever the attack can do if
+machine learning techniques.
+it succeeds), is widely used for practical systems.
+
+--- snippet 77 ---
+machine learning techniques.
+it succeeds), is widely used for practical systems.
+III. BACKGROUNDANDMOTIVATION C. Formulation and Limitations of Existing Attacks
+A. Targeted ML-based NIDSs For illustration purposes, we use the function E(·) to
+In this study, we focused on evaluating the robustness of representtheextractionfromaseriesofrelatedtraffictofeature
+
+--- snippet 78 ---
+III. BACKGROUNDANDMOTIVATION C. Formulation and Limitations of Existing Attacks
+A. Targeted ML-based NIDSs For illustration purposes, we use the function E(·) to
+In this study, we focused on evaluating the robustness of representtheextractionfromaseriesofrelatedtraffictofeature
+ML-based NIDSs using non-payload-based features. This kind vectors and C(·) to represent ML classifiers that take feature
+of targeted systems is introduced as follows: vectors as input and output the malicious probabilities. At any
+
+--- snippet 79 ---
+Then the feature set is extracted from raw traffic, selected, and AsshowninTableI,wearguethatexistingattacksareunder
+finally fed into theML classifier for training or detection.Note the following impractical assumptions:
+that, ML-based NIDSs need data pre-processing and manual 1) Feature-space Mutation (in FWA/FGA/FBA). Many pre-
+featureextractionfromrawtrafficfirst,insteadofrelyingsolely vious studies merely find evasive features as solving
+5
+
+--- snippet 80 ---
+5
+TABLEII
+B. Practical Traffic-space Evasion Attack Problem
+NOTATIONSINPROBLEMFORMULATION.
+According to the threat model, firstly, we relax two as-
+
+--- snippet 81 ---
+t,tˆ originalandmutatedmalicioustraffic sumptions in Section III-C by training a substitute classifier
+f,fˆ featurevectorextractedfromoriginalandmutatedtraffic C(cid:48)(·) with probabilistic output to approximate C(·). This also
+E(·),E(cid:48)(·) targetedandsurrogatefeatureextractor
+C(·),C(cid:48)(·) targetedandsurrogateMLclassifier solves the problem that some ML models without continuous
+L(·,·) distancemetricbetweentwofeaturevectors outputvalues(suchasIsolationForest)aredifficulttooptimize.
+
+--- snippet 82 ---
+f,fˆ featurevectorextractedfromoriginalandmutatedtraffic C(cid:48)(·) with probabilistic output to approximate C(·). This also
+E(·),E(cid:48)(·) targetedandsurrogatefeatureextractor
+C(·),C(cid:48)(·) targetedandsurrogateMLclassifier solves the problem that some ML models without continuous
+L(·,·) distancemetricbetweentwofeaturevectors outputvalues(suchasIsolationForest)aredifficulttooptimize.
+Secondly, we build the surrogate feature extractor E(cid:48)(·). As
+
+--- snippet 83 ---
+2) White-Box Knowledge (in TWA/FWA/FGA). Some work possible mutated traffic tˆ. We say a mutation operation is safe
+assumes that classifiers’ specific output is attainable, then (denoted by M𝑠(·)) if the mutation can preserve the malicious
+evasion attacks can be regarded as solving an optimization functionalityoft.Besides,wealsoconsidermutationoverhead
+problem: argmin C (cid:0) E(tˆ) (cid:1) . However, NIDSs are always budget through an additional term to minimize the distance
+tˆ
+
+--- snippet 84 ---
+tˆ
+inaccessible for attackers in practice. (denotedby L∗(·,·) withaweightcoefficient𝜆)betweentˆand
+3) Unlimited Mutation Overhead. Existing attacks does not t. Therefore, the attack problem can be formulated as solving:
+limit the attacker’s overhead or ability to modify traffic
+(e.g.,withrespecttotrafficvolumeortimedelay).However,
+
+--- snippet 85 ---
+inaccessible for attackers in practice. (denotedby L∗(·,·) withaweightcoefficient𝜆)betweentˆand
+3) Unlimited Mutation Overhead. Existing attacks does not t. Therefore, the attack problem can be formulated as solving:
+limit the attacker’s overhead or ability to modify traffic
+(e.g.,withrespecttotrafficvolumeortimedelay).However,
+argmin
+
+--- snippet 86 ---
+tˆ
+C(cid:48)(cid:0) E(cid:48)(tˆ) (cid:1) +𝜆L∗(tˆ,t) s.t. tˆ∈M𝑠(t). (1)
+attackers always consider attack overhead in practice and
+C. Challenges and Solutions
+the traffic is unlikely to be arbitrarily modified.
+
+--- snippet 87 ---
+the traffic is unlikely to be arbitrarily modified.
+Problem (1) is hard to solve due to several challenges, such
+In light of this, we propose a more practical adversarial
+as the highly non-linear constraint, non-differentiable E(cid:48)(·),
+attack by relaxing feature-space and white-box assumption as
+
+--- snippet 88 ---
+attack by relaxing feature-space and white-box assumption as
+and hard-to-define L∗(·,·). Next, we will introduce how we
+well as adding the constraint of overhead.
+transform the problem and solve it.
+1) Bridgingthegapoftraffic-featurespace: Asmentioned
+
+--- snippet 89 ---
+transform the problem and solve it.
+1) Bridgingthegapoftraffic-featurespace: Asmentioned
+IV. ATTACKMETHODOLOGY before, we observe that the attacker’s so-called overhead
+budget or ability to mutate traffic is always limited in practice.
+In this section, we first define the threat model in a more Foronething,anattackerislikelytohaveabudgetofoverhead
+
+--- snippet 90 ---
+IV. ATTACKMETHODOLOGY before, we observe that the attacker’s so-called overhead
+budget or ability to mutate traffic is always limited in practice.
+In this section, we first define the threat model in a more Foronething,anattackerislikelytohaveabudgetofoverhead
+practical setting. Then, we provide the problem formulation (such as the extra time and crafted traffic volume to evade
+of our attacks, followed by introduce several challenges and detection).Foranother,theattacker’sabilitytomodifytrafficis
+
+--- snippet 91 ---
+is introduced. Some notations are listed in Table II. time will cause the connection timeout, and injecting excessive
+traffic will occupy a lot of bandwidth and may be perceived
+by the victim. Considering the mutation overhead, directly
+A. Threat Model searching the qualified tˆfrom the sophisticated traffic space is
+inefficient due to the gap of traffic-feature space.
+
+--- snippet 92 ---
+inefficient due to the gap of traffic-feature space.
+We consider an attacker starts with a series of traffic
+To address this problem, we introduce so-called adversarial
+with malicious intent and wants to evade a ML-based NIDS feature denoted with f★ to bridge this gap. We transform
+usingnon-payload-basedfeatures(i.e.,evasionattacks).Unlike
+
+--- snippet 93 ---
+To address this problem, we introduce so-called adversarial
+with malicious intent and wants to evade a ML-based NIDS feature denoted with f★ to bridge this gap. We transform
+usingnon-payload-basedfeatures(i.e.,evasionattacks).Unlike
+problem (1) into the following bi-level optimization problem:
+previous white/gray-box attacks, the attacker neither requires
+
+--- snippet 94 ---
+(cid:16) (cid:17)
+can only mutate original traffic generated from the devices s.t. f ★ = argmin f★ L f ★,E(cid:48)(cid:0) t (cid:1) (3)
+he/she controls (i.e. traffic-space attack) at an affordable over- C(cid:48)(cid:0) f ★(cid:1) < ℎ (4)
+head.Additionally,basedonthedifferentattackers’knowledge
+offeaturesinthetargetedNIDS,twoattackscanbeperformed:
+
+--- snippet 95 ---
+tˆ∈M𝑠(t), (5)
+• Practical Gray-box Attack (PGA). This assumes features where L(·,·) is a distance metric between two feature vectors
+used in the targeted NIDS are known by the attacker. In and ℎ is the anomaly threshold for classification. Equation
+otherworlds,theattackercanbuildthesamefeatureextractor (4) means that f★ is classified as benign. The high-level idea
+as the targeted NIDS and use it to extract features exactly. to solve the above problem is to separately solve the lower
+
+--- snippet 96 ---
+otherworlds,theattackercanbuildthesamefeatureextractor (4) means that f★ is classified as benign. The high-level idea
+as the targeted NIDS and use it to extract features exactly. to solve the above problem is to separately solve the lower
+This may seem extreme, but the features used in ML-based and upper-level objective function: We firstly solve adversarial
+NIDSs are often published [4], [49]–[52]. feature f★ in (3) under the constraint (4) in feature space, and
+• Practical Black-box Attack (PBA). We assume a more then use the solved f★ to search tˆin (2) under the constraint
+
+--- snippet 97 ---
+(a)Intuitiveattackframeworkinfeature
+space
+(b) Motivationexamplesofadversarialfea-
+turesgeneration (c) The complete framework of our evasion attack.
+Fig. 2: Attackmethodology.In(a)and(b),eachplotdepictsahigh-dimensionalfeaturespace,inwhichthedistributionofbenignfeaturesin
+
+--- snippet 98 ---
+space
+(b) Motivationexamplesofadversarialfea-
+turesgeneration (c) The complete framework of our evasion attack.
+Fig. 2: Attackmethodology.In(a)and(b),eachplotdepictsahigh-dimensionalfeaturespace,inwhichthedistributionofbenignfeaturesin
+the targeted classifier is enclosed by a solid line with green; benign, malicious, and adversarial features are represented by small solid circles,
+
+--- snippet 99 ---
+turesgeneration (c) The complete framework of our evasion attack.
+Fig. 2: Attackmethodology.In(a)and(b),eachplotdepictsahigh-dimensionalfeaturespace,inwhichthedistributionofbenignfeaturesin
+the targeted classifier is enclosed by a solid line with green; benign, malicious, and adversarial features are represented by small solid circles,
+crosses, and triangles respectively. In (b), the limited ability/overhead of an attacker is represented by a red neighborhood.
+Secondly, original malicious traffic is mutated to transfer its D. Overview of Attack Method
+
+--- snippet 100 ---
+Fig. 2: Attackmethodology.In(a)and(b),eachplotdepictsahigh-dimensionalfeaturespace,inwhichthedistributionofbenignfeaturesin
+the targeted classifier is enclosed by a solid line with green; benign, malicious, and adversarial features are represented by small solid circles,
+crosses, and triangles respectively. In (b), the limited ability/overhead of an attacker is represented by a red neighborhood.
+Secondly, original malicious traffic is mutated to transfer its D. Overview of Attack Method
+features to the closest adversarial(/benign) ones.
+
+--- snippet 101 ---
+crosses, and triangles respectively. In (b), the limited ability/overhead of an attacker is represented by a red neighborhood.
+Secondly, original malicious traffic is mutated to transfer its D. Overview of Attack Method
+features to the closest adversarial(/benign) ones.
+Now we briefly introduce the overview of our attack
+In general,
+
+--- snippet 102 ---
+is in feature space and does not need is illustrated in Fig. 2c, including the following two steps,
+to correspond to traffic space. Our key observation is that corresponding to the aforementioned bi-level optimization:
+mutation overhead in traffic-space is correlated to the distance • Adversarial Features Generation: We assume an attacker
+in feature-space (Details and proof are in Appendix A). Thus, wants to launch some activities, which will induce a series
+f★
+
+--- snippet 103 ---
+in feature-space (Details and proof are in Appendix A). Thus, wants to launch some activities, which will induce a series
+f★
+infeaturespacecanreducetheoverheadofmutatingtraffic. of malicious traffic. First, the attacker needs to collect some
+Fig. 2b also provides examples to demonstrate the necessity benigntrafficinthenetworkhe/shecontrols.Then,twokinds
+of
+
+--- snippet 104 ---
+of
+f★
+. Without guidance of adversarial features, a malicious oftrafficareextractedintofeaturesbythesurrogateextractor,
+feature may eventually fail to reach the nearest benign space and fed into our GAN model. After the training phase, the
+(Scenario 1) or miss the transient benign space (Scenario 2). generator is capable to generate adversarial features.
+
+--- snippet 105 ---
+. Without guidance of adversarial features, a malicious oftrafficareextractedintofeaturesbythesurrogateextractor,
+feature may eventually fail to reach the nearest benign space and fed into our GAN model. After the training phase, the
+(Scenario 1) or miss the transient benign space (Scenario 2). generator is capable to generate adversarial features.
+2) Solving adversarial features f★: Adversarial features • Malicious Traffic Mutation: After generating adversarial
+generation needs to be: i) model-agnostic—we assume the features, we employ PSO with predefined safe operators to
+
+--- snippet 106 ---
+feature may eventually fail to reach the nearest benign space and fed into our GAN model. After the training phase, the
+(Scenario 1) or miss the transient benign space (Scenario 2). generator is capable to generate adversarial features.
+2) Solving adversarial features f★: Adversarial features • Malicious Traffic Mutation: After generating adversarial
+generation needs to be: i) model-agnostic—we assume the features, we employ PSO with predefined safe operators to
+attacker has no knowledge about the ML classifier; and ii) mutate malicious traffic automatically. Each particle in the
+
+--- snippet 107 ---
+attacker has no knowledge about the ML classifier; and ii) mutate malicious traffic automatically. Each particle in the
+efficient—there may be tons of malicious/traffic in practice. swarm represents a vector consists of meta-info of mutated
+Inspired by previous adversarial attacks [18], [46], GAN [53] traffic. The swarm is iteratively searching the traffic-space
+is highly competent to generate adversarial features since under the guidance of the temporary best particle whose
+i) the discriminator can be trained as a substitute for the features are most similar to the adversarial feature. Finally,
+
+--- snippet 108 ---
+efficient—there may be tons of malicious/traffic in practice. swarm represents a vector consists of meta-info of mutated
+Inspired by previous adversarial attacks [18], [46], GAN [53] traffic. The swarm is iteratively searching the traffic-space
+is highly competent to generate adversarial features since under the guidance of the temporary best particle whose
+i) the discriminator can be trained as a substitute for the features are most similar to the adversarial feature. Finally,
+targeted classifier (i.e., C(cid:48)(·) in (1) and (4)), thus can conduct the best particle is selected after several iterations.
+
+--- snippet 109 ---
+Inspired by previous adversarial attacks [18], [46], GAN [53] traffic. The swarm is iteratively searching the traffic-space
+is highly competent to generate adversarial features since under the guidance of the temporary best particle whose
+i) the discriminator can be trained as a substitute for the features are most similar to the adversarial feature. Finally,
+targeted classifier (i.e., C(cid:48)(·) in (1) and (4)), thus can conduct the best particle is selected after several iterations.
+model-agnostic attack; ii) once the generator is trained, it can The details of the above two steps are elaborated in next
+
+--- snippet 110 ---
+generate f★ efficiently for any malicious feature. Details will two sections V and VI, respectively.
+be introduced in Section V.
+3) Solvingmutatedtraffictˆ: Networktrafficisunstructured V. GENERATINGADVERSARIALFEATURES
+free text thus cannot directly participate in the numerical
+We now introduce the procedure of generating adversarial
+
+--- snippet 111 ---
+3) Solvingmutatedtraffictˆ: Networktrafficisunstructured V. GENERATINGADVERSARIALFEATURES
+free text thus cannot directly participate in the numerical
+We now introduce the procedure of generating adversarial
+calculation,sowevectorizetrafficashighdimensionalso-called
+features. Our enhanced GAN model is shown in Fig. 2c on
+
+--- snippet 112 ---
+Generator. The generator is a feed-forward neural network
+on x to release the constrain (5). Therefore, we get the final
+whoseaimistotransformamaliciousfeatureintoitsadversarial
+unconstrained optimization problem:
+version.Ittakestheconcatenationofamaliciousfeaturevector
+
+--- snippet 113 ---
+Hence, we resort to swarm intelligence algorithms to find should be minimized with respect to the weights in the
+approximate solutions. We employ PSO [54] due to its great generator’s network. In this study, we extend prior GANs
+adaptability on dealing with high dimensional and discrete by additionally computing a construct error L(·,·) between
+tasks [39]–[41]. Details will be introduced in Section VI. the input and output. In this study, we use the root mean
+7
+
+--- snippet 114 ---
+classifier (i.e., C(cid:48)(·)) is used to distinguish generated features establishedorestablishingconnectionagain.
+Packetswithsmaller(alreadyacknowledged)orlarger
+from benign ones. It is also a feed-forward neural network TCP sequencenumberthanexpected.
+whose input consists of benign feature vectors and generated (established) Packetswithsmallerorlargeracknowledgenumberthan
+expected.
+
+--- snippet 115 ---
+Packetswithsmaller(alreadyacknowledged)orlarger
+from benign ones. It is also a feed-forward neural network TCP sequencenumberthanexpected.
+whose input consists of benign feature vectors and generated (established) Packetswithsmallerorlargeracknowledgenumberthan
+expected.
+malicious feature vectors from the generator, and its output
+
+--- snippet 116 ---
+between the generator and discriminator until a convergence.
+Then, the generated features from the generator can work as
+adversarial features F𝑎𝑑𝑣𝑒𝑟.
+VI. MUTATINGMALICIOUSTRAFFIC
+In this section, we introduce how to automatically mutate
+
+--- snippet 117 ---
+(a) Alteringtheinterarrivaltimeofpacketsinoriginaltraffic
+shouldbeabletoaffectasmanytypesoffeaturesaspossibleto
+begeneric,andalsoshouldbefunctionality-preserving(orsafe, Craftedstealthytrafficinjection.Itisnon-trivialtodetermine
+recall M𝑠(·) in (5)) and stealthy to prevent being perceived by packer headers’ content of crafted traffic. Firstly, we can
+victims.However,itischallengingwhenattackerhaslimitedor only craft traffic sent from the attacker, and some fields
+
+--- snippet 118 ---
+shouldbeabletoaffectasmanytypesoffeaturesaspossibleto
+begeneric,andalsoshouldbefunctionality-preserving(orsafe, Craftedstealthytrafficinjection.Itisnon-trivialtodetermine
+recall M𝑠(·) in (5)) and stealthy to prevent being perceived by packer headers’ content of crafted traffic. Firstly, we can
+victims.However,itischallengingwhenattackerhaslimitedor only craft traffic sent from the attacker, and some fields
+even no knowledge of the features used in the targeted system (MAC/IP/port)incraftedpacketsneedtobeconsistentwiththat
+
+--- snippet 119 ---
+To facilitate numerical operations on structured traffic
+2) EffectivenessEvaluation: Ineachiteration,eachparticle
+data, we vectorize traffic into meta-info vectors containing
+is evaluated to judge how close they are to the objective
+meta-information of original traffic. Note that unlike feature
+
+--- snippet 120 ---
+surrogate extractor. Third, the distance between extracted and
+corresponds to Mutation (a), and Number of crafted packets
+adversarial features is computed as the effectiveness.
+w de i t t e h rm x i 𝑐 n 𝑟 e 𝑎 s 𝑓 t 𝑡 h [ e 𝑖] si c z o e n o ta f i t n h s e t l h is re t e x𝑐 p 𝑟 a 𝑎 rt 𝑓 s 𝑡 : . I E n a te c r h ar c r r iv a a ft l p ti a m c e ke r t e d la e t n e o d te to d 3) Update: After computing the effectiveness of x𝑛 , the
+position it has reached with the best effectiveness is recorded
+
+--- snippet 121 ---
+corresponds to Mutation (a), and Number of crafted packets
+adversarial features is computed as the effectiveness.
+w de i t t e h rm x i 𝑐 n 𝑟 e 𝑎 s 𝑓 t 𝑡 h [ e 𝑖] si c z o e n o ta f i t n h s e t l h is re t e x𝑐 p 𝑟 a 𝑎 rt 𝑓 s 𝑡 : . I E n a te c r h ar c r r iv a a ft l p ti a m c e ke r t e d la e t n e o d te to d 3) Update: After computing the effectiveness of x𝑛 , the
+position it has reached with the best effectiveness is recorded
+Mutation (b1) is the time interval from the previous packet;
+
+--- snippet 122 ---
+position in the swarm called global best position is denoted
+number of layers in the TCP/IP protocol; Payloadsize directly
+by g. Then, each particle updates its velocity v𝑛 as follows:
+reflects Mutation (b3).
+Overhead budget. In this study, we limit the attacker’s v
+
+--- snippet 123 ---
+by g. Then, each particle updates its velocity v𝑛 as follows:
+reflects Mutation (b3).
+Overhead budget. In this study, we limit the attacker’s v
+𝑑
+𝑛 =𝜔v
+
+--- snippet 124 ---
+𝑑
+), (11)
+overhead budget from two aspects. The first overhead denoted
+with 𝑙 𝑐 is the rate of the number of crafted packets to that of
+where𝜔,𝑐
+
+--- snippet 125 ---
+,𝑟
+2
+original packets. The second overhead denoted with 𝑙 𝑡 is the are random coefficients, and 𝑑 ∈ {1,2,··· ,𝐷} (𝐷 is the same
+as (9)). And then position
+x𝑛
+
+--- snippet 126 ---
+as (9)). And then position
+x𝑛
+is updated with the new
+v𝑛
+:
+
+--- snippet 127 ---
+well-structured 𝐷-dimensional vectors. 𝐷 can be computed them to the nearest discrete values.
+according to the composition of x: 4) Finish Iteration: The above two steps (evaluation and
+update) perform iteratively for a fixed number of iterations
+𝐷 = 𝑁 𝑝𝑘𝑡𝑠(3𝑙 𝑐 +2), (9) denoted by 𝑁 𝑖𝑡𝑒𝑟. Then, traffic rebuilt from the current global
+where 𝑁 𝑝𝑘𝑡𝑠 is the number of packets in malicious traffic. best position g becomes the best evasive mutant.
+
+--- snippet 128 ---
+C. PSO-based Automatic Traffic Mutation
+To defend against the proposed attacks and improve the
+We now present our algorithm for automatically searching robustness of ML-based NIDSs, we introduce two probable
+the best traffic mutants based on PSO (in (6)). The general methods in prior work, and then propose a novel defense
+frameworkofPSOisshowninFig.2c.Eachparticlerepresents scheme named adversarial feature reduction.
+
+--- snippet 129 ---
+We now present our algorithm for automatically searching robustness of ML-based NIDSs, we introduce two probable
+the best traffic mutants based on PSO (in (6)). The general methods in prior work, and then propose a novel defense
+frameworkofPSOisshowninFig.2c.Eachparticlerepresents scheme named adversarial feature reduction.
+a candidate traffic mutant, which consists of a position and Adversarial training [13]. This is a promising method widely
+velocity vector. Each position vector in the swarm is exactly used to defend against adversarial examples in the image
+
+--- snippet 130 ---
+the best traffic mutants based on PSO (in (6)). The general methods in prior work, and then propose a novel defense
+frameworkofPSOisshowninFig.2c.Eachparticlerepresents scheme named adversarial feature reduction.
+a candidate traffic mutant, which consists of a position and Adversarial training [13]. This is a promising method widely
+velocity vector. Each position vector in the swarm is exactly used to defend against adversarial examples in the image
+the meta-info vector denoted by x𝑛 (𝑛 ∈ {1,2,··· ,𝑁 𝑠𝑤𝑎𝑟𝑚} domain by retraining the classifiers with correctly-labeled
+
+--- snippet 131 ---
+frameworkofPSOisshowninFig.2c.Eachparticlerepresents scheme named adversarial feature reduction.
+a candidate traffic mutant, which consists of a position and Adversarial training [13]. This is a promising method widely
+velocity vector. Each position vector in the swarm is exactly used to defend against adversarial examples in the image
+the meta-info vector denoted by x𝑛 (𝑛 ∈ {1,2,··· ,𝑁 𝑠𝑤𝑎𝑟𝑚} domain by retraining the classifiers with correctly-labeled
+where 𝑁 𝑠𝑤𝑎𝑟𝑚 is the number of particles in the swarm), and adversarialexamples.Howeverinourtraffic-spaceattack,itcan
+
+--- snippet 132 ---
+velocity vector. Each position vector in the swarm is exactly used to defend against adversarial examples in the image
+the meta-info vector denoted by x𝑛 (𝑛 ∈ {1,2,··· ,𝑁 𝑠𝑤𝑎𝑟𝑚} domain by retraining the classifiers with correctly-labeled
+where 𝑁 𝑠𝑤𝑎𝑟𝑚 is the number of particles in the swarm), and adversarialexamples.Howeverinourtraffic-spaceattack,itcan
+the velocity vector denoted by
+v𝑛
+
+--- snippet 133 ---
+shares the same shape with only reduce the attack effectiveness by limiting the generation
+x𝑛
+. Then we describe our PSO-based algorithm step by step. of adversarial features.
+(We also provide the algorithm format in Appendix C.) Feature selection [55]. This is an important step in feature
+1) Initialization: At the very beginning, to sufficiently engineering to remove redundant/irrelevant dimensions of
+
+--- snippet 134 ---
+. Then we describe our PSO-based algorithm step by step. of adversarial features.
+(We also provide the algorithm format in Appendix C.) Feature selection [55]. This is an important step in feature
+1) Initialization: At the very beginning, to sufficiently engineering to remove redundant/irrelevant dimensions of
+disperse initial particles in the search-space, fields in x𝑐𝑟𝑎𝑓𝑡[] features used in ML models, which can effectively improve
+and # crafted pkts in x𝑚𝑎𝑙 are randomly initialized within detection performance and robustness.
+
+--- snippet 135 ---
+1) Initialization: At the very beginning, to sufficiently engineering to remove redundant/irrelevant dimensions of
+disperse initial particles in the search-space, fields in x𝑐𝑟𝑎𝑓𝑡[] features used in ML models, which can effectively improve
+and # crafted pkts in x𝑚𝑎𝑙 are randomly initialized within detection performance and robustness.
+the valid range. As for Timestamp of x𝑚𝑎𝑙, we divide the Adversarial feature reduction. We propose a novel scheme
+maximum interarrival time (related to 𝑙 𝑡) between every two to explain and defend against such traffic-space adversarial
+
+--- snippet 136 ---
+disperse initial particles in the search-space, fields in x𝑐𝑟𝑎𝑓𝑡[] features used in ML models, which can effectively improve
+and # crafted pkts in x𝑚𝑎𝑙 are randomly initialized within detection performance and robustness.
+the valid range. As for Timestamp of x𝑚𝑎𝑙, we divide the Adversarial feature reduction. We propose a novel scheme
+maximum interarrival time (related to 𝑙 𝑡) between every two to explain and defend against such traffic-space adversarial
+originalpacketsinto𝑚 equalparts,andTimestampisrandomly attacks. In a nutshell, we proactively simulate the proposed
+
+--- snippet 137 ---
+and # crafted pkts in x𝑚𝑎𝑙 are randomly initialized within detection performance and robustness.
+the valid range. As for Timestamp of x𝑚𝑎𝑙, we divide the Adversarial feature reduction. We propose a novel scheme
+maximum interarrival time (related to 𝑙 𝑡) between every two to explain and defend against such traffic-space adversarial
+originalpacketsinto𝑚 equalparts,andTimestampisrandomly attacks. In a nutshell, we proactively simulate the proposed
+9
+
+--- snippet 138 ---
+TABLEIV
+attack and then calculate the degree to which the value of
+ATTACKTRAFFICDATASETS.
+each feature dimension in the mutated traffic is close to the
+Datasets Attacks #TestPkts(Malicious) #TrainingPkts
+
+--- snippet 139 ---
+ATTACKTRAFFICDATASETS.
+each feature dimension in the mutated traffic is close to the
+Datasets Attacks #TestPkts(Malicious) #TrainingPkts
+adversarial features compared to original value (see Appendix
+MiraiBotnet 10,000(8,079)
+
+--- snippet 140 ---
+each feature dimension in the mutated traffic is close to the
+Datasets Attacks #TestPkts(Malicious) #TrainingPkts
+adversarial features compared to original value (see Appendix
+MiraiBotnet 10,000(8,079)
+D for details). The proximity rates of each feature dimension Kitsune Fuzzing 20,000(14,898)
+
+--- snippet 141 ---
+MiraiBotnet 10,000(8,079)
+D for details). The proximity rates of each feature dimension Kitsune Fuzzing 20,000(14,898)
+Dataset 100,000
+can be viewed as the adversarial robustness scores. Our main SSDPDoS 10,000(7,987)
+(50,000benign&
+
+--- snippet 142 ---
+D for details). The proximity rates of each feature dimension Kitsune Fuzzing 20,000(14,898)
+Dataset 100,000
+can be viewed as the adversarial robustness scores. Our main SSDPDoS 10,000(7,987)
+(50,000benign&
+PortScan 10,000(2,569)
+
+--- snippet 143 ---
+opportunity to exploit some vulnerable dimensions to evade IDS2017 DDoS 10,000(9,966)
+detection. Hence, we propose an intuitive defense scheme by
+deleting partial feature dimensions with low robustness scores. TABLEV
+NOTATIONSINMETRICS.
+Notation Meaning
+
+--- snippet 144 ---
+P(cid:99)os𝑐𝑟𝑎𝑓𝑡 (P(cid:99)os=P(cid:99)os𝑚𝑎𝑙+P(cid:99)os𝑐𝑟𝑎𝑓𝑡)
+of our attacks with baseline attacks. Several experiments are
+F𝑎𝑑𝑣𝑒𝑟 thesetofadversarialfeatures
+conducted using different kinds of malicious traffic (in VIII-B) F𝑚𝑎𝑙 thesetoffeaturesextractedfromoriginalmalicioustraffic
+and different NIDSs (in VIII-C). We evaluate the performance Fˆ 𝑚𝑎𝑙 thesetoffeaturesextractedfrommutatedmalicioustraffic
+
+--- snippet 145 ---
+A. Experimental Settings Baseline attacks. For one thing, we find that previous attacks
+against signature-based NIDSs (like [20]–[22]) and traditional
+Datasets. Table IV summarizes the information of traffic sets
+anomaly-based NIDSs (like [35]) perform nearly no evasive
+used in this study, including six well-known attacks from
+
+--- snippet 146 ---
+anomaly-based NIDSs (like [35]) perform nearly no evasive
+used in this study, including six well-known attacks from
+two up-to-date traffic datasets. Kitsune Dataset [4] was used effect. This is because these methods focused more on
+manipulating the payload. For another, feature-space attacks
+to evaluate Kitsune by proactively performing a number of
+
+--- snippet 147 ---
+which covers all common devices and middleboxes. Note that,
+we additionally select different benign traffic with the same • Random Mutation. Note that randomly mutating traffic is
+packet number of test set for adversarial feature generation. not a baseless weak attack, but appears in published works
+TargetedNIDSs.Firstly,Kitsune[4]isevaluatedasthestate- [23], [25]. We use two random mutation methods: Random-
+of-the-art off-the-shelf NIDS, which consists of a packet-based ST is randomly spreading interval-time between packets;
+
+--- snippet 148 ---
+we additionally select different benign traffic with the same • Random Mutation. Note that randomly mutating traffic is
+packet number of test set for adversarial feature generation. not a baseless weak attack, but appears in published works
+TargetedNIDSs.Firstly,Kitsune[4]isevaluatedasthestate- [23], [25]. We use two random mutation methods: Random-
+of-the-art off-the-shelf NIDS, which consists of a packet-based ST is randomly spreading interval-time between packets;
+feature extractor and Autoencoder model. Secondly, NIDSs Random-Dupisrandomlyduplicatingpartialoriginaltraffic.
+
+--- snippet 149 ---
+extractors: AfterImage [4] is a packet-based extractor in NIDSs in their assumption, the output probabilities are
+Kitsune. It computes incremental statistics of packet’s directly used as the optimization objective.
+size, count and jitter in various damped time windows. CI- Metrics.Wefirstlypresentfournewmetricswithformulations
+CFlowMeter[51]isaflow-basedextractor.Itextractsseveral and intuitive descriptions listed in Table VI. Notations used
+statistics (e.g., size, count, and duration) of connections. in the metrics are listed in Table V (Higher is better for all
+
+--- snippet 150 ---
+in related work to comprehensively cover ML models [2], work can be divided into three categories:
+[3], [8]. KitNET is a deep, unsupervised, and ensemble • Evasive effectiveness (MER, DER, and PDR). Original
+Autoencoders used in Kitsune. Multi-Layer Perceptron MalicioustrafficEvasionRate(MER)andDetectionEvasion
+(MLP)representssuperviseddeeplearningmodels.Logistics Rate(DER)respectivelyreflecthowmuchoriginalmalicious
+Regression (LR), Decision Tree (DT) and Support Vector traffic and all mutated traffic (including crafted traffic)
+
+--- snippet 151 ---
+1Tostrengthenscientificreproducibility,weprovideasupplementalmaterial whether the crafted traffic is classified as malicious, which
+consistsofdetailedsettingsofML/DLmodelsinourexperiments,aswell can reflect whether our attack is stealthy. Since MER and
+as the implementation code of adversarial packet crafting and optimized
+DER are highly dependent on the anomaly threshold, we
+implementationoftargetedNIDSs,whichareavailableat:https://github.com/
+
+--- snippet 152 ---
+consistsofdetailedsettingsofML/DLmodelsinourexperiments,aswell can reflect whether our attack is stealthy. Since MER and
+as the implementation code of adversarial packet crafting and optimized
+DER are highly dependent on the anomaly threshold, we
+implementationoftargetedNIDSs,whichareavailableat:https://github.com/
+dongtsi/TrafficManipulator propose a more accurate metric by measuring the decline
+
+--- snippet 153 ---
+EXPERIMENTALMETRICS.
+Metric Name Formulation Intuitive Description
+Detection Evasion Rate (DER) 1− P(cid:99)os % undetected mutated traffic (malicious and
+Pos crafted) to originally detectable traffic.
+original Malicious traffic Evasion Rate (MER) 1− P(cid:99)os𝑚𝑎𝑙 %undetectedmutatedmalicioustraffic(exclude
+
+--- snippet 154 ---
+Detection Evasion Rate (DER) 1− P(cid:99)os % undetected mutated traffic (malicious and
+Pos crafted) to originally detectable traffic.
+original Malicious traffic Evasion Rate (MER) 1− P(cid:99)os𝑚𝑎𝑙 %undetectedmutatedmalicioustraffic(exclude
+Pos crafted) to originally detectable traffic.
+malicious Probability Decline Rate (PDR) 1−E C(fˆ) To which extent the malicious probability out-
+
+--- snippet 155 ---
+Malicious features Mimicry Rate (MMR) 1−E
+L(fˆ,f𝑎) Towhichextentfeaturesextractedfrommutated
+(f,fˆ,f𝑎)∈(F𝑚𝑎𝑙,Fˆ𝑚𝑎𝑙,F𝑎𝑑𝑣𝑒𝑟) L(f,f𝑎) traffic are close to the adversarial features.
+MER
+1.00
+
+--- snippet 156 ---
+classifier, namely malicious Probability Decline Rate (PDR). MER/PDR, our attack GAN+PSO performs very well relative
+The relationship between evasive effectiveness of attacks to random mutations at the same budget (𝑙 𝑐 = 0.5,𝑙 𝑡 = 5).
+and robustness of NIDSs is: For the same NIDS, attacks The effectiveness of random mutations is extremely unstable;
+with better evasive effectiveness are more useful for each mutation only works under specific traffic sets. Moreover,
+evaluatingrobustness.Forthesameattack,NIDSsunder our attack outperforms the state-of-the-art white-box attack
+
+--- snippet 157 ---
+and robustness of NIDSs is: For the same NIDS, attacks The effectiveness of random mutations is extremely unstable;
+with better evasive effectiveness are more useful for each mutation only works under specific traffic sets. Moreover,
+evaluatingrobustness.Forthesameattack,NIDSsunder our attack outperforms the state-of-the-art white-box attack
+better evasive effectiveness are less robust. (TWA), which also demonstrates the superiority of our attack
+• Interpretable indicator (MMR). In order to explain and methodsincetheperformanceofwhite-boxattacksisgenerally
+
+--- snippet 158 ---
+with better evasive effectiveness are more useful for each mutation only works under specific traffic sets. Moreover,
+evaluatingrobustness.Forthesameattack,NIDSsunder our attack outperforms the state-of-the-art white-box attack
+better evasive effectiveness are less robust. (TWA), which also demonstrates the superiority of our attack
+• Interpretable indicator (MMR). In order to explain and methodsincetheperformanceofwhite-boxattacksisgenerally
+understand the reason and principle of evasion attacks on supposed to be better. As for DER, results show that the drop
+
+--- snippet 159 ---
+better evasive effectiveness are less robust. (TWA), which also demonstrates the superiority of our attack
+• Interpretable indicator (MMR). In order to explain and methodsincetheperformanceofwhite-boxattacksisgenerally
+understand the reason and principle of evasion attacks on supposed to be better. As for DER, results show that the drop
+ML-based NIDSs, we propose an interpretable indicator fromMERtoDERis<3%inmostcases,whichshowsthatthe
+MaliciousfeaturesMimicryRate(MMR)whichcanexplicitly craftedtrafficinourevasionattackisstealthyandunobservable
+
+--- snippet 160 ---
+understand the reason and principle of evasion attacks on supposed to be better. As for DER, results show that the drop
+ML-based NIDSs, we propose an interpretable indicator fromMERtoDERis<3%inmostcases,whichshowsthatthe
+MaliciousfeaturesMimicryRate(MMR)whichcanexplicitly craftedtrafficinourevasionattackisstealthyandunobservable
+showthechangeoffeaturesinthelatentspaceduringattacks. even with 𝑙 𝑐 =0.5 (more crafted packets).
+Specifically, MMR reflects the degree to which malicious Impact of adversarial features. We observe that using adver-
+
+--- snippet 161 ---
+MaliciousfeaturesMimicryRate(MMR)whichcanexplicitly craftedtrafficinourevasionattackisstealthyandunobservable
+showthechangeoffeaturesinthelatentspaceduringattacks. even with 𝑙 𝑐 =0.5 (more crafted packets).
+Specifically, MMR reflects the degree to which malicious Impact of adversarial features. We observe that using adver-
+features are close to adversarial features during the mutation. sarial features indeed increases the evasive effectiveness (by
+• Detection performance. We additionally use three typical 10-20% usually). Especially in Fuzzing, GAN+PSO increases
+
+--- snippet 162 ---
+showthechangeoffeaturesinthelatentspaceduringattacks. even with 𝑙 𝑐 =0.5 (more crafted packets).
+Specifically, MMR reflects the degree to which malicious Impact of adversarial features. We observe that using adver-
+features are close to adversarial features during the mutation. sarial features indeed increases the evasive effectiveness (by
+• Detection performance. We additionally use three typical 10-20% usually). Especially in Fuzzing, GAN+PSO increases
+metrics—Precision, Recall, and F1-score—to measure the MER/DER by more than 90% compared with PSO.
+
+--- snippet 163 ---
+features are close to adversarial features during the mutation. sarial features indeed increases the evasive effectiveness (by
+• Detection performance. We additionally use three typical 10-20% usually). Especially in Fuzzing, GAN+PSO increases
+metrics—Precision, Recall, and F1-score—to measure the MER/DER by more than 90% compared with PSO.
+detection performance of NIDSs. Impact of overhead budget. It is easy to understand that a
+higher overhead budget (namely, looser limitation) performs
+
+--- snippet 164 ---
+• Detection performance. We additionally use three typical 10-20% usually). Especially in Fuzzing, GAN+PSO increases
+metrics—Precision, Recall, and F1-score—to measure the MER/DER by more than 90% compared with PSO.
+detection performance of NIDSs. Impact of overhead budget. It is easy to understand that a
+higher overhead budget (namely, looser limitation) performs
+better results. Specifically, GAN+PSO with larger 𝑙 𝑐 and 𝑙 𝑡
+
+--- snippet 165 ---
+metrics—Precision, Recall, and F1-score—to measure the MER/DER by more than 90% compared with PSO.
+detection performance of NIDSs. Impact of overhead budget. It is easy to understand that a
+higher overhead budget (namely, looser limitation) performs
+better results. Specifically, GAN+PSO with larger 𝑙 𝑐 and 𝑙 𝑡
+B. Evasive Effectiveness of Different Attacks
+
+--- snippet 166 ---
+our PGA attacks with three baselines by evading Kitsune our attack achieves >97% MER/DER on half of the traffic sets,
+underdifferenttrafficsets.Wealsoevaluatetheeffectivenessof as well as >70% MER/DER on five of six traffic sets. As
+adversarialfeaturesinourattacksbycomparingourPSO-based for reasons of the relatively poor MER/DER in DDoS, this
+algorithm with (GAN+PSO) and without (PSO) adversarial is because malicious features are originally farther from the
+features. PSO only uses benign features (instead of adversarial benign space and beyond the attacker’s ability/budget (See
+
+--- snippet 167 ---
+underdifferenttrafficsets.Wealsoevaluatetheeffectivenessof as well as >70% MER/DER on five of six traffic sets. As
+adversarialfeaturesinourattacksbycomparingourPSO-based for reasons of the relatively poor MER/DER in DDoS, this
+algorithm with (GAN+PSO) and without (PSO) adversarial is because malicious features are originally farther from the
+features. PSO only uses benign features (instead of adversarial benign space and beyond the attacker’s ability/budget (See
+features) when evaluating fitness (on line 6 of Alg. 1). We also Scenario 3 in Figure 2b, if a malicious feature is beyond the
+
+--- snippet 168 ---
+adversarialfeaturesinourattacksbycomparingourPSO-based for reasons of the relatively poor MER/DER in DDoS, this
+algorithm with (GAN+PSO) and without (PSO) adversarial is because malicious features are originally farther from the
+features. PSO only uses benign features (instead of adversarial benign space and beyond the attacker’s ability/budget (See
+features) when evaluating fitness (on line 6 of Alg. 1). We also Scenario 3 in Figure 2b, if a malicious feature is beyond the
+compare the impact of overhead budget in our attacks using a attacker’s overhead budget/ability, it cannot be transformed
+
+--- snippet 169 ---
+features. PSO only uses benign features (instead of adversarial benign space and beyond the attacker’s ability/budget (See
+features) when evaluating fitness (on line 6 of Alg. 1). We also Scenario 3 in Figure 2b, if a malicious feature is beyond the
+compare the impact of overhead budget in our attacks using a attacker’s overhead budget/ability, it cannot be transformed
+lower (𝑙 𝑐 =0.2,𝑙 𝑡 =2) and a higher budget (𝑙 𝑐 =0.5,𝑙 𝑡 =5). into a benign one by any means). In fact, we find the anomaly
+Baseline attacks are all with the higher overhead budget. The score (i.e, RMSE in Kitsune) of original features in DDoS is
+
+--- snippet 170 ---
+compare the impact of overhead budget in our attacks using a attacker’s overhead budget/ability, it cannot be transformed
+lower (𝑙 𝑐 =0.2,𝑙 𝑡 =2) and a higher budget (𝑙 𝑐 =0.5,𝑙 𝑡 =5). into a benign one by any means). In fact, we find the anomaly
+Baseline attacks are all with the higher overhead budget. The score (i.e, RMSE in Kitsune) of original features in DDoS is
+results are shown in Fig. 4. many orders of magnitude larger than other scenarios. This is
+11
+
+--- snippet 171 ---
+exactly why its PDR is higher than others (over 99.99%) but generic black/gray-box assumption. Per-packet mutation can
+MER/DERislower.Thisfindingalsoshowsthatitisnecessary attack flow-based NIDSs since flows consist of packets.
+to consider attacker’s ability/budget on mutating traffic as well Robustness of different classifiers. Based on the results in
+astheoriginalintensityofanomalyinsteadofpurelycomparing Botnet, we find that traditional ML methods are more robust
+the evasion rate. than deep neural networks. Specifically, KitNET (in Kitsune)
+
+--- snippet 172 ---
+MER/DERislower.Thisfindingalsoshowsthatitisnecessary attack flow-based NIDSs since flows consist of packets.
+to consider attacker’s ability/budget on mutating traffic as well Robustness of different classifiers. Based on the results in
+astheoriginalintensityofanomalyinsteadofpurelycomparing Botnet, we find that traditional ML methods are more robust
+the evasion rate. than deep neural networks. Specifically, KitNET (in Kitsune)
+hasthe(almost)bestdetectionperformancebutalsosuffersthe
+
+--- snippet 173 ---
+to consider attacker’s ability/budget on mutating traffic as well Robustness of different classifiers. Based on the results in
+astheoriginalintensityofanomalyinsteadofpurelycomparing Botnet, we find that traditional ML methods are more robust
+the evasion rate. than deep neural networks. Specifically, KitNET (in Kitsune)
+hasthe(almost)bestdetectionperformancebutalsosuffersthe
+highestevasionrate.Inadditiontotheinherentvulnerabilityof
+
+--- snippet 174 ---
+the evasion rate. than deep neural networks. Specifically, KitNET (in Kitsune)
+hasthe(almost)bestdetectionperformancebutalsosuffersthe
+highestevasionrate.Inadditiontotheinherentvulnerabilityof
+C. Robustness of Different Classifiers and Features
+neural networks [11], another probable reason is that KitNET
+
+--- snippet 175 ---
+hasthe(almost)bestdetectionperformancebutalsosuffersthe
+highestevasionrate.Inadditiontotheinherentvulnerabilityof
+C. Robustness of Different Classifiers and Features
+neural networks [11], another probable reason is that KitNET
+We conduct evasion attacks (our PGA and baselines with clusters the features into groups, which gives attackers a better
+
+--- snippet 176 ---
+C. Robustness of Different Classifiers and Features
+neural networks [11], another probable reason is that KitNET
+We conduct evasion attacks (our PGA and baselines with clusters the features into groups, which gives attackers a better
+the higher budget) on different NIDSs described in Section chance to influence more feature groups. Through experiments,
+VIII-A under Botnet and DDoS traffic (The other four traffic we find the top 10% dimensions in original features exploited
+
+--- snippet 177 ---
+VIII-A under Botnet and DDoS traffic (The other four traffic we find the top 10% dimensions in original features exploited
+sets are not shown due to the reason of space, and using the by our attack can eventually cover more than 50% of the
+currenttwosetsisenoughtodrawthesameconclusions).Since features groups. The robustness of the different methods in
+DER has been found to be very similar to MER, we use MER DDoS is poor, while only IF still maintains good robustness.
+to measure the evasive performance, which is also the most Fromtheresultsofallcases,IFisrelativelymorerobust,while
+
+--- snippet 178 ---
+sets are not shown due to the reason of space, and using the by our attack can eventually cover more than 50% of the
+currenttwosetsisenoughtodrawthesameconclusions).Since features groups. The robustness of the different methods in
+DER has been found to be very similar to MER, we use MER DDoS is poor, while only IF still maintains good robustness.
+to measure the evasive performance, which is also the most Fromtheresultsofallcases,IFisrelativelymorerobust,while
+concerning indicator for attackers. PDR is not used due to the the robustness of other ML models is unstable.
+
+--- snippet 179 ---
+currenttwosetsisenoughtodrawthesameconclusions).Since features groups. The robustness of the different methods in
+DER has been found to be very similar to MER, we use MER DDoS is poor, while only IF still maintains good robustness.
+to measure the evasive performance, which is also the most Fromtheresultsofallcases,IFisrelativelymorerobust,while
+concerning indicator for attackers. PDR is not used due to the the robustness of other ML models is unstable.
+inconsistency among ML models. Table VII lists the results.
+
+--- snippet 180 ---
+DER has been found to be very similar to MER, we use MER DDoS is poor, while only IF still maintains good robustness.
+to measure the evasive performance, which is also the most Fromtheresultsofallcases,IFisrelativelymorerobust,while
+concerning indicator for attackers. PDR is not used due to the the robustness of other ML models is unstable.
+inconsistency among ML models. Table VII lists the results.
+Evasive effectiveness comparison. Compared with baseline D. Attacks with Limited Knowledge of Features
+
+--- snippet 181 ---
+poorly while Random-Dup only has evasive effectiveness for PBA). Specifically, we evaluate three types of attackers, who
+a few cases. Once again, our attack outperforms TWA in all know the 75%, 50%, and 0% features that are accurately
+cases, especially for the Isolation Forest model. We attribute used by NIDSs, respectively. Recall Section IV-A, the only
+the generality to the feature-level mimicking in our model- difference between PBA and PGA is the surrogate feature
+agnostic attack. Meanwhile, it can be observed that the evasive extractorusedbytheattacker.ForPBA, besideslimitedknown
+
+--- snippet 182 ---
+performanceofdifferentclassifiersisdiversesignificantly(each features, the attacker also extracts all commonly used features
+column of MER in the table). We think this is sound since the in Appendix B. Especially for PBA(0%), the attacker without
+robustnessofvariousmodelsisdifferent(justastheirdetection any knowledge about the target system can only simulate the
+performance is also different). extractor by using other features. We use Kitsune as the
+Robustness of different feature sets. NIDSs with flow-based targeted NIDS and evaluate the MER and PDR of three PBAs
+
+--- snippet 183 ---
+robustnessofvariousmodelsisdifferent(justastheirdetection any knowledge about the target system can only simulate the
+performance is also different). extractor by using other features. We use Kitsune as the
+Robustness of different feature sets. NIDSs with flow-based targeted NIDS and evaluate the MER and PDR of three PBAs
+features are slightly more robust against our attack as well as and the PGA in all traffic sets. The results are in Table VIII.
+other attacks than packet-based ones. Note that, our mutation As mentioned before, we think that PDR can better reflect
+
+--- snippet 184 ---
+performance is also different). extractor by using other features. We use Kitsune as the
+Robustness of different feature sets. NIDSs with flow-based targeted NIDS and evaluate the MER and PDR of three PBAs
+features are slightly more robust against our attack as well as and the PGA in all traffic sets. The results are in Table VIII.
+other attacks than packet-based ones. Note that, our mutation As mentioned before, we think that PDR can better reflect
+operators are packet-based (but not flow-based) due to the the evasive effectiveness compared with MER. As shown in
+
+--- snippet 185 ---
+the attack, which is that 8 devices were successfully scanned.
+themutationmethodcomputedbyourattackthroughsimulated
+Malicious behavior contains all offensive behaviors regardless
+features is also effective on real features. This finding seems to
+ofwhethertheyeventuallyaffect,whichisthenumberofscans.
+
+--- snippet 186 ---
+Obviously, attack effect has a greater impact on functionality
+portion of malicious traffic become evasive.
+thanmaliciousbehavior,andthechangerateofattackefficiency
+must be within the attacker’s overhead budget 𝑙 𝑡.
+E. Execution Cost and Impact of Parameters We use VMs and Dockers to simulate the experimental
+
+--- snippet 187 ---
+portion of malicious traffic become evasive.
+thanmaliciousbehavior,andthechangerateofattackefficiency
+must be within the attacker’s overhead budget 𝑙 𝑡.
+E. Execution Cost and Impact of Parameters We use VMs and Dockers to simulate the experimental
+It is necessary to measure the execution cost for attacks, testbed for each traffic set by referring to their papers [4], [56].
+
+--- snippet 188 ---
+E. Execution Cost and Impact of Parameters We use VMs and Dockers to simulate the experimental
+It is necessary to measure the execution cost for attacks, testbed for each traffic set by referring to their papers [4], [56].
+especiallyforattackerswithlimitedcomputingresources.Here, Then we use Tcpreplay and Tcplivereplay to replay original
+we use TWA as a comparison algorithm to represent the and mutated attack traffic in the testbed and observe the three
+lower bound of execution time. This is because TWA requires indicators. Since different attacks have diverse functionalities,
+
+--- snippet 189 ---
+we use TWA as a comparison algorithm to represent the and mutated attack traffic in the testbed and observe the three
+lower bound of execution time. This is because TWA requires indicators. Since different attacks have diverse functionalities,
+the output value of the classifier, so the quality of candidate the specific meanings of three indicators are case-by-case,
+solutions (i.e., traffic mutants) can be quickly measured, but making the validation experiment straightforward but tedious,
+we do not have this knowledge in our attack. We also compare so we put the details in Appendix E and leave the result
+
+--- snippet 190 ---
+lower bound of execution time. This is because TWA requires indicators. Since different attacks have diverse functionalities,
+the output value of the classifier, so the quality of candidate the specific meanings of three indicators are case-by-case,
+solutions (i.e., traffic mutants) can be quickly measured, but making the validation experiment straightforward but tedious,
+we do not have this knowledge in our attack. We also compare so we put the details in Appendix E and leave the result
+the impact of three key parameters on the execution time and here: Mutated traffic generated through our evasion attack can
+
+--- snippet 191 ---
+solutions (i.e., traffic mutants) can be quickly measured, but making the validation experiment straightforward but tedious,
+we do not have this knowledge in our attack. We also compare so we put the details in Appendix E and leave the result
+the impact of three key parameters on the execution time and here: Mutated traffic generated through our evasion attack can
+evasive performance. We denote our attacks using different preserve the malicious functionality. Specifically, attack effect
+parameters with (𝑁 𝑖𝑡𝑒𝑟,𝑁 𝑠𝑤𝑎𝑟𝑚,𝑁 𝑎𝑑𝑣𝑒𝑟): 𝑁 𝑖𝑡𝑒𝑟 and 𝑁 𝑠𝑤𝑎𝑟𝑚 keepsunchangedinallcasesandmaliciousbehaviorisreduced
+
+--- snippet 192 ---
+the impact of three key parameters on the execution time and here: Mutated traffic generated through our evasion attack can
+evasive performance. We denote our attacks using different preserve the malicious functionality. Specifically, attack effect
+parameters with (𝑁 𝑖𝑡𝑒𝑟,𝑁 𝑠𝑤𝑎𝑟𝑚,𝑁 𝑎𝑑𝑣𝑒𝑟): 𝑁 𝑖𝑡𝑒𝑟 and 𝑁 𝑠𝑤𝑎𝑟𝑚 keepsunchangedinallcasesandmaliciousbehaviorisreduced
+denotes the number of iterations and particles in PSO, and only in DoS/DDoS attacks (attack bandwidth is decreased due
+𝑁 𝑎𝑑𝑣𝑒𝑟 denotes the number of adversarial features. The results to increased time interval, but this reduction does not exceed
+
+--- snippet 193 ---
+parameters with (𝑁 𝑖𝑡𝑒𝑟,𝑁 𝑠𝑤𝑎𝑟𝑚,𝑁 𝑎𝑑𝑣𝑒𝑟): 𝑁 𝑖𝑡𝑒𝑟 and 𝑁 𝑠𝑤𝑎𝑟𝑚 keepsunchangedinallcasesandmaliciousbehaviorisreduced
+denotes the number of iterations and particles in PSO, and only in DoS/DDoS attacks (attack bandwidth is decreased due
+𝑁 𝑎𝑑𝑣𝑒𝑟 denotes the number of adversarial features. The results to increased time interval, but this reduction does not exceed
+are shown in Fig. 5, where we use Kitsune under two traffic the attacker’s budget (𝑙 𝑡). As for attack efficiency, although our
+sets since other sets have similar results. method may slow down some kinds of attack, the change rate
+
+--- snippet 194 ---
+In this section, we evaluate three defenses mentioned in
+evasive performance but will consume more time. To balance
+Section VII. For adversarial training (AT), we retrain the ML
+this trade-off, we think (5,10,1000) is the best combination of
+classifiers with 80% relabeled adversarial features and use the
+
+--- snippet 195 ---
+Section VII. For adversarial training (AT), we retrain the ML
+this trade-off, we think (5,10,1000) is the best combination of
+classifiers with 80% relabeled adversarial features and use the
+parameters,whichisalsochosenforotherpartsofexperiments.
+remaining 20% for testing. For feature selection (FS), we use
+
+--- snippet 196 ---
+embedded Lasso regression model to retain 80% dimensions.
+F. Verification of Malicious Functionality
+As for our adversarial feature reduction (AFR), we also retain
+Toberigorous,althoughweguaranteethemutationoperators 80% feature dimensions. We use Kitsune in all traffic sets,
+in Section VI-A will not compromise the malicious functional- and use the decline of metrics (ΔMER/PDR/MMR, also can
+
+--- snippet 197 ---
+Toberigorous,althoughweguaranteethemutationoperators 80% feature dimensions. We use Kitsune in all traffic sets,
+in Section VI-A will not compromise the malicious functional- and use the decline of metrics (ΔMER/PDR/MMR, also can
+ity of original traffic, we still verify the malicious functionality be viewed as the improvement of robustness) to evaluate the
+of the mutated traffic in all six traffic sets. defense performance. The results are shown in Fig. 6.
+To measure the malicious functionality, we use three types Compared with AT and FS, our AFR is very effective for im-
+
+--- snippet 198 ---
+of the mutated traffic in all six traffic sets. defense performance. The results are shown in Fig. 6.
+To measure the malicious functionality, we use three types Compared with AT and FS, our AFR is very effective for im-
+of indicators: attack effect, malicious behavior and attack provingtherobustnessofNIDSsbyreducingMER/PDR/MMR.
+efficiency, and compare them in original and mutated traffic. We observe that AT has a very limited and unstable defensive
+Take Botnet as an example to illustrate the three indicators: In effect against the proposed attack. This is because it can
+
+--- snippet 199 ---
+efficiency, and compare them in original and mutated traffic. We observe that AT has a very limited and unstable defensive
+Take Botnet as an example to illustrate the three indicators: In effect against the proposed attack. This is because it can
+our selected traffic, an attacker used a malware called Mirai limit the generation of adversarial features, but cannot prevent
+to scan IoT devices in the LAN and successfully scanned 8 vulnerable feature dimensions from being exploited during
+opendevices.Inthisscenario,attackeffect isthefinalresultof traffic mutation. FS can perform better defense effectiveness
+
+--- snippet 200 ---
+opendevices.Inthisscenario,attackeffect isthefinalresultof traffic mutation. FS can perform better defense effectiveness
+13
+in some cases. This shows that using fewer feature dimensions works while using affordable execution cost, and is effective
+can increase the difficulty for attackers to transform the even without any knowledge of the targeted systems. We
+entire malicious features to some extent. We also measure the extensivelymeasuretherobustnessofvariousML-basedNIDSs
+
+--- snippet 201 ---
+in some cases. This shows that using fewer feature dimensions works while using affordable execution cost, and is effective
+can increase the difficulty for attackers to transform the even without any knowledge of the targeted systems. We
+entire malicious features to some extent. We also measure the extensivelymeasuretherobustnessofvariousML-basedNIDSs
+change of F1-score to evaluate whether the defense methods and provide important findings. Our finding demonstrates that
+compromise the original detection performances. For reasons theparadigmoffeatureengineeringshouldbeshifted;wedeem
+
+--- snippet 202 ---
+change of F1-score to evaluate whether the defense methods and provide important findings. Our finding demonstrates that
+compromise the original detection performances. For reasons theparadigmoffeatureengineeringshouldbeshifted;wedeem
+of spaces, they are not depicted since the change is quite small thedetectionperformancetogetherwithanti-evasionrobustness
+(within ±5%). both need to be taken into consideration while designing
+featuresets.Wefirmlybelievethatourworkprovidesimportant
+
+--- snippet 203 ---
+(within ±5%). both need to be taken into consideration while designing
+featuresets.Wefirmlybelievethatourworkprovidesimportant
+IX. DISCUSSIONS insights for improving the robustness of ML-based NIDSs and
+inspires more attention to the robust feature engineering in all
+Wediscusslimitations,considerationsandpotentialimprove-
+
+--- snippet 204 ---
+featuresets.Wefirmlybelievethatourworkprovidesimportant
+IX. DISCUSSIONS insights for improving the robustness of ML-based NIDSs and
+inspires more attention to the robust feature engineering in all
+Wediscusslimitations,considerationsandpotentialimprove-
+ML-based systems.
+
+--- snippet 205 ---
+method to inject crafted packets. Another limitation is that our [3] S.Gulghane,V.Shingate,S.Bondgulwar,G.Awari,andP.Sagar,“A
+attack is offline at present, but this can be solved by replaying surveyonintrusiondetectionsystemusingmachinelearningalgorithms,”
+inInternationalConferenceonInnovativeDataCommunicationTech-
+mutated traffic since we have proofed that replayed traffic can
+nologiesandApplication,pp.670–675,Springer,2019.
+
+--- snippet 206 ---
+inInternationalConferenceonInnovativeDataCommunicationTech-
+mutated traffic since we have proofed that replayed traffic can
+nologiesandApplication,pp.670–675,Springer,2019.
+conduct the same malicious intent as the original attack. [4] Y. Mirsky, T. Doitshman, Y. Elovici, and A. Shabtai, “Kitsune: an
+Why black-box attacks. Compared with white-box attacks, ensemble of autoencoders for online network intrusion detection,”
+
+--- snippet 207 ---
+[59]. Note that, our scope in this work is from the perspective basedonheterogeneousensemblelearning,”ComputerNetworks,vol.169,
+p.107049,2020.
+of attackers to propose more practical adversarial attacks and
+[6] R.Doriguzzi-Corin,S.Millar,S.Scott-Hayward,J.Martinez-delRincon,
+thenproposethecorrespondingdefense.Futureworkcanfocus andD.Siracusa,“Lucid:Apractical,lightweightdeeplearningsolution
+
+--- snippet 208 ---
+[8] M.A.Ferrag,L.Maglaras,S.Moschoyiannis,andH.Janicke,“Deep
+in order to impact features. However, some unpredictable
+learningforcybersecurityintrusiondetection:Approaches,datasets,and
+background traffic (i.e., some traffic that is not controlled comparativestudy,”JournalofInformationSecurityandApplications,
+by the attacker but can also reach the victim or NIDS) may vol.50,p.102419,2020.
+
+--- snippet 209 ---
+in order to impact features. However, some unpredictable
+learningforcybersecurityintrusiondetection:Approaches,datasets,and
+background traffic (i.e., some traffic that is not controlled comparativestudy,”JournalofInformationSecurityandApplications,
+by the attacker but can also reach the victim or NIDS) may vol.50,p.102419,2020.
+[9] M.Barreno,B.Nelson,A.D.Joseph,andJ.D.Tygar,“Thesecurityof
+
+--- snippet 210 ---
+disrupt our mutated traffic on some features. Nonetheless, we
+machinelearning,”MachineLearning,vol.81,pp.121–148,2010.
+find that only features aggregated by destination information [10] J.D.Tygar,“AdversarialMachineLearning,”IEEEInternetComputing,
+(e.g.,dstIP)areaffected.Thus,theimpactofbackgroundtraffic vol.15,pp.4–6,2011.
+[11] C. Szegedy, W. Zaremba, I. Sutskever, J. Bruna, D. Erhan, I. J.
+
+--- snippet 211 ---
+Goodfellow,andR.Fergus,“Intriguingpropertiesofneuralnetworks,”
+only by destination). InternationalConferenceonLearningRepresentations(ICLR),2014.
+Improving the attack effect. In this paper, we pay more [12] N.CarliniandD.A.Wagner,“TowardsEvaluatingtheRobustnessof
+Neural Networks,” IEEE Symposium on Security and Privacy (S&P),
+attention to explore a more practical attack rather than try our
+
+--- snippet 212 ---
+attention to explore a more practical attack rather than try our
+pp.39–57,2017.
+best to improve the evasion rate. For one thing, we only use [13] I.J.Goodfellow,J.Shlens,andC.Szegedy,“ExplainingandHarness-
+the default settings in the implementation of PSO and GAN in ing Adversarial Examples,” in International Conference on Learning
+Representations(ICLR),2015.
+
+--- snippet 213 ---
+pp.39–57,2017.
+best to improve the evasion rate. For one thing, we only use [13] I.J.Goodfellow,J.Shlens,andC.Szegedy,“ExplainingandHarness-
+the default settings in the implementation of PSO and GAN in ing Adversarial Examples,” in International Conference on Learning
+Representations(ICLR),2015.
+this study. For example, we simply use the parameters of PSO
+
+--- snippet 214 ---
+[14] S. Li, A. Neupane, S. Paul, C. Song, S. V. Krishnamurthy, A. K. R.
+algorithmrecommendedin[61].Foranother,weuseEuclidean
+Chowdhury,andA.Swami,“StealthyAdversarialPerturbationsAgainst
+distance to measure the similarity of features in this work. Real-TimeVideoClassificationSystems,”inNetworkandDistributed
+Future work should focus on whether other distance function SystemSecuritySymposium(NDSS),2019.
+
+--- snippet 215 ---
+algorithmrecommendedin[61].Foranother,weuseEuclidean
+Chowdhury,andA.Swami,“StealthyAdversarialPerturbationsAgainst
+distance to measure the similarity of features in this work. Real-TimeVideoClassificationSystems,”inNetworkandDistributed
+Future work should focus on whether other distance function SystemSecuritySymposium(NDSS),2019.
+[15] J. Li, S. Ji, T. Du, B. Li, and T. Wang, “TextBugger: Generating
+
+--- snippet 216 ---
+[15] J. Li, S. Ji, T. Du, B. Li, and T. Wang, “TextBugger: Generating
+or careful parameter tuning can perform better results.
+Adversarial Text Against Real-world Applications,” in Network and
+DistributedSystemSecuritySymposium(NDSS),2019.
+[16] P.Laskovandothers,“Practicalevasionofalearning-basedclassifier:
+
+--- snippet 217 ---
+Adversarial Text Against Real-world Applications,” in Network and
+DistributedSystemSecuritySymposium(NDSS),2019.
+[16] P.Laskovandothers,“Practicalevasionofalearning-basedclassifier:
+X. CONCLUSION
+A case study,” in IEEE Symposium on Security and Privacy (S&P),
+
+--- snippet 218 ---
+This paper describes the first step toward developing a pp.197–211,IEEE,2014.
+[17] W. Xu, Y. Qi, and D. Evans, “Automatically evading classifiers,” in
+systematic study on practical traffic-space evasion attacks
+NetworkandDistributedSystemSecuritySymposium(NDSS),2016.
+for adversarial robustness evaluation on ML-based NIDSs. [18] W.HuandY.Tan,“Generatingadversarialmalwareexamplesforblack-
+
+--- snippet 219 ---
+systematic study on practical traffic-space evasion attacks
+NetworkandDistributedSystemSecuritySymposium(NDSS),2016.
+for adversarial robustness evaluation on ML-based NIDSs. [18] W.HuandY.Tan,“Generatingadversarialmalwareexamplesforblack-
+Experimentalresultsshowourattackiseffective(>97%evasion boxattacksbasedonGAN,”arXivpreprintarXiv:1702.05983,2017.
+[19] Y. Chen, S. Wang, D. She, and S. Jana, “On training robust {PDF}
+
+--- snippet 220 ---
+NetworkandDistributedSystemSecuritySymposium(NDSS),2016.
+for adversarial robustness evaluation on ML-based NIDSs. [18] W.HuandY.Tan,“Generatingadversarialmalwareexamplesforblack-
+Experimentalresultsshowourattackiseffective(>97%evasion boxattacksbasedonGAN,”arXivpreprintarXiv:1702.05983,2017.
+[19] Y. Chen, S. Wang, D. She, and S. Jana, “On training robust {PDF}
+rate in half cases) and the proposed defense method can
+
+--- snippet 221 ---
+for adversarial robustness evaluation on ML-based NIDSs. [18] W.HuandY.Tan,“Generatingadversarialmalwareexamplesforblack-
+Experimentalresultsshowourattackiseffective(>97%evasion boxattacksbasedonGAN,”arXivpreprintarXiv:1702.05983,2017.
+[19] Y. Chen, S. Wang, D. She, and S. Jana, “On training robust {PDF}
+rate in half cases) and the proposed defense method can
+malwareclassifiers,”in29th{USENIX}SecuritySymposium({USENIX}
+
+--- snippet 222 ---
+effectively mitigate such attacks. Our attack outperforms prior Security20),pp.2343–2360,2020.
+14
+[20] T. H. Ptacek and T. N. Newsham, “Insertion, Evasion, and Denial of [44] O.Ibitoye,O.Shafiq,andA.Matrawy,“Analyzingadversarialattacks
+Service: Eluding Network Intrusion Detection,” tech. rep., SECURE against deep learning for intrusion detection in iot networks,” arXiv
+NETWORKSINCCALGARYALBERTA,Jan.1998. preprintarXiv:1905.05137,2019.
+
+--- snippet 223 ---
+[20] T. H. Ptacek and T. N. Newsham, “Insertion, Evasion, and Denial of [44] O.Ibitoye,O.Shafiq,andA.Matrawy,“Analyzingadversarialattacks
+Service: Eluding Network Intrusion Detection,” tech. rep., SECURE against deep learning for intrusion detection in iot networks,” arXiv
+NETWORKSINCCALGARYALBERTA,Jan.1998. preprintarXiv:1905.05137,2019.
+[21] M.Handley,V.Paxson,andC.Kreibich,“NetworkIntrusionDetection: [45] A.Piplai,S.S.L.Chukkapalli,andA.Joshi,“Nattack!adversarialattacks
+Evasion,TrafficNormalization,andEnd-to-EndProtocolSemantics,”in tobypassaganbasedclassifiertrainedtodetectnetworkintrusion,”arXiv
+
+--- snippet 224 ---
+Service: Eluding Network Intrusion Detection,” tech. rep., SECURE against deep learning for intrusion detection in iot networks,” arXiv
+NETWORKSINCCALGARYALBERTA,Jan.1998. preprintarXiv:1905.05137,2019.
+[21] M.Handley,V.Paxson,andC.Kreibich,“NetworkIntrusionDetection: [45] A.Piplai,S.S.L.Chukkapalli,andA.Joshi,“Nattack!adversarialattacks
+Evasion,TrafficNormalization,andEnd-to-EndProtocolSemantics,”in tobypassaganbasedclassifiertrainedtodetectnetworkintrusion,”arXiv
+USENIXSecuritySymposium,2001. preprintarXiv:2002.08527,2020.
+
+--- snippet 225 ---
+NETWORKSINCCALGARYALBERTA,Jan.1998. preprintarXiv:1905.05137,2019.
+[21] M.Handley,V.Paxson,andC.Kreibich,“NetworkIntrusionDetection: [45] A.Piplai,S.S.L.Chukkapalli,andA.Joshi,“Nattack!adversarialattacks
+Evasion,TrafficNormalization,andEnd-to-EndProtocolSemantics,”in tobypassaganbasedclassifiertrainedtodetectnetworkintrusion,”arXiv
+USENIXSecuritySymposium,2001. preprintarXiv:2002.08527,2020.
+[22] T.-H.Cheng,Y.-D.Lin,Y.-C.Lai,andP.-C.Lin,“EvasionTechniques: [46] Z. Lin, Y. Shi, and Z. Xue, “Idsgan: Generative adversarial net-
+
+--- snippet 226 ---
+Evasion,TrafficNormalization,andEnd-to-EndProtocolSemantics,”in tobypassaganbasedclassifiertrainedtodetectnetworkintrusion,”arXiv
+USENIXSecuritySymposium,2001. preprintarXiv:2002.08527,2020.
+[22] T.-H.Cheng,Y.-D.Lin,Y.-C.Lai,andP.-C.Lin,“EvasionTechniques: [46] Z. Lin, Y. Shi, and Z. Xue, “Idsgan: Generative adversarial net-
+SneakingthroughYourIntrusionDetection/PreventionSystems,”IEEE worksforattackgenerationagainstintrusiondetection,”arXivpreprint
+CommunicationsSurveys&Tutorials,vol.14,pp.1011–1020,2012. arXiv:1809.02077,2018.
+
+--- snippet 227 ---
+SneakingthroughYourIntrusionDetection/PreventionSystems,”IEEE worksforattackgenerationagainstintrusiondetection,”arXivpreprint
+CommunicationsSurveys&Tutorials,vol.14,pp.1011–1020,2012. arXiv:1809.02077,2018.
+[23] E.StinsonandJ.C.Mitchell,“TowardsSystematicEvaluationofthe [47] X.Peng,W.Huang,andZ.Shi,“Adversarialattackagainstdosintrusion
+EvadabilityofBot/BotnetDetectionMethods.,”WOOT,vol.8,2008. detection: An improved boundary-based method,” in 2019 IEEE 31st
+[24] C.V.Wright,S.E.Coull,andF.Monrose,“Trafficmorphing:Anefficient InternationalConferenceonToolswithArtificialIntelligence(ICTAI),
+
+--- snippet 228 ---
+CommunicationsSurveys&Tutorials,vol.14,pp.1011–1020,2012. arXiv:1809.02077,2018.
+[23] E.StinsonandJ.C.Mitchell,“TowardsSystematicEvaluationofthe [47] X.Peng,W.Huang,andZ.Shi,“Adversarialattackagainstdosintrusion
+EvadabilityofBot/BotnetDetectionMethods.,”WOOT,vol.8,2008. detection: An improved boundary-based method,” in 2019 IEEE 31st
+[24] C.V.Wright,S.E.Coull,andF.Monrose,“Trafficmorphing:Anefficient InternationalConferenceonToolswithArtificialIntelligence(ICTAI),
+defense against statistical traffic analysis.,” in NDSS, vol. 9, Citeseer, pp.1288–1295,IEEE,2019.
+
+--- snippet 229 ---
+defense against statistical traffic analysis.,” in NDSS, vol. 9, Citeseer, pp.1288–1295,IEEE,2019.
+2009. [48] G.Apruzzese,M.Colajanni,andM.Marchetti,“Evaluatingtheeffec-
+[25] I. Homoliak, M. Teknos, M. Ochoa, D. Breitenbacher, S. Hosseini, tivenessofadversarialattacksagainstbotnetdetectors,”in2019IEEE
+andP.Hanacek,“ImprovingNetworkIntrusionDetectionClassifiersby 18thInternationalSymposiumonNetworkComputingandApplications
+Non-payload-BasedExploit-IndependentObfuscations:AnAdversarial (NCA),pp.1–8,IEEE,2019.
+
+--- snippet 230 ---
+2009. [48] G.Apruzzese,M.Colajanni,andM.Marchetti,“Evaluatingtheeffec-
+[25] I. Homoliak, M. Teknos, M. Ochoa, D. Breitenbacher, S. Hosseini, tivenessofadversarialattacksagainstbotnetdetectors,”in2019IEEE
+andP.Hanacek,“ImprovingNetworkIntrusionDetectionClassifiersby 18thInternationalSymposiumonNetworkComputingandApplications
+Non-payload-BasedExploit-IndependentObfuscations:AnAdversarial (NCA),pp.1–8,IEEE,2019.
+Approach,”arXivpreprintarXiv:1805.02684,2018. [49] M. F. Umer, M. Sher, and Y. Bi, “Flow-based intrusion detection:
+
+--- snippet 231 ---
+[25] I. Homoliak, M. Teknos, M. Ochoa, D. Breitenbacher, S. Hosseini, tivenessofadversarialattacksagainstbotnetdetectors,”in2019IEEE
+andP.Hanacek,“ImprovingNetworkIntrusionDetectionClassifiersby 18thInternationalSymposiumonNetworkComputingandApplications
+Non-payload-BasedExploit-IndependentObfuscations:AnAdversarial (NCA),pp.1–8,IEEE,2019.
+Approach,”arXivpreprintarXiv:1805.02684,2018. [49] M. F. Umer, M. Sher, and Y. Bi, “Flow-based intrusion detection:
+[26] M.J.Hashemi,G.Cusack,andE.Keller,“Towardsevaluationofnidssin Techniquesandchallenges,”Computers&Security,vol.70,pp.238–254,
+
+--- snippet 232 ---
+Approach,”arXivpreprintarXiv:1805.02684,2018. [49] M. F. Umer, M. Sher, and Y. Bi, “Flow-based intrusion detection:
+[26] M.J.Hashemi,G.Cusack,andE.Keller,“Towardsevaluationofnidssin Techniquesandchallenges,”Computers&Security,vol.70,pp.238–254,
+adversarialsetting,”inProceedingsofthe3rdACMCoNEXTWorkshop 2017.
+on Big DAta, Machine Learning and Artificial Intelligence for Data [50] J. J. Davis and A. J. Clark, “Data preprocessing for anomaly based
+CommunicationNetworks,pp.14–21,2019. networkintrusiondetection:Areview,”computers&security,vol.30,
+
+--- snippet 233 ---
+[26] M.J.Hashemi,G.Cusack,andE.Keller,“Towardsevaluationofnidssin Techniquesandchallenges,”Computers&Security,vol.70,pp.238–254,
+adversarialsetting,”inProceedingsofthe3rdACMCoNEXTWorkshop 2017.
+on Big DAta, Machine Learning and Artificial Intelligence for Data [50] J. J. Davis and A. J. Clark, “Data preprocessing for anomaly based
+CommunicationNetworks,pp.14–21,2019. networkintrusiondetection:Areview,”computers&security,vol.30,
+[27] Y.Liu,X.Chen,C.Liu,andD.Song,“Delvingintotransferableadver- no.6-7,pp.353–375,2011.
+
+--- snippet 234 ---
+CommunicationNetworks,pp.14–21,2019. networkintrusiondetection:Areview,”computers&security,vol.30,
+[27] Y.Liu,X.Chen,C.Liu,andD.Song,“Delvingintotransferableadver- no.6-7,pp.353–375,2011.
+sarialexamplesandblack-boxattacks,”arXivpreprintarXiv:1611.02770, [51] G.Draper-Gil,A.H.Lashkari,M.S.I.Mamun,andA.A.Ghorbani,
+2016. “Characterization of encrypted and vpn traffic using time-related,” in
+[28] I.Corona,G.Giacinto,andF.Roli,“Adversarialattacksagainstintrusion Proceedingsofthe2ndinternationalconferenceoninformationsystems
+
+--- snippet 235 ---
+sarialexamplesandblack-boxattacks,”arXivpreprintarXiv:1611.02770, [51] G.Draper-Gil,A.H.Lashkari,M.S.I.Mamun,andA.A.Ghorbani,
+2016. “Characterization of encrypted and vpn traffic using time-related,” in
+[28] I.Corona,G.Giacinto,andF.Roli,“Adversarialattacksagainstintrusion Proceedingsofthe2ndinternationalconferenceoninformationsystems
+detectionsystems:Taxonomy,solutionsandopenissues,”Information securityandprivacy(ICISSP),pp.407–414,2016.
+Sciences,vol.239,pp.201–225,Aug.2013. [52] M. Tavallaee, E. Bagheri, W. Lu, and A. A. Ghorbani, “A detailed
+
+--- snippet 236 ---
+detectionsystems:Taxonomy,solutionsandopenissues,”Information securityandprivacy(ICISSP),pp.407–414,2016.
+Sciences,vol.239,pp.201–225,Aug.2013. [52] M. Tavallaee, E. Bagheri, W. Lu, and A. A. Ghorbani, “A detailed
+[29] D.J.Chaboya,R.A.Raines,R.O.Baldwin,andB.E.Mullins,“Network analysisoftheKDDCUP99dataset,”in2009IEEESymposiumon
+intrusiondetection:Automatedandmanualmethodspronetoattackand ComputationalIntelligenceforSecurityandDefenseApplications,pp.1–
+evasion,”IEEESymposiumonSecurityandPrivacy(S&P),2006. 6,July2009.
+
+--- snippet 237 ---
+Sciences,vol.239,pp.201–225,Aug.2013. [52] M. Tavallaee, E. Bagheri, W. Lu, and A. A. Ghorbani, “A detailed
+[29] D.J.Chaboya,R.A.Raines,R.O.Baldwin,andB.E.Mullins,“Network analysisoftheKDDCUP99dataset,”in2009IEEESymposiumon
+intrusiondetection:Automatedandmanualmethodspronetoattackand ComputationalIntelligenceforSecurityandDefenseApplications,pp.1–
+evasion,”IEEESymposiumonSecurityandPrivacy(S&P),2006. 6,July2009.
+[30] G. Vigna, W. Robertson, and D. Balzarotti, “Testing network-based [53] I. Goodfellow, J. Pouget-Abadie, M. Mirza, B. Xu, D. Warde-Farley,
+
+--- snippet 238 ---
+[29] D.J.Chaboya,R.A.Raines,R.O.Baldwin,andB.E.Mullins,“Network analysisoftheKDDCUP99dataset,”in2009IEEESymposiumon
+intrusiondetection:Automatedandmanualmethodspronetoattackand ComputationalIntelligenceforSecurityandDefenseApplications,pp.1–
+evasion,”IEEESymposiumonSecurityandPrivacy(S&P),2006. 6,July2009.
+[30] G. Vigna, W. Robertson, and D. Balzarotti, “Testing network-based [53] I. Goodfellow, J. Pouget-Abadie, M. Mirza, B. Xu, D. Warde-Farley,
+intrusiondetectionsignaturesusingmutantexploits,”inACMConference S.Ozair,A.Courville,andY.Bengio,“Generativeadversarialnets,”in
+
+--- snippet 239 ---
+intrusiondetection:Automatedandmanualmethodspronetoattackand ComputationalIntelligenceforSecurityandDefenseApplications,pp.1–
+evasion,”IEEESymposiumonSecurityandPrivacy(S&P),2006. 6,July2009.
+[30] G. Vigna, W. Robertson, and D. Balzarotti, “Testing network-based [53] I. Goodfellow, J. Pouget-Abadie, M. Mirza, B. Xu, D. Warde-Farley,
+intrusiondetectionsignaturesusingmutantexploits,”inACMConference S.Ozair,A.Courville,andY.Bengio,“Generativeadversarialnets,”in
+onComputerandCommunicationsSecurity(CCS),2004. AdvancesinNeuralInformationProcessingSystems(NIPS),pp.2672–
+
+--- snippet 240 ---
+evasion,”IEEESymposiumonSecurityandPrivacy(S&P),2006. 6,July2009.
+[30] G. Vigna, W. Robertson, and D. Balzarotti, “Testing network-based [53] I. Goodfellow, J. Pouget-Abadie, M. Mirza, B. Xu, D. Warde-Farley,
+intrusiondetectionsignaturesusingmutantexploits,”inACMConference S.Ozair,A.Courville,andY.Bengio,“Generativeadversarialnets,”in
+onComputerandCommunicationsSecurity(CCS),2004. AdvancesinNeuralInformationProcessingSystems(NIPS),pp.2672–
+2680,2014.
+
+--- snippet 241 ---
+pp.1157–1182,2003.
+basedintrusiondetectionsystemusingcommonexploits,”inInternational
+[56] I.Sharafaldin,A.H.Lashkari,andA.A.Ghorbani,“TowardGeneratinga
+SymposiumonRecentAdvancesinIntrusionDetection(RAID),pp.54–73,
+NewIntrusionDetectionDatasetandIntrusionTrafficCharacterization.,”
+
+--- snippet 242 ---
+[56] I.Sharafaldin,A.H.Lashkari,andA.A.Ghorbani,“TowardGeneratinga
+SymposiumonRecentAdvancesinIntrusionDetection(RAID),pp.54–73,
+NewIntrusionDetectionDatasetandIntrusionTrafficCharacterization.,”
+Springer,2002.
+inProceedingsofthe2ndinternationalconferenceoninformationsystems
+
+--- snippet 243 ---
+Springer,2002.
+inProceedingsofthe2ndinternationalconferenceoninformationsystems
+[33] H.G.KayacikandA.N.Zincir-Heywood,“Mimicryattacksdemystified:
+securityandprivacy(ICISSP),pp.108–116,2018.
+What can attackers do to evade detection?,” in 2008 Sixth Annual
+
+--- snippet 244 ---
+surveys&tutorials,vol.12,no.3,pp.343–356,2010.
+“PolymorphicBlendingAttacks,”inUSENIXSecuritySymposium,2006.
+[59] N. Papernot, P. McDaniel, I. Goodfellow, S. Jha, Z. B. Celik, and
+[36] P. Fogla and W. Lee, “Evading network anomaly detection systems:
+A. Swami, “Practical black-box attacks against machine learning,” in
+
+--- snippet 245 ---
+communicationssecurity,pp.506–519,2017.
+[37] S.-M. Moosavi-Dezfooli, A. Fawzi, and P. Frossard, “DeepFool: A
+[60] A. Kerckhoffs, “La cryptographic militaire,” Journal des sciences
+Simple and Accurate Method to Fool Deep Neural Networks,” 2016
+militaires,pp.5–38,1883.
+
+--- snippet 246 ---
+pp.2574–2582,2016.
+factors in particle swarm optimization,” in Proceedings of the 2000
+[38] X.Yuan,P.He,Q.Zhu,andX.Li,“Adversarialexamples:Attacksand
+congressonevolutionarycomputation,vol.1,pp.84–88,IEEE,2000.
+defensesfordeeplearning,”IEEEtransactionsonneuralnetworksand
+
+--- snippet 247 ---
+learningsystems,2019.
+[39] G.Chen,S.Chen,L.Fan,X.Du,Z.Zhao,F.Song,andY.Liu,“Who APPENDIXA
+isrealbob?adversarialattacksonspeakerrecognitionsystems,”arXiv
+preprintarXiv:1911.01840,2019.
+CORRELATIONTESTBETWEENOVERHEADOF
+
+--- snippet 248 ---
+isrealbob?adversarialattacksonspeakerrecognitionsystems,”arXiv
+preprintarXiv:1911.01840,2019.
+CORRELATIONTESTBETWEENOVERHEADOF
+[40] Y. Zang, F. Qi, C. Yang, Z. Liu, M. Zhang, Q. Liu, and M. Sun, FEATURE-SPACEANDTRAFFIC-SPACE
+“Word-leveltextualadversarialattackingascombinatorialoptimization,”
+
+--- snippet 249 ---
+CORRELATIONTESTBETWEENOVERHEADOF
+[40] Y. Zang, F. Qi, C. Yang, Z. Liu, M. Zhang, Q. Liu, and M. Sun, FEATURE-SPACEANDTRAFFIC-SPACE
+“Word-leveltextualadversarialattackingascombinatorialoptimization,”
+Intuitively, it is easy to understand that the more difference
+in Proceedings of the 58th Annual Meeting of the Association for
+
+--- snippet 250 ---
+in Proceedings of the 58th Annual Meeting of the Association for
+ComputationalLinguistics,pp.6066–6080,2020. between the two series of traffic, the more difference in their
+[41] Y.Wang,Y.-a.Tan,W.Zhang,Y.Zhao,andX.Kuang,“Anadversarial features’ value. In turn, we speculate that the farther malicious
+attackondnn-basedblack-boxobjectdetectors,”JournalofNetworkand
+traffic needs to move in the feature-space, the greater its
+
+--- snippet 251 ---
+traffic needs to move in the feature-space, the greater its
+ComputerApplications,vol.161,p.102634,2020.
+[42] Z.Wang,“DeepLearning-BasedIntrusionDetectionWithAdversaries,” overhead of mutation. To prove that, we conduct the following
+IEEEAccess,vol.6,pp.38367–38384,2018. experiment to test the correlation between distance in feature-
+[43] J. H. Clements, Y. Yang, A. Sharma, H. Hu, and Y. Lao, “Rallying
+
+--- snippet 252 ---
+IEEEAccess,vol.6,pp.38367–38384,2018. experiment to test the correlation between distance in feature-
+[43] J. H. Clements, Y. Yang, A. Sharma, H. Hu, and Y. Lao, “Rallying
+space and mutation overhead in traffic-space. The distance in
+AdversarialTechniquesagainstDeepLearningforNetworkSecurity,”
+CoRR,vol.abs/1903.11688,2019. feature-space is defined as Euclidean distance of two feature
+
+--- snippet 253 ---
+[43] J. H. Clements, Y. Yang, A. Sharma, H. Hu, and Y. Lao, “Rallying
+space and mutation overhead in traffic-space. The distance in
+AdversarialTechniquesagainstDeepLearningforNetworkSecurity,”
+CoRR,vol.abs/1903.11688,2019. feature-space is defined as Euclidean distance of two feature
+15
+
+--- snippet 254 ---
+CoRR,vol.abs/1903.11688,2019. feature-space is defined as Euclidean distance of two feature
+15
+vectors, while mutation overhead in traffic-space is defined as
+the summation of delay overhead and crafted traffic volume
+overhead,whichcorrespondtooverheadbudget𝑙 𝑡 and𝑙 𝑐 inour
+
+--- snippet 255 ---
+15
+vectors, while mutation overhead in traffic-space is defined as
+the summation of delay overhead and crafted traffic volume
+overhead,whichcorrespondtooverheadbudget𝑙 𝑡 and𝑙 𝑐 inour
+experiments respectively (Note that, we used actual overhead
+
+--- snippet 256 ---
+vectors, while mutation overhead in traffic-space is defined as
+the summation of delay overhead and crafted traffic volume
+overhead,whichcorrespondtooverheadbudget𝑙 𝑡 and𝑙 𝑐 inour
+experiments respectively (Note that, we used actual overhead
+without budget limitation in this test). For illustration purposes,
+
+--- snippet 257 ---
+the summation of delay overhead and crafted traffic volume
+overhead,whichcorrespondtooverheadbudget𝑙 𝑡 and𝑙 𝑐 inour
+experiments respectively (Note that, we used actual overhead
+without budget limitation in this test). For illustration purposes,
+we use the notations O𝑡(·) and O𝑐(·) to represent the time
+
+--- snippet 258 ---
+without budget limitation in this test). For illustration purposes,
+we use the notations O𝑡(·) and O𝑐(·) to represent the time
+elapsedandvolumeofaseriesoftraffic,andstilluse L(·,·) to
+represent the Euclidean distance between two feature vectors,
+and E(·) to represent feature extraction. Fig. 7: Illustration of the versatility of our summarization method
+
+--- snippet 259 ---
+1) We extract 10,000 features from the malicious traffic in Algorithm 1: PSO-based Traffic Mutation Algorithm
+Botnet traffic set denoted with t and call them malicious Input: Hyperparameters 𝜔,𝑐 1 ,𝑐 2 ,𝑁 𝑖𝑡𝑒𝑟 ,𝑁 𝑠𝑤𝑎𝑟𝑚 in PSO;
+features denoted with f𝑚𝑎𝑙. attacker’s overhead budget 𝑙 𝑐 ,𝑙 𝑡;
+2) For each malicious feature, we randomly sample 10 the original malicious traffic T;
+targeted features denoted with f𝑡𝑎𝑟 at a distance range Output: The mutated (/evasive) malicious traffic Tˆ.
+
+--- snippet 260 ---
+L(cid:0)E(cid:48)(Rebuild(S.x𝑗)),{F𝑎𝑑𝑣𝑒𝑟 ,F𝑏𝑒𝑛}(cid:1)
+;
+the guide for traffic mutation (similar to adversarial feature 7 S.y𝑗 ←max(S.y j ,S.d j );
+in our attack). The mutated traffic solved after execution 8 S.yˆ ←max(S.yˆ,S.y j );
+9 end
+
+--- snippet 261 ---
+in our attack). The mutated traffic solved after execution 8 S.yˆ ←max(S.yˆ,S.y j );
+9 end
+of the algorithm is denoted with tˆ. 10 for 𝑗 =1 to 𝑁 𝑠𝑤𝑎𝑟𝑚 do ⊲ update each v and x
+4) We keep valid sample points—E(tˆ) successfully ap- 11 v𝑐𝑜𝑔 ←S.y𝑗 −S.x𝑗; ⊲ cognitive force
+5) p t F L L e r o s ( o ( r f t E a . 𝑚 ( c p t 𝑎 ˆ H h ) 𝑙 r , , e e f e f d s 𝑡 r 𝑡 𝑎 𝑎 e e 𝑟 𝑟 r t ) ) v h w e e > e d 0 f p s . 𝑡 7 r a 𝑎 e . m 𝑟 se p t r l h v e r e o p u s o g a i h m nt p s t l h , e e w p a e o l i g n t o e t r s s i t th th m th a — t e s f c a o o t r i r s r f e f y u la r t t 1 i h o e − n r 1 1 1 1 1 6 2 4 3 5 end v S R S 𝑠 a . . v x 𝑜 n 𝑐 d 𝑗 𝑗 o ← ← ← ml S 𝜔 y U . p S s yˆ d a .v a m − t 𝑗 p S e + le X .x 𝑟 ( 𝑟 1 S 𝑗 1 𝑐 ; , . 1 x 𝑟 v 2 𝑗 𝑐 , ∼ 𝑜 S 𝑔 𝑝 .v + un 𝑗 𝑟 i , 2 fo 𝑙 𝑐 𝑐 r 2 m , v 𝑙 ( 𝑡 ⊲ 0 𝑠 ) , 𝑜 1 s . 𝑐 o ) ; . cial force
+
+--- snippet 262 ---
+Correlation Coefficient (PCC) of the preserved sample points,
+and the result is 0.8664 (strong correlation). Consequently, we
+draw the conclusion that adversarial features can efficiently
+3) Process of basic measurements. Given measurements
+reduce the overhead of mutating traffic by saving the distance
+
+--- snippet 263 ---
+draw the conclusion that adversarial features can efficiently
+3) Process of basic measurements. Given measurements
+reduce the overhead of mutating traffic by saving the distance
+in certain data forms, existing extraction methods prefer
+of movement in feature-space.
+
+--- snippet 264 ---
+3) Process of basic measurements. Given measurements
+reduce the overhead of mutating traffic by saving the distance
+in certain data forms, existing extraction methods prefer
+of movement in feature-space.
+window-based collection (e.g., data with same source IP
+
+--- snippet 265 ---
+in certain data forms, existing extraction methods prefer
+of movement in feature-space.
+window-based collection (e.g., data with same source IP
+APPENDIXB or within a fixed time interval) and/or statistics computing
+HIGH-LEVELFEATURESUMMARIZATIONANDBASIC (e.g., mean and variance) to get advanced features.
+
+--- snippet 266 ---
+First, widely-used feature extraction in existing work [4], The PSO-based traffic mutation algorithm is shown in
+[49]–[52] can be generally divided into three steps: Algorithm1.Ineachiteration,wefirstlyevaluateeachparticle’s
+1) Choice of data form. Network traffic is generally pro- evasive effectiveness (on line 6) and update individual best
+cessed in two forms: packets and sessions (or flows). The and global best positions (on lines 7-8), which are respectively
+difference between them is session-based extractions look used to compute cognitive force (on line 11) and social force
+
+--- snippet 267 ---
+cessed in two forms: packets and sessions (or flows). The and global best positions (on lines 7-8), which are respectively
+difference between them is session-based extractions look used to compute cognitive force (on line 11) and social force
+at aggregated information of related packets. (on line 12). Then, each particle’s v is updated by multiplying
+2) Choice of basic measurements. Three widely-used mea- constant weights 𝜔, 𝑐 , and 𝑐 with inertia, cognitive, and
+1 2
+
+--- snippet 268 ---
+1 2
+surements are size (e.g., packets’ length), count (e.g., # socialitems,respectively(online14).Eachparticle’sxisthen
+packets), and time (e.g., inter-arrival time between packets). updated according to v (on line 15).
+16
+APPENDIXD
+
+--- snippet 269 ---
+16
+APPENDIXD
+ADVERSARIALFEATUREEVALUATIONALGORITHM
+Algorithm2showsthespecificrobustnessevaluationmethod
+mentioned in Section VII. we proactively simulate the evasion
+
+--- snippet 270 ---
+APPENDIXD
+ADVERSARIALFEATUREEVALUATIONALGORITHM
+Algorithm2showsthespecificrobustnessevaluationmethod
+mentioned in Section VII. we proactively simulate the evasion
+attack and measure the MMR (on line 7). Then by considering
+
+--- snippet 271 ---
+ADVERSARIALFEATUREEVALUATIONALGORITHM
+Algorithm2showsthespecificrobustnessevaluationmethod
+mentioned in Section VII. we proactively simulate the evasion
+attack and measure the MMR (on line 7). Then by considering
+whetherthisfeaturevectorcanevadetheclassifier,apenaltyor
+
+--- snippet 272 ---
+attack and measure the MMR (on line 7). Then by considering
+whetherthisfeaturevectorcanevadetheclassifier,apenaltyor
+reward is added to adversarial robustness score (on lines 8-9).
+Finally, the adversarial robustness of a feature set is quantized
+into the score between −1 to 1 (on line 12) of each feature.
+
+--- snippet 273 ---
+whetherthisfeaturevectorcanevadetheclassifier,apenaltyor
+reward is added to adversarial robustness score (on lines 8-9).
+Finally, the adversarial robustness of a feature set is quantized
+into the score between −1 to 1 (on line 12) of each feature.
+Algorithm2:AdversarialFeatureEvaluationAlgorithm
+
+--- snippet 274 ---
+Finally, the adversarial robustness of a feature set is quantized
+into the score between −1 to 1 (on line 12) of each feature.
+Algorithm2:AdversarialFeatureEvaluationAlgorithm
+Input: F𝑚𝑎𝑙, Fˆ 𝑚𝑎𝑙, F𝑎𝑑𝑣𝑒𝑟, F𝑏𝑒𝑛, anomaly threshold ℎ;
+Output: Adversarial feature score s of each dimension.
+
+--- snippet 275 ---
+into the score between −1 to 1 (on line 12) of each feature.
+Algorithm2:AdversarialFeatureEvaluationAlgorithm
+Input: F𝑚𝑎𝑙, Fˆ 𝑚𝑎𝑙, F𝑎𝑑𝑣𝑒𝑟, F𝑏𝑒𝑛, anomaly threshold ℎ;
+Output: Adversarial feature score s of each dimension.
+1 𝑛 𝑑 ← the dimensionality of a feature vector; TABLEIX
+
+--- snippet 276 ---
+Algorithm2:AdversarialFeatureEvaluationAlgorithm
+Input: F𝑚𝑎𝑙, Fˆ 𝑚𝑎𝑙, F𝑎𝑑𝑣𝑒𝑟, F𝑏𝑒𝑛, anomaly threshold ℎ;
+Output: Adversarial feature score s of each dimension.
+1 𝑛 𝑑 ← the dimensionality of a feature vector; TABLEIX
+2 𝑛 𝑓 ← Number of features in F𝑚𝑎𝑙 or Fˆ 𝑚𝑎𝑙; COMPARISONOFTHEMALICIOUSFUNCTIONALITY
+
+--- snippet 277 ---
+the attack effect cannot be measured in some cases, in fact FTPserveriscracked knowthetruepasswordofthetargetedsystem
+Totalnumberof
+the results of attack effect are generally the same as malicious passwordattempts 60 60 —
+behavior. For example, in BruteForce, we do not know the Timeelapsed 2.83s 11.26s ↑(298%)
+true password of the victim server, but if we guarantee that (e)PortScan
+
+--- snippet 278 ---
+Totalnumberof
+the results of attack effect are generally the same as malicious passwordattempts 60 60 —
+behavior. For example, in BruteForce, we do not know the Timeelapsed 2.83s 11.26s ↑(298%)
+true password of the victim server, but if we guarantee that (e)PortScan
+Indicators Original Mutated Comparison
+

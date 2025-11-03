@@ -1,0 +1,14 @@
+%-------------------------------------------------------------------------------
+%\begin{abstract}
+%-------------------------------------------------------------------------------
+%\noindent
+%The rapid evolution of malware induces severe concept drift that progressively degrades detection accuracy, particularly under the stringent operational constraint of maintaining a False Positive Rate (FPR) below 1\% for production deployment. Existing dynamic-analysis approaches, while leveraging behavioral sequences, often fail to distinguish core malicious intent from implementation-specific artifacts that vary across malware variants. 
+
+%In this work, we present Malware Evidence Layered Detection (MELD), a drift-robust framework that discovers and exploits stable discriminative representations 
+
+%\end{abstract}
+
+Malware's rapid evolution causes significant concept drift, progressively reducing detection accuracy, especially under the strict requirement to maintain a False Positive Rate (FPR) less than 1\% in production. Although existing dynamic-analysis methods utilize behavioral sequences, they cannot separate core malicious intent from implementation-specific artifacts that differ across variants.
+We propose the Malware Evidence Layered Detection (MELD), a drift-robust framework designed to extract stable discriminative features from intermediate layers of large language models. MELD introduces a novel three-stage pipeline: (i) systematic textualization that converts heterogeneous sandbox logs into structured documents; (ii) hierarchical feature extraction via a frozen Qwen3-0.6B model as a 28-layer semantic encoder; and (iii) adaptive layer selection through simulated drift evaluation to identify the most resilient representation layer.
+Evaluated on 44,057 real-world samples across 448 families, MELD demonstrates excellent robustness: at the strict 1\% FPR, it achieves a 99.7\% true positive rate on unseen malware families, maintains a 99.74\% detection rate in temporal out-of-distribution tests, and outperforms baselines by 15-20\% under family drift. 
+Notably, MELD exhibits under 2\% performance drop when transferring thresholds across datasets,  suggesting its potential for practical deployment. The framework reveals that intermediate Transformer layers (typically 12-16) encode drift-invariant patterns, offering an efficient and accurate solution that helps mitigate the trade-off between detection accuracy and drift robustness.

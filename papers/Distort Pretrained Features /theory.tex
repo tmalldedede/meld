@@ -1,0 +1,233 @@
+\section{Theory: fine-tuning distorts pretrained features}
+\label{sec:theory}
+Our goal is to understand under what conditions fine-tuning does worse than linear probing out-of-distribution (OOD).\footnote{For example, without additional assumptions we can have $\Pid = \Pood$ and so the same method will do better both ID and OOD.}
+We consider a linear setting (feature extractor $g_B$ is linear) where the pretrained features are ``good'' and the OOD shift is large (Section~\ref{sec:theorysetting}).
+We prove our main result: that fine-tuning, in which all model parameters are updated, distorts features and gets suboptimal OOD error (Section~\ref{sec:ftdistorts}, Theorem~\ref{thm:fineTuningDistorts}).
+We use this result to show that linear probing gets better OOD error but worse ID error than fine-tuning (Section~\ref{sec:theory-lpvft}).
+Finally, we explain why linear probing then fine-tuning can mitigate this ID-OOD tradeoff (Section~\ref{sec:lpft}).
+
+Our analysis handles two key challenges which distinguishes it from prior work on transfer learning in linear models~\citep{wu2020multitask, tripuraneni2020multitask, du2020fewshot, xie2021innout}.
+Prior work focuses on linear probing, while we study fine-tuning where the resulting optimization problem is \emph{non-convex}.
+We also study \emph{overparameterized models} where the training loss alone does not determine test performance---this captures the fact that both training neural networks from scratch and fine-tuning them have the same training loss but very different test performance.
+However, it also makes the analysis challenging because we need to reason about the trajectory of gradient methods starting from a pretrained initialization, which has no known closed form.
+
+\subsection{Linear overparameterized setting}
+\label{sec:theorysetting}
+For our analysis, we focus on regression, where $\cY = \R$ and $\ell(\hat{y}, y) = (\hat{y} - y)^2$ is the squared loss.
+
+\textbf{Models.}
+Recall from Section~\ref{sec:setup} that we parameterize predictors in terms of feature extractor and head parameters.
+In this section, we study models where the feature extractor is linear, i.e. $f_{v, B}(x) = v^\top B x$ where $B \in \mathcal{B} = \R^{k \times d}$, and $v \in \mathcal{V} = \R^k$.
+
+\textbf{Good pretrained features.} For simplicity, we assume the models are well-specified i.e. $y = \vstar^\top \Bstar x$ where $\vstar \in \R^k$ and $\Bstar \in \R^{k \times d}$.
+\footnote{We note that our main contribution---analysis of fine-tuning (Theorem~\ref{thm:fineTuningDistorts})---does not require this well-specified assumption. We compare fine-tuning with linear probing by adapting earlier work on linear probing which requires well-specification.}
+Note that $\Bstar$ and $\vstar$ are only unique up to rotations, i.e., for any rotation matrix $U$, $(U\vstar)^T (U\Bstar)x = \vstar^T \Bstar x$.
+As in prior work~\citep{tripuraneni2020multitask} suppose $\Bstar, \Binit$ have been orthogonalized to have orthonormal rows.
+Suppose we have a pretrained feature extractor $\Binit$ close to $\Bstar$, so $d(\Binit, \Bstar) \leq \epsilon$ where the distance $d$ is defined below:
+\begin{definition}[Feature Extractor Distance]
+\label{dfn:feature_extractor_distance}
+The distance between feature extractors $B, B' \in \R^{k \times d}$ (with orthonormal rows) is given by (where the min is over rotation matrices $U \in \R^{k \times k}$):
+\begin{equation}
+d(B, B') = \min_{U} \| B - UB' \|_2,
+\end{equation}
+\end{definition}
+
+\textbf{Pretraining coverage intuition}:
+Intuitively, the existence of $\Bstar$ corresponds to assuming that there exists a shared set of useful features for ID ($\Pid$) and OOD ($\Pood$).
+We also assume that $\Binit$ is close to $\Bstar$---one way this can happen is if pretraining is done on large scale data and has seen unlabeled or weakly supervised $x$ inputs that cover the support of $\Pid$ and $\Pood$. Formally, the task diversity assumption in~\citet{tripuraneni2020multitask} is sufficient (but not necessary) for obtaining a good $\Binit$.
+In our paper we show that even if we have these good features, fine-tuning can distort them and lead to low OOD accuracy.
+
+\textbf{Training data.}
+Let $X \in \R^{n \times d}, X \neq 0$ be a matrix encoding $n$ training examples from $\Pid$ where each of the $n$ rows is a training input.
+Let $Y \in \R^n$ be the corresponding outputs.
+Let $S = \mbox{rowspace}(X)$ be the $m$-dimensional subspace spanning the training examples.
+We consider an overparameterized setting where $1 \leq m < d - k$.
+% Optional
+Intuitively, the input dimension $d$ is high (e.g., 10K), feature dimension $k$ is lower (e.g., 100) and $m$ is in the middle (e.g., 5K).\footnote{Indeed, in neural tangent kernel approximations, the input dimension $d$ is the number of weights in a neural network which is much larger than the span of the training data $m$, while the feature dimension $k$ of neural networks is usually smaller than $m$. Extending our results to the NTK regime could be an interesting future direction.}
+
+\textbf{Large OOD shift.}
+We assume that the OOD data contains examples outside the span of the training data.
+Formally, let $\Pood$ have second moment $\Sigma = \E[x x^\top]$ where $x \sim \Pood$, and we assume $\Sigma$ is invertible.\footnote{We don't need $\Sigma$ to be invertible, but just require the OOD span $T = \Range(\Sigma)$ to have some directions outside the training span: $\dim(T \setminus S) > k$.}\footnote{Prior work on distribution shift~\citep{rosenfeld2021risks, kamath2021invariant, chen2021iterative} often considers a worst case loss over some set---we can equivalently write $\Lood$ as a worst case loss over distributions (equivalently, individual points) of bounded norm: $\max_x (\vstar^\top \Bstar x - v^\top B x)^2$ over $x^\top \Sigma^{-1} x \leq 1$. If $\Sigma = I_d$ then this is just the worst case loss over $\|x\|_2 \leq 1$.}
+ 
+\textbf{Training methods.} Given training data and a pretrained feature extractor $\Binit$, we study the two popular methods of linear probing (LP) and fine-tuning (FT) to learn the final predictor. Both methods involve optimizing the training loss via gradient descent (or variants). In order to effectively analyze these gradient based algorithms, we study vanishing step sizes leading to gradient flows. Gradient flows can be thought of as a continuous time analogue of gradient based methods and have been extensively studied in recent years as a way to understand gradient based methods~\citep{gunasekar2017implicit,arora2018optimization, du2018algorithmic}. 
+
+Formally, for training loss $\hat{L}(v, B) = \| X B^\top v - Y \|_2^2$, the gradient flow differential equations for LP and FT are as follows:
+\begin{align} 
+\partial_t \vft(t) = -\nabla_v \hat{L}(\vft(t), \Bft(t)), &~~ \partial_t \Bft(t) = -\nabla_B \hat{L}(\vft(t), \Bft(t)), \label{eqn:fttraj} \\
+\partial_t \vlp(t) = -\nabla_v \hat{L}(\vlp(t), \Binit), &~~ \partial_t \Blp(t) = 0 \label{eqn:lptraj},
+\end{align}
+initialized with $\Bft(0) = \Blp(0) = \Binit$ and $\vft(0) = \vlp(0) = \vinit$. In practice, the head parameter $\vinit$ is initialized randomly---our results hold for any standard random initialization~\citep{glorot2010understanding}, for example $\vinit \sim \cN(0, \sigma^2 I)$ for any $\sigma^2$, or zero initialization where $\vinit = 0$. Recall that the initial value of the feature extractor $\Binit$ is obtained via pretraining.
+
+The final LP and FT solutions are the limit points of the corresponding gradient flows:
+\begin{align}
+  \vinfft &= \lim_{t \to \infty} \vft(t) ~\text{and}~ \Binfft = \lim_{t \to \infty} \Bft(t) \label{eqn:ftfinal}, \\
+  \vinflp &= \lim_{t \to \infty} \vlp(t) ~\text{and}~ \Binflp = \lim_{t \to \infty} \Blp(t) = \Binit \label{eqn:lpfinal}.
+\end{align}
+
+\subsection{Fine-tuning distorts pretrained features}
+\label{sec:ftdistorts}
+The more common method of using a pretrained feature extractor is fine-tuning (FT) which typically improves ID performance relative to linear probing (LP). In this section, we show theoretically that FT can distort features leading to poor OOD performance. 
+We first present the key intuitions demonstrating potential issues of FT and then present our formal theorem lower bounding the OOD error of FT (Section~\ref{sec:finetuning-ood-thm}). 
+\subsubsection{Key intuitions}
+\label{sec:theory-intuition}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/fine_tuning_theory_diagram_original}
+    \caption{A toy version of our theory illustrating why fine-tuning distorts features, with inputs in 2D. Given input $x$, the ground truth output is $y = \wstar^\top x$. The ID data is along the $x$-axis and the pretrained feature extractor is $\Binit$.
+    (a)  Linear probing learns $\wlp$, a scaling of the pretrained feature extractor that gets the ID data correct ($\wlp$ and $\wstar$ have the same $x$ coordinate as indicated by the vertical dotted line). 
+    (b) Fine-tuning updates the pretrained feature extractor along the ID data (so horizontally) to get $\Bft$, and then learns a scaling of these features that gets the ID data correct. While both methods get ID data correct, fine-tuning makes large errors perpendicular to the ID data, because fine-tuning updates $\Binit$ along the ID direction but not the perpendicular direction (we call this feature ``distortion'').
+    }
+    \label{fig:toy_theory}
+\end{figure}
+
+There are two main observations that we use to characterize when and why FT has higher OOD error than linear probing.
+
+\textit{1. Features get distorted: representations change only in the ID subspace (i.e., subspace spanned by the training data) and are unchanged in the orthogonal subspace.}
+To see this, we take the derivative of the training loss $\hat{L}(v, B) = \| X B^\top v - Y \|_2^2$ with respect to the feature extractor parameter $B$:
+\begin{equation}
+\nabla_B \hat{L}(v, B) = 2v (Y - X B v)^\top X.
+\end{equation}
+By definition, if $u$ is a direction orthogonal to the training subspace $\dataspan = \rowspace(X)$, then $\nabla_B \hat{L}(v, B) u = 0$, that is the gradient updates to $B$ do not modify $B u $ for $u \in \dataspan^\perp$. However, the gradient is non-zero for directions $u$ in the ID subspace and the corresponding features $B u$ change across the fine-tuning process. We call this feature distortion: the features in some directions are changed but not others. Next, we explain why this can lead to high OOD error.
+
+\textit{2. Distorted features can lead to higher OOD error.} 
+Consider a toy example (Figure~\ref{fig:toy_theory}) where $d=2$ and the dimensionality of the representations $k=1$. The linear head $v$ is a scalar quantity that denotes how much the feature extractor $B$ has to be scaled by. Suppose the ID-subspace is the $x$-axis. There are different ways of fitting the ID subspace depending on the feature extractors $B$ as shown in the Figure---both fine-tuned and linear probed estimators match the true parameter in the ID subspace (since $\wlp, \wft, \wstar$ have the same projection on the $x$-axis). If the feature extractor were optimal or scaled versions of the optimal, good performance on the ID subspace would translate to good performance everywhere, even in directions orthogonal to the ID subspace. However, in FT, the features change only for inputs in the ID subspace (see (1)) and thus the updated features are \emph{not} simply scaled but distorted. In Figure~\ref{fig:toy_theory}, this corresponds to the feature extractor $\Binit$ changing along the $x$-axis. In this case even if the ID error is low, error in directions orthogonal to the ID subspace can be high, leading to high OOD error.
+
+The only way the pretrained features are not distorted and only scaled during FT is if the initial feature extractor $\Binit$ is exactly aligned with the ID subspace. In Figure~\ref{fig:toy_theory}, if $\Binit$ is along the $x$-axis (the ID subspace), then updating the features exclusively along the $x$-axis would simply scale the initial features. In this case linear probing and fine-tuning will have identical behavior. If the angle between $\Binit$ and the $x$-axis is non-zero---which occurs with probability $1$ if the training data $X$ or pretrained feature extractor $\Binit$ involves even a tiny amount of randomness e.g., from SGD in pretraining---the updates would lead to distortions. In high dimensions, we measure the alignment between $\Binit$ and the ID subspace with the largest principal angle:
+
+\begin{definition}[largest principal angle]
+\label{def:coverage-angle}
+Let $A$ and $B$ be arbitrary subspaces, and $E$ and $F$ be matrices with orthonormal columns than span $A$ and $B$ respectively, with $r = \min(\dim(A), \dim(B))$.
+Then $\cangle(A, B) = \sigma_r(E^\top F)$, which is the $r$-th largest singular value of $E^\top F$.
+\end{definition}
+Note that $E, F$ are not unique in Definition~\ref{def:coverage-angle}, but $\sigma_r(E^\top F)$ is the same for every valid choice of $E$ and $F$.
+See Appendix~\ref{sec:app_theory_prelims} for more information on principal angles.
+
+\subsubsection{General result on the OOD error of fine-tuning}
+\label{sec:finetuning-ood-thm}
+Our main theorem lower bounds the OOD error of fine-tuning outside the span of the training data. In Section~\ref{sec:theory-lpvft} we compare this lower bound with an \emph{upper bound} on the OOD error of linear probing. 
+\newcommand{\fineTuningDistortsText}{
+  In the overparameterized linear setting, let $\dataspan^\perp = \mbox{rowspace}(X)^\perp$, $\Rinit = \mbox{rowspace}(\Binit)$, and $\vstar, \Bstar$ be the optimal parameters with $\wstar = \Bstar \vstar$. If $\cangle(\Rinit, \dataspan^\perp) > 0$, then for all time steps $t$, the OOD error of the fine-tuning iterates $(\Bft(t), \vft(t))$ is lower bounded:
+\begin{equation}
+\label{eqn:fineTuningLowerBound}
+\sqrt{\Lood(\vft(t), \Bft(t))} \geq \sqrt{\sigmamin(\Sigma)} \Big(\frac{\cangle(\Rinit, \dataspan^\perp)}{\sqrt{k}} \frac{\min(\varphi, \varphi^2 / \|\wstar \|_2)}{(1 + \| \wstar \|_2)^2} - \epsilon \Big), 
+\end{equation}
+where $\varphi^2 = \lvert (\vinit^\top \vstar)^2 - (\vstar^\top \vstar)^2 \rvert$ is defined to be inital head alignment error and $\epsilon \geq d(\Binit, \Bstar)$ is the error in the pretrained feature extractor.
+}
+
+\begin{theorem}
+\label{thm:fineTuningDistorts}
+\fineTuningDistortsText{}
+\end{theorem}
+\textbf{Proof sketch.}
+Since the features do not change for examples in $\idspan^\perp$ (perpendicular to the training data), we show that in order to achieve low error on $\idspan^\perp$ the linear head $\vft(t)$ would have to become very similar to the optimal $\vstar$ at some time $t$.
+The head initialization $\vinit$ is random (or zero) and likely to be far from $\vstar$ (measured by the alignment error $\varphi$), so the head would have to change a lot to get close to $\vstar$.
+As we see from the fine-tuning gradient flow~\refeqn{fttraj}, $\vft(t)$ and $\Bft(t)$ change in a ``coupled'' manner, and a ``'balancedness'' invariant in ~\citet{du2018algorithmic} holds across the fine-tuning trajectory.
+Correspondingly, if $\vft(t)$ changes a lot and gets close to $\vstar$, the features $\Bft(t)$ also change a lot for examples in $S$---we show that this would lead to high error on examples in $\idspan$.
+Either way, fine-tuning would get some subspace ($\idspan$ or $\idspan^\perp$) of examples wrong, leading to high OOD error.
+The full proof appears in Appendix~\ref{sec:app_theory}.
+
+\textbf{Interpretations of various quantities.}
+\textit{Quality of pretrained features ($\epsilon$).}
+To unpack the bound consider a special case where the pretrained features are perfect ($\epsilon = 0$).
+With perfect features, Proposition~\ref{prop:linProbePerfect} shows that linear probing gets zero OOD error.
+Theorem~\ref{thm:fineTuningDistorts} shows that $\Lood(\vft(t), \Bft(t)) > 0$ at all times $t$---so fine-tuning underperforms when the features are perfect.
+The $\epsilon > 0$ case just captures the fact that even if the features are not perfect, fine-tuning can still get positive error.
+Ideally we would like the lower bound to \emph{increase} if we have worse features (so ``$+\epsilon$'' instead of ``$-\epsilon$'' in the bound)---the reason we do not is that the errors of the pretrained feature extractor $d(\Binit, \Bstar)$ and the fine-tuning step can potentially cancel out.\footnote{Intuitively this cancelation is very ``unlikely'' to happen, and we hope future work can capture this intuition.}
+
+\textit{Alignment error of random head initialization ($\varphi^2$).} The lower bound (Equation~\ref{eqn:fineTuningLowerBound}) increases as $\varphi^2$ increases i.e. alignment error increases because the gradient updates to the head and feature extractor are coupled. If the head were somehow initialized perfectly at $\vstar$, then fine-tuning updates may not increase the OOD error. However, when the head is randomly initialized (or initialized to zero) as is standard in fine-tuning, the alignment error is high, leading to high OOD error. We use this insight in Section~\ref{sec:lpft} to show that better head initialization (namely via linear probing) improves OOD performance of fine-tuning.
+
+\textit{Span of Training data ($\idspan$).} Theorem~\ref{thm:fineTuningDistorts} lower bounds the error outside the span of the training data. If the training dataset is very small, then even the support of the ID distribution $\Pid$ may not be spanned by the training data, and the ID error can be large.
+Indeed, even in the ID setting~\citet{kornblith2019better} show that linear probing can do better than fine-tuning if we have very few training examples, but fine-tuning does better on all 11 of their datasets once we have more than just 30 examples per class.
+
+\textbf{Conjectures for improved bounds.}
+We believe it may be possible to improve $\cangle(\Rinit, \dataspan^\perp)$ to the \emph{cosine} of the \emph{minimum} principal angle.\footnote{Which would be a larger/better lower bound since the cosine of a smaller quantity is larger.} This may look like a technicality but would be a substantial improvement, because it would imply that fine-tuning has error in \emph{every} direction outside the training span, whereas we show that it would have errors in \emph{some} directions.
+Our proof strategy requires the maximum principal angle (a crucial step is a variational characterization of the maximal principal angle in Lemma~\ref{lem:variational-max-principal}---we use this in Step 1 of the proof in Appendix~\ref{sec:app_theory} to show that to get low OOD error $\vft(t)$ must become similar to $\vstar$).
+
+\subsection{Linear probing vs. fine-tuning}
+\label{sec:theory-lpvft}
+In this section, we use our main theorem on fine-tuning (Theorem~\ref{thm:fineTuningDistorts}) and adapt prior work on linear probing to show that linear probing is better than fine-tuning OOD, but worse ID, when the ID distribution has density on a lower $m < d$ dimensional subspace $\idspan$, and $\Binit$ is close to $\Bstar$ (so we have ``good'' pretrained features).
+
+\begin{assumption}[ID subspace assumption]
+\label{assump:id_subspace_assump}
+We assume that the ID data lies on an $m$-dimensional subspace $\idspan$ where $k < m < d - k$, and we have $n \geq m$ training examples.
+Formally, let $P_z$ be a distribution on $\R^m$ which has density, and let the columns of $F \in \R^{d \times m}$ form an orthonormal basis for $\idspan$.
+Then $\Pid$ has the distribution of $Fz$ where $z \sim P_z$.
+\end{assumption}
+
+Recall that the ID error is the expected mean-squared error over the ID distribution $\Pid$:
+\begin{equation}
+	\Lid(v, B) = \E_{x \sim \Pid}[(\vstar^\top \Bstar x - v^\top B x)^2]
+\end{equation}
+
+\textbf{OOD comparison}:
+Under mild non-degeneracy conditions, we show that as the feature extractor error $\epsilon$ goes to $0$, linear probing does much better than fine-tuning OOD: the ratio of the losses goes to $0$.
+The non-degeneracy conditions are similar to Section~\ref{sec:ftdistorts}---we require that the training data cannot be exactly in the same direction or orthogonal to the pretrained features, formally that $\cangle(\Rstar, \idspan)$ and $\cangle(\Rstar, \idspan^\perp)$ are not $0$ where $\Rstar = \mbox{rowspace}(\Bstar)$.
+In the toy example in Figure~\ref{fig:toy_theory}, this means that $\xid$ cannot be exactly in the same direction or orthogonal to $\Binit^\top$---in these cases fine-tuning and linear probing get the same loss but in all other cases in the toy example in Figure~\ref{fig:toy_theory} linear probing does better OOD.
+
+\newcommand{\lpVsFtOodText}{
+  In the linear overparameterized setting, under the ID subspace assumption (Assumption~\ref{assump:id_subspace_assump}), if $\cangle(\Rstar, \idspan) \neq 0$ and $\cangle(\Rstar, \idspan^\perp) \neq 0$ where $\Rstar = \mbox{rowspace}(\Bstar)$, then,
+\begin{equation}
+\frac{\Lood(\vinflp, \Binit)}{\Lood(\vft(t), \Bft(t))} \overset{p}{\to} 0,\text{as}~~\Binit\rightarrow \Bstar.
+\end{equation}
+This holds for all times $t$ for FT (and therefore also for the limit $\vinfft, \Binfft$) and the LP iterates converge to $\vinflp, \Binit$ as a result of the gradient flow on a convex problem. 
+}
+\begin{theorem}[Informal version of Theorem~\ref{thm:lpVsFtOodFormal}]
+\label{thm:lpVsFtOod}
+\lpVsFtOodText{}
+\end{theorem}
+
+Intuitively, if the pretrained features are good, LP learns a near optimal linear head which has small OOD error (Lemma~\ref{lem:linprobe_ood_analysis}) but fine-tuning has high OOD error (Theorem~\ref{thm:fineTuningDistorts}).
+We give a more formal version of Theorem~\ref{thm:lpVsFtOod} and a proof in Appendix~\ref{sec:appendix_theory_lp_vs_ft_ood}.
+If $P_z$ is isotropic Gaussian, we can get a better result: Theorem~\ref{thm:lpVsFtOodGaussianAssumption} derives a threshold $T$ (in terms of $d, n, k$) where LP does better than FT if $\epsilon < T$, instead of just the asymptotic result ($\Binit \rightarrow \Bstar$).
+Theorem~\ref{thm:lpVsFtOod} requires that $\cangle(\Rstar, \idspan) \neq 0$ and $\cangle(\Rstar, \idspan^\perp) \neq 0$---intuitively, for any subspace a small perturbation would make these angles non-zero and the assumption would hold.
+To illustrate that these assumptions typically hold, Lemma~\ref{lem:s_coverage_lemma} in Appendix~\ref{sec:app_theory} proves that if $\idspan$ is a random $m$-dimensional subspace then these angles are non-zero almost surely.
+
+\textbf{ID comparison}:
+When the pretrained features have some error, we show that fine-tuning does better than linear probing ID because fine-tuning can update the features to fit the ID data.
+
+
+If the pretrained features are perfect so that the optimal predictor can be written as a linear combination of the pretrained features ($\wstar = \Bstar^\top \vstar \in \text{rowspace}(\Binit)$), then both linear probing and fine-tuning get zero ID error.
+However, if the pretrained representation has some error, and the training data satisfies a mild non-degeneracy condition, then LP has high ID error because there is no linear head on $\Binit$ that fits the training data perfectly.
+FT, on the other hand, can update the features to find a new $\Binfft$ that can fit the training data perfectly with a linear head $\vinfft$.
+
+The non-degeneracy condition is similar to our previous results, and holds with probability 1 if the ID subspace is chosen randomly, from Lemma~\ref{lem:s_coverage_lemma}.
+Formally, let $\Raug$ be a $k+1$ dimensional subspace spanning $\Rinit \cup \{\wstar\}$, where we recall that $\Rinit = \rowspace(\Binit)$.
+Then we just require that the ID subspace $S$ and $\Raug$ are not orthogonal: $\cangle(S, \Raug) \neq 0$.
+We state the formal proposition below and give a proof in Appendix~\ref{sec:app_theory}.
+
+\newcommand{\lpVsFtGaussianIdText}{
+In the linear overparameterized setting, under the ID subspace assumption (Assumption~\ref{assump:id_subspace_assump}), let $\Rinit = \rowspace(\Binit)$, and $\Raug = \Span(\{\wstar\} \cup \Rinit)$.
+Suppose $\wstar \not\in \Rinit$, $\cangle(S, \Raug) \neq 0$, and that fine-tuning converges to a local minimum of its loss, then fine-tuning does better ID almost surely: $\Lid(\vinfft, \Binfft) < \Lid(\vinflp, \Binit)$ with probability 1 (over the randomness of the training examples).
+}
+\begin{proposition}
+\label{thm:lpVsFtGaussianId}
+\lpVsFtGaussianIdText{}
+\end{proposition}
+To summarize, we proved that there are tradeoffs between ID and OOD error: FT has lower ID error but higher OOD error than LP. In the next section, we extend our theoretical insights to illustrate why a simple variant of FT may mitigate such tradeoffs.
+
+\subsection{Linear probing then fine-tuning: a simple variant to mitigate tradeoffs}
+\label{sec:lpft}
+The advantage of fine-tuning is it can adapt both the feature extractor and head to fit the downstream task.
+Can we keep this benefit while ensuring that our OOD error is low when we have good pretrained features?
+
+Going back to Theorem~\ref{thm:fineTuningDistorts}, we see that the alignment error in the head initialization $\varphi^2 = (\vinit^\top \vstar)^2 - (\vstar^\top \vstar)^2$ plays an important role.
+The issue with FT was that under random or zero initialization, $\varphi^2$ is usually large and since the gradient updates to the feature extractor parameter are coupled with that of the head parameter, the features get distorted in a manner that increases the OOD error.
+This suggests that we should use a better head initialization---one obtained from linear probing. If the pretrained features are decent, a linear probed head would be much better aligned with $\vstar$ allowing the features to be updated in a manner that does not increase the OOD error much.
+
+We formally prove this intuition in a simple setting where we have perfect pretrained features.
+Of course, if we have perfect pretrained features, linear probing alone gets zero OOD error---so Proposition~\ref{prop:lpFtOod} is just a first cut result to illustrate that if initialized well, full fine-tuning does not distort features.
+
+\newcommand{\lpFtOodText}{
+  Suppose we have perfect pretrained features $\Binit = U \Bstar$ for some rotation $U$. Let $\Rinit = \mbox{rowspace}(\Binit)$. Under the non-degeneracy conditions $\cangle(\Rinit, \dataspan) \neq 0, \cangle(\Rinit, \dataspan^\perp) \neq 0$:
+  \begin{align}
+    \forall t, \Lood(\Bft(t)^\top \vft(t)) &> 0, ~\text{if $\vinit \sim\cN(0, \sigma^2 I)$ is randomly initialized (FT)}, \\
+    \forall t, \Lood(\Bft(t)^\top \vft(t)) &= 0, ~\text{if $\vinit$ is initialized to $\vinflp$ (LP-FT)}.
+  \end{align}}
+\begin{proposition}
+\label{prop:lpFtOod}
+\lpFtOodText{}
+\end{proposition}
+
+The case where we do not have perfect features ($d(\Binit, \Bstar) > 0$) is challenging to analyze because except in very special cases, there is no closed form for the fine-tuning iterates $(\vft(t), \Bft(t))$.
+Our proof of Theorem~\ref{thm:fineTuningDistorts} leveraged invariants to show a \emph{lower bound} on the error of fine-tuning when $\vinit$ and $\vstar$ are different, but we were not able to show an \emph{upper bound}.

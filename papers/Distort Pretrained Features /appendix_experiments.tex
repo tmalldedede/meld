@@ -1,0 +1,319 @@
+\section{More information on experiments}
+\label{sec:app_experiments}
+
+In this Appendix, we include more details on the datasets, pretraining methods, and adaptation methods.
+We also include the OOD accuracies for fine-tuning and linear-probing if we early stop and choose the learning rate based on OOD data, where we see that linear-probing is still typically better than fine-tuning OOD.
+Finally, we include results for additional baselines, pretraining models, and conclude with a discussion about the effective robustness of LP-FT.
+
+\subsection{Dataset and method details}
+
+\begin{table*}[t]
+\caption{
+\textbf{OOD accuracies} with 90\% confidence intervals over 3 runs, for each of the three OOD domains in the split of DomainNet used by~\citet{tan2020coal, prabhu2021sentry}. LP does better than FT across the board, and LP-FT does the best.
+}
+\label{tab:ood_domainnet_results}
+\vskip 0.15in
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+               & Real                  & Painting              & Clipart               \\
+\midrule
+Fine-tuning    & 55.29 (0.52)          & 50.26 (0.98)          & 60.93 (2.15)          \\
+Linear probing & \textbf{87.16 (0.18)} & 74.50 (0.58)          & 77.29 (0.12)          \\
+LP-FT          & \textbf{86.82 (0.51)} & \textbf{75.91 (0.73)} & \textbf{79.48 (0.90)} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vskip -0.1in
+\end{table*}
+
+We use a diverse range of datasets and pretraining strategies.
+
+\begin{itemize}
+  \item \textbf{CIFAR-10 $\to$ STL}: We fine-tune or linear probe on CIFAR-10~\citep{krizhevsky2009learningmultiple} and test on STL~\citep{coates2011stl10}. This is a benchmark used in domain adaptation papers \citep{french2018selfensembling}. CIFAR-10 and STL share 9 classes, so we follow the common practice of omitting the unshared class in STL (which is the `monkey' class) when reporting accuracies. We use a publicly available MoCo-v2 ResNet-50 checkpoint pretrained on unlabeled examples from ImageNet-1k~\citep{russakovsky2015imagenet}, and fine-tune for 20 epochs.
+  \item \textbf{DomainNet}: We use the dataset splits in~\citet{tan2020coal} which is also used by follow-up work, e.g., in~\citet{prabhu2021sentry}. This is different from the original version of the DomainNet dataset~\citep{peng2019moment}, specifically~\citet{tan2020coal} note that some domains and classes contain many mislabeled outliers, so they select the 40 most common classes from the `sketch', `real', `clipart' and `painting' domains. We use the `sketch' domain as ID, and all other domains (`real', `clipart', `painting') as OOD, and in the main paper we report the average accuracies across the OOD domains. In Table~\ref{tab:ood_domainnet_results} we see that the \emph{same trends hold for each of the three OOD domains}. We use a CLIP~\citep{radford2021clip} pretrained ResNet-50 model, and fine-tune for 50 epochs (since this is a smaller dataset).
+  \item \textbf{Living-17} and \textbf{Entity-30}: We use a publicly available MoCo-v2 ResNet-50 checkpoint pretrained on unlabeled examples from ImageNet-1k~\citep{russakovsky2015imagenet}, and fine-tune for 20 epochs. Note that Living-17 and Entity-30 are subpopulation shifts derived from ImageNet, but the pretraining is done on unlabeled data and does not see any OOD labels, following the pretraining and fine-tuning strategy in~\cite{cai2021theory}. Entity-30 is a relatively large dataset that contains around 140K training examples.
+  \item \textbf{FMoW Geo-shift}: We adapt the version of the dataset from~\citep{koh2021wilds}. We use training data from `North America' to fine-tune or linear probe, and then evaluate on validation data from Africa and Europe. We use a MoCo-TP~\citep{ayush2020geography} checkpoint, pretrained on unlabeled FMoW satellite images. We fine-tune for 50 epochs here since the ID training dataset is smaller (around 20K examples).
+  \item \textbf{CIFAR-10 $\rightarrow$ CIFAR-10.1}~\citep{recht2018cifar}: We follow the same protocols as CIFAR-10 $\to$ STL, except we test on CIFAR-10.1.
+  \item \textbf{ImageNet}: we linear probe or fine-tune on ImageNet~\citep{russakovsky2015imagenet}, and evaluate on \textbf{ImageNetV2}~\citep{recht2019doimagenet}, \textbf{ImageNet-R}~\citep{hendrycks2020many}, \textbf{ImageNet-A}~\citep{hendrycks2019natural}, and \textbf{ImageNet-Sketch}~\citep{wang2019learningrobust}. We use a CLIP pretrained ViT-B/16 (vision transformer), the largest publicly available CLIP model~\citep{radford2021clip}. We ran fine-tuning for 10 epochs, linear probing for 10 epochs. To equalize the runtime for LP-FT, we ran the linear probing stage for 5 epochs, and then the fine-tuning stage for 5 epochs. We used a batch size of 128 for all methods.
+\end{itemize}
+
+\textbf{Tuning for ImageNet experiments.}   We swept over three learning rates for fine-tuning (0.0001, 0.0003, 0.001) and linear probing (0.01, 0.03, 0.1)---as is standard we use larger learning rates for linear probing. For LP-FT, we swept over 3 learning rates (0.01, 0.03, 0.1) for the 5-epoch linear probing step. We took the run that had the best ImageNet (ID) validation accuracy, and then swept over 3 learning rates (0.00001, 0.00003, 0.0001) for the 5-epoch fine-tuning step---we use a lower learning rate for LP-FT since the experiments on the other datasets suggested that the optimal learning rate that maximizes \emph{ID validation accuracy} for LP-FT is smaller. We did not find the comparisons to be particularly sensitive to learning rate choice.
+
+\textbf{Augmentations for ImageNet experiments.} 
+We used augmentations for fine-tuning, and no augmentations for linear probing, following~\citet{kornblith2019better}.
+This might raise a question of whether linear probing and LP-FT do better OOD because of the lack of augmentations.
+So as an ablation we also tried fine-tuning without augmentations, however that led to worse accuracy (than fine-tuning with augmentations) both ID and OOD.
+We now give details on the preprocessing and augmentations that we used.
+On ImageNet, for linear probing and LP-FT, we used no augmentations---we just resized each image so that the smaller side has size 224 with bicubic interpolation, and then center-crop to a 224-by-224 image.
+For fine-tuning, we used augmentations: specifically we use RandomResizedCrop in TorchVision, with the default arguments and setting the size of the crop to 224, and then apply a random horizontal flip.
+
+
+\textbf{Notes on pretrained model choice.} We note that our results say that the pretraining has to be good (e.g., at least get reasonable accuracy ID) for linear probing to outperform fine-tuning OOD.
+So, for example, we use a model pretrained on unlabeled satellite images for the satellite image dataset---if we pretrain the model on ImageNet, we expect that fine-tuning might do better.
+Similarly, for DomainNet we use a CLIP pre-trained model, which is pretrained on the very large WebImageText dataset, and sees a variety of photo and sketch like images.
+Pretraining on ImageNet alone does not lead to high accuracies on DomainNet (features are not very good), so we do not necessarily expect linear probing to outperform fine-tuning with these lower quality features (for example, see the MoCo ablation in our main paper where we used a worse pretrained model, and fine-tuning did better OOD).
+
+\textbf{Sanity check of fine-tuning implementation.} As a sanity check of our implementation, fine-tuning did substantially better than training from scratch on all datasets (both ID and OOD) and matched existing fine-tuning numbers where available (e.g. ResNet50 on CIFAR-10~\citep{chen2020improved} and Entity-30~\citep{cai2021theory}).
+Fine-tuning and linear probing also both do substantially better than training from scratch, ID and OOD, across the datasets.
+For example, on Living-17, training from scratch gets 89.3\% ID and 58.2\% OOD~\citep{santurkar2020breeds} which is over 5\% worse ID and nearly 20\% worse OOD, than all the adaptation methods.
+For reference linear probing gets 96.5\% ID and 82.2\% OOD, and fine-tuning gets 97.1\% ID and 77.8\% OOD.
+This is even though training from scratch was run for 300 epochs, which is 15 times longer than fine-tuning and LP-FT.
+
+
+\subsection{Target early stopping}
+
+In the main paper, one ablation we mention is early stopping each fine-tuning method and choose the best learning rate based on target validation accuracy.
+As expected, fine-tuning does improve a little, but linear probing (average accuracy: \lpooderrEarlyStop{}\%) is still better than fine-tuning (average accuracy: \ftooderrEarlyStop{}\%).
+Table~\ref{tab:ood_tune_results} shows the full results for all datasets.
+
+\begin{table*}[t]
+\caption{
+\textbf{OOD accuracies} with 90\% confidence intervals over 3 runs, when fine-tuning gets to choose learning rate and early stop, and linear probing gets to choose $\ell_2$ regularization weights, on OOD data. We see that linear probing still typically does better OOD (the only flip from before is on FMoW).
+}
+\label{tab:ood_tune_results}
+\vskip 0.15in
+\begin{center}
+\begin{tabular}{ccccccc}
+\toprule
+               & CIFAR-10.1            & STL                   & Ent-30                & Liv-17                & DomNet                & FMoW                  \\
+\midrule
+FT    & \textbf{92.27 (0.36)} & 85.97 (0.38)          & 64.09 (0.19)          & 78.63 (0.53)          & 59.43 (2.49)          & \textbf{40.23 (3.12)} \\
+LP & 82.67 (0.22)          & \textbf{86.53 (0.01)} & \textbf{69.15 (0.13)} & \textbf{82.39 (0.14)} & \textbf{79.91 (0.24)} & 37.12 (0.01) \\
+\bottomrule
+\end{tabular}
+\vspace{1.2mm}
+\newline
+\begin{tabular}{ccccc|c}
+\toprule
+\multicolumn{1}{l}{} & ImNetV2 & ImNet-R & ImNet-Sk & ImNet-A & Average      \\
+\midrule 
+FT & \textbf{71.5 (-)}   & 52.4 (-)   & 40.5 (-)   & 27.8 (-)  &   \ftooderrEarlyStop{}        \\
+LP & 69.7 (-)    & \textbf{70.9 (-)}   & \textbf{46.4 (-)}    & \textbf{46.1 (-)}  &   \lpooderrEarlyStop{}             \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vskip -0.1in
+\end{table*}
+
+\subsection{Feature change}
+
+\begin{table*}[t]
+\caption{
+\textbf{In-distribution (ID)}: Average distance that features move before and after fine-tuning or LP-FT, multiplied by 100 to make things easier to read. For linear probing the numbers are all 0, since the features are not tuned. As predicted by our theory, we see that features for ID examples (this table) move more than features for OOD examples (Table~\ref{tab:feature_drift_results_ood}). Both sets of features change substantially less for LP-FT. As usual we show 90\% confidence intervals over three runs.
+}
+\label{tab:feature_drift_results_id}
+\vskip 0.15in
+\begin{center}
+\begin{tabular}{cccccc}
+\toprule
+      & CIFAR-10    & Entity-30   & Living-17   & DomainNet     & FMoW        \\
+\midrule
+FT    & 2.23 (0.03) & 3.05 (0.02) & 1.88 (0.01) & 207.6 (12.31) & 4.87 (0.15) \\
+LP-FT & 0.07 (0.00) & 0.03 (0.01) & 0.11 (0.01) & 0.19 (0.03)   & 0.57 (0.19) \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table*}
+
+\begin{table*}[t]
+\caption{
+\textbf{Out-of-distribution (OOD)}: Average distance that features move before and after fine-tuning or LP-FT, multiplied by 100 to make things easier to read. For linear probing the numbers are all 0, since the features are not tuned. As predicted by our theory, we see that features for ID examples (Table~\ref{tab:feature_drift_results_id}) move more than features for OOD examples (this table). Both sets of features change substantially less for LP-FT. As usual we show 90\% confidence intervals over three runs.
+}
+\label{tab:feature_drift_results_ood}
+\vskip 0.15in
+\begin{center}
+\begin{tabular}{cccccc}
+\toprule
+      & STL         & Entity-30   & Living-17   & DomainNet      & FMoW        \\
+\midrule
+FT    & 1.70 (0.04) & 2.60 (0.02) & 1.67 (0.01) & 159.97 (16.23) & 5.62 (0.30) \\
+LP-FT & 0.04 (0.00) & 0.02 (0.00) & 0.09 (0.01) & 0.18 (0.02)    & 0.54 (0.17) \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table*}
+
+We examine how much the features changed for ID and OOD examples in each dataset.
+Specifically, for each dataset, for each input example in the held out validation set, we computed the Euclidean distance of the ResNet-50 features before and after fine-tuning.
+We averaged these numbers across the dataset, showing the results for ID validation examples in Table~\ref{tab:feature_drift_results_id}, and for OOD examples in Table~\ref{tab:feature_drift_results_ood}.
+
+The feature distortion theory predicts that the features for ID examples change more than for OOD examples.
+This bears out in 9 out of 10 cases, that is all cases except for FT on FMoW.
+To see this, compare each cell in Table~\ref{tab:feature_drift_results_id} with the corresponding cell in Table~\ref{tab:feature_drift_results_ood}---the former is higher in 9 out of 10 cases.
+
+The feature distortion theory says that this large feature change is caused because the head is randomly initialized---since the head needs to be updated by a large amount, the feature extractor is also updated a lot because the updates are coupled.
+Our theory predicts that if the head is initialized via linear probing then the feature extractor should change a lot less for both ID and OOD examples.
+As predicted by the theory, across all the datasets in Table~\ref{tab:feature_drift_results_id} and Table~\ref{tab:feature_drift_results_ood}, the features change a lot less for LP-FT than for FT. 
+For example, on CIFAR-10, the features change 30$\times$ less for LP-FT than for FT.
+
+These results suggest that fine-tuning underperforms OOD, and LP-FT does well ID and OOD, for the reasons predicted by the feature distortion theory.
+
+
+\subsection{Additional architectures, fine-tuning methods}
+\label{sec:additional_archs_fine_tuning_methods}
+
+The main contributions of our paper are conceptual understanding and theory.
+However, to strengthen the empirical investigation we ran two additional models (a CLIP vision transformer and CLIP ResNet-50), as well as three additional fine-tuning heuristics.
+We focus on the Living-17 dataset because some of these ablations require lots of compute and can take a long time to run on all the datasets.
+
+\textbf{Architectures and pretraining source}:
+In the main paper, we showed results when initializing with a MoCo-v2 ResNet-50 model pretrained on unlabeled ImageNet examples.
+Here we examine how the results change when we 1. Use a ResNet-50 model pretrained on CLIP's WebImageText dataset (Table~\ref{tab:living_17_results_clip_resnet50}), and, 2. Use a much larger vision transformer model (ViT-B/16) pretrained on CLIP's WebImageText dataset (Table~\ref{tab:living_17_results_clip_vitb16})---this is the largest publicly available CLIP model at the time of writing.
+We see that similar findings to our main paper hold---fine-tuning does better than linear probing ID, but does worse than linear probing (`underperforms') OOD.
+Finally, LP-FT does better than both methods ID, and closes most (75\%-90\%) of the gap OOD.
+
+These results are from early stopping on ID validation data.
+If we early stop on OOD validation data, LP-FT achieves $87.9 \pm 0.4$\% OOD accuracy, and LP gets $88.3 \pm 0.2$\% OOD accuracy and here there is no statistically significant difference between the two.
+On the other hand, even if we early stop on OOD validation data, fine-tuning gets $84.4 \pm 0.5$\% OOD accuracy which is lower.
+
+\begin{table*}[t]
+\caption{
+ID and OOD accuracies on Living-17 using a CLIP ResNet-50 model pretrained on the WebImageText dataset, instead of unlabeled ImageNet examples.
+Similar findings hold---here fine-tuning does similarly to linear probing ID, but does worse than linear probing OOD.
+LP-FT does better than both ID, and closes 86\% of the gap OOD. As usual we show 90\% confidence intervals over three runs.
+}
+\label{tab:living_17_results_clip_resnet50}
+\vskip 0.15in
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+      & ID                                 & OOD                                \\
+\midrule
+LP    & \underline{\smash{94.7 (0.2)}} & \textbf{78.6 (0.5)} \\
+FT    & \underline{\smash{94.7 (0.1)}} & 67.3 (0.8) \\
+LP-FT & \textbf{95.6 (0.2)} & \underline{\smash{77.0 (0.6)}}  \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vskip -0.1in
+\end{table*}
+
+\begin{table*}[t]
+\caption{
+ID and OOD accuracies on Living-17 using a CLIP ViT-B/16 (Vision Transformer) model pretrained on the WebImageText dataset, instead of unlabeled ImageNet examples.
+This is the largest publicly available CLIP model that we could find.
+The same findings hold---fine-tuning does better than linear probing ID, but does worse than linear probing OOD.
+LP-FT does better than both ID, and closes 75\% of the gap OOD. As usual we show 90\% confidence intervals over three runs.
+}
+\label{tab:living_17_results_clip_vitb16}
+\vskip 0.15in
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+      & ID                                 & OOD                                \\
+\midrule
+LP    & 97.5 (0.1) & \textbf{87.6 (0.5)} \\
+FT    & \underline{\smash{97.8 (0.0)}}   & 81.5 (2.1) \\
+LP-FT & \textbf{98.0 (0.0)}     & \underline{\smash{86.1 (0.1)}} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vskip -0.1in
+\end{table*}
+
+\textbf{Fine-tuning heuristics}: Transfer learning (initializing with a pretrained model, and then adapting it to a downstream task) is the standard way to build modern ML models, because it improves accuracy and speeds up training.
+Since this paradigm is so widely used, there are many heuristics people use when training their models (as mentioned in the main paper, LP-FT has sometimes been used as a heuristic as well, although not in the context of OOD).
+We showed that LP-FT is one way to do well ID and OOD, but we hope that our theory leads to even better fine-tuning algorithms.
+
+In this section, we compare LP-FT with additional fine-tuning heuristics: using a larger learning rate for the head layer, regularizing the features towards their original values, and side-tuning~\citep{zhang2020sidetuning} where we freeze the features but add a side-network.
+
+The intuitions from our theory suggest two other potential ways to improve OOD accuracy: 1. We could use a higher learning rate on the linear layer, so that the linear layer learns quicker and the features do not get as distorted, and 2. We could regularize the weights of the feature extractor towards the pretrained initialization, to prevent feature distortion.
+These heuristics have been used in prior work on fine-tuning as well, for example method 2 corresponds to L2-SP in~\citep{li2018explicit}.
+
+We run these two approaches on Living-17.
+For approach (1), we use a 10$\times$ higher learning rate for the linear layer, and for approach (2) we regularize the Euclidean distance between the current feature extractor weights (so ignoring the linear head) from the pretrained weights, multiplying by a hyperparameter $\lambda$.
+We grid search over the same learning rates as fine-tuning for both methods, and in addition for (2) we grid search over $\lambda \in \{1.0, 0.1, 0.01, 0.001, 0.0001\}$, so this amounts to sweeping over 30 hyperparameters as opposed to just 6 for fine-tuning and LP-FT.
+For each hyperparameter configuration we run $3$ replication runs with different seeds to reduce the estimation variance, and early stop and model select using ID data just like for fine-tuning and LP-FT.
+Just like for fine-tuning and LP-FT, we use a cosine learning rate decay and train for the same number of epochs.
+Indeed, we find that both (1) and (2) are able to close part of the OOD gap between fine-tuning and linear-probing.
+However, LP-FT does better than both methods ID and OOD.
+The full results are in Table~\ref{tab:more_methods_results_living17}.
+
+We also compare with another method, (3) side-tuning~\citep{zhang2020sidetuning}.
+Side-tuning freezes the pretrained features $g(x)$ but trains another `side' model $s(x)$, and then outputs $v^\top (g(x) + h(x))$, where the head $v$ and the parameters of the side model $s$ are tuned.
+The intuition for trying this is that side-tuning also preserves the pretrained features which likely reduces feature distortion.
+In the supplementary of~\citet{zhang2020sidetuning} they use a ResNet-50 for both the original model and the side model in their vision experiments, so we do the same.
+We sweep over twelve learning rates ($3 \cdot 10^{-5}, 1 \cdot 10^{-4}, 3 \cdot 10^{-4}, \ldots, 1.0, 3.0, 10.0$), with three replication runs with different seeds for each learning rate.
+Just like for fine-tuning and LP-FT, we use a cosine learning rate decay and train for the same number of epochs, and we early stop and model select using ID validation data.
+We checked that the best learning rate was not at the boundary of the grid search.
+On OOD, side-tuning (81.0\%) improves over fine-tuning (77.7\%).
+However, side-tuning doesn't do as well ID. LP-FT did better ID and OOD. 
+This could be because side-tuning does not get to refine the pretrained features for the ID task---while the side-network is powerful enough to learn good features, it is initialized randomly and effectively trained from scratch, so it might not be able to learn these good features on the limited sized training dataset (around 40K examples).
+The results are also in Table~\ref{tab:more_methods_results_living17}.
+
+We also include results for training from scratch in Table~\ref{tab:more_methods_results_living17}---these results are from~\citet{santurkar2020breeds}.
+Note that training from scratch was done for 450 epochs, whereas fine-tuning was done for 20 epochs.
+As a sanity check, all the fine-tuning methods and linear probing do substantially better than training from scratch, both ID and OOD.
+
+\begin{table*}[t]
+\caption{
+ID and OOD accuracies on Living-17 including three additional fine-tuning heuristics, where we (1) Use a 10$\times$ larger learning rate for the head, or (2) Regularize the Euclidean distance of the feature extractor weights to the pretrained initialization, and (3) side-tuning where we freeze the pretrained model but add a side network that is fine-tuned.
+As a sanity check, all methods do better than training from scratch ID and OOD, and we show 90\% confidence intervals over three runs.
+As per the intuitions from the feature distortion theory, these methods do mitigate feature distortion to some extent and improve OOD accuracy over fine-tuning.
+LP-FT does better than all methods ID and OOD---nonetheless, we believe that LP-FT is just the first step and hope that our theory can be used to inspire or derive better algorithms. 
+}
+\label{tab:more_methods_results_living17}
+\vskip 0.15in
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+                 & ID                  & OOD                 \\
+\midrule
+Scratch     	 & 92.4 (1.3) 		   & 58.2 (2.4) 	     \\
+LP               & 96.5 (0.1)          & 82.2 (0.2)          \\
+FT               & 97.1 (0.1)          & 77.7 (0.7)          \\
+FT (10x Linear)  & 97.2 (0.2)          & 80.4 (0.3)          \\
+FT (regularized) & 97.1 (0.2)          & 80.0 (0.4)          \\
+Side-tuning 	 & 95.5 (0.4) 		   & 81.0 (0.7) 		 \\
+LP-FT            & \textbf{97.8 (0.1)} & \textbf{82.6 (0.3)} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vskip -0.1in
+\end{table*}
+
+
+\subsection{Discussion of effective robustness}
+
+LP-FT gets higher OOD accuracy than fine-tuning, but it sometimes gets higher ID accuracy as well.~\citet{taori2020measuring} and~\citet{miller2021line} show that OOD accuracy can often be correlated with ID accuracy, and suggest examining the effective robustness: intuitively the extra gain in OOD accuracy than can be predicted from improved ID accuracy alone.
+Is LP-FT simply better in-distribution, or does it have higher effective robustness as well?
+
+We start out by noting that linear probing clearly has higher effective robustness in most of our datasets.
+Linear probing does worse than fine-tuning ID so based on the effective robustness framework we would expect it to do worse than fine-tuning OOD as well.
+However, linear probing does better than fine-tuning OOD and therefore has higher effective robustness.
+
+
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.5\textwidth]{figures/effective_robustness_living17}
+    \caption{
+    We plot the OOD accuracy against ID accuracy on Living-17 for the three methods we consider, when we start from three different pretrained models (CLIP ResNet-50, CLIP ViT-B/16, MoCo-V2 ResNet-50).
+    The line for linear probing and LP-FT lie above fine-tuning which suggests that they have higher effective robustness.
+    Each point is produced by averaging over three random seeds.
+    }
+    \label{fig:effective_robustness_living17}
+\end{figure}
+
+The solutions found by LP-FT also appear to have higher effective robustness than fine-tuning, because when they have similar ID accuracy, LP-FT does much better OOD.
+For a few pieces of evidence:
+\begin{enumerate}
+\item On CIFAR-10 $\to$ STL, there is no statistically significant difference between FT and LP-FT on ID, but LP-FT gets 8\% higher accuracy OOD in Table~\ref{tab:ood_results}.
+\item If we look at checkpoints earlier in training for CIFAR-10 $\to$ STL we can exactly equalize ID accuracy and compare OOD accuracies. In-distribution, LP-FT and FT both get 97.2\% accuracy, but OOD, LP-FT (90.2\%) is much better than FT (81.8\%).
+\item Finally, in Figure~\ref{fig:effective_robustness_living17} we plot the OOD accuracy against the ID accuracy for fine-tuning and LP-FT on Living-17. We plot these for three different pretrained models (CLIP ResNet-50, CLIP ViT-B/16, MoCo-V2 ResNet-50). We see that the ID-OOD line for LP-FT is above the line for FT indicating effective robustness.
+\end{enumerate}
+
+Note that higher effective robustness does not mean a method is better.
+For example, a method A can have higher effective robustness B by doing a lot worse in-distribution even when they have the same OOD accuracy.
+In this case, A is clearly inferior since it does worse ID and same OOD, but has higher effective robustness because of its worse ID accuracy.
+
+We believe the finding that linear probing and LP-FT has higher effective robustness than fine-tuning when the distributon shift is large is particularly interesting because~~\citet{taori2020measuring} and~\citet{miller2021line} show that it is uncommon for methods to have higher effective robustness.
+In our case linear probing and LP-FT appear to consistently have higher effective robustness which suggests that with good transfer learning methods we can get both high in-distribution accuracy and higher effective robustness.
+
+
+% \subsection{More details on adaptation methods}
+
+% \textbf{Fine-tuning}: We use standard data augmentations ()
+
+

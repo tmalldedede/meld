@@ -1,0 +1,302 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Template for USENIX papers.
+%
+% History:
+%
+% - TEMPLATE for Usenix papers, specifically to meet requirements of
+%   USENIX '05. originally a template for producing IEEE-format
+%   articles using LaTeX. written by Matthew Ward, CS Department,
+%   Worcester Polytechnic Institute. adapted by David Beazley for his
+%   excellent SWIG paper in Proceedings, Tcl 96. turned into a
+%   smartass generic template by De Clarke, with thanks to both the
+%   above pioneers. Use at your own risk. Complaints to /dev/null.
+%   Make it two column with no page numbering, default is 10 point.
+%
+% - Munged by Fred Douglis <douglis@research.att.com> 10/97 to
+%   separate the .sty file from the LaTeX source template, so that
+%   people can more easily include the .sty file into an existing
+%   document. Also changed to more closely follow the style guidelines
+%   as represented by the Word sample file.
+%
+% - Note that since 2010, USENIX does not require endnotes. If you
+%   want foot of page notes, don't include the endnotes package in the
+%   usepackage command, below.
+% - This version uses the latex2e styles, not the very ancient 2.09
+%   stuff.
+%
+% - Updated July 2018: Text block size changed from 6.5" to 7"
+%
+% - Updated Dec 2018 for ATC'19:
+%
+%   * Revised text to pass HotCRP's auto-formatting check, with
+%     hotcrp.settings.submission_form.body_font_size=10pt, and
+%     hotcrp.settings.submission_form.line_height=12pt
+%
+%   * Switched from \endnote-s to \footnote-s to match Usenix's policy.
+%
+%   * \section* => \begin{abstract} ... \end{abstract}
+%
+%   * Make template self-contained in terms of bibtex entires, to allow
+%     this file to be compiled. (And changing refs style to 'plain'.)
+%
+%   * Make template self-contained in terms of figures, to
+%     allow this file to be compiled. 
+%
+%   * Added packages for hyperref, embedding fonts, and improving
+%     appearance.
+%   
+%   * Removed outdated text.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[letterpaper,twocolumn,10pt,utf8]{article}
+\usepackage{subfiles} % 重要！
+\usepackage{styles/usenix}
+
+% to be able to draw some self-contained figs
+\usepackage{tikz}
+\usepackage{algorithm} % 算法环境
+\usepackage{algpseudocode} % 伪代码语法支持
+\usepackage{algorithmicx}
+\usepackage{soul}    % 提供高亮命令
+\usepackage{xcolor}  % 提供颜色支持
+\sethlcolor{yellow}  % 全局设置高亮颜色为黄色
+\usepackage{listings}
+\usepackage{amsmath}   % 提供了更强大的数学环境和排版功能
+\let\oldequation\equation
+\let\oldendequation\endequation
+\renewenvironment{equation}{\begin{equation*}}{\end{equation*}}
+\usepackage{amssymb}   % 定义了 \mathbb, \mathfrak 等字体和大量符号
+\usepackage{seqsplit}
+\usepackage{enumitem}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx} % 通常也需要 graphicx
+
+% inlined bib file
+\usepackage{filecontents}
+\algnewcommand\algorithmicinput{\textbf{Input:}}
+\algnewcommand\Input{\item[\algorithmicinput]}
+\algnewcommand\algorithmicoutput{\textbf{Output:}}
+\algnewcommand\Output{\item[\algorithmicoutput]}
+
+\usepackage{fvextra} % 扩展的 fancyvrb，支持 breakanywhere 等
+
+% 表格样式
+\usepackage{array,makecell,longtable,ragged2e}
+\usepackage{microtype}
+\usepackage{calc} % 允许长度计算
+\usepackage{siunitx}
+\usepackage{tabularx}
+\usepackage{threeparttable}
+\usepackage{booktabs} % 用于 \toprule, \midrule, \bottomrule 等专业表格线
+\usepackage{tabularray}
+% 加载 booktabs 和 tabularx 的功能库，以便在 tblr 环境中使用 \toprule 等命令
+\UseTblrLibrary{booktabs, tabularx} 
+% --- 关键：定义可接受宽度系数的新列类型 ---
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash\hsize=#1\hsize}X}
+\newcolumntype{R}[1]{>{\raggedright\arraybackslash\hsize=#1\hsize}X}
+\newcolumntype{C}[1]{>{\centering\arraybackslash\hsize=#1\hsize}X}
+\usepackage{titlesec}
+
+
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+
+% --- 自定义代码样式 ---
+% --- 为 listings 定义 JSON 语言 ---
+\lstdefinelanguage{json}{
+    breaklines=true,                 % 自动换行
+    breakatwhitespace=true,          % 优先在空格处换行，避免打断单词
+    % 告诉 listings，双引号 "..." 里的内容是字符串
+    morestring=[b]"
+}
+
+% 为 listings 包进行全局设置以支持自动换行
+\lstset{
+    basicstyle=\ttfamily\small, % 设置基础样式为打字机字体
+    breaklines=true,          % 启用自动换行
+    breakatwhitespace=false,  % 允许在非空格处换行，处理长变量名
+    showstringspaces=false,
+}
+
+% 伪代码样式
+\lstdefinestyle{pseudocode}{
+    language=Python,
+    keywordstyle=\color{blue!80!black}\bfseries,
+    commentstyle=\color{green!50!black}\itshape,
+    stringstyle=\color{purple!80!black},
+    captionpos=b,
+    frame=tb,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    xleftmargin=2em,
+}
+
+% Python代码片段样式
+\lstdefinestyle{pythoncode}{
+    language=Python,
+    keywordstyle=\color{blue!80!black}\bfseries,
+    commentstyle=\color{green!50!black},
+    stringstyle=\color{purple!80!black},
+    frame=single,
+    framerule=0pt,
+    backgroundcolor=\color{gray!10},
+    xleftmargin=1em,
+}
+\lstdefinestyle{code}{
+	basicstyle=\ttfamily\small,
+	% keywordstyle=\color{purple!70!black}\bfseries,
+	% commentstyle=\color{green!40!black}\itshape,
+	% stringstyle=\color{orange!60!black},
+	numbers=none,
+	% breaklines=true,
+	showstringspaces=false,
+	frame=single,
+	% rulecolor=\color{black!20},
+	columns=fullflexible,
+	upquote=true,
+	breaklines=true,
+	breakatwhitespace=false
+}
+%temp
+%----------------------------------
+% 1. 配置 caption 样式以符合 USENIX 规范
+% USENIX 要求 "Table X:" 和 "Figure X:" 是粗体
+\usepackage{caption}
+\captionsetup{labelfont=bf}
+
+% 2. 配置 listings 样式，使其更美观和紧凑
+\definecolor{codegray}{rgb}{0.95,0.95,0.95} % 定义代码块背景色
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{codeblue}{rgb}{0,0,0.8}
+
+\lstdefinestyle{customstyle}{
+    backgroundcolor=\color{codegray},
+    commentstyle=\color{green!50!black},
+    keywordstyle=\color{blue},
+    numberstyle=\tiny\color{gray},
+    % stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize, % 使用更小的字体
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    frame=single, % 添加边框
+    framerule=0pt,
+    xleftmargin=1em,
+    framexleftmargin=1em,
+}
+\lstset{style=customstyle}
+
+% 3. 配置 itemize/enumerate 列表，使其更紧凑
+% leftmargin=* 表示对齐当前文本，topsep 减少列表上下的间距
+\setlist[itemize]{leftmargin=*, topsep=0pt, partopsep=0pt, parsep=2pt, itemsep=2pt}
+\setlist[enumerate]{leftmargin=*, topsep=0pt, partopsep=0pt, parsep=2pt, itemsep=2pt}
+%----------------------------------
+
+%-------------------------------------------------------------------------------
+\begin{filecontents}{\jobname.bib}
+%-------------------------------------------------------------------------------
+@Book{arpachiDusseau18:osbook,
+  author =       {Arpaci-Dusseau, Remzi H. and Arpaci-Dusseau Andrea C.},
+  title =        {Operating Systems: Three Easy Pieces},
+  publisher =    {Arpaci-Dusseau Books, LLC},
+  year =         2015,
+  edition =      {1.00},
+  note =         {\url{http://pages.cs.wisc.edu/~remzi/OSTEP/}}
+}
+@InProceedings{waldspurger02,
+  author =       {Waldspurger, Carl A.},
+  title =        {Memory resource management in {VMware ESX} server},
+  booktitle =    {USENIX Symposium on Operating System Design and
+                  Implementation (OSDI)},
+  year =         2002,
+  pages =        {181--194},
+  note =         {\url{https://www.usenix.org/legacy/event/osdi02/tech/waldspurger/waldspurger.pdf}}}
+\end{filecontents}
+
+%  论文正文
+\begin{document}
+
+\date{}
+
+%  标题
+\title{\Large \bf MELD: LLM-based Unknown Malware Detection with Layered Evidence }
+
+% 作者信息
+\author{
+%----------------------正确的作者信息------
+% {\rm Haiwei Li}\\
+% Tsinghua University
+% \and
+% {\rm Jiahai Yang}\\
+% Tsinghua University
+% \and
+% {\rm Songyun Wu}\\
+% Zhongguancun Laboratory
+% \and
+% {\rm Zhiliang Wang}\\
+% Tsinghua University
+% \and
+% {\rm Hai Lin}\\
+% Tsinghua University
+%----------------------正确的作者信息------
+%----------------------匿名的作者信息------
+% {\rm Your N.\ Here}\\
+% Your Institution
+% \and
+% {\rm Second Name} \\
+% Second Institution
+%---------------------匿名的作者信息------
+} % end author
+
+\maketitle
+
+\begin{abstract}
+    \input{chapters/00_abstract}
+\end{abstract}
+
+\section{Introduction}
+    \input{chapters/01_introduction}
+\section{Related Work}
+    \input{chapters/02_related_work}
+\section{Motivation}
+    \input{chapters/03_motivation}
+\section{Threat Model}
+    \input{chapters/04_threat_model}
+\section{Method}
+    \input{chapters/05_method}
+\section{MELD-DS-448 Malware Behavior Dataset}
+\input{chapters/06_dataset}
+\section{Experiments}
+    \input{chapters/07_experiments}
+\section{Discussion}
+\input{chapters/08_discussion}
+\section{Conclusion}
+    \input{chapters/09_conclusion}
+% \section*{Acknowledgments}
+%     \input{chapters/10_acknowledgments}
+\section*{Ethics Considerations}
+    \input{chapters/11_ethics_considerations}
+\section*{Open Science}
+    \input{chapters/12_open_science}
+
+% ... (参考文献部分) ...
+\bibliographystyle{unsrt}
+\bibliography{usenixsecurity2026}
+\cleardoublepage
+
+\setcounter{section}{0} % 将章节计数器重置为0
+\renewcommand{\thesection}{\Alph{section}} % 将章节编号格式改为大写字母 (A, B, C...)
+    \input{chapters/13_appendix}
+
+
+% 只编译指定章节 \includeonly{chapters/chapter01, chapters/chapter03}
+
+\end{document}
