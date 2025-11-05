@@ -47,6 +47,8 @@ except ImportError:
 
 LOGGER = logging.getLogger("train_lec")
 
+LOGREG_GAMMAS = (0.01, 0.1, 1.0)
+
 
 # --------------------------------------------------------------------------- #
 # 数据与配置处理
@@ -357,9 +359,13 @@ def maybe_cache_features(
 # --------------------------------------------------------------------------- #
 
 
-def build_classifier(name: str) -> Pipeline:
+def build_classifier(name: str, gamma: Optional[float] = None) -> Pipeline:
     if name == "logreg":
+        if gamma is not None and gamma <= 0:
+            raise ValueError("gamma must be positive when provided.")
+        reg_strength = gamma if gamma is not None else 1.0
         clf = LogisticRegression(
+            C=1.0 / reg_strength,
             max_iter=2000,
             class_weight="balanced",
             random_state=42,
@@ -370,6 +376,38 @@ def build_classifier(name: str) -> Pipeline:
         ("scaler", StandardScaler(with_mean=True, with_std=True)),
         ("clf", clf),
     ])
+
+
+def select_logreg_gamma(
+    X: np.ndarray,
+    y: np.ndarray,
+    gammas: Sequence[float] = LOGREG_GAMMAS,
+    cv_splits: int = 5,
+) -> float:
+    classes, counts = np.unique(y, return_counts=True)
+    if len(classes) < 2:
+        return float(gammas[-1])
+    splits = min(cv_splits, int(counts.min()))
+    if splits < 2:
+        return float(gammas[-1])
+
+    best_gamma = float(gammas[-1])
+    best_score = -np.inf
+    for gamma in gammas:
+        skf = StratifiedKFold(n_splits=splits, shuffle=True, random_state=42)
+        scores: List[float] = []
+        for train_idx, val_idx in skf.split(X, y):
+            pipeline = build_classifier("logreg", gamma=gamma)
+            pipeline.fit(X[train_idx], y[train_idx])
+            preds = pipeline.predict(X[val_idx])
+            score = f1_score(y[val_idx], preds, average="macro")
+            scores.append(score)
+        mean_score = float(np.mean(scores)) if scores else -np.inf
+        if mean_score > best_score or (np.isclose(mean_score, best_score) and gamma < best_gamma):
+            best_score = mean_score
+            best_gamma = float(gamma)
+    return best_gamma
+
 
 
 def normalize_scores(scores: np.ndarray) -> np.ndarray:
@@ -559,9 +597,13 @@ def evaluate_cv_layers(
     for li in layer_iter:
         X = X_layers[:, li, :]
         preds = np.zeros_like(y, dtype=float)
+        gamma = None
+        if clf_name == "logreg":
+            gamma = select_logreg_gamma(X, y)
+            LOGGER.debug("Layer %d gamma selected: %s", li + 1, gamma)
         skf = StratifiedKFold(n_splits=splits, shuffle=True, random_state=42)
         for train_idx, val_idx in skf.split(X, y):
-            pipeline = build_classifier(clf_name)
+            pipeline = build_classifier(clf_name, gamma=gamma)
             pipeline.fit(X[train_idx], y[train_idx])
             preds[val_idx] = predict_proba(pipeline, X[val_idx])
 
@@ -586,6 +628,7 @@ def evaluate_cv_layers(
             "aupr": aupr,
             "auroc": auroc,
             "drift_score": drift_score,
+            "reg_gamma": float(gamma) if gamma is not None else None,
         }
 
         if bootstrap_samples > 0:
@@ -644,7 +687,11 @@ def evaluate_holdout_layers(
         layer_iter = tqdm(layer_iter, desc="Evaluating layers (holdout)")
 
     for li in layer_iter:
-        pipeline = build_classifier(clf_name)
+        gamma = None
+        if clf_name == "logreg":
+            gamma = select_logreg_gamma(X_tr[:, li, :], y_tr)
+            LOGGER.debug("Holdout layer %d gamma selected: %s", li + 1, gamma)
+        pipeline = build_classifier(clf_name, gamma=gamma)
         pipeline.fit(X_tr[:, li, :], y_tr)
 
         train_prob = predict_proba(pipeline, X_tr[:, li, :])
@@ -679,6 +726,7 @@ def evaluate_holdout_layers(
             "drift_score": float(drift_score),
             "train_score_mean": float(train_prob.mean()),
             "train_score_std": float(train_prob.std()),
+            "reg_gamma": float(gamma) if gamma is not None else None,
         }
 
         hist_counts, hist_edges = np.histogram(train_prob, bins=50, range=(0.0, 1.0), density=False)
