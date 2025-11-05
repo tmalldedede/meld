@@ -3,7 +3,7 @@
 \label{sec:exp}
 %\subsection{Research Questions}
 
-We evaluate MELD along the following research questions (RQs):
+We evaluate MELD along the following research questions (RQs), each targeting a key aspect of drift-robust malware detection~\cite{pendlebury2019tesseract,9833659}:
 
 \begin{itemize}
     \item RQ1: How does MELD perform across its internal semantic layers?
@@ -15,13 +15,13 @@ We evaluate MELD along the following research questions (RQs):
 \subsection{Experiment Settings}
 \subsubsection{Implementation Environment}
 
-All experiments for MELD were conducted on servers equipped with NVIDIA GPUs, each with at least 8GB of VRAM. Our implementation is based on Python 3.9, PyTorch 2.0.1, HuggingFace Transformers 4.30.2, and CUDA 11.8. MELD employs a frozen Qwen3-0.6B model (with 28 layers and a hidden dimension of 896) as its core feature extractor. To ensure the reproducibility of all experimental results, we uniformly set a fixed random seed (seed = 42) and enabled deterministic algorithms. 
+All experiments for MELD were conducted on servers equipped with NVIDIA GPUs, each with at least 8GB of VRAM. Our implementation is based on Python 3.9, PyTorch 2.0.1, HuggingFace Transformers 4.30.2, and CUDA 11.8. MELD employs a frozen Qwen3-0.6B model (with 28 layers and a hidden dimension of 896) as its core feature extractor~\cite{yang2024soktransformers}. To ensure the reproducibility of all experimental results, we uniformly set a fixed random seed (seed = 42) and enabled deterministic algorithms. 
 
 
 \subsubsection{Dataset and Evaluation Protocol}
 \label{sec:dataset_and evaluation protocol}
 
-We constructed a large-scale Windows malware behavior dataset comprising 44,939 samples (27,048 malicious, from 459 families, and 17,891 benign) spanning from April 2020 to August 2025. time-OOD evaluation employs a chronological split methodology with training on historical samples (2024-11 to 2025-04) and testing on future samples (2025-06 to 2025-08), simulating real-world deployment scenarios. family-OOD evaluation implements systematic Leave-One-Family-Out (LOFO) cross-validation across 8 major families, where each family serves as a held-out test set while the others constitute the training set. The dataset covers a diverse threat landscape including info stealers (e.g., \texttt{LummaStealer}, \texttt{Stealc}), keyloggers (e.g., \texttt{SnakeKeylogger}, \texttt{MassLogger}), and RATs (e.g., \texttt{AgentTesla}, \texttt{AsyncRAT}, \texttt{RemcosRAT}) with balanced malicious/benign ratios and comprehensive temporal coverage. Detailed data composition, partitioning strategies, family characteristics, and quality standards are provided in \hl{Appendix D.2}. Dataset scale and distribution as shown in Table~\ref{tab:dataset_distribution}.
+We constructed a large-scale Windows malware behavior dataset comprising 44{,}057 samples (26{,}166 malicious from 448 families and 17{,}891 benign) spanning from November 2024 to August 2025~\cite{malwarebazaar2025}. Time-OOD evaluation employs a chronological split methodology with training on historical samples (2024-11 to 2025-04) and testing on future samples (2025-06 to 2025-08), simulating real-world deployment scenarios in line with prior drift evaluations~\cite{pendlebury2019tesseract,ndss2025conceptdrift}. Family-OOD evaluation implements systematic Leave-One-Family-Out (LOFO) cross-validation across eight major families, where each family serves as a held-out test set while the others constitute the training set. The dataset covers a diverse threat landscape including info stealers (e.g., \texttt{LummaStealer}, \texttt{Stealc}), keyloggers (e.g., \texttt{SnakeKeylogger}, \texttt{MassLogger}), and RATs (e.g., \texttt{AgentTesla}, \texttt{AsyncRAT}, \texttt{RemcosRAT}) with balanced malicious/benign ratios and comprehensive temporal coverage. Detailed data composition, partitioning strategies, family characteristics, and quality standards are provided in \hl{Appendix D.2}. Dataset scale and distribution are shown in Table~\ref{tab:dataset_distribution}.
 
 Complete dataset construction details, data flow protocols, and monthly distribution analysis are in \hl{Appendix D.2}.
 
@@ -40,11 +40,11 @@ Complete dataset construction details, data flow protocols, and monthly distribu
   row{1} = {font=\bfseries},
 }
 \toprule
-Split & Malicious & Families & Period \\
+Split & Malicious Samples & Families & Period \\
 \midrule
-Training & 17,380 & 451 & 2024-11 to 2025-04 \\
-Gap (Skip) & 3,178 & 166 & 2025-05 \\
-Testing & 6,490 & 356 & 2025-06 to 2025-08 \\
+Training & $\approx$16{,}800 & $\approx$440 & 2024-11 to 2025-04 \\
+Gap (Skip) & $\approx$3{,}100 & $\approx$160 & 2025-05 \\
+Testing & $\approx$6{,}300 & $\approx$340 & 2025-06 to 2025-08 \\
 \bottomrule
 \end{tblr}
 \end{table}
