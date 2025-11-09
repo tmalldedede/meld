@@ -26,7 +26,6 @@
 \usepackage{enumitem}
 \usepackage{microtype}
 \usepackage{fvextra}
-\usepackage{caption}
 \usepackage{multirow}
 \usepackage{hyperref}
 \hypersetup{
@@ -38,7 +37,6 @@
 
 \graphicspath{{pdfs/}}
 
-\captionsetup{font=small}
 
 \DeclareMathOperator*{\argmax}{arg\,max}
 \DeclareMathOperator*{\argmin}{arg\,min}
@@ -79,7 +77,7 @@
 
 \begin{document}
 
-\title{LLM Inside the Sandbox: Frozen LLM Representations for Malware Defense}
+\title{MELD: Frozen LLM Representations for Drift-Robust Malware Detection}
 
 \author{Anonymous Author(s)}
 
@@ -91,31 +89,22 @@
 
 \IEEEpeerreviewmaketitle
 
-\section{Introduction}
 \input{chapters/01_introduction}
 
-\section{Background and Problem Scope}
-\input{chapters/02_related_work}
+\input{chapters/02_technical_background}
 
-\section{Motivation}
 \input{chapters/03_motivation}
 
-\section{Threat Model}
 \input{chapters/04_threat_model}
 
-\section{Method}
 \input{chapters/05_method}
 
-\section{MELD-DS-448 Malware Behavior Dataset}
 \input{chapters/06_dataset}
 
-\section{Experiments}
 \input{chapters/07_experiments}
 
-\section{Discussion}
 \input{chapters/08_discussion}
 
-\section{Conclusion}
 \input{chapters/09_conclusion}
 
 \section*{Ethics Considerations}
@@ -124,11 +113,11 @@
 \section*{Open Science}
 \input{chapters/12_open_science}
 
+\bibliographystyle{IEEEtran}
+\bibliography{usenixsecurity2026}
+
 \appendices
 \section{Supplementary Material}
 \input{chapters/13_appendix}
-
-\bibliographystyle{IEEEtran}
-\bibliography{usenixsecurity2026}
 
 \end{document}

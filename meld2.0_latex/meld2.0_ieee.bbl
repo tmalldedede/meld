@@ -21,11 +21,50 @@
 \providecommand{\BIBdecl}{\relax}
 \BIBdecl
 
-\bibitem{checkpoint2024cybersecurity}
+\bibitem{avtest2025daily}
 \BIBentryALTinterwordspacing
-{Check Point Research}, ``Cyber security report 2024,'' Check Point Software
-  Technologies Ltd., Tech. Rep., 2024. [Online]. Available:
-  \url{https://www.checkpoint.com/reports/cyber-security-report-2024/}
+{AV-TEST Institute}, ``Av-test statistics: Daily registered malware and puas,''
+  Online report, 2025. [Online]. Available:
+  \url{https://www.av-test.org/en/statistics/malware/}
+\BIBentrySTDinterwordspacing
+
+\bibitem{kaspersky2024daily}
+\BIBentryALTinterwordspacing
+K.~Lab, ``Threat landscape q1--q4 2024,'' Kaspersky Security Bulletin, 2024,
+  average of 467,000 malicious files detected per day. [Online]. Available:
+  \url{https://www.kaspersky.com/about/press-releases/the-cyber-surge-kaspersky-detected-467000-malicious-files-daily-in-2024}
+\BIBentrySTDinterwordspacing
+
+\bibitem{anyrun2024q4}
+\BIBentryALTinterwordspacing
+{ANY.RUN}, ``Threat hunting q4 2024 report,'' Interactive sandbox telemetry,
+  2024. [Online]. Available: \url{https://any.run/reports/q4-2024/}
+\BIBentrySTDinterwordspacing
+
+\bibitem{alahmadi2022falsepositives}
+\BIBentryALTinterwordspacing
+B.~A. Alahmadi, L.~Axon, and I.~Martinovic, ``99\% false positives: A
+  qualitative study of soc analysts' perspectives on security alarms,'' in
+  \emph{31st USENIX Security Symposium (USENIX Security 22)}.\hskip 1em plus
+  0.5em minus 0.4em\relax Boston, MA: USENIX Association, Aug. 2022, pp.
+  2783--2800. [Online]. Available:
+  \url{https://www.usenix.org/conference/usenixsecurity22/presentation/alahmadi}
+\BIBentrySTDinterwordspacing
+
+\bibitem{layman2023falsealarm}
+\BIBentryALTinterwordspacing
+L.~Layman and W.~Roden, ``A controlled experiment on the impact of intrusion
+  detection false alarm rate on analyst performance,'' arXiv preprint
+  arXiv:2307.07023, 2023. [Online]. Available:
+  \url{https://arxiv.org/abs/2307.07023}
+\BIBentrySTDinterwordspacing
+
+\bibitem{tariq2025alertfatigue}
+\BIBentryALTinterwordspacing
+S.~Tariq, M.~B. Chhetri, S.~Nepal, and C.~Paris, ``Alert fatigue in security
+  operations centres: Research challenges and opportunities,'' \emph{ACM
+  Computing Surveys}, vol.~57, no.~9, pp. 224:1--224:38, Apr. 2025. [Online].
+  Available: \url{https://doi.org/10.1145/3723158}
 \BIBentrySTDinterwordspacing
 
 \bibitem{9833659}
@@ -34,9 +73,265 @@ F.~Barbero, F.~Pendlebury, F.~Pierazzi, and L.~Cavallaro, ``Transcending
   drift,'' in \emph{2022 IEEE Symposium on Security and Privacy (SP)}, 2022,
   pp. 805--823.
 
+\bibitem{kunwar2025sok}
+P.~Kunwar, K.~Aryal, M.~Gupta, M.~Abdelsalam, and E.~Bertino, ``{SoK}:
+  Leveraging transformers for malware analysis,'' \emph{IEEE Transactions on
+  Dependable and Secure Computing}, vol.~22, no.~4, pp. 1--18, 2025.
+
+\bibitem{dambra2023decoding}
+S.~Dambra, Y.~Han, S.~Aonzo, P.~Kotzias, A.~Vitale, J.~Caballero,
+  D.~Balzarotti, and L.~Bilge, ``Decoding the secrets of machine learning in
+  malware classification: A deep dive into datasets, feature extraction, and
+  model performance,'' in \emph{Proceedings of the 2023 ACM SIGSAC Conference
+  on Computer and Communications Security}, ser. CCS '23.\hskip 1em plus 0.5em
+  minus 0.4em\relax New York, NY, USA: ACM, 2023, pp. 60--74.
+
+\bibitem{fan2021htgt}
+Y.~Fan, M.~Ju, S.~Hou, Y.~Ye, W.~Wan, K.~Wang, Y.~Mei, and Q.~Xiong,
+  ``Heterogeneous temporal graph transformer: An intelligent system for
+  evolving android malware detection,'' in \emph{Proceedings of the 27th ACM
+  SIGKDD Conference on Knowledge Discovery and Data Mining}, ser. KDD
+  '21.\hskip 1em plus 0.5em minus 0.4em\relax ACM, 2021, pp. 2831--2839.
+
+\bibitem{electronics14071245}
+\BIBentryALTinterwordspacing
+S.~Alzahrani, Y.~Xiao, S.~Asiri, N.~Alasmari, and T.~Li, ``Ransomformer: A
+  cross-modal transformer architecture for ransomware detection via the fusion
+  of byte and api features,'' \emph{Electronics}, vol.~14, no.~7, p. 1245,
+  2025. [Online]. Available: \url{https://www.mdpi.com/2079-9292/14/7/1245}
+\BIBentrySTDinterwordspacing
+
+\bibitem{park2022vision}
+K.-W. Park and S.-B. Cho, ``A vision transformer enhanced with patch encoding
+  for malware classification,'' in \emph{International Conference on
+  Intelligent Data Engineering and Automated Learning}.\hskip 1em plus 0.5em
+  minus 0.4em\relax Springer, 2022.
+
+\bibitem{deng2024transmalde}
+X.~Deng, Z.~Wang, X.~Pei, and K.~Xue, ``{TransMalDE}: An effective transformer
+  based hierarchical framework for {IoT} malware detection,'' \emph{IEEE
+  Transactions on Network Science and Engineering}, vol.~11, no.~1, pp.
+  140--151, 2024.
+
+\bibitem{rahali2021malbert}
+A.~Rahali and M.~A. Akhloufi, ``{MalBERT}: Malware detection using
+  bidirectional encoder representations from transformers,'' in \emph{2021 IEEE
+  International Conference on Systems, Man, and Cybernetics (SMC)}.\hskip 1em
+  plus 0.5em minus 0.4em\relax IEEE, 2021, pp. 3226--3231.
+
+\bibitem{trizna2023nebula}
+\BIBentryALTinterwordspacing
+D.~Trizna, L.~Demetrio, B.~Biggio, and F.~Roli, ``Nebula: Self-attention for
+  dynamic malware analysis,'' \emph{IEEE Transactions on Information Forensics
+  and Security}, vol.~19, pp. 6155--6167, 2024. [Online]. Available:
+  \url{https://ieeexplore.ieee.org/document/10551436}
+\BIBentrySTDinterwordspacing
+
+\bibitem{li2022efficient}
+C.~Li, Y.~Zhang, X.~Wang, and Z.~Liu, ``An efficient transformer encoder-based
+  classification of malware using api calls,'' in \emph{IEEE 24th International
+  Conference on High Performance Computing and Communications (HPCC)}.\hskip
+  1em plus 0.5em minus 0.4em\relax IEEE, 2022, pp. 842--849.
+
+\bibitem{sanchez2024transfer}
+P.~M.~S. S{\'a}nchez, A.~H. Celdr{\'a}n, G.~Bovet, and G.~M. P{\'e}rez,
+  ``Transfer learning in pre-trained large language models for malware
+  detection based on system calls,'' in \emph{Proceedings of the IEEE Military
+  Communications Conference (MILCOM)}, Arlington, VA, USA, 2024, pp. 853--858.
+
+\bibitem{demirkiran2022ensemble}
+F.~Demirk{\i}ran, A.~{\c{C}}ay{\i}r, U.~{\"U}nal, and H.~Da\u{g}, ``An ensemble
+  of pre-trained transformer models for imbalanced multiclass malware
+  classification,'' \emph{Computers \& Security}, vol. 121, p. 102846, 2022.
+
+\bibitem{ravi2023vit4mal}
+A.~Ravi, M.~Gupta, A.~Singh, and V.~Kumar, ``Vit4mal: Lightweight vision
+  transformer for malware detection on edge devices,'' \emph{ACM Transactions
+  on Embedded Computing Systems}, vol.~22, no.~3, pp. 84:1--84:23, 2023.
+
+\bibitem{galal_federated_2024}
+\BIBentryALTinterwordspacing
+O.~Galal, A.~H. Abdel-Gawad, and M.~Farouk, ``Federated freeze {BERT} for text
+  classification,'' \emph{Journal of Big Data}, vol.~11, no.~1, p.~28, 2024.
+  [Online]. Available: \url{https://doi.org/10.1186/s40537-024-00885-x}
+\BIBentrySTDinterwordspacing
+
+\bibitem{ayub2024embedding}
+M.~A. Ayub and S.~Majumdar, ``Embedding-based classifiers can detect prompt
+  injection attacks,'' in \emph{Proceedings of the Conference on Applied
+  Machine Learning for Information Security (CAMLIS)}, Arlington, VA, USA,
+  2024, full paper, CAMLIS 2024 (Oct.~24--25), CEUR-WS Vol.~3920.
+
+\bibitem{rahman2024maliciousprompt}
+\BIBentryALTinterwordspacing
+M.~A. Rahman, H.~Shahriar, F.~Wu, and A.~Cuzzocrea, ``Applying pre-trained
+  multilingual bert in embeddings for improved malicious prompt injection
+  attacks detection,'' 2024. [Online]. Available:
+  \url{https://arxiv.org/abs/2409.13331}
+\BIBentrySTDinterwordspacing
+
+\bibitem{hung2024attentiontracker}
+\BIBentryALTinterwordspacing
+K.-H. Hung, C.-Y. Ko, A.~Rawat, I.-H. Chung, W.~H. Hsu, and P.-Y. Chen,
+  ``Attention tracker: Detecting prompt injection attacks in {LLMs},'' in
+  \emph{Findings of the Association for Computational Linguistics: NAACL},
+  Albuquerque, NM, USA, April 2025, pp. 2309--2322. [Online]. Available:
+  \url{https://aclanthology.org/2025.findings-naacl.123/}
+\BIBentrySTDinterwordspacing
+
+\bibitem{zhou2024spin}
+\BIBentryALTinterwordspacing
+L.~Zhou, J.~Yang, and C.~Mao, ``Spin: Self-supervised prompt injection,'' 2024.
+  [Online]. Available: \url{https://arxiv.org/abs/2410.13236}
+\BIBentrySTDinterwordspacing
+
+\bibitem{yang2025qwen3technicalreport}
+\BIBentryALTinterwordspacing
+A.~Yang, A.~Li, B.~Yang, B.~Zhang, B.~Hui, B.~Zheng, B.~Yu, C.~Gao, C.~Huang,
+  C.~Lv, C.~Zheng, D.~Liu, F.~Zhou, F.~Huang, F.~Hu, H.~Ge, H.~Wei, H.~Lin,
+  J.~Tang, J.~Yang, J.~Tu, J.~Zhang, J.~Yang, J.~Yang, J.~Zhou, J.~Zhou,
+  J.~Lin, K.~Dang, K.~Bao, K.~Yang, L.~Yu, L.~Deng, M.~Li, M.~Xue, M.~Li,
+  P.~Zhang, P.~Wang, Q.~Zhu, R.~Men, R.~Gao, S.~Liu, S.~Luo, T.~Li, T.~Tang,
+  W.~Yin, X.~Ren, X.~Wang, X.~Zhang, X.~Ren, Y.~Fan, Y.~Su, Y.~Zhang, Y.~Zhang,
+  Y.~Wan, Y.~Liu, Z.~Wang, Z.~Cui, Z.~Zhang, Z.~Zhou, and Z.~Qiu, ``Qwen3
+  technical report,'' 2025. [Online]. Available:
+  \url{https://arxiv.org/abs/2505.09388}
+\BIBentrySTDinterwordspacing
+
+\bibitem{sawtell2024lec}
+\BIBentryALTinterwordspacing
+M.~Sawtell, T.~Masterman, S.~Besen, and J.~Brown, ``Lightweight safety
+  classification using pruned language models,'' 2024. [Online]. Available:
+  \url{https://arxiv.org/abs/2412.13435}
+\BIBentrySTDinterwordspacing
+
+\bibitem{weyssow2025r2vul}
+\BIBentryALTinterwordspacing
+M.~Weyssow, C.~Yang, J.~Chen, Y.~Li, H.~Huang, R.~Widyasari, H.~W. Ang,
+  F.~Liauw, E.~L. Ouh, L.~K. Shar, and D.~Lo, ``R2vul: Learning to reason about
+  software vulnerabilities with reinforcement learning and structured reasoning
+  distillation,'' 2025. [Online]. Available:
+  \url{https://arxiv.org/abs/2504.04699}
+\BIBentrySTDinterwordspacing
+
 \bibitem{ilasca2021automating}
 I.~Ilascu, ``Automating malware analysis with the {CAPE} sandbox,''
   \url{https://www.capesandbox.com/}, 2021, accessed January 2025.
+
+\bibitem{capebook2024}
+\BIBentryALTinterwordspacing
+C.~S. Team, ``Cape sandbox v2.1 book,'' Online documentation, 2024, accessed
+  January 2025. [Online]. Available: \url{https://github.com/kevoreilly/CAPEv2}
+\BIBentrySTDinterwordspacing
+
+\bibitem{cui2024api2vecplus}
+L.~Cui, J.~Yin, J.~Cui, Y.~Ji, P.~Liu, and Z.~Hao, ``{API2Vec++}: Boosting api
+  sequence representation for malware detection and classification,''
+  \emph{IEEE Transactions on Software Engineering}, vol.~50, no.~8, pp.
+  2142--2162, Aug 2024.
+
+\bibitem{quertier2024leantransformer}
+\BIBentryALTinterwordspacing
+T.~Quertier, B.~Marais, G.~Barru{\'e}, S.~Morucci, S.~Az{\'e}, and S.~Salladin,
+  ``A lean transformer model for dynamic malware analysis and detection,''
+  \emph{arXiv preprint arXiv:2408.02313}, 2024. [Online]. Available:
+  \url{https://arxiv.org/abs/2408.02313}
+\BIBentrySTDinterwordspacing
+
+\bibitem{dacfg2024}
+L.~Zhou, Y.~Cheng, Z.~Tang, Y.~Yang, R.~Zhang, W.~Zhang, Y.~Zhang, and B.~Li,
+  ``Da-cfg: Domain-adaptive malware detection on control flow graphs,'' in
+  \emph{NDSS Symposium 2024}, 2024.
+
+\bibitem{neurlux}
+\BIBentryALTinterwordspacing
+C.~Jindal, C.~Salls, H.~Aghakhani, K.~Long, C.~Kruegel, and G.~Vigna,
+  ``Neurlux: Dynamic malware analysis without feature engineering,'' in
+  \emph{Proceedings of the 35th Annual Computer Security Applications
+  Conference}, ser. ACSAC '19.\hskip 1em plus 0.5em minus 0.4em\relax New York,
+  NY, USA: Association for Computing Machinery, 2019, p. 444–455. [Online].
+  Available: \url{https://doi.org/10.1145/3359789.3359835}
+\BIBentrySTDinterwordspacing
+
+\bibitem{quoVadis}
+\BIBentryALTinterwordspacing
+D.~Trizna, ``Quo vadis: Hybrid machine learning meta-model based on contextual
+  and behavioral malware representations,'' in \emph{Proceedings of the 15th
+  ACM Workshop on Artificial Intelligence and Security}, ser. AISec'22.\hskip
+  1em plus 0.5em minus 0.4em\relax New York, NY, USA: Association for Computing
+  Machinery, 2022, p. 127–136. [Online]. Available:
+  \url{https://doi.org/10.1145/3560830.3563726}
+\BIBentrySTDinterwordspacing
+
+\bibitem{cruparamer}
+X.~Chen, Z.~Hao, L.~Li, L.~Cui, Y.~Zhu, Z.~Ding, and Y.~Liu, ``Cruparamer:
+  Learning on parameter-augmented api sequences for malware detection,''
+  \emph{IEEE Transactions on Information Forensics and Security}, vol.~17, pp.
+  788--803, 2022.
+
+\bibitem{Sahin2021GPT2}
+\BIBentryALTinterwordspacing
+N.~\c{S}ahin, ``Malware detection using transformers-based model {GPT}-2,''
+  Master's thesis, Middle East Technical University, 2021, master's thesis.
+  [Online]. Available: \url{https://open.metu.edu.tr/handle/11511/94947}
+\BIBentrySTDinterwordspacing
+
+\bibitem{Naseer2025Obfuscated}
+\BIBentryALTinterwordspacing
+M.~Naseer, F.~Ullah, S.~Ijaz, H.~Naeem, A.~Alsirhani, G.~N. Alwakid, and
+  A.~Alomari, ``Obfuscated malware detection and classification in network
+  traffic leveraging hybrid large language models and synthetic data,''
+  \emph{Sensors}, vol.~25, no.~1, p. 202, 2025. [Online]. Available:
+  \url{https://doi.org/10.3390/s25010202}
+\BIBentrySTDinterwordspacing
+
+\bibitem{Hu2021MalGPT}
+J.~L. Hu, M.~Ebrahimi, and H.~Chen, ``Single-shot black-box adversarial attacks
+  against malware detectors: A causal language model approach,'' in
+  \emph{Proceedings of the IEEE International Conference on Intelligence and
+  Security Informatics (ISI)}, San Antonio, TX, USA, November 2021, pp. 1--6.
+
+\bibitem{Radhakrishnan2025LLM}
+C.~V. Radhakrishnan, T.~T. Han, C.~V. Rajagopal, and T.~Rishi, ``Large language
+  models for malware code analysis: From malware code detection to malware code
+  generation,'' \emph{arXiv preprint arXiv:2504.07137}, 2025.
+
+\bibitem{Akinsowon2024LLM}
+\BIBentryALTinterwordspacing
+T.~Akinsowon and H.~Jiang, ``Leveraging large language models for
+  behavior-based malware detection using deep learning,'' Institute for
+  Homeland Security, Sam Houston State University, Tech. Rep., 2024, technical
+  report. [Online]. Available:
+  \url{https://ihsonline.org/Portals/0/Tech%20Papers/2024_Papers/Akinsowon-Jiang_LeveragingLargeLanguageModels.pdf}
+\BIBentrySTDinterwordspacing
+
+\bibitem{Balan2025LLMcomp}
+G.~Balan, C.-A. Simion, and D.~T. Gavrilut, ``Fine tuning {LLMs} vs
+  non-generative machine learning models: A comparative study of malware
+  detection,'' in \emph{Proceedings of the 17th International Conference on
+  Agents and Artificial Intelligence (ICAART)}, 2025.
+
+\bibitem{anderson2018ember}
+\BIBentryALTinterwordspacing
+H.~S. Anderson and P.~Roth, ``{EMBER}: An open dataset for training static {PE}
+  malware machine learning models,'' \emph{arXiv preprint arXiv:1804.04637},
+  2018. [Online]. Available: \url{https://arxiv.org/abs/1804.04637}
+\BIBentrySTDinterwordspacing
+
+\bibitem{harang2021sorel20m}
+S.~Harang, K.~Bock, A.~Machanavajjhala, N.~Gupta, J.~Saxe, J.~Seibel, and A.~D.
+  Wright, ``Sorel-20m: A large scale benchmark dataset for malicious pe
+  detection,'' ArXiv preprint arXiv:2104.04638, 2021.
+
+\bibitem{nataraj2011malimg}
+L.~Nataraj, S.~Karthikeyan, G.~Jacob, and B.~Bhusan, ``Malware images:
+  Visualization and automatic classification,'' in \emph{Proceedings of the 8th
+  International Symposium on Visualization for Cyber Security (VizSec)}, 2011.
+
+\bibitem{ronen2018microsoft}
+E.~Ronen, E.~Yahav, M.~Gabel, and M.~Schilling, ``Microsoft malware
+  classification challenge: Lessons learned,'' in \emph{Proceedings of the 2018
+  IEEE International Conference on Big Data}, 2018.
 
 \bibitem{kumar2022finetuning}
 \BIBentryALTinterwordspacing
@@ -62,29 +357,22 @@ P.~Giovannotti and A.~Gammerman, ``Calibrated large language models for binary
   \url{https://proceedings.mlr.press/v230/giovannotti24a.html}
 \BIBentrySTDinterwordspacing
 
-\bibitem{sawtell2024lec}
+\bibitem{nasution2025benchmarking}
 \BIBentryALTinterwordspacing
-M.~Sawtell, T.~Masterman, S.~Besen, and J.~Brown, ``Lightweight safety
-  classification using pruned language models,'' 2024. [Online]. Available:
-  \url{https://arxiv.org/abs/2412.13435}
+A.~H. Nasution, W.~Monika, A.~Onan, U.~Iftikhar, S.~Paidi, and U.~M. K{\"o}se,
+  ``Benchmarking 21 open-source large language models for phishing link
+  detection with prompt engineering,'' \emph{Information}, vol.~16, no.~5, p.
+  366, 2025. [Online]. Available: \url{https://www.mdpi.com/2078-2489/16/5/366}
 \BIBentrySTDinterwordspacing
 
-\bibitem{alshomrani2024survey}
-M.~Alshomrani, A.~Albeshri, B.~Alturki, F.~S. Alallah, and A.~A. Alsulami,
-  ``Survey of transformer-based malicious software detection systems,''
-  \emph{Electronics}, vol.~13, no.~23, p. 4677, 2024.
-
-\bibitem{kunwar2025sok}
+\bibitem{li2025fedphishllm}
 \BIBentryALTinterwordspacing
-P.~Kunwar, K.~Aryal, M.~Gupta, M.~Abdelsalam, and E.~Bertino, ``{SoK}:
-  Leveraging transformers for malware analysis,'' arXiv:2405.17190, 2025.
-  [Online]. Available: \url{https://arxiv.org/abs/2405.17190}
+W.~Li, S.~Manickam, and Y.-W. Chong, ``Fedphishllm: A privacy-preserving and
+  explainable phishing detection mechanism using federated learning and llms,''
+  \emph{Journal of King Saud University -- Computer and Information Sciences},
+  vol.~37, no.~8, p. 252, 2025. [Online]. Available:
+  \url{https://doi.org/10.1007/s44443-025-00267-0}
 \BIBentrySTDinterwordspacing
-
-\bibitem{li2024revisiting}
-A.~S. Li, A.~Iyengar, A.~Kundu, and E.~Bertino, ``Revisiting concept drift in
-  windows malware detection: Adaptation to real drifted malware with minimal
-  samples,'' \emph{arXiv preprint arXiv:2407.13918}, 2024.
 
 \bibitem{10711271}
 R.~Ebrahimi, J.~Pacheco, J.~Hu, and H.~Chen, ``Learning contextualized action
@@ -92,51 +380,21 @@ R.~Ebrahimi, J.~Pacheco, J.~Hu, and H.~Chen, ``Learning contextualized action
   optimization,'' \emph{IEEE Transactions on Dependable and Secure Computing},
   vol.~22, pp. 2086--2102, 2025.
 
-\bibitem{zhao2021calibrate}
-S.~Zhao, E.~Wallace, S.~Feng, D.~Klein, and S.~Singh, ``Calibrate before use:
-  Improving few-shot performance of language models,'' in \emph{Proceedings of
-  the 38th International Conference on Machine Learning}, ser. Proceedings of
-  Machine Learning Research, vol. 139.\hskip 1em plus 0.5em minus 0.4em\relax
-  PMLR, 2021, pp. 12\,697--12\,706.
+\bibitem{li2024revisiting}
+A.~S. Li, A.~Iyengar, A.~Kundu, and E.~Bertino, ``Revisiting concept drift in
+  windows malware detection: Adaptation to real drifted malware with minimal
+  samples,'' in \emph{Proceedings of the IEEE Symposium on Security and
+  Privacy}, San Francisco, CA, USA, May 2025, to appear.
 
-\bibitem{li2021prefix}
-X.~L. Li and P.~Liang, ``Prefix-tuning: Optimizing continuous prompts for
-  generation,'' in \emph{Proceedings of the 59th Annual Meeting of the
-  Association for Computational Linguistics and the 11th International Joint
-  Conference on Natural Language Processing (Volume 1: Long Papers)}.\hskip 1em
-  plus 0.5em minus 0.4em\relax Online: Association for Computational
-  Linguistics, 2021, pp. 4582--4597.
+\bibitem{malwarebazaar2020}
+{abuse.ch}, ``Malwarebazaar,'' \url{https://bazaar.abuse.ch/}, 2020, accessed
+  January 2025.
 
-\bibitem{zaken2022bitfit}
-E.~Ben~Zaken, S.~Ravfogel, and Y.~Goldberg, ``Bitfit: Simple
-  parameter-efficient fine-tuning for transformer-based masked
-  language-models,'' in \emph{Proceedings of the 60th Annual Meeting of the
-  Association for Computational Linguistics (Volume 2: Short Papers)}.\hskip
-  1em plus 0.5em minus 0.4em\relax Dublin, Ireland: Association for
-  Computational Linguistics, 2022, pp. 386--397.
-
-\bibitem{nist_sp800-94}
-\BIBentryALTinterwordspacing
-K.~Scarfone and P.~Mell, ``Guide to intrusion detection and prevention systems
-  (idps),'' National Institute of Standards and Technology, Special Publication
-  800-94, Feb. 2007. [Online]. Available:
-  \url{https://doi.org/10.6028/NIST.SP.800-94}
-\BIBentrySTDinterwordspacing
-
-\bibitem{nist_sp800-83r1}
-\BIBentryALTinterwordspacing
-K.~Scarfone, M.~Souppaya, A.~Cody, and A.~Orebaugh, ``Guide to malware incident
-  prevention and handling for desktops and laptops,'' National Institute of
-  Standards and Technology, Special Publication 800-83 Revision 1, Jul. 2013.
-  [Online]. Available: \url{https://doi.org/10.6028/NIST.SP.800-83r1}
-\BIBentrySTDinterwordspacing
-
-\bibitem{mitre_attack_eval}
-\BIBentryALTinterwordspacing
-M.~Engenuity, ``{ATT\&CK} evaluations: Enterprise,'' MITRE Engenuity Center for
-  Threat-Informed Defense, Tech. Rep., 2024. [Online]. Available:
-  \url{https://attackevals.mitre-engenuity.org/enterprise}
-\BIBentrySTDinterwordspacing
+\bibitem{dicoi2022practical}
+V.~DiC{\`o}i, \emph{Practical Threat Intelligence and Data-Driven Threat
+  Hunting: A Hands-On Guide to Threat Hunting with the ATT\&CK Framework and
+  Open Source Tools}.\hskip 1em plus 0.5em minus 0.4em\relax Birmingham, UK:
+  Packt Publishing, 2022.
 
 \bibitem{tenney2019bert}
 I.~Tenney, D.~Das, and E.~Pavlick, ``{BERT} rediscovers the classical {NLP}
@@ -152,24 +410,12 @@ G.~Jawahar, B.~Sagot, and D.~Seddah, ``What does {BERT} learn about the
   0.4em\relax Florence, Italy: Association for Computational Linguistics, 2019,
   pp. 3651--3661.
 
-\bibitem{demetrio2021adversarial}
-\BIBentryALTinterwordspacing
-L.~Demetrio, S.~E. Coull, B.~Biggio, G.~Lagorio, A.~Armando, and F.~Roli,
-  ``Adversarial {EXEmples}: A survey and experimental evaluation of practical
-  attacks on machine learning for windows malware detection,'' \emph{ACM
-  Transactions on Privacy and Security}, vol.~24, no.~4, pp. 1--31, Nov 2021.
-  [Online]. Available: \url{https://doi.org/10.1145/3473039}
-\BIBentrySTDinterwordspacing
-
-\bibitem{malwarebazaar2020}
-{abuse.ch}, ``Malwarebazaar,'' \url{https://bazaar.abuse.ch/}, 2020, accessed
-  January 2025.
-
-\bibitem{dicoi2022practical}
-V.~DiC{\`o}i, \emph{Practical Threat Intelligence and Data-Driven Threat
-  Hunting: A Hands-On Guide to Threat Hunting with the ATT\&CK Framework and
-  Open Source Tools}.\hskip 1em plus 0.5em minus 0.4em\relax Birmingham, UK:
-  Packt Publishing, 2022.
+\bibitem{zhao2021calibrate}
+S.~Zhao, E.~Wallace, S.~Feng, D.~Klein, and S.~Singh, ``Calibrate before use:
+  Improving few-shot performance of language models,'' in \emph{Proceedings of
+  the 38th International Conference on Machine Learning}, ser. Proceedings of
+  Machine Learning Research, vol. 139.\hskip 1em plus 0.5em minus 0.4em\relax
+  PMLR, 2021, pp. 12\,697--12\,706.
 
 \bibitem{zhang2024thinking}
 \BIBentryALTinterwordspacing
@@ -187,29 +433,5 @@ L.~Mielke, R.~Vidal, R.~Zecchina, and F.~Caltagirone, ``Human-alignment and
   0.5em minus 0.4em\relax Curran Associates, Inc., 2023. [Online]. Available:
   \url{https://proceedings.neurips.cc/paper_files/paper/2023/file/3397645b376241a766dfd5464a938804-Paper-Conference.pdf}
 \BIBentrySTDinterwordspacing
-
-\bibitem{cui2024api2vecplus}
-L.~Cui, J.~Yin, J.~Cui, Y.~Ji, P.~Liu, and Z.~Hao, ``{API2Vec++}: Boosting api
-  sequence representation for malware detection and classification,''
-  \emph{IEEE Transactions on Software Engineering}, vol.~50, no.~8, pp.
-  2142--2162, Aug 2024.
-
-\bibitem{fan2021htgt}
-Y.~Fan, M.~Ju, S.~Hou, Y.~Ye, W.~Wan, K.~Wang, Y.~Mei, and Q.~Xiong,
-  ``Heterogeneous temporal graph transformer: An intelligent system for
-  evolving android malware detection,'' in \emph{Proceedings of the 27th ACM
-  SIGKDD Conference on Knowledge Discovery and Data Mining}, ser. KDD
-  '21.\hskip 1em plus 0.5em minus 0.4em\relax ACM, 2021, pp. 2831--2839.
-
-\bibitem{rahali2021malbert}
-A.~Rahali and M.~A. Akhloufi, ``{MalBERT}: Malware detection using
-  bidirectional encoder representations from transformers,'' in \emph{2021 IEEE
-  International Conference on Systems, Man, and Cybernetics (SMC)}.\hskip 1em
-  plus 0.5em minus 0.4em\relax IEEE, 2021, pp. 3226--3231.
-
-\bibitem{demirkiran2022ensemble}
-F.~Demirk{\i}ran, A.~{\c{C}}ay{\i}r, U.~{\"U}nal, and H.~Da\u{g}, ``An ensemble
-  of pre-trained transformer models for imbalanced multiclass malware
-  classification,'' \emph{Computers \& Security}, vol. 121, p. 102846, 2022.
 
 \end{thebibliography}

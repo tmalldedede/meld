@@ -13,44 +13,44 @@ Database file #1: usenixsecurity2026.bib
 -- See the "IEEEtran_bst_HOWTO.pdf" manual for usage information.
 
 Done.
-You've used 28 entries,
+You've used 59 entries,
             4087 wiz_defined-function locations,
-            994 strings with 14024 characters,
-and the built_in function-call counts, 20555 in all, are:
-= -- 1621
-> -- 507
-< -- 134
-+ -- 276
-- -- 100
-* -- 987
-:= -- 3097
-add.period$ -- 66
-call.type$ -- 28
-change.case$ -- 29
-chr.to.int$ -- 324
-cite$ -- 28
-duplicate$ -- 1501
-empty$ -- 1734
-format.name$ -- 117
-if$ -- 4767
+            1167 strings with 22672 characters,
+and the built_in function-call counts, 44456 in all, are:
+= -- 3424
+> -- 1358
+< -- 239
++ -- 706
+- -- 287
+* -- 2171
+:= -- 6636
+add.period$ -- 132
+call.type$ -- 59
+change.case$ -- 66
+chr.to.int$ -- 552
+cite$ -- 59
+duplicate$ -- 3250
+empty$ -- 3704
+format.name$ -- 331
+if$ -- 10346
 int.to.chr$ -- 0
-int.to.str$ -- 28
-missing$ -- 295
-newline$ -- 129
-num.names$ -- 28
-pop$ -- 725
+int.to.str$ -- 59
+missing$ -- 687
+newline$ -- 258
+num.names$ -- 59
+pop$ -- 1767
 preamble$ -- 1
 purify$ -- 0
 quote$ -- 2
-skip$ -- 1561
+skip$ -- 3373
 stack$ -- 0
-substring$ -- 821
-swap$ -- 1172
-text.length$ -- 26
+substring$ -- 1452
+swap$ -- 2503
+text.length$ -- 55
 text.prefix$ -- 0
 top$ -- 5
-type$ -- 28
+type$ -- 59
 warning$ -- 0
-while$ -- 78
-width$ -- 30
-write$ -- 310
+while$ -- 149
+width$ -- 61
+write$ -- 646

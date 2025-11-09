@@ -2,257 +2,306 @@
 \providecommand\hyper@newdestlabel[2]{}
 \providecommand\HyField@AuxAddToFields[1]{}
 \providecommand\HyField@AuxAddToCoFields[2]{}
-\citation{checkpoint2024cybersecurity,9833659}
-\citation{ilasca2021automating}
-\citation{kumar2022finetuning}
-\citation{kumar2022finetuning,tomihari2024lpft,giovannotti2024calibrated}
+\citation{avtest2025daily}
+\citation{kaspersky2024daily}
+\citation{anyrun2024q4}
+\citation{alahmadi2022falsepositives,layman2023falsealarm,tariq2025alertfatigue}
+\citation{9833659}
+\citation{kunwar2025sok}
+\citation{dambra2023decoding}
+\citation{fan2021htgt,kunwar2025sok}
+\citation{electronics14071245,park2022vision,deng2024transmalde}
+\citation{rahali2021malbert,trizna2023nebula,li2022efficient,fan2021htgt,sanchez2024transfer}
+\citation{demirkiran2022ensemble,ravi2023vit4mal}
+\citation{kunwar2025sok,dambra2023decoding}
+\citation{galal_federated_2024,ayub2024embedding,rahman2024maliciousprompt,hung2024attentiontracker,zhou2024spin}
+\citation{yang2025qwen3technicalreport}
 \citation{sawtell2024lec}
+\citation{weyssow2025r2vul}
 \@LN@col{1}
 \@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {2}Introduction}{1}{section.2}\protected@file@percent }
 \@LN@col{2}
-\citation{ilasca2021automating}
-\citation{checkpoint2024cybersecurity}
-\citation{kumar2022finetuning}
-\citation{alshomrani2024survey,kunwar2025sok}
-\citation{kumar2022finetuning}
-\citation{tomihari2024lpft}
-\citation{giovannotti2024calibrated}
-\citation{sawtell2024lec}
-\citation{li2024revisiting,10711271}
-\citation{zhao2021calibrate,li2021prefix,zaken2022bitfit}
-\citation{nist_sp800-94,nist_sp800-83r1}
-\citation{mitre_attack_eval}
-\citation{tenney2019bert,jawahar2019does}
-\citation{demetrio2021adversarial}
+\citation{ilasca2021automating,capebook2024}
+\citation{cui2024api2vecplus}
+\citation{quertier2024leantransformer}
+\citation{dacfg2024}
+\citation{rahali2021malbert,neurlux,trizna2023nebula}
+\citation{quoVadis,cruparamer}
 \@LN@col{1}
-\@writefile{toc}{\contentsline {section}{\numberline {3}Background and Problem Scope}{2}{section.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Dynamic Sandbox Analysis and Robust Detection Requirements}{2}{subsection.3.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Limitations of Direct LLM Fine-tuning for Classification}{2}{subsection.3.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Layer Selection, Linear Probing, and Calibration}{2}{subsection.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}Technical Background}{2}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Malware Feature Modalities for Transformer Inputs}{2}{subsection.2.1}\protected@file@percent }
+\newlabel{subsec:feature_modalities}{{2.1}{2}{Malware Feature Modalities for Transformer Inputs}{subsection.2.1}{}}
 \@LN@col{2}
-\@writefile{toc}{\contentsline {section}{\numberline {4}Motivation}{2}{section.4}\protected@file@percent }
-\newlabel{sec:movtivation}{{4}{2}{Motivation}{section.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Transformer Paradigms for Malware Detection}{2}{subsection.2.2}\protected@file@percent }
+\newlabel{subsec:transformer_families}{{2.2}{2}{Transformer Paradigms for Malware Detection}{subsection.2.2}{}}
+\citation{Sahin2021GPT2,Naseer2025Obfuscated,Hu2021MalGPT}
+\citation{Radhakrishnan2025LLM,Naseer2025Obfuscated,Akinsowon2024LLM,Balan2025LLMcomp}
+\citation{kunwar2025sok}
+\citation{kunwar2025sok,anderson2018ember,harang2021sorel20m}
+\citation{nataraj2011malimg,ronen2018microsoft}
+\citation{tariq2025alertfatigue}
+\citation{9833659}
+\citation{kumar2022finetuning,tomihari2024lpft,giovannotti2024calibrated}
+\citation{nasution2025benchmarking}
+\citation{li2025fedphishllm}
+\@LN@col{1}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Datasets for Transformer-Based Malware Analysis}{3}{subsection.2.3}\protected@file@percent }
+\newlabel{subsec:datasets}{{2.3}{3}{Datasets for Transformer-Based Malware Analysis}{subsection.2.3}{}}
+\@LN@col{2}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}Low-False-Positive Operations and Drift Scenarios}{3}{subsection.2.4}\protected@file@percent }
+\newlabel{subsec:operational_constraints}{{2.4}{3}{Low-False-Positive Operations and Drift Scenarios}{subsection.2.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3}Motivation}{3}{section.3}\protected@file@percent }
+\newlabel{sec:motivation}{{3}{3}{Motivation}{section.3}{}}
 \citation{10711271,li2024revisiting}
 \citation{ilasca2021automating}
 \citation{malwarebazaar2020}
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Overall Architecture of MELD}}{3}{figure.caption.1}\protected@file@percent }
-\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
-\newlabel{motivation}{{1}{3}{Overall Architecture of MELD}{figure.caption.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Overall Architecture of MELD}}{4}{figure.1}\protected@file@percent }
+\newlabel{motivation}{{1}{4}{Overall Architecture of MELD}{figure.1}{}}
 \@LN@col{1}
-\@writefile{toc}{\contentsline {section}{\numberline {5}Threat Model}{3}{section.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {6}Method}{3}{section.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {7}Method}{3}{section.7}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.1}Pipeline Overview}{3}{subsection.7.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}Threat Model}{4}{section.4}\protected@file@percent }
 \@LN@col{2}
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.2}Behavioral Log Textualization}{3}{subsection.7.2}\protected@file@percent }
-\newlabel{subsec:textualization}{{7.2}{3}{Behavioral Log Textualization}{subsection.7.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Method}{4}{section.5}\protected@file@percent }
+\newlabel{sec:method}{{5}{4}{Method}{section.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Pipeline Overview}{4}{subsection.5.1}\protected@file@percent }
 \citation{dicoi2022practical}
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces MELD workflow overview. The pipeline textualizes sandbox evidence, extracts layer-wise embeddings from a frozen backbone, scores layers under drift, and calibrates a linear probe on the most stable representation.}}{4}{figure.caption.2}\protected@file@percent }
-\newlabel{fig:method_overview}{{2}{4}{MELD workflow overview. The pipeline textualizes sandbox evidence, extracts layer-wise embeddings from a frozen backbone, scores layers under drift, and calibrates a linear probe on the most stable representation}{figure.caption.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces MELD workflow overview. The pipeline textualizes sandbox evidence, extracts layer-wise embeddings from a frozen backbone, scores layers under drift, and calibrates a linear probe on the most stable representation.}}{5}{figure.2}\protected@file@percent }
+\newlabel{fig:method_overview}{{2}{5}{MELD workflow overview. The pipeline textualizes sandbox evidence, extracts layer-wise embeddings from a frozen backbone, scores layers under drift, and calibrates a linear probe on the most stable representation}{figure.2}{}}
 \@LN@col{1}
-\@writefile{loa}{\contentsline {algorithm}{\numberline {1}{\ignorespaces Behavioral log textualization pipeline}}{4}{algorithm.1}\protected@file@percent }
-\newlabel{alg:textualization1}{{1}{4}{Behavioral log textualization pipeline}{algorithm.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Behavioral Log Textualization}{5}{subsection.5.2}\protected@file@percent }
+\newlabel{subsec:textualization}{{5.2}{5}{Behavioral Log Textualization}{subsection.5.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{\relax Helper routines.}{5}{section*.1}\protected@file@percent }
 \@LN@col{2}
-\@writefile{toc}{\contentsline {paragraph}{\relax Helper routines.}{4}{section*.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.3}Hierarchical Feature Extraction}{4}{subsection.7.3}\protected@file@percent }
-\newlabel{subsec:features}{{7.3}{4}{Hierarchical Feature Extraction}{subsection.7.3}{}}
+\@writefile{loa}{\contentsline {algorithm}{\numberline {1}{\ignorespaces Behavioral log textualization pipeline}}{5}{algorithm.1}\protected@file@percent }
+\newlabel{alg:textualization1}{{1}{5}{Behavioral Log Textualization}{algorithm.1}{}}
 \citation{tenney2019bert,jawahar2019does}
+\@LN@col{1}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Hierarchical Feature Extraction}{6}{subsection.5.3}\protected@file@percent }
+\newlabel{subsec:features}{{5.3}{6}{Hierarchical Feature Extraction}{subsection.5.3}{}}
+\newlabel{eq:pooling}{{1}{6}{Hierarchical Feature Extraction}{equation.1}{}}
+\@writefile{toc}{\contentsline {paragraph}{\relax Sliding windows and caching.}{6}{section*.2}\protected@file@percent }
+\newlabel{eq:window-aggregation}{{2}{6}{Sliding windows and caching}{equation.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{\relax Tokenisation and batching.}{6}{section*.3}\protected@file@percent }
+\@LN@col{2}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}Adaptive Layer Selection}{6}{subsection.5.4}\protected@file@percent }
+\newlabel{subsec:layer-selection}{{5.4}{6}{Adaptive Layer Selection}{subsection.5.4}{}}
+\newlabel{eq:score}{{4}{6}{Adaptive Layer Selection}{equation.4}{}}
+\@writefile{toc}{\contentsline {paragraph}{\relax Drift protocols.}{6}{section*.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\relax Selection procedure.}{6}{section*.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\relax Selection summary.}{6}{section*.6}\protected@file@percent }
 \citation{zhao2021calibrate,zhang2024thinking,mielke2023human}
 \@LN@col{1}
-\newlabel{eq:pooling}{{1}{5}{Hierarchical Feature Extraction}{equation.1}{}}
-\@writefile{toc}{\contentsline {paragraph}{\relax Sliding windows and caching.}{5}{section*.4}\protected@file@percent }
-\newlabel{eq:window-aggregation}{{2}{5}{Sliding windows and caching}{equation.2}{}}
-\@writefile{toc}{\contentsline {paragraph}{\relax Tokenisation and batching.}{5}{section*.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.4}Adaptive Layer Selection}{5}{subsection.7.4}\protected@file@percent }
-\newlabel{subsec:layer-selection}{{7.4}{5}{Adaptive Layer Selection}{subsection.7.4}{}}
-\newlabel{eq:score}{{4}{5}{Adaptive Layer Selection}{equation.4}{}}
+\@writefile{loa}{\contentsline {algorithm}{\numberline {2}{\ignorespaces Adaptive Layer Selection}}{7}{algorithm.2}\protected@file@percent }
+\newlabel{alg:layer_selection}{{2}{7}{Selection summary}{algorithm.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{\relax Implementation details.}{7}{section*.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.5}Calibrated Linear Probing}{7}{subsection.5.5}\protected@file@percent }
+\newlabel{subsec:calibration}{{5.5}{7}{Calibrated Linear Probing}{subsection.5.5}{}}
+\newlabel{eq:logistic}{{5}{7}{Calibrated Linear Probing}{equation.5}{}}
 \@LN@col{2}
-\@writefile{toc}{\contentsline {paragraph}{\relax Drift protocols.}{5}{section*.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{\relax Selection procedure.}{5}{section*.7}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{\relax Selection summary.}{5}{section*.8}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{\relax Implementation details.}{5}{section*.9}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.5}Calibrated Linear Probing}{5}{subsection.7.5}\protected@file@percent }
-\newlabel{subsec:calibration}{{7.5}{5}{Calibrated Linear Probing}{subsection.7.5}{}}
-\newlabel{eq:logistic}{{5}{5}{Calibrated Linear Probing}{equation.5}{}}
-\@writefile{toc}{\contentsline {paragraph}{\relax Threshold calibration.}{5}{section*.10}\protected@file@percent }
-\newlabel{eq:threshold}{{6}{5}{Threshold calibration}{equation.6}{}}
-\@LN@col{1}
-\@writefile{loa}{\contentsline {algorithm}{\numberline {2}{\ignorespaces Adaptive Layer Selection}}{6}{algorithm.2}\protected@file@percent }
-\newlabel{alg:layer_selection}{{2}{6}{Adaptive Layer Selection}{algorithm.2}{}}
-\@writefile{toc}{\contentsline {paragraph}{\relax Score-distribution monitoring.}{6}{section*.11}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.6}Computational Complexity Analysis}{6}{subsection.7.6}\protected@file@percent }
-\@LN@col{2}
-\@writefile{toc}{\contentsline {section}{\numberline {8}MELD-DS-448 Malware Behavior Dataset}{6}{section.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\relax Threshold calibration.}{7}{section*.8}\protected@file@percent }
+\newlabel{eq:threshold}{{6}{7}{Threshold calibration}{equation.6}{}}
+\@writefile{toc}{\contentsline {paragraph}{\relax Score-distribution monitoring.}{7}{section*.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.6}Computational Complexity Analysis}{7}{subsection.5.6}\protected@file@percent }
 \citation{cui2024api2vecplus}
 \citation{li2024revisiting}
 \@LN@col{1}
-\@writefile{toc}{\contentsline {section}{\numberline {9}Experiments}{7}{section.9}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {10}Experiments}{7}{section.10}\protected@file@percent }
-\newlabel{sec:experiments}{{10}{7}{Experiments}{section.10}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {10.1}Experimental Setup}{7}{subsection.10.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{\relax Dataset.}{7}{section*.12}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{\relax Baselines.}{7}{section*.13}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6}Experiments}{8}{section.6}\protected@file@percent }
+\newlabel{sec:experiments}{{6}{8}{Experiments}{section.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Experimental Setup}{8}{subsection.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\relax Dataset.}{8}{section*.10}\protected@file@percent }
 \@LN@col{2}
-\@writefile{toc}{\contentsline {paragraph}{\relax LLM baselines.}{7}{section*.14}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{\relax Implementation.}{7}{section*.15}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{\relax Calibration.}{7}{section*.16}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\relax Baselines.}{8}{section*.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\relax Implementation.}{8}{section*.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\relax Calibration.}{8}{section*.13}\protected@file@percent }
 \@LN@col{1}
-\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Layer-wise Time-OOD performance (mean over three seeds, decimal scale).}}{8}{table.caption.18}\protected@file@percent }
-\newlabel{tab:layer_performance_comparison}{{1}{8}{Layer-wise Time-OOD performance (mean over three seeds, decimal scale)}{table.caption.18}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Layer~15 vs. full model (28 layers) efficiency on Time-OOD (decimal scale); absolute deltas are shown in the rightmost column.}}{8}{table.caption.19}\protected@file@percent }
-\newlabel{tab:layer_efficiency}{{2}{8}{Layer~15 vs. full model (28 layers) efficiency on Time-OOD (decimal scale); absolute deltas are shown in the rightmost column}{table.caption.19}{}}
-\@writefile{toc}{\contentsline {paragraph}{\relax Metrics.}{8}{section*.17}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {10.2}RQ1: Layer-wise Behaviour}{8}{subsection.10.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {10.3}RQ2: Time-OOD Detection}{8}{subsection.10.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Layer-wise Time-OOD performance (mean over three seeds, decimal scale).}}{9}{table.1}\protected@file@percent }
+\newlabel{tab:layer_performance_comparison}{{1}{9}{Layer-wise Time-OOD performance (mean over three seeds, decimal scale)}{table.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Layer~15 vs. full model (28 layers) efficiency on Time-OOD (decimal scale); absolute deltas are shown in the rightmost column.}}{9}{table.2}\protected@file@percent }
+\newlabel{tab:layer_efficiency}{{2}{9}{Layer~15 vs. full model (28 layers) efficiency on Time-OOD (decimal scale); absolute deltas are shown in the rightmost column}{table.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{\relax Metrics.}{9}{section*.14}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}RQ1: Layer-wise Behavior}{9}{subsection.6.2}\protected@file@percent }
 \@LN@col{2}
-\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Time-OOD performance comparison (mean over three seeds, decimal scale). Entries marked * rely on prompt outputs and do not expose calibrated logits.}}{8}{table.caption.20}\protected@file@percent }
-\newlabel{tab:time_ood_performance}{{3}{8}{Time-OOD performance comparison (mean over three seeds, decimal scale). Entries marked * rely on prompt outputs and do not expose calibrated logits}{table.caption.20}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Time-OOD TPR at low FPR budgets (decimal scale). Thresholds follow the calibration procedure in Section~\ref {sec:experiments}.}}{8}{table.caption.21}\protected@file@percent }
-\newlabel{tab:time_ood_low_fpr}{{4}{8}{Time-OOD TPR at low FPR budgets (decimal scale). Thresholds follow the calibration procedure in Section~\ref {sec:experiments}}{table.caption.21}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {10.4}RQ3: Family-OOD Robustness}{8}{subsection.10.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Time-OOD performance comparison (mean over three seeds, decimal scale). Entries marked * rely on prompt outputs and do not expose calibrated logits.}}{9}{table.3}\protected@file@percent }
+\newlabel{tab:time_ood_performance}{{3}{9}{Time-OOD performance comparison (mean over three seeds, decimal scale). Entries marked * rely on prompt outputs and do not expose calibrated logits}{table.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Time-OOD TPR at low FPR budgets (decimal scale). Thresholds follow the calibration procedure in Section~\ref {sec:experiments}.}}{9}{table.4}\protected@file@percent }
+\newlabel{tab:time_ood_low_fpr}{{4}{9}{Time-OOD TPR at low FPR budgets (decimal scale). Thresholds follow the calibration procedure in Section~\ref {sec:experiments}}{table.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}RQ2: Time-OOD Detection}{9}{subsection.6.3}\protected@file@percent }
 \@LN@col{1}
-\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Family-OOD core metrics (mean over three seeds, decimal scale).}}{9}{table.caption.22}\protected@file@percent }
-\newlabel{tab:family_ood_core}{{5}{9}{Family-OOD core metrics (mean over three seeds, decimal scale)}{table.caption.22}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Family-OOD TPR at low FPR budgets (decimal scale). Thresholds derived from validation folds.}}{9}{table.caption.23}\protected@file@percent }
-\newlabel{tab:family_ood_low_fpr}{{6}{9}{Family-OOD TPR at low FPR budgets (decimal scale). Thresholds derived from validation folds}{table.caption.23}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces MELD-L15 OOD F1 by held-out family (decimal scale).}}{9}{table.caption.24}\protected@file@percent }
-\newlabel{tab:meld_family_f1}{{7}{9}{MELD-L15 OOD F1 by held-out family (decimal scale)}{table.caption.24}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {10.5}RQ4: Ablation on Report Components}{9}{subsection.10.5}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Family-OOD core metrics (mean over three seeds, decimal scale).}}{10}{table.5}\protected@file@percent }
+\newlabel{tab:family_ood_core}{{5}{10}{Family-OOD core metrics (mean over three seeds, decimal scale)}{table.5}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Family-OOD TPR at low FPR budgets (decimal scale). Thresholds derived from validation folds.}}{10}{table.6}\protected@file@percent }
+\newlabel{tab:family_ood_low_fpr}{{6}{10}{Family-OOD TPR at low FPR budgets (decimal scale). Thresholds derived from validation folds}{table.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4}RQ3: Family-OOD Robustness}{10}{subsection.6.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.5}RQ4: Ablation on Report Components}{10}{subsection.6.5}\protected@file@percent }
 \@LN@col{2}
-\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Ablation on Time-OOD Macro-F1 (decimal scale). $\Delta $F1 denotes absolute change relative to the baseline.}}{9}{table.caption.25}\protected@file@percent }
-\newlabel{tab:variant_ablation_f1}{{8}{9}{Ablation on Time-OOD Macro-F1 (decimal scale). $\Delta $F1 denotes absolute change relative to the baseline}{table.caption.25}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces Impact of report complexity on MELD-L15 (decimal scale).}}{9}{table.caption.26}\protected@file@percent }
-\newlabel{tab:complexity_impact}{{9}{9}{Impact of report complexity on MELD-L15 (decimal scale)}{table.caption.26}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {10.6}RQ5: Sensitivity to Report Complexity}{9}{subsection.10.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {10.7}Summary of Findings}{9}{subsection.10.7}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces MELD-L15 OOD F1 by held-out family (decimal scale).}}{10}{table.7}\protected@file@percent }
+\newlabel{tab:meld_family_f1}{{7}{10}{MELD-L15 OOD F1 by held-out family (decimal scale)}{table.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Ablation on Time-OOD Macro-F1 (decimal scale). $\Delta $F1 denotes absolute change relative to the baseline.}}{10}{table.8}\protected@file@percent }
+\newlabel{tab:variant_ablation_f1}{{8}{10}{Ablation on Time-OOD Macro-F1 (decimal scale). $\Delta $F1 denotes absolute change relative to the baseline}{table.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.6}RQ5: Sensitivity to Report Complexity}{10}{subsection.6.6}\protected@file@percent }
 \citation{fan2021htgt,rahali2021malbert,demirkiran2022ensemble}
-\citation{kunwar2025sok}
 \@LN@col{1}
-\@writefile{toc}{\contentsline {section}{\numberline {11}Discussion}{10}{section.11}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {12}Conclusion}{10}{section.12}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces Impact of report complexity on MELD-L15 (decimal scale).}}{11}{table.9}\protected@file@percent }
+\newlabel{tab:complexity_impact}{{9}{11}{Impact of report complexity on MELD-L15 (decimal scale)}{table.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.7}Summary of Findings}{11}{subsection.6.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7}Discussion}{11}{section.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {8}Conclusion}{11}{section.8}\protected@file@percent }
 \@LN@col{2}
-\@writefile{toc}{\contentsline {section}{Appendix\nobreakspace  A: Supplementary Material}{10}{section*.29}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{Appendix\nobreakspace  B: Behavioral Log Textualization Details}{10}{section*.30}\protected@file@percent }
-\newlabel{apx:bltd}{{B}{10}{\appendixname \nobreakspace \thesectiondis \\* Behavioral Log Textualization Details}{section*.30}{}}
-\@LN@col{1}
-\@writefile{toc}{\contentsline {subsection}{\numberline {B.1}Output Template Structure}{11}{subsection.Appendix.B.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {B.2}Concrete "Before-and-After" Example}{11}{subsection.Appendix.B.2}\protected@file@percent }
-\@LN@col{2}
-\@writefile{toc}{\contentsline {subsection}{\numberline {B.3}Threat Detection Knowledge Base}{11}{subsection.Appendix.B.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {B.3.1}Critical API Set}{11}{subsubsection.Appendix.B.3.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {B.3.2}Behavioral Pattern Library}{11}{subsubsection.Appendix.B.3.2}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces Critical API inventory with threat assessment metadata}}{12}{table.caption.31}\protected@file@percent }
-\newlabel{tab:critical-apis}{{10}{12}{Critical API inventory with threat assessment metadata}{table.caption.31}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces Behavioral pattern distribution across MITRE ATT\&CK tactics}}{12}{table.caption.32}\protected@file@percent }
-\newlabel{tab:pattern-distribution}{{11}{12}{Behavioral pattern distribution across MITRE ATT\&CK tactics}{table.caption.32}{}}
-\@LN@col{1}
-\@writefile{toc}{\contentsline {section}{Appendix\nobreakspace  C: MELD-DS-448 Details}{12}{section*.34}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {C.1}Dataset Statistical Analysis}{12}{subsection.Appendix.C.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {C.1.1}Dataset Field Specification}{12}{subsubsection.Appendix.C.1.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {C.1.2}Family Distribution Characteristics}{12}{subsubsection.Appendix.C.1.2}\protected@file@percent }
-\@LN@col{2}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {C.1.3}Temporal Evolution Characteristics}{12}{subsubsection.Appendix.C.1.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {C.2}Standardized Analysis Data Specifications}{12}{subsection.Appendix.C.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {C.2.1}Data Processing Pipeline}{12}{subsubsection.Appendix.C.2.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {C.2.2}Data Format Specifications}{12}{subsubsection.Appendix.C.2.2}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {12}{\ignorespaces Representative behavioral detection patterns}}{13}{table.caption.33}\protected@file@percent }
-\newlabel{tab:pattern-examples-p}{{12}{13}{Representative behavioral detection patterns}{table.caption.33}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {13}{\ignorespaces MELD-DS-448 Family Distribution Characteristics}}{13}{table.caption.35}\protected@file@percent }
-\newlabel{tab:MELD-DS}{{13}{13}{MELD-DS-448 Family Distribution Characteristics}{table.caption.35}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {14}{\ignorespaces Temporal Evolution Characteristics}}{13}{table.caption.36}\protected@file@percent }
-\newlabel{tab:tec}{{14}{13}{Temporal Evolution Characteristics}{table.caption.36}{}}
-\@LN@col{1}
-\@LN@col{2}
-\@writefile{toc}{\contentsline {subsection}{\numberline {C.3}SampleFarm Open-Source System Architecture}{13}{subsection.Appendix.C.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {C.3.1}Core Modules}{13}{subsubsection.Appendix.C.3.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {C.3.2}Architectural Design}{13}{subsubsection.Appendix.C.3.2}\protected@file@percent }
-\@LN@col{1}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {C.3.3}Quick Start Guide}{14}{subsubsection.Appendix.C.3.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{Appendix\nobreakspace  D: Extended Experimental Results}{14}{section*.37}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {D.1}LLM-based Malware Classification (Supplement)}{14}{subsection.Appendix.D.1}\protected@file@percent }
-\newlabel{sec:appendix_a}{{D.1}{14}{LLM-based Malware Classification (Supplement)}{subsection.Appendix.D.1}{}}
-\@LN@col{2}
-\@writefile{toc}{\contentsline {subsection}{\numberline {D.2}Dataset Splits}{14}{subsection.Appendix.D.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {D.3}Baseline Configurations}{14}{subsection.Appendix.D.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {D.4}Layer-wise Performance (RQ1)}{14}{subsection.Appendix.D.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {D.5}Per-family Performance (RQ3)}{14}{subsection.Appendix.D.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{Appendix\nobreakspace  E: Experimental Reproduction Guide}{14}{section*.46}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {E.1}Description and Requirements}{14}{subsection.Appendix.E.1}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {15}{\ignorespaces Binary Classification Performance of LLMs}}{15}{table.caption.38}\protected@file@percent }
-\newlabel{tab:appendix_llm_perf}{{15}{15}{Binary Classification Performance of LLMs}{table.caption.38}{}}
-\@LN@col{1}
-\newlabel{tab:time_ood_split}{{\caption@xref {tab:time_ood_split}{ on input line 506}}{15}{Dataset Splits}{table.caption.39}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {16}{\ignorespaces Time-OOD Data Split}}{15}{table.caption.39}\protected@file@percent }
-\newlabel{tab:family_ood_split}{{\caption@xref {tab:family_ood_split}{ on input line 527}}{15}{Dataset Splits}{table.caption.40}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {17}{\ignorespaces Family-OOD Data Splits (8 Folds)}}{15}{table.caption.40}\protected@file@percent }
-\newlabel{tab:baseline_configs}{{\caption@xref {tab:baseline_configs}{ on input line 559}}{15}{Baseline Configurations}{table.caption.41}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {18}{\ignorespaces Baseline Method Configurations}}{15}{table.caption.41}\protected@file@percent }
-\@LN@col{2}
-\newlabel{tab:layer_performance11}{{\caption@xref {tab:layer_performance11}{ on input line 588}}{15}{Layer-wise Performance (RQ1)}{table.caption.42}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {19}{\ignorespaces Layer Performance vs. Computational Cost (Summary)}}{15}{table.caption.42}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {E.2}Environment Configuration}{15}{subsection.Appendix.E.2}\protected@file@percent }
-\newlabel{tab:per_family_detailed_metrics}{{\caption@xref {tab:per_family_detailed_metrics}{ on input line 611}}{16}{Per-family Performance (RQ3)}{table.caption.43}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {20}{\ignorespaces Per-family Accuracy, AUROC, AUPR, and TPR@1\% (ID vs. OOD, MELD-L15)}}{16}{table.caption.43}\protected@file@percent }
-\@LN@col{1}
-\newlabel{tab:per_family_f1_tpr}{{\caption@xref {tab:per_family_f1_tpr}{ on input line 629}}{16}{Per-family Performance (RQ3)}{table.caption.44}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {21}{\ignorespaces Per-family F1 and TPR@0.1\% (ID vs. OOD, MELD-L15)}}{16}{table.caption.44}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {22}{\ignorespaces Per-family Precision and Recall (ID vs. OOD, MELD-L15)}}{16}{table.caption.45}\protected@file@percent }
-\newlabel{tab:per_family_precision_recall}{{22}{16}{Per-family Precision and Recall (ID vs. OOD, MELD-L15)}{table.caption.45}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {E.3}Experimental Workflow}{16}{subsection.Appendix.E.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {E.4}Main Claims}{16}{subsection.Appendix.E.4}\protected@file@percent }
-\@LN@col{2}
-\@writefile{toc}{\contentsline {subsection}{\numberline {E.5}Evaluation}{16}{subsection.Appendix.E.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {E.5.1}Experiment (E1): Environment Verification and Model Loading}{16}{subsubsection.Appendix.E.5.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {E.5.2}Experiment (E2): Feature Extraction Function Verification}{16}{subsubsection.Appendix.E.5.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {E.5.3}Experiment (E3): Temporal Out-of-Distribution Detection}{16}{subsubsection.Appendix.E.5.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {E.5.4}Experiment (E4): Family Out-of-Distribution Detection}{16}{subsubsection.Appendix.E.5.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {E.5.5}Experiment (E5): Batch Family Comparison Experiments}{16}{subsubsection.Appendix.E.5.5}\protected@file@percent }
 \bibstyle{IEEEtran}
 \bibdata{usenixsecurity2026}
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces LLama2-7B vs Qwen3-0.6B}}{17}{figure.caption.47}\protected@file@percent }
-\newlabel{fig:lla vs qwen}{{3}{17}{LLama2-7B vs Qwen3-0.6B}{figure.caption.47}{}}
+\bibcite{avtest2025daily}{1}
+\bibcite{kaspersky2024daily}{2}
+\bibcite{anyrun2024q4}{3}
+\bibcite{alahmadi2022falsepositives}{4}
+\bibcite{layman2023falsealarm}{5}
+\bibcite{tariq2025alertfatigue}{6}
+\bibcite{9833659}{7}
+\bibcite{kunwar2025sok}{8}
+\bibcite{dambra2023decoding}{9}
+\bibcite{fan2021htgt}{10}
+\bibcite{electronics14071245}{11}
+\bibcite{park2022vision}{12}
+\bibcite{deng2024transmalde}{13}
+\bibcite{rahali2021malbert}{14}
+\bibcite{trizna2023nebula}{15}
+\bibcite{li2022efficient}{16}
+\bibcite{sanchez2024transfer}{17}
+\bibcite{demirkiran2022ensemble}{18}
+\bibcite{ravi2023vit4mal}{19}
 \@LN@col{1}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {E.5.6}Experiment (E6): Advanced OOD Evaluation (Layer Selection and Ensemble)}{17}{subsubsection.Appendix.E.5.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {E.5.7}Experiment (E7): System Robustness Testing}{17}{subsubsection.Appendix.E.5.7}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {E.6}Expected Runtime}{17}{subsection.Appendix.E.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{References}{12}{section*.17}\protected@file@percent }
 \@LN@col{2}
-\@writefile{toc}{\contentsline {subsection}{\numberline {E.7}Technical Key Points and Considerations}{17}{subsection.Appendix.E.7}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {E.7.1}Core Technical Architecture}{17}{subsubsection.Appendix.E.7.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {E.7.2}Important Technical Reminders}{17}{subsubsection.Appendix.E.7.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{\relax Data Preparation}{17}{section*.48}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{\relax Model Configuration}{17}{section*.49}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{\relax Experiment Execution}{17}{section*.50}\protected@file@percent }
-\bibcite{checkpoint2024cybersecurity}{1}
-\bibcite{9833659}{2}
-\bibcite{ilasca2021automating}{3}
-\bibcite{kumar2022finetuning}{4}
-\bibcite{tomihari2024lpft}{5}
-\bibcite{giovannotti2024calibrated}{6}
-\bibcite{sawtell2024lec}{7}
-\bibcite{alshomrani2024survey}{8}
-\bibcite{kunwar2025sok}{9}
-\bibcite{li2024revisiting}{10}
-\bibcite{10711271}{11}
-\bibcite{zhao2021calibrate}{12}
-\bibcite{li2021prefix}{13}
-\bibcite{zaken2022bitfit}{14}
-\bibcite{nist_sp800-94}{15}
-\bibcite{nist_sp800-83r1}{16}
-\bibcite{mitre_attack_eval}{17}
-\bibcite{tenney2019bert}{18}
-\bibcite{jawahar2019does}{19}
-\bibcite{demetrio2021adversarial}{20}
-\bibcite{malwarebazaar2020}{21}
-\bibcite{dicoi2022practical}{22}
-\bibcite{zhang2024thinking}{23}
-\bibcite{mielke2023human}{24}
-\bibcite{cui2024api2vecplus}{25}
-\bibcite{fan2021htgt}{26}
-\bibcite{rahali2021malbert}{27}
-\bibcite{demirkiran2022ensemble}{28}
+\bibcite{galal_federated_2024}{20}
+\bibcite{ayub2024embedding}{21}
+\bibcite{rahman2024maliciousprompt}{22}
+\bibcite{hung2024attentiontracker}{23}
+\bibcite{zhou2024spin}{24}
+\bibcite{yang2025qwen3technicalreport}{25}
+\bibcite{sawtell2024lec}{26}
+\bibcite{weyssow2025r2vul}{27}
+\bibcite{ilasca2021automating}{28}
+\bibcite{capebook2024}{29}
+\bibcite{cui2024api2vecplus}{30}
+\bibcite{quertier2024leantransformer}{31}
+\bibcite{dacfg2024}{32}
+\bibcite{neurlux}{33}
+\bibcite{quoVadis}{34}
+\bibcite{cruparamer}{35}
+\bibcite{Sahin2021GPT2}{36}
+\bibcite{Naseer2025Obfuscated}{37}
+\bibcite{Hu2021MalGPT}{38}
+\bibcite{Radhakrishnan2025LLM}{39}
+\bibcite{Akinsowon2024LLM}{40}
+\bibcite{Balan2025LLMcomp}{41}
+\bibcite{anderson2018ember}{42}
+\bibcite{harang2021sorel20m}{43}
+\bibcite{nataraj2011malimg}{44}
+\bibcite{ronen2018microsoft}{45}
+\bibcite{kumar2022finetuning}{46}
+\bibcite{tomihari2024lpft}{47}
+\bibcite{giovannotti2024calibrated}{48}
+\bibcite{nasution2025benchmarking}{49}
 \@LN@col{1}
-\@writefile{toc}{\contentsline {paragraph}{\relax Result Verification}{18}{section*.51}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{References}{18}{section*.52}\protected@file@percent }
 \@LN@col{2}
-\gdef \@abspage@last{18}
+\bibcite{li2025fedphishllm}{50}
+\bibcite{10711271}{51}
+\bibcite{li2024revisiting}{52}
+\bibcite{malwarebazaar2020}{53}
+\bibcite{dicoi2022practical}{54}
+\bibcite{tenney2019bert}{55}
+\bibcite{jawahar2019does}{56}
+\bibcite{zhao2021calibrate}{57}
+\bibcite{zhang2024thinking}{58}
+\bibcite{mielke2023human}{59}
+\@LN@col{1}
+\@writefile{toc}{\contentsline {section}{Appendix\nobreakspace  A: Supplementary Material}{14}{section*.18}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{Appendix\nobreakspace  B: Behavioral Log Textualization Details}{14}{section*.19}\protected@file@percent }
+\newlabel{apx:bltd}{{B}{14}{\appendixname \nobreakspace \thesectiondis \\* Behavioral Log Textualization Details}{section*.19}{}}
+\@LN@col{2}
+\@writefile{toc}{\contentsline {subsection}{\numberline {B.1}Output Template Structure}{14}{subsection.Appendix.B.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {B.2}Concrete ``Before-and-After'' Example}{14}{subsection.Appendix.B.2}\protected@file@percent }
+\@LN@col{1}
+\@writefile{toc}{\contentsline {subsection}{\numberline {B.3}Threat Detection Knowledge Base}{15}{subsection.Appendix.B.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {B.3.1}Critical API Set}{15}{subsubsection.Appendix.B.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {B.3.2}Behavioral Pattern Library}{15}{subsubsection.Appendix.B.3.2}\protected@file@percent }
+\@LN@col{2}
+\@writefile{toc}{\contentsline {section}{Appendix\nobreakspace  C: MELD-DS-448 Details}{15}{section*.20}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {C.1}Dataset Statistical Analysis}{15}{subsection.Appendix.C.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {C.1.1}Dataset Field Specification}{15}{subsubsection.Appendix.C.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {C.1.2}Family Distribution Characteristics}{15}{subsubsection.Appendix.C.1.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {C.1.3}Temporal Evolution Characteristics}{15}{subsubsection.Appendix.C.1.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {C.2}Standardized Analysis Data Specifications}{15}{subsection.Appendix.C.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {C.2.1}Data Processing Pipeline}{15}{subsubsection.Appendix.C.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {C.2.2}Data Format Specifications}{15}{subsubsection.Appendix.C.2.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces Critical API inventory with threat assessment metadata}}{16}{table.10}\protected@file@percent }
+\newlabel{tab:critical-apis}{{10}{16}{Critical API inventory with threat assessment metadata}{table.10}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces Behavioral pattern distribution across MITRE ATT\&CK tactics}}{16}{table.11}\protected@file@percent }
+\newlabel{tab:pattern-distribution}{{11}{16}{Behavioral pattern distribution across MITRE ATT\&CK tactics}{table.11}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {12}{\ignorespaces Representative behavioral detection patterns}}{16}{table.12}\protected@file@percent }
+\newlabel{tab:pattern-examples-p}{{12}{16}{Representative behavioral detection patterns}{table.12}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {13}{\ignorespaces MELD-DS-448 Family Distribution Characteristics}}{16}{table.13}\protected@file@percent }
+\newlabel{tab:MELD-DS}{{13}{16}{MELD-DS-448 Family Distribution Characteristics}{table.13}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {14}{\ignorespaces Temporal Evolution Characteristics}}{16}{table.14}\protected@file@percent }
+\newlabel{tab:tec}{{14}{16}{Temporal Evolution Characteristics}{table.14}{}}
+\@LN@col{1}
+\@LN@col{2}
+\@LN@col{1}
+\@writefile{toc}{\contentsline {subsection}{\numberline {C.3}SampleFarm Open-Source System Architecture}{17}{subsection.Appendix.C.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {C.3.1}Core Modules}{17}{subsubsection.Appendix.C.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {C.3.2}Architectural Design}{17}{subsubsection.Appendix.C.3.2}\protected@file@percent }
+\@LN@col{2}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {C.3.3}Quick Start Guide}{17}{subsubsection.Appendix.C.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{Appendix\nobreakspace  D: Extended Experimental Results}{17}{section*.21}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {D.1}LLM-based Malware Classification (Supplement)}{17}{subsection.Appendix.D.1}\protected@file@percent }
+\newlabel{sec:appendix_a}{{D.1}{17}{LLM-based Malware Classification (Supplement)}{subsection.Appendix.D.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {15}{\ignorespaces Binary Classification Performance of LLMs}}{18}{table.15}\protected@file@percent }
+\newlabel{tab:appendix_llm_perf}{{15}{18}{Binary Classification Performance of LLMs}{table.15}{}}
+\@LN@col{1}
+\@writefile{lot}{\contentsline {table}{\numberline {16}{\ignorespaces Time-OOD Data Split}}{18}{table.16}\protected@file@percent }
+\newlabel{tab:time_ood_split}{{16}{18}{Time-OOD Data Split}{table.16}{}}
+\newlabel{tab:family_ood_split}{{D.2}{18}{Dataset Splits}{table.16}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {17}{\ignorespaces Family-OOD Data Splits (8 Folds)}}{18}{table.17}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {D.2}Dataset Splits}{18}{subsection.Appendix.D.2}\protected@file@percent }
+\@LN@col{2}
+\newlabel{tab:baseline_configs}{{D.3}{18}{Baseline Configurations}{subsection.Appendix.D.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {18}{\ignorespaces Baseline Method Configurations}}{18}{table.18}\protected@file@percent }
+\newlabel{tab:layer_performance11}{{D.4}{18}{Layer-wise Performance (RQ1)}{subsection.Appendix.D.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {19}{\ignorespaces Layer Performance vs. Computational Cost (Summary)}}{18}{table.19}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {D.3}Baseline Configurations}{18}{subsection.Appendix.D.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {D.4}Layer-wise Performance (RQ1)}{18}{subsection.Appendix.D.4}\protected@file@percent }
+\@LN@col{1}
+\@writefile{toc}{\contentsline {subsection}{\numberline {D.5}Per-family Performance (RQ3)}{19}{subsection.Appendix.D.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{Appendix\nobreakspace  E: Experimental Reproduction Guide}{19}{section*.22}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {E.1}Description and Requirements}{19}{subsection.Appendix.E.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {E.2}Environment Configuration}{19}{subsection.Appendix.E.2}\protected@file@percent }
+\@LN@col{2}
+\@writefile{toc}{\contentsline {subsection}{\numberline {E.3}Experimental Workflow}{19}{subsection.Appendix.E.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {E.4}Main Claims}{19}{subsection.Appendix.E.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {E.5}Evaluation}{19}{subsection.Appendix.E.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {E.5.1}Experiment (E1): Environment Verification and Model Loading}{19}{subsubsection.Appendix.E.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {E.5.2}Experiment (E2): Feature Extraction Function Verification}{19}{subsubsection.Appendix.E.5.2}\protected@file@percent }
+\newlabel{tab:per_family_detailed_metrics}{{D.5}{20}{Per-family Performance (RQ3)}{subsection.Appendix.D.5}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {20}{\ignorespaces Per-family Accuracy, AUROC, AUPR, and TPR@1\% (ID vs. OOD, MELD-L15)}}{20}{table.20}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces LLama2-7B vs Qwen3-0.6B}}{20}{figure.3}\protected@file@percent }
+\newlabel{fig:lla vs qwen}{{3}{20}{LLama2-7B vs Qwen3-0.6B}{figure.3}{}}
+\@LN@col{1}
+\newlabel{tab:per_family_f1_tpr}{{D.5}{20}{Per-family Performance (RQ3)}{table.20}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {21}{\ignorespaces Per-family F1 and TPR@0.1\% (ID vs. OOD, MELD-L15)}}{20}{table.21}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {E.5.3}Experiment (E3): Temporal Out-of-Distribution Detection}{20}{subsubsection.Appendix.E.5.3}\protected@file@percent }
+\@LN@col{2}
+\@writefile{lot}{\contentsline {table}{\numberline {22}{\ignorespaces Per-family Precision and Recall (ID vs. OOD, MELD-L15)}}{20}{table.22}\protected@file@percent }
+\newlabel{tab:per_family_precision_recall}{{22}{20}{Per-family Precision and Recall (ID vs. OOD, MELD-L15)}{table.22}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {E.5.4}Experiment (E4): Family Out-of-Distribution Detection}{20}{subsubsection.Appendix.E.5.4}\protected@file@percent }
+\@LN@col{1}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {E.5.5}Experiment (E5): Batch Family Comparison Experiments}{21}{subsubsection.Appendix.E.5.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {E.5.6}Experiment (E6): Advanced OOD Evaluation (Layer Selection and Ensemble)}{21}{subsubsection.Appendix.E.5.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {E.5.7}Experiment (E7): System Robustness Testing}{21}{subsubsection.Appendix.E.5.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {E.6}Expected Runtime}{21}{subsection.Appendix.E.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {E.7}Technical Key Points and Considerations}{21}{subsection.Appendix.E.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {E.7.1}Core Technical Architecture}{21}{subsubsection.Appendix.E.7.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {E.7.2}Important Technical Reminders}{21}{subsubsection.Appendix.E.7.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\relax Data Preparation}{21}{section*.23}\protected@file@percent }
+\@LN@col{2}
+\@writefile{toc}{\contentsline {paragraph}{\relax Model Configuration}{21}{section*.24}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\relax Experiment Execution}{21}{section*.25}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\relax Result Verification}{21}{section*.26}\protected@file@percent }
+\gdef \@abspage@last{21}
