@@ -1,0 +1,5 @@
+- 统一实验表格计量单位（chapters/07_experiments.tex）
+- 更新硬件环境描述，反映 H200 + Xeon 8468 + PyTorch 2.7.1
+- 实现层选择固定 FPR + drift score（src/lec/train_lec.py）
+- 补充 LLM 基线提示配置细节
+- 移除无来源引用（如 cozzi2023sok），新增 NDSS 条目

@@ -14,13 +14,14 @@ import argparse
 import json
 import logging
 import os
-from dataclasses import dataclass, field, asdict
+from dataclasses import dataclass, field, asdict, replace
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
 os.environ.setdefault("TRANSFORMERS_NO_TF", "1")
 os.environ.setdefault("TRANSFORMERS_NO_FLAX", "1")
 
 import numpy as np
+import statistics
 import torch
 from sklearn.linear_model import LogisticRegression, RidgeClassifier
 from sklearn.metrics import (
@@ -66,6 +67,7 @@ class TrainConfig:
     val_ratio: float = 0.1
     test_ratio: float = 0.2
     seed: int = 42
+    seeds: Optional[List[int]] = None
     limit: Optional[int] = None
     max_tokens: int = 1024
     stride: int = 256
@@ -110,6 +112,13 @@ class TrainConfig:
             raise ValueError("lambda_penalty 不能为负")
         if self.bootstrap_samples < 0:
             raise ValueError("bootstrap_samples 不能为负")
+        if self.seeds:
+            if not all(isinstance(seed, int) for seed in self.seeds):
+                raise ValueError("seeds 必须是整数列表")
+            unique_seeds = sorted(dict.fromkeys(self.seeds))
+            if not unique_seeds:
+                raise ValueError("seeds 列表不能为空")
+            self.seeds = unique_seeds
 
 
 # --------------------------------------------------------------------------- #
@@ -139,6 +148,7 @@ def build_parser(defaults: Dict) -> argparse.ArgumentParser:
     parser.add_argument("--val_dir", type=str, default=defaults.get("val_dir"))
     parser.add_argument("--test_dir", type=str, default=defaults.get("test_dir"))
     parser.add_argument("--seed", type=int, default=defaults.get("seed", 42))
+    parser.add_argument("--seeds", type=str, default=None, help="逗号分隔的多随机种子，例如 40,41,42")
     parser.add_argument("--limit", type=int, default=defaults.get("limit"))
     parser.add_argument("--max_tokens", type=int, default=defaults.get("max_tokens", 1024))
     parser.add_argument("--stride", type=int, default=defaults.get("stride", 256))
@@ -172,6 +182,19 @@ def parse_config() -> TrainConfig:
     merged = {**cfg_dict, **{k: v for k, v in vars(args).items() if v is not None}}
     merged.pop("th_step", None)
     merged["config_path"] = base_args.config
+    seeds_value = merged.pop("seeds", None)
+    if seeds_value:
+        if isinstance(seeds_value, str):
+            parsed = [s.strip() for s in seeds_value.split(",")]
+            seed_list = [int(s) for s in parsed if s]
+        elif isinstance(seeds_value, list):
+            seed_list = [int(s) for s in seeds_value if isinstance(s, (int, str))]
+        else:
+            raise ValueError("--seeds 参数解析失败")
+        if not seed_list:
+            raise ValueError("--seeds 至少提供一个整数种子")
+        merged["seeds"] = seed_list
+        merged.setdefault("seed", seed_list[0])
     config = TrainConfig(**merged)
     config.validate()
     return config
@@ -983,13 +1006,59 @@ def run_experiment(cfg: TrainConfig) -> Dict:
 # --------------------------------------------------------------------------- #
 
 
+def aggregate_seed_summaries(cfg: TrainConfig, summaries: List[Dict]) -> Dict:
+    seeds = [s["seed"] for s in summaries]
+    best_keys = set()
+    for summary in summaries:
+        best = summary.get("best", {})
+        for key, value in best.items():
+            if isinstance(value, (int, float)):
+                best_keys.add(key)
+    best_mean: Dict[str, float] = {}
+    best_std: Dict[str, float] = {}
+    for key in sorted(best_keys):
+        values = [
+            float(summary["best"][key])
+            for summary in summaries
+            if isinstance(summary.get("best", {}).get(key), (int, float))
+        ]
+        if values:
+            best_mean[key] = float(statistics.mean(values))
+            best_std[key] = float(statistics.stdev(values)) if len(values) > 1 else 0.0
+    aggregated = {
+        "mode": summaries[0].get("mode"),
+        "seeds": seeds,
+        "per_seed": summaries,
+        "best_mean": best_mean,
+        "best_std": best_std,
+        "config": {
+            k: v
+            for k, v in asdict(cfg).items()
+            if k not in {"config_path", "seed"}
+        },
+    }
+    return aggregated
+
+
 def main() -> None:
     setup_logging()
     cfg = parse_config()
     LOGGER.info("实验配置：%s", cfg)
-    summary = run_experiment(cfg)
-    print(json.dumps(summary, ensure_ascii=False, indent=2))
-    save_summary(summary, cfg.out)
+    if cfg.seeds:
+        per_seed: List[Dict] = []
+        for seed in cfg.seeds:
+            seed_cfg = replace(cfg, seed=seed, seeds=None, out=None if cfg.out else None)
+            LOGGER.info("开始运行种子 %d", seed)
+            seed_summary = run_experiment(seed_cfg)
+            seed_summary["seed"] = seed
+            per_seed.append(seed_summary)
+        aggregated = aggregate_seed_summaries(cfg, per_seed)
+        print(json.dumps(aggregated, ensure_ascii=False, indent=2))
+        save_summary(aggregated, cfg.out)
+    else:
+        summary = run_experiment(cfg)
+        print(json.dumps(summary, ensure_ascii=False, indent=2))
+        save_summary(summary, cfg.out)
 
 
 if __name__ == "__main__":

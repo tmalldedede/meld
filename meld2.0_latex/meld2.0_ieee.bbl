@@ -115,6 +115,29 @@ E.~Ben~Zaken, S.~Ravfogel, and Y.~Goldberg, ``Bitfit: Simple
   1em plus 0.5em minus 0.4em\relax Dublin, Ireland: Association for
   Computational Linguistics, 2022, pp. 386--397.
 
+\bibitem{nist_sp800-94}
+\BIBentryALTinterwordspacing
+K.~Scarfone and P.~Mell, ``Guide to intrusion detection and prevention systems
+  (idps),'' National Institute of Standards and Technology, Special Publication
+  800-94, Feb. 2007. [Online]. Available:
+  \url{https://doi.org/10.6028/NIST.SP.800-94}
+\BIBentrySTDinterwordspacing
+
+\bibitem{nist_sp800-83r1}
+\BIBentryALTinterwordspacing
+K.~Scarfone, M.~Souppaya, A.~Cody, and A.~Orebaugh, ``Guide to malware incident
+  prevention and handling for desktops and laptops,'' National Institute of
+  Standards and Technology, Special Publication 800-83 Revision 1, Jul. 2013.
+  [Online]. Available: \url{https://doi.org/10.6028/NIST.SP.800-83r1}
+\BIBentrySTDinterwordspacing
+
+\bibitem{mitre_attack_eval}
+\BIBentryALTinterwordspacing
+M.~Engenuity, ``{ATT\&CK} evaluations: Enterprise,'' MITRE Engenuity Center for
+  Threat-Informed Defense, Tech. Rep., 2024. [Online]. Available:
+  \url{https://attackevals.mitre-engenuity.org/enterprise}
+\BIBentrySTDinterwordspacing
+
 \bibitem{tenney2019bert}
 I.~Tenney, D.~Das, and E.~Pavlick, ``{BERT} rediscovers the classical {NLP}
   pipeline,'' in \emph{Proceedings of the 57th Annual Meeting of the

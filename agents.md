@@ -3,7 +3,7 @@ title: 严谨科研论文撰写指南
 author: Codex 助手
 ---
 
-data/[cape_json] 里是从 CAPE 沙箱抓出的黑白样本行为 JSON；
+ data/[cape_json] 里是从 CAPE 沙箱抓出的黑白样本行为 JSON；
   capejson2md-rs 的 release 可执行位于 /Users/sky2/Downloads/meld/
   src/capejson2md-rs/target/release/，用于把这些 JSON 转成自然语言
   Markdown，供后续训练使用。
@@ -15,6 +15,8 @@ data/[cape_json] 里是从 CAPE 沙箱抓出的黑白样本行为 JSON；
 
 
 模型目录：/Users/sky2/Downloads/meld/models/qwen3-0.6b
+
+注意：自 2024-11-04 起，历史 LaTeX 工程已整体迁移到 `archive/latex_legacy/`；实际稿件仅使用 `meld2.0_latex/` 目录（入口 `meld2.0_ieee.tex`）。旧模板/编译产物仅作参考，不再维护。需要引用旧内容时请到 `archive/latex_legacy/` 查看。
 
 # 契约约束（面向代理）
 
