@@ -40,6 +40,14 @@ from sklearn.model_selection import StratifiedKFold, StratifiedShuffleSplit
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import Pipeline
 
+# W&B integration (optional)
+try:
+    import wandb
+    WANDB_AVAILABLE = True
+except ImportError:
+    WANDB_AVAILABLE = False
+    wandb = None
+
 LOGGER = logging.getLogger("embedding_baselines")
 
 
@@ -65,8 +73,17 @@ class TrainConfig:
     max_length: int = 1024
     batch_size: int = 4
     device: str = "cuda" if torch.cuda.is_available() else "cpu"
+    layerwise: bool = False  # 是否使用分层特征提取（类似 LEC）
+    until_layer: Optional[int] = None  # 前向至第几层（1-based），None 表示所有层
     out: Optional[str] = None
     save_raw: bool = False
+
+    # W&B 配置
+    use_wandb: bool = False  # 是否启用 W&B 记录
+    wandb_project: str = "lec-experiments"  # W&B 项目名
+    wandb_entity: Optional[str] = None  # W&B 实体名（可选）
+    wandb_api_key: Optional[str] = None  # W&B API 密钥
+    run_tag: str = ""  # 运行标签
 
     config_path: Optional[str] = field(default=None, repr=False, compare=False)
 
@@ -121,8 +138,15 @@ def build_parser(defaults: Dict) -> argparse.ArgumentParser:
     parser.add_argument("--max_length", type=int, default=defaults.get("max_length", 1024))
     parser.add_argument("--batch_size", type=int, default=defaults.get("batch_size", 4))
     parser.add_argument("--device", type=str, default=defaults.get("device", "cuda" if torch.cuda.is_available() else "cpu"))
+    parser.add_argument("--layerwise", action="store_true", default=defaults.get("layerwise", False), help="使用分层特征提取（类似 LEC）")
+    parser.add_argument("--until_layer", type=int, default=defaults.get("until_layer"), help="前向至第几层（1-based），None 表示所有层")
     parser.add_argument("--out", type=str, default=defaults.get("out"))
     parser.add_argument("--save_raw", action="store_true", default=defaults.get("save_raw", False))
+    parser.add_argument("--use_wandb", action="store_true", default=defaults.get("use_wandb", False))
+    parser.add_argument("--wandb_project", type=str, default=defaults.get("wandb_project", "lec-experiments"))
+    parser.add_argument("--wandb_entity", type=str, default=defaults.get("wandb_entity"))
+    parser.add_argument("--wandb_api_key", type=str, default=defaults.get("wandb_api_key"))
+    parser.add_argument("--run_tag", type=str, default=defaults.get("run_tag", ""))
     return parser
 
 
@@ -217,17 +241,26 @@ def load_md_reports(md_dir: str, limit: Optional[int] = None) -> Tuple[List[str]
 
 
 class TransformerEncoder:
-    def __init__(self, model_name: str, device: str, max_length: int, batch_size: int) -> None:
+    def __init__(self, model_name: str, device: str, max_length: int, batch_size: int, layerwise: bool = False) -> None:
         self.tokenizer = AutoTokenizer.from_pretrained(model_name)
-        self.model = AutoModel.from_pretrained(model_name)
+        model_kwargs = {}
+        if layerwise:
+            model_kwargs["output_hidden_states"] = True
+        self.model = AutoModel.from_pretrained(model_name, **model_kwargs)
         self.device = torch.device(device)
         self.model.to(self.device)
         self.model.eval()
         self.max_length = max_length
         self.batch_size = batch_size
+        self.layerwise = layerwise
+        if hasattr(self.model.config, "num_hidden_layers"):
+            self.num_layers = self.model.config.num_hidden_layers
+        else:
+            self.num_layers = 12  # BERT base default
 
     @torch.inference_mode()
     def encode(self, texts: Sequence[str]) -> np.ndarray:
+        """编码为单层特征（最后一层）"""
         features: List[np.ndarray] = []
         for start in range(0, len(texts), self.batch_size):
             batch = texts[start:start + self.batch_size]
@@ -246,6 +279,54 @@ class TransformerEncoder:
             pooled = (hidden * mask).sum(dim=1) / token_counts
             features.append(pooled.cpu().numpy())
         return np.concatenate(features, axis=0)
+
+    @torch.inference_mode()
+    def encode_layers(self, texts: Sequence[str], until_layer: Optional[int] = None) -> np.ndarray:
+        """编码为多层特征（类似 LEC）"""
+        if not self.layerwise:
+            raise ValueError("需要 layerwise=True 才能使用 encode_layers")
+        
+        all_layer_features: List[List[np.ndarray]] = []
+        
+        for start in range(0, len(texts), self.batch_size):
+            batch = texts[start:start + self.batch_size]
+            inputs = self.tokenizer(
+                batch,
+                padding=True,
+                truncation=True,
+                max_length=self.max_length,
+                return_tensors="pt",
+            )
+            inputs = {k: v.to(self.device) for k, v in inputs.items()}
+            outputs = self.model(**inputs)
+            
+            # 获取所有层的 hidden states
+            hidden_states = outputs.hidden_states[1:]  # 跳过 embedding 层
+            if until_layer is not None:
+                hidden_states = hidden_states[:until_layer]
+            
+            mask = inputs["attention_mask"].unsqueeze(-1)  # [B, L, 1]
+            token_counts = mask.sum(dim=1).clamp(min=1.0)
+            
+            # 对每一层进行 mean pooling
+            batch_layer_features = []
+            for layer_hidden in hidden_states:  # [B, L, H]
+                pooled = (layer_hidden * mask).sum(dim=1) / token_counts  # [B, H]
+                batch_layer_features.append(pooled.cpu().numpy())
+            
+            if not all_layer_features:
+                all_layer_features = [[] for _ in range(len(batch_layer_features))]
+            for layer_idx, layer_feat in enumerate(batch_layer_features):
+                all_layer_features[layer_idx].append(layer_feat)
+        
+        # 合并所有 batch，形状: [num_layers, num_samples, hidden_size]
+        layer_features = []
+        for layer_feats in all_layer_features:
+            layer_features.append(np.concatenate(layer_feats, axis=0))
+        
+        # 转置为 [num_samples, num_layers, hidden_size]
+        features = np.stack(layer_features, axis=1)
+        return features
 
 
 class Word2VecEncoder:
@@ -271,7 +352,13 @@ def build_encoder(cfg: TrainConfig):
     if cfg.encoder in {"bert", "bge"}:
         model_name = cfg.model_name
         assert model_name is not None
-        return TransformerEncoder(model_name, cfg.device, cfg.max_length, cfg.batch_size)
+        return TransformerEncoder(
+            model_name, 
+            cfg.device, 
+            cfg.max_length, 
+            cfg.batch_size,
+            layerwise=cfg.layerwise
+        )
     elif cfg.encoder == "word2vec":
         assert cfg.word2vec_path is not None
         return Word2VecEncoder(cfg.word2vec_path)
@@ -410,6 +497,90 @@ def evaluate_cv(features: np.ndarray, labels: np.ndarray, cfg: TrainConfig) -> D
     }
 
 
+def evaluate_cv_layers(
+    X_layers: np.ndarray,
+    y: np.ndarray,
+    cfg: TrainConfig,
+    progress: bool = False,
+) -> Dict:
+    """逐层评估（类似 LEC）"""
+    from tqdm import tqdm
+    
+    classes, counts = np.unique(y, return_counts=True)
+    if len(classes) < 2:
+        raise ValueError("数据仅包含单一类别，无法进行训练/评估。")
+    splits = max(2, min(cfg.n_splits, int(counts.min())))
+    LOGGER.info("使用 %d 折交叉验证，评估 %d 层。", splits, X_layers.shape[1])
+
+    results: List[Dict] = []
+    best_result: Optional[Dict] = None
+    layer_iter: Iterable[int] = range(X_layers.shape[1])
+    if progress:
+        layer_iter = tqdm(layer_iter, desc="Evaluating layers (CV)")
+
+    for li in layer_iter:
+        X = X_layers[:, li, :]
+        probs = np.zeros_like(y, dtype=float)
+        skf = StratifiedKFold(n_splits=splits, shuffle=True, random_state=cfg.seed)
+        
+        for train_idx, val_idx in skf.split(X, y):
+            scaler = StandardScaler(with_mean=True, with_std=True)
+            clf = LogisticRegression(max_iter=2000, class_weight="balanced", random_state=cfg.seed, solver="lbfgs")
+            scaler.fit(X[train_idx])
+            clf.fit(scaler.transform(X[train_idx]), y[train_idx])
+            probs[val_idx] = clf.decision_function(scaler.transform(X[val_idx]))
+
+        id_stats = quantile_threshold(y, probs, cfg.target_fpr)
+        preds = (probs >= id_stats["tau"]).astype(int)
+        macro_f1 = float(f1_score(y, preds, average="macro"))
+        auroc = float(roc_auc_score(y, probs))
+        aupr = float(average_precision_score(y, probs))
+        accuracy = float(accuracy_score(y, preds))
+
+        metrics = {
+            "layer_index": int(li + 1),
+            "threshold": id_stats["tau"],
+            "tpr_id": id_stats["tpr"],
+            "fpr_id": id_stats["fpr"],
+            "z_id": id_stats["z_all"],
+            "macro_f1": macro_f1,
+            "auroc": auroc,
+            "aupr": aupr,
+            "accuracy": accuracy,
+        }
+
+        log_metrics_to_wandb(metrics, prefix="cv_layers")
+        results.append(metrics)
+
+        if best_result is None or metrics["macro_f1"] > best_result["macro_f1"]:
+            best_result = metrics
+
+    assert best_result is not None
+    
+    # 记录层性能图表
+    if WANDB_AVAILABLE and wandb.run:
+        try:
+            from src.utils.wandb_viz import log_layer_performance_chart
+            log_layer_performance_chart(
+                results,
+                title=f"BERT Layer Performance - {cfg.split_mode.upper()}"
+            )
+        except Exception as exc:
+            LOGGER.warning(f"层性能图表记录失败: {exc}")
+    
+    return {
+        "mode": "cv",
+        "encoder": cfg.encoder,
+        "model_name": cfg.model_name,
+        "num_layers": int(X_layers.shape[1]),
+        "hidden_size": int(X_layers.shape[2]),
+        "cv_splits": splits,
+        "target_fpr": cfg.target_fpr,
+        "best": best_result,
+        "all_layers": results,
+    }
+
+
 # --------------------------------------------------------------------------- #
 # 聚合
 # --------------------------------------------------------------------------- #
@@ -448,20 +619,148 @@ def aggregate_seed_summaries(cfg: TrainConfig, summaries: List[Dict]) -> Dict:
 # --------------------------------------------------------------------------- #
 
 
+def init_wandb(cfg: TrainConfig) -> Optional[str]:
+    """初始化 W&B，返回 run_id"""
+    if not cfg.use_wandb or not WANDB_AVAILABLE:
+        LOGGER.info("W&B 未启用或不可用，跳过初始化")
+        return None
+
+    try:
+        # 设置 API key（如果提供）
+        if cfg.wandb_api_key:
+            wandb.login(key=cfg.wandb_api_key)
+
+        # 构建运行名称
+        run_name = f"embedding-{cfg.encoder}-{cfg.split_mode}"
+        if cfg.run_tag:
+            run_name += f"-{cfg.run_tag}"
+        if cfg.model_name:
+            model_short = cfg.model_name.split("/")[-1]
+            run_name += f"-{model_short[:20]}"
+
+        # 初始化 W&B
+        tags = [cfg.split_mode, cfg.encoder, "embedding_baseline"]
+        if cfg.layerwise:
+            tags.append("layerwise")
+        
+        wandb.init(
+            project=cfg.wandb_project,
+            entity=cfg.wandb_entity,
+            name=run_name,
+            config=asdict(cfg),
+            tags=tags,
+            reinit=True,
+        )
+
+        LOGGER.info(f"W&B 初始化成功，项目: {cfg.wandb_project}, 运行: {run_name}")
+        return wandb.run.id
+
+    except Exception as exc:
+        LOGGER.warning(f"W&B 初始化失败: {exc}")
+        return None
+
+
+def log_metrics_to_wandb(metrics: Dict, prefix: str = "") -> None:
+    """将指标记录到 W&B"""
+    if not WANDB_AVAILABLE or not wandb.run:
+        return
+
+    # 添加前缀
+    wandb_metrics = {}
+    for key, value in metrics.items():
+        wandb_key = f"{prefix}/{key}" if prefix else key
+        wandb_metrics[wandb_key] = value
+
+    wandb.log(wandb_metrics)
+
+
 def run_experiment(cfg: TrainConfig) -> Dict:
+    # 初始化 W&B
+    run_id = init_wandb(cfg)
+
     texts, labels, _ = load_md_reports(cfg.md_dir, cfg.limit)
     if not texts:
         raise RuntimeError("未读取到任何样本，请检查 Markdown 目录。")
 
     encoder = build_encoder(cfg)
-    LOGGER.info("开始编码 %d 篇文档...", len(texts))
-    features = encoder.encode(texts)
     labels_arr = np.array(labels, dtype=int)
 
-    if cfg.split_mode == "holdout":
-        summary = evaluate_holdout(features, labels_arr, cfg)
+    # 分层模式：类似 LEC 的逐层评估
+    if cfg.layerwise and cfg.encoder in {"bert", "bge"}:
+        LOGGER.info("使用分层特征提取模式，开始编码 %d 篇文档...", len(texts))
+        features_layers = encoder.encode_layers(texts, until_layer=cfg.until_layer)
+        LOGGER.info("特征形状: %s (samples, layers, hidden_size)", features_layers.shape)
+        
+        if cfg.split_mode == "holdout":
+            # TODO: 实现 holdout 分层评估
+            raise NotImplementedError("holdout 模式的分层评估尚未实现")
+        else:
+            summary = evaluate_cv_layers(features_layers, labels_arr, cfg, progress=True)
     else:
-        summary = evaluate_cv(features, labels_arr, cfg)
+        # 单层模式：使用最后一层
+        LOGGER.info("开始编码 %d 篇文档...", len(texts))
+        features = encoder.encode(texts)
+        
+        if cfg.split_mode == "holdout":
+            summary = evaluate_holdout(features, labels_arr, cfg)
+        else:
+            summary = evaluate_cv(features, labels_arr, cfg)
+
+    # 记录指标到 W&B
+    if "best" in summary:
+        if cfg.layerwise:
+            # 分层模式：记录最佳层信息
+            if WANDB_AVAILABLE and wandb.run:
+                wandb.run.summary.update({
+                    "best_layer": summary["best"].get("layer_index"),
+                    "best_macro_f1": summary["best"].get("macro_f1", 0),
+                    "best_auroc": summary["best"].get("auroc", 0),
+                    "best_aupr": summary["best"].get("aupr", 0),
+                    "best_threshold": summary["best"].get("threshold", 0),
+                })
+        else:
+            log_metrics_to_wandb(summary["best"], prefix=cfg.split_mode)
+            if WANDB_AVAILABLE and wandb.run:
+                wandb.run.summary.update({
+                    "best_macro_f1": summary["best"].get("macro_f1", 0),
+                    "best_auroc": summary["best"].get("auroc", 0),
+                    "best_aupr": summary["best"].get("aupr", 0),
+                    "best_threshold": summary["best"].get("threshold", 0),
+                })
+                # 添加单层实验的详细可视化
+                try:
+                    from src.utils.wandb_viz import (
+                        log_roc_curve,
+                        log_pr_curve,
+                        log_confusion_matrix,
+                        log_score_distribution,
+                    )
+                    # 需要重新计算预测概率用于可视化
+                    if cfg.split_mode == "cv":
+                        # CV 模式下需要重新计算
+                        scaler = StandardScaler(with_mean=True, with_std=True)
+                        clf = LogisticRegression(max_iter=2000, class_weight="balanced", random_state=cfg.seed, solver="lbfgs")
+                        probs = np.zeros_like(labels_arr, dtype=float)
+                        skf = StratifiedKFold(n_splits=cfg.n_splits, shuffle=True, random_state=cfg.seed)
+                        for train_idx, val_idx in skf.split(features, labels_arr):
+                            scaler.fit(features[train_idx])
+                            clf.fit(scaler.transform(features[train_idx]), labels_arr[train_idx])
+                            probs[val_idx] = clf.decision_function(scaler.transform(features[val_idx]))
+                        
+                        threshold = summary["best"].get("threshold", 0)
+                        y_pred = (probs >= threshold).astype(int)
+                        
+                        log_roc_curve(labels_arr, probs, title=f"{cfg.encoder.upper()} - ROC Curve")
+                        log_pr_curve(labels_arr, probs, title=f"{cfg.encoder.upper()} - PR Curve")
+                        log_confusion_matrix(labels_arr, y_pred, title=f"{cfg.encoder.upper()} - Confusion Matrix")
+                        log_score_distribution(labels_arr, probs, threshold, title=f"{cfg.encoder.upper()} - Score Distribution")
+                except Exception as exc:
+                    LOGGER.warning(f"详细可视化记录失败: {exc}")
+        
+        if WANDB_AVAILABLE and wandb.run:
+            wandb.finish()
+            LOGGER.info("实验结果已记录到 W&B")
+
     return summary
 
 

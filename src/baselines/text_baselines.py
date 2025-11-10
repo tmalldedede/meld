@@ -32,6 +32,14 @@ from sklearn.preprocessing import StandardScaler
 
 import statistics
 
+# W&B integration (optional)
+try:
+    import wandb
+    WANDB_AVAILABLE = True
+except ImportError:
+    WANDB_AVAILABLE = False
+    wandb = None
+
 LOGGER = logging.getLogger("text_baselines")
 
 
@@ -55,6 +63,13 @@ class TrainConfig:
     out: Optional[str] = None
     save_raw: bool = False
     progress: bool = False
+
+    # W&B 配置
+    use_wandb: bool = False  # 是否启用 W&B 记录
+    wandb_project: str = "lec-experiments"  # W&B 项目名
+    wandb_entity: Optional[str] = None  # W&B 实体名（可选）
+    wandb_api_key: Optional[str] = None  # W&B API 密钥
+    run_tag: str = ""  # 运行标签
 
     config_path: Optional[str] = field(default=None, repr=False, compare=False)
 
@@ -103,6 +118,11 @@ def build_parser(defaults: Dict) -> argparse.ArgumentParser:
     parser.add_argument("--out", type=str, default=defaults.get("out"))
     parser.add_argument("--save_raw", action="store_true", default=defaults.get("save_raw", False))
     parser.add_argument("--progress", action="store_true", default=defaults.get("progress", False))
+    parser.add_argument("--use_wandb", action="store_true", default=defaults.get("use_wandb", False))
+    parser.add_argument("--wandb_project", type=str, default=defaults.get("wandb_project", "lec-experiments"))
+    parser.add_argument("--wandb_entity", type=str, default=defaults.get("wandb_entity"))
+    parser.add_argument("--wandb_api_key", type=str, default=defaults.get("wandb_api_key"))
+    parser.add_argument("--run_tag", type=str, default=defaults.get("run_tag", ""))
     return parser
 
 
@@ -369,6 +389,59 @@ def stratified_holdout_indices(y: np.ndarray, val_ratio: float, test_ratio: floa
 
 
 # --------------------------------------------------------------------------- #
+# W&B 集成
+# --------------------------------------------------------------------------- #
+
+
+def init_wandb(cfg: TrainConfig) -> Optional[str]:
+    """初始化 W&B，返回 run_id"""
+    if not cfg.use_wandb or not WANDB_AVAILABLE:
+        LOGGER.info("W&B 未启用或不可用，跳过初始化")
+        return None
+
+    try:
+        # 设置 API key（如果提供）
+        if cfg.wandb_api_key:
+            wandb.login(key=cfg.wandb_api_key)
+
+        # 构建运行名称
+        run_name = f"text-{cfg.encoder}-{cfg.split_mode}"
+        if cfg.run_tag:
+            run_name += f"-{cfg.run_tag}"
+
+        # 初始化 W&B
+        wandb.init(
+            project=cfg.wandb_project,
+            entity=cfg.wandb_entity,
+            name=run_name,
+            config=asdict(cfg),
+            tags=[cfg.split_mode, cfg.encoder, "text_baseline"],
+            reinit=True,
+        )
+
+        LOGGER.info(f"W&B 初始化成功，项目: {cfg.wandb_project}, 运行: {run_name}")
+        return wandb.run.id
+
+    except Exception as exc:
+        LOGGER.warning(f"W&B 初始化失败: {exc}")
+        return None
+
+
+def log_metrics_to_wandb(metrics: Dict, prefix: str = "") -> None:
+    """将指标记录到 W&B"""
+    if not WANDB_AVAILABLE or not wandb.run:
+        return
+
+    # 添加前缀
+    wandb_metrics = {}
+    for key, value in metrics.items():
+        wandb_key = f"{prefix}/{key}" if prefix else key
+        wandb_metrics[wandb_key] = value
+
+    wandb.log(wandb_metrics)
+
+
+# --------------------------------------------------------------------------- #
 # 聚合
 # --------------------------------------------------------------------------- #
 
@@ -410,6 +483,9 @@ def aggregate_seed_summaries(cfg: TrainConfig, summaries: List[Dict]) -> Dict:
 
 
 def run_experiment(cfg: TrainConfig) -> Dict:
+    # 初始化 W&B
+    run_id = init_wandb(cfg)
+
     texts, labels, _ = load_md_reports(cfg.md_dir, cfg.limit)
     if not texts:
         raise RuntimeError("未读取到任何样本，请检查 Markdown 目录。")
@@ -418,6 +494,21 @@ def run_experiment(cfg: TrainConfig) -> Dict:
         summary = evaluate_holdout(texts, labels, cfg)
     else:
         summary = evaluate_cv(texts, labels, cfg)
+
+    # 记录指标到 W&B
+    if "best" in summary:
+        log_metrics_to_wandb(summary["best"], prefix=cfg.split_mode)
+        # 记录摘要
+        if WANDB_AVAILABLE and wandb.run:
+            wandb.run.summary.update({
+                "best_macro_f1": summary["best"].get("macro_f1", 0),
+                "best_auroc": summary["best"].get("auroc", 0),
+                "best_aupr": summary["best"].get("aupr", 0),
+                "best_threshold": summary["best"].get("threshold", 0),
+            })
+            wandb.finish()
+            LOGGER.info("实验结果已记录到 W&B")
+
     return summary
 
 

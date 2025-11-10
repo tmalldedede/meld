@@ -31,11 +31,15 @@ from sklearn.metrics import (
     roc_auc_score,
 )
 from sklearn.model_selection import StratifiedKFold, StratifiedShuffleSplit
+from sklearn.metrics import confusion_matrix
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from tqdm import tqdm
 
-from feature_extractor import LayerwiseFeatureExtractor
+try:
+    from .feature_extractor import LayerwiseFeatureExtractor
+except ImportError:
+    from feature_extractor import LayerwiseFeatureExtractor
 
 # W&B integration (optional)
 try:
@@ -308,6 +312,63 @@ def load_md_reports(md_dir: str, limit: Optional[int] = None) -> Tuple[List[str]
     return texts, labels, kept_paths
 
 
+def extract_metadata_from_paths(paths: List[str], texts: List[str]) -> Dict[str, List]:
+    """
+    从文件路径中提取元数据（家族、时间等）
+    返回字典，包含 families, timestamps, lengths, ioc_coverage 等
+    """
+    families = []
+    timestamps = []
+    lengths = [len(text) for text in texts]
+    
+    for path in paths:
+        # 尝试从路径中提取家族信息
+        parts = path.split(os.sep)
+        family = "Unknown"
+        for part in parts:
+            if any(keyword in part.lower() for keyword in ['family', 'malware', 'trojan', 'virus', 'worm']):
+                family = part
+                break
+        families.append(family)
+        
+        # 尝试从文件名或路径中提取时间戳
+        # 假设文件名可能包含日期格式 YYYY-MM-DD 或类似格式
+        import re
+        date_match = re.search(r'(\d{4}[-/]\d{2}[-/]\d{2})', path)
+        if date_match:
+            timestamps.append(date_match.group(1))
+        else:
+            # 使用文件修改时间作为备选
+            try:
+                import time
+                mtime = os.path.getmtime(path)
+                timestamps.append(time.strftime('%Y-%m-%d', time.localtime(mtime)))
+            except:
+                timestamps.append(None)
+    
+    # 计算 IOC 覆盖率（简单启发式：查找 IP、URL、hash 等模式）
+    ioc_coverage = []
+    for text in texts:
+        ioc_count = 0
+        # 简单的 IOC 模式匹配
+        ip_pattern = r'\b(?:\d{1,3}\.){3}\d{1,3}\b'
+        url_pattern = r'https?://[^\s]+'
+        hash_pattern = r'\b[a-fA-F0-9]{32,64}\b'
+        ioc_count += len(re.findall(ip_pattern, text))
+        ioc_count += len(re.findall(url_pattern, text))
+        ioc_count += len(re.findall(hash_pattern, text))
+        # 归一化到 [0, 1]
+        coverage = min(ioc_count / max(len(text) / 100, 1), 1.0)
+        ioc_coverage.append(coverage)
+    
+    return {
+        'families': families,
+        'timestamps': timestamps,
+        'lengths': lengths,
+        'ioc_coverage': ioc_coverage,
+    }
+
+
 # --------------------------------------------------------------------------- #
 # 特征提取与缓存
 # --------------------------------------------------------------------------- #
@@ -455,7 +516,20 @@ def quantile_threshold(
     y_true: np.ndarray,
     y_prob: np.ndarray,
     target_fpr: float = 0.01,
+    adjust_threshold: bool = True,
 ) -> Dict:
+    """
+    计算分位数阈值，确保 FPR ≤ target_fpr
+    
+    Args:
+        y_true: 真实标签
+        y_prob: 预测概率/分数
+        target_fpr: 目标 FPR
+        adjust_threshold: 如果 FPR > target_fpr，是否微调阈值（往右调约 0.001）
+    
+    Returns:
+        包含阈值、FPR、TPR 等指标的字典
+    """
     mask_neg = y_true == 0
     mask_pos = y_true == 1
     if mask_neg.sum() == 0 or mask_pos.sum() == 0:
@@ -463,6 +537,30 @@ def quantile_threshold(
 
     neg_scores = y_prob[mask_neg]
     tau = float(np.quantile(neg_scores, 1 - target_fpr))
+    
+    # 如果启用微调且 FPR 超过目标值，稍微提高阈值
+    if adjust_threshold:
+        y_pred = (y_prob >= tau).astype(int)
+        fpr = float(((y_pred == 1) & mask_neg).sum() / mask_neg.sum())
+        
+        # 如果 FPR > target_fpr，微调阈值（往右调）
+        if fpr > target_fpr:
+            # 尝试微调：增加阈值约 0.001 * std，或使用更严格的分位数
+            std_neg = float(neg_scores.std(ddof=1) + 1e-8)
+            adjustment = min(0.001 * std_neg, std_neg * 0.01)  # 最多调整 1% std
+            
+            # 尝试多个微调值，找到满足 FPR ≤ target_fpr 的最小阈值
+            for adj_factor in [1.0, 1.5, 2.0, 3.0, 5.0]:
+                tau_adjusted = tau + adjustment * adj_factor
+                y_pred_adj = (y_prob >= tau_adjusted).astype(int)
+                fpr_adj = float(((y_pred_adj == 1) & mask_neg).sum() / mask_neg.sum())
+                if fpr_adj <= target_fpr:
+                    tau = tau_adjusted
+                    break
+            else:
+                # 如果微调失败，使用更严格的分位数
+                tau = float(np.quantile(neg_scores, 1 - target_fpr * 0.9))
+    
     y_pred = (y_prob >= tau).astype(int)
     fpr = float(((y_pred == 1) & mask_neg).sum() / mask_neg.sum())
     tpr = float(((y_pred == 1) & mask_pos).sum() / mask_pos.sum())
@@ -520,33 +618,125 @@ def log_metrics_to_wandb(metrics: Dict, prefix: str = "") -> None:
 
 
 def log_layer_performance_chart(results: List[Dict], title: str) -> None:
-    """记录各层性能图表到 W&B"""
+    """记录各层性能图表到 W&B（增强版：多子图）"""
     if not WANDB_AVAILABLE or not wandb.run or not results:
         return
 
     try:
         import matplotlib.pyplot as plt
+        import matplotlib.gridspec as gridspec
 
         # 提取数据
         layers = [r["layer_index"] for r in results]
         macro_f1 = [r["macro_f1"] for r in results]
         aupr = [r["aupr"] for r in results]
         auroc = [r["auroc"] for r in results]
+        accuracy = [r.get("accuracy", 0) for r in results]
+        tpr = [r.get("tpr_id", 0) for r in results]
+        fpr = [r.get("fpr_id", 0) for r in results]
+        thresholds = [r.get("threshold", 0) for r in results]
+        
+        # 混淆矩阵元素（如果存在）
+        has_cm = all(k in results[0] for k in ["confusion_matrix_tn", "confusion_matrix_fp", 
+                                                "confusion_matrix_fn", "confusion_matrix_tp"])
+        if has_cm:
+            tn = [r.get("confusion_matrix_tn", 0) for r in results]
+            fp = [r.get("confusion_matrix_fp", 0) for r in results]
+            fn = [r.get("confusion_matrix_fn", 0) for r in results]
+            tp = [r.get("confusion_matrix_tp", 0) for r in results]
 
-        # 创建图表
+        # 创建多子图
+        fig = plt.figure(figsize=(16, 10))
+        gs = gridspec.GridSpec(2, 3, figure=fig, hspace=0.3, wspace=0.3)
+
+        # 子图1: 主要性能指标
+        ax1 = fig.add_subplot(gs[0, 0])
+        ax1.plot(layers, macro_f1, 'b-o', label='Macro F1', linewidth=2, markersize=6)
+        ax1.plot(layers, aupr, 'r-s', label='AUPR', linewidth=2, markersize=6)
+        ax1.plot(layers, auroc, 'g-^', label='AUROC', linewidth=2, markersize=6)
+        if any(accuracy):
+            ax1.plot(layers, accuracy, 'm-d', label='Accuracy', linewidth=2, markersize=6)
+        ax1.set_xlabel('Layer Index')
+        ax1.set_ylabel('Performance Score')
+        ax1.set_title('Main Performance Metrics')
+        ax1.legend()
+        ax1.grid(True, alpha=0.3)
+
+        # 子图2: TPR/FPR
+        ax2 = fig.add_subplot(gs[0, 1])
+        ax2.plot(layers, tpr, 'g-o', label='TPR', linewidth=2, markersize=6)
+        ax2.plot(layers, fpr, 'r-s', label='FPR', linewidth=2, markersize=6)
+        ax2.axhline(y=0.01, color='k', linestyle='--', alpha=0.5, label='Target FPR (1%)')
+        ax2.set_xlabel('Layer Index')
+        ax2.set_ylabel('Rate')
+        ax2.set_title('TPR/FPR by Layer')
+        ax2.legend()
+        ax2.grid(True, alpha=0.3)
+
+        # 子图3: 阈值变化
+        ax3 = fig.add_subplot(gs[0, 2])
+        ax3.plot(layers, thresholds, 'purple', marker='o', linewidth=2, markersize=6)
+        ax3.set_xlabel('Layer Index')
+        ax3.set_ylabel('Threshold')
+        ax3.set_title('Threshold by Layer')
+        ax3.grid(True, alpha=0.3)
+
+        # 子图4: 混淆矩阵元素（如果存在）
+        if has_cm:
+            ax4 = fig.add_subplot(gs[1, :2])
+            ax4.plot(layers, tp, 'g-o', label='TP', linewidth=2, markersize=6)
+            ax4.plot(layers, tn, 'b-s', label='TN', linewidth=2, markersize=6)
+            ax4.plot(layers, fp, 'r-^', label='FP', linewidth=2, markersize=6)
+            ax4.plot(layers, fn, 'm-v', label='FN', linewidth=2, markersize=6)
+            ax4.set_xlabel('Layer Index')
+            ax4.set_ylabel('Count')
+            ax4.set_title('Confusion Matrix Elements by Layer')
+            ax4.legend()
+            ax4.grid(True, alpha=0.3)
+
+        # 子图5: 性能对比（归一化）
+        ax5 = fig.add_subplot(gs[1, 2])
+        # 归一化到 [0, 1] 以便对比
+        metrics_normalized = {
+            'Macro F1': np.array(macro_f1),
+            'AUPR': np.array(aupr),
+            'AUROC': np.array(auroc),
+        }
+        if any(accuracy):
+            metrics_normalized['Accuracy'] = np.array(accuracy)
+        
+        for name, values in metrics_normalized.items():
+            if values.max() > values.min():
+                normalized = (values - values.min()) / (values.max() - values.min())
+            else:
+                normalized = values
+            ax5.plot(layers, normalized, marker='o', label=name, linewidth=2, markersize=6)
+        ax5.set_xlabel('Layer Index')
+        ax5.set_ylabel('Normalized Score')
+        ax5.set_title('Normalized Performance Comparison')
+        ax5.legend()
+        ax5.grid(True, alpha=0.3)
+
+        plt.suptitle(title, fontsize=14, fontweight='bold')
+        plt.tight_layout()
+
+        # 记录到 W&B
+        wandb.log({"layer_performance_comprehensive": wandb.Image(plt)})
+        plt.close()
+
+        # 同时记录简化版（向后兼容）
         plt.figure(figsize=(10, 6))
         plt.plot(layers, macro_f1, 'b-o', label='Macro F1', linewidth=2, markersize=6)
         plt.plot(layers, aupr, 'r-s', label='AUPR', linewidth=2, markersize=6)
         plt.plot(layers, auroc, 'g-^', label='AUROC', linewidth=2, markersize=6)
-
+        if any(accuracy):
+            plt.plot(layers, accuracy, 'm-d', label='Accuracy', linewidth=2, markersize=6)
         plt.xlabel('Layer Index')
         plt.ylabel('Performance Score')
         plt.title(title)
         plt.legend()
         plt.grid(True, alpha=0.3)
         plt.tight_layout()
-
-        # 记录到 W&B
         wandb.log({"layer_performance": wandb.Image(plt)})
         plt.close()
 
@@ -554,6 +744,38 @@ def log_layer_performance_chart(results: List[Dict], title: str) -> None:
         LOGGER.warning("matplotlib 不可用，跳过图表生成")
     except Exception as exc:
         LOGGER.warning(f"图表生成失败: {exc}")
+
+
+def log_best_layer_detailed_metrics(
+    y_true: np.ndarray,
+    y_prob: np.ndarray,
+    threshold: float,
+    layer_idx: int,
+    prefix: str = "best_layer"
+) -> None:
+    """记录最佳层的详细指标（ROC/PR 曲线、混淆矩阵等）"""
+    if not WANDB_AVAILABLE or not wandb.run:
+        return
+
+    try:
+        from src.utils.wandb_viz import (
+            log_roc_curve,
+            log_pr_curve,
+            log_confusion_matrix,
+            log_score_distribution,
+        )
+
+        y_pred = (y_prob >= threshold).astype(int)
+        
+        log_roc_curve(y_true, y_prob, title=f"{prefix} - ROC Curve (Layer {layer_idx})")
+        log_pr_curve(y_true, y_prob, title=f"{prefix} - PR Curve (Layer {layer_idx})")
+        log_confusion_matrix(y_true, y_pred, title=f"{prefix} - Confusion Matrix (Layer {layer_idx})")
+        log_score_distribution(y_true, y_prob, threshold, title=f"{prefix} - Score Distribution (Layer {layer_idx})")
+        
+    except ImportError:
+        LOGGER.warning("wandb_viz 模块不可用，跳过详细可视化")
+    except Exception as exc:
+        LOGGER.warning(f"详细指标记录失败: {exc}")
 
 
 def log_best_model_summary(summary: Dict) -> None:
@@ -577,7 +799,22 @@ def log_best_model_summary(summary: Dict) -> None:
             ["Macro F1", float(best.get('macro_f1', 0))],
             ["AUPR", float(best.get('aupr', 0))],
             ["AUROC", float(best.get('auroc', 0))],
+            ["Accuracy", float(best.get('accuracy', 0))],
         ]
+        
+        # 添加样本计数（如果存在）
+        if 'num_samples' in summary:
+            table_data.append(["总样本数", int(summary.get('num_samples', 0))])
+        if 'num_samples_test' in best:
+            table_data.append(["测试集样本数", int(best.get('num_samples_test', 0))])
+        if 'num_pos_samples' in best:
+            table_data.append(["正样本数", int(best.get('num_pos_samples', 0))])
+        if 'num_neg_samples' in best:
+            table_data.append(["负样本数", int(best.get('num_neg_samples', 0))])
+        if 'num_pos_samples_test' in best:
+            table_data.append(["测试集正样本数", int(best.get('num_pos_samples_test', 0))])
+        if 'num_neg_samples_test' in best:
+            table_data.append(["测试集负样本数", int(best.get('num_neg_samples_test', 0))])
 
         table = wandb.Table(
             columns=["指标", "值"],
@@ -592,6 +829,21 @@ def log_best_model_summary(summary: Dict) -> None:
         wandb.run.summary["best_threshold"] = best.get("threshold")
         wandb.run.summary["best_aupr"] = best.get("aupr")
         wandb.run.summary["best_auroc"] = best.get("auroc")
+        wandb.run.summary["best_accuracy"] = best.get("accuracy", 0)
+        
+        # 记录样本计数到摘要
+        if 'num_samples' in summary:
+            wandb.run.summary["num_samples"] = summary.get('num_samples')
+        if 'num_samples_test' in best:
+            wandb.run.summary["num_samples_test"] = best.get('num_samples_test')
+        if 'num_pos_samples' in best:
+            wandb.run.summary["num_pos_samples"] = best.get('num_pos_samples')
+        if 'num_neg_samples' in best:
+            wandb.run.summary["num_neg_samples"] = best.get('num_neg_samples')
+        if 'num_pos_samples_test' in best:
+            wandb.run.summary["num_pos_samples_test"] = best.get('num_pos_samples_test')
+        if 'num_neg_samples_test' in best:
+            wandb.run.summary["num_neg_samples_test"] = best.get('num_neg_samples_test')
 
 
 def evaluate_cv_layers(
@@ -630,13 +882,24 @@ def evaluate_cv_layers(
             pipeline.fit(X[train_idx], y[train_idx])
             preds[val_idx] = predict_proba(pipeline, X[val_idx])
 
-        id_stats = quantile_threshold(y, preds, target_fpr=target_fpr)
-        macro_f1 = float(f1_score(y, preds >= id_stats["tau"], average="macro"))
+        id_stats = quantile_threshold(y, preds, target_fpr=target_fpr, adjust_threshold=True)
+        y_pred = (preds >= id_stats["tau"]).astype(int)
+        macro_f1 = float(f1_score(y, y_pred, average="macro"))
         aupr = float(average_precision_score(y, preds))
         auroc = float(roc_auc_score(y, preds))
+        accuracy = float(accuracy_score(y, y_pred))
+        
+        # 计算混淆矩阵
+        cm = confusion_matrix(y, y_pred)
+        tn, fp, fn, tp = cm.ravel() if cm.size == 4 else (0, 0, 0, 0)
 
         # CV 仅有 ID 数据，视作 OOD 与 ID 一致
         drift_score = id_stats["tpr"] - lambda_penalty * 0.0
+
+        # 样本计数
+        num_samples = int(len(y))
+        num_pos = int((y == 1).sum())
+        num_neg = int((y == 0).sum())
 
         metrics = {
             "layer_index": int(li + 1),
@@ -650,8 +913,17 @@ def evaluate_cv_layers(
             "macro_f1": macro_f1,
             "aupr": aupr,
             "auroc": auroc,
+            "accuracy": accuracy,
             "drift_score": drift_score,
             "reg_gamma": float(gamma) if gamma is not None else None,
+            "num_samples": num_samples,
+            "num_pos_samples": num_pos,
+            "num_neg_samples": num_neg,
+            # 混淆矩阵元素
+            "confusion_matrix_tn": int(tn),
+            "confusion_matrix_fp": int(fp),
+            "confusion_matrix_fn": int(fn),
+            "confusion_matrix_tp": int(tp),
         }
 
         if bootstrap_samples > 0:
@@ -733,6 +1005,13 @@ def evaluate_holdout_layers(
             id_stats["z_all"] - ood_stats["z_all"]
         )
 
+        # 样本计数
+        num_samples_tr = int(len(y_tr))
+        num_samples_va = int(len(y_va))
+        num_samples_te = int(len(y_te))
+        num_pos_te = int((y_te == 1).sum())
+        num_neg_te = int((y_te == 0).sum())
+
         metrics = {
             "layer_index": int(li + 1),
             "threshold": float(id_stats["tau"]),
@@ -750,6 +1029,11 @@ def evaluate_holdout_layers(
             "train_score_mean": float(train_prob.mean()),
             "train_score_std": float(train_prob.std()),
             "reg_gamma": float(gamma) if gamma is not None else None,
+            "num_samples_train": num_samples_tr,
+            "num_samples_val": num_samples_va,
+            "num_samples_test": num_samples_te,
+            "num_pos_samples_test": num_pos_te,
+            "num_neg_samples_test": num_neg_te,
         }
 
         hist_counts, hist_edges = np.histogram(train_prob, bins=50, range=(0.0, 1.0), density=False)
@@ -909,6 +1193,9 @@ def run_experiment(cfg: TrainConfig) -> Dict:
         texts, labels, paths = load_md_reports(cfg.md_dir, cfg.limit)  # type: ignore[arg-type]
         if not texts:
             raise RuntimeError("未读取到有效样本，请检查数据目录。")
+        
+        # 提取元数据（用于高级可视化）
+        metadata = extract_metadata_from_paths(paths, texts)
         # 缓存key包含所有影响特征提取的参数，确保参数变化时不会使用错误的缓存
         cache_suffix = f"full_layer{cfg.until_layer or 'all'}_mt{cfg.max_tokens}_s{cfg.stride}"
         cache_key = make_cache_key(paths, cache_suffix)
@@ -944,6 +1231,104 @@ def run_experiment(cfg: TrainConfig) -> Dict:
                     summary["all_layers"],
                     f"CV - {cfg.clf.upper()} - {cfg.n_splits} Folds"
                 )
+                # 记录最佳层的详细可视化
+                best_layer_idx = summary["best"].get("layer_index", 1) - 1
+                if best_layer_idx >= 0 and best_layer_idx < X_layers.shape[1]:
+                    # 重新计算最佳层的预测概率用于可视化
+                    X_best = X_layers[:, best_layer_idx, :]
+                    probs_best = np.zeros_like(y, dtype=float)
+                    classes, counts = np.unique(y, return_counts=True)
+                    splits = max(2, min(cfg.n_splits, int(counts.min())))
+                    skf = StratifiedKFold(n_splits=splits, shuffle=True, random_state=cfg.seed)
+                    for train_idx, val_idx in skf.split(X_best, y):
+                        pipeline = build_classifier(cfg.clf)
+                        pipeline.fit(X_best[train_idx], y[train_idx])
+                        probs_best[val_idx] = predict_proba(pipeline, X_best[val_idx])
+                    
+                    log_best_layer_detailed_metrics(
+                        y_true=y,
+                        y_prob=probs_best,
+                        threshold=summary["best"]["threshold"],
+                        layer_idx=best_layer_idx + 1,
+                        prefix="best_layer_cv"
+                    )
+                    
+                    # 记录最佳层的综合性能面板
+                    if WANDB_AVAILABLE and wandb.run:
+                        try:
+                            from src.utils.wandb_viz import log_best_layer_comprehensive_panel
+                            log_best_layer_comprehensive_panel(
+                                y_true=y,
+                                y_prob=probs_best,
+                                threshold=summary["best"]["threshold"],
+                                layer_idx=best_layer_idx + 1,
+                                metrics=summary["best"],
+                                prefix="best_layer_cv"
+                            )
+                        except Exception as exc:
+                            LOGGER.debug(f"最佳层综合面板记录失败: {exc}")
+                        
+                        # 记录高级可视化
+                        try:
+                            from src.utils.advanced_wandb_viz import (
+                                log_score_distribution_with_divergence,
+                                log_calibration_curve,
+                                log_family_difference_heatmap,
+                                log_false_positive_analysis,
+                            )
+                            
+                            # 分数分布 + 距离指标
+                            log_score_distribution_with_divergence(
+                                y_true=y,
+                                y_prob=probs_best,
+                                threshold=summary["best"]["threshold"],
+                                title=f"Best Layer {best_layer_idx + 1} - Score Distribution with Divergence"
+                            )
+                            
+                            # 校准曲线
+                            log_calibration_curve(
+                                y_true=y,
+                                y_prob=probs_best,
+                                title=f"Best Layer {best_layer_idx + 1} - Calibration Curve"
+                            )
+                            
+                            # 家族差异热力图（如果有多个家族）
+                            if 'families' in metadata:
+                                families_unique = list(set(metadata['families']))
+                                if len(families_unique) > 1:
+                                    scores_by_family = {}
+                                    for i, family in enumerate(metadata['families']):
+                                        if family not in scores_by_family:
+                                            scores_by_family[family] = []
+                                        scores_by_family[family].append(probs_best[i])
+                                    scores_by_family = {k: np.array(v) for k, v in scores_by_family.items()}
+                                    train_scores = probs_best  # 使用全部分数作为参考
+                                    log_family_difference_heatmap(
+                                        scores_by_family=scores_by_family,
+                                        train_scores=train_scores,
+                                        title=f"Best Layer {best_layer_idx + 1} - Family Difference Heatmap"
+                                    )
+                            
+                            # 误报分析
+                            y_pred_best = (probs_best >= summary["best"]["threshold"]).astype(int)
+                            false_positives = []
+                            for i in range(len(y)):
+                                if y[i] == 0 and y_pred_best[i] == 1:  # False Positive
+                                    fp_info = {
+                                        'length': metadata.get('lengths', [0] * len(y))[i],
+                                        'family': metadata.get('families', ['Unknown'] * len(y))[i],
+                                        'ioc_coverage': metadata.get('ioc_coverage', [0] * len(y))[i],
+                                        'score': float(probs_best[i]),
+                                    }
+                                    false_positives.append(fp_info)
+                            
+                            if len(false_positives) > 0:
+                                log_false_positive_analysis(
+                                    false_positives=false_positives,
+                                    title=f"Best Layer {best_layer_idx + 1} - False Positive Root Cause Analysis"
+                                )
+                        except Exception as exc:
+                            LOGGER.debug(f"高级可视化记录失败: {exc}")
             log_best_model_summary(summary)
         else:
             train_idx, val_idx, test_idx = stratified_holdout_indices(
