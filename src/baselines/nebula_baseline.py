@@ -1,38 +1,23 @@
-#!/usr/bin/env python3
-"""
-Nebula baseline (pre-trained self-attention model) evaluated on CAPE JSON reports.
-
-功能特性：
-  - 复用上游项目 https://github.com/dtrizna/nebula 的预训练模型与分词器；
-  - 支持 holdout / 交叉验证分割，并按照 MELD 评估协议计算 1% FPR 阈值；
-  - 支持多随机种子（仅影响数据划分），输出结构与其它基线保持一致。
-
-使用前请确保：
-  - 已执行 `git clone https://github.com/dtrizna/nebula third_party/nebula`；
-  - 已安装依赖（至少 torch、pandas、sentencepiece、nltk 等）。
-"""
+"""Run Nebula BPE inference on the MELD CAPE JSON corpus."""
 
 from __future__ import annotations
 
 import argparse
 import json
 import logging
-import os
-import statistics
 import sys
-from dataclasses import dataclass, field, asdict, replace
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Iterable
 
 import numpy as np
+import pandas as pd
 from sklearn.metrics import (
     accuracy_score,
     average_precision_score,
     f1_score,
     roc_auc_score,
+    roc_curve,
 )
-from sklearn.model_selection import StratifiedKFold, StratifiedShuffleSplit
-from tqdm import tqdm
 
 # W&B integration (optional)
 try:
@@ -58,20 +43,24 @@ if str(NEBULA_REPO) not in sys.path:
     sys.path.insert(0, str(NEBULA_REPO))
 
 try:
-    from nebula import Nebula  # type: ignore
-except ImportError as exc:  # pragma: no cover
-    raise RuntimeError(
-        "导入 nebula 失败，请确认已安装所需依赖（torch、pandas、sentencepiece 等）。"
-    ) from exc
+    import orjson
+except ImportError:  # pragma: no cover
+    orjson = None
 
-LOGGER = logging.getLogger("nebula_baseline")
+from nebula import Nebula
 
-
-# --------------------------------------------------------------------------- #
-# 配置
-# --------------------------------------------------------------------------- #
+logging.basicConfig(level=logging.INFO, format="[%(levelname)s] %(message)s")
 
 
+def load_report(path: Path) -> dict:
+    """Load a CAPE JSON report from disk."""
+    data = path.read_bytes()
+    if orjson is not None:
+        return orjson.loads(data)
+    return json.loads(data)
+
+
+<<<<<<< HEAD
 @dataclass
 class TrainConfig:
     mal_dir: str
@@ -123,18 +112,32 @@ class TrainConfig:
             if not cleaned:
                 raise ValueError("seeds 不能为空")
             self.seeds = cleaned
+=======
+def collect_files(data_root: Path, limit_per_class: int | None = None) -> list[tuple[Path, int]]:
+    """Collect JSON paths and labels under the CAPE folders."""
+    candidates: list[tuple[Path, int]] = []
+    for subdir, label in (("cape_report_malware", 1), ("cape_reports_benign", 0)):
+        folder = data_root / subdir
+        if not folder.exists():
+            logging.warning("Missing folder %s", folder)
+            continue
+        paths = sorted(folder.glob("*.json"))
+        if limit_per_class:
+            paths = paths[:limit_per_class]
+        candidates.extend((p, label) for p in paths)
+    return candidates
+>>>>>>> 62c986e (更新 src 目录：优化 nebula baseline 和 LEC 训练)
 
 
-def load_config_file(path: Optional[str]) -> Dict:
-    if not path:
-        return {}
-    with open(path, "r", encoding="utf-8") as f:
-        data = json.load(f)
-    if not isinstance(data, dict):
-        raise ValueError("配置文件需为 JSON 对象")
-    return data
+def tpr_at_fpr(y_true: Iterable[int], scores: Iterable[float], target_fpr: float) -> float:
+    fpr, tpr, _ = roc_curve(y_true, scores)
+    indices = np.where(fpr <= target_fpr)[0]
+    if len(indices) == 0:
+        return 0.0
+    return float(tpr[indices[-1]])
 
 
+<<<<<<< HEAD
 def build_parser(defaults: Dict) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", type=str, default=None, help="JSON 配置文件路径")
@@ -574,27 +577,83 @@ def aggregate_seed_summaries(cfg: TrainConfig, summaries: List[Dict]) -> Dict:
     return aggregated
 
 
-def main() -> None:
-    setup_logging()
-    cfg = parse_config()
-    LOGGER.info("实验配置：%s", cfg)
+=======
+def run_inference(
+    report_paths: list[tuple[Path, int]],
+    nebula: Nebula,
+) -> pd.DataFrame:
+    results = []
+    for file_path, label in report_paths:
+        try:
+            report = load_report(file_path)
+            features = nebula.preprocess(report)
+            prob = nebula.predict_proba(features)
+        except Exception as exc:  # pragma: no cover
+            logging.warning("Skipping %s (%s)", file_path.name, exc)
+            continue
+        results.append({"path": str(file_path), "label": label, "score": prob})
+    return pd.DataFrame(results)
 
-    if cfg.seeds:
-        per_seed: List[Dict] = []
-        for seed in cfg.seeds:
-            seed_cfg = replace(cfg, seed=seed, seeds=None, out=None if cfg.out else None)
-            LOGGER.info("运行种子 %d", seed)
-            seed_summary = run_experiment(seed_cfg)
-            seed_summary["seed"] = seed
-            per_seed.append(seed_summary)
-        aggregated = aggregate_seed_summaries(cfg, per_seed)
-        print(json.dumps(aggregated, ensure_ascii=False, indent=2))
-        save_summary(aggregated, cfg.out)
-    else:
-        summary = run_experiment(cfg)
-        summary["seed"] = cfg.seed
-        print(json.dumps(summary, ensure_ascii=False, indent=2))
-        save_summary(summary, cfg.out)
+
+def summarize(df: pd.DataFrame) -> dict[str, float]:
+    y = df["label"].to_numpy()
+    scores = df["score"].to_numpy()
+    preds = (scores >= 0.5).astype(int)
+    return {
+        "macro_f1": float(f1_score(y, preds, average="macro")),
+        "auroc": float(roc_auc_score(y, scores)) if len(np.unique(y)) > 1 else float("nan"),
+        "aupr": float(average_precision_score(y, scores)) if len(np.unique(y)) > 1 else float("nan"),
+        "accuracy": float(accuracy_score(y, preds)),
+        "tpr_at_1pct": tpr_at_fpr(y, scores, 0.01),
+        "tpr_at_0.1pct": tpr_at_fpr(y, scores, 0.001),
+        "fpr": float((preds & ~y.astype(bool)).sum() / max(1, (y == 0).sum())),
+    }
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Run Nebula BPE inference on MELD CAPE JSON corpus."
+    )
+    parser.add_argument(
+        "--data-root",
+        type=Path,
+        default=ROOT / "data" / "cape_json",
+        help="Base folder containing cape_report_malware/ and cape_reports_benign/.",
+    )
+    parser.add_argument("--limit", type=int, default=None, help="Max samples per class.")
+    parser.add_argument(
+        "--tokenizer",
+        choices=["bpe", "whitespace"],
+        default="bpe",
+        help="Tokenization strategy used by Nebula.",
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=ROOT / "experiments" / "results" / "nebula_inference.csv",
+        help="Path to write per-sample predictions.",
+    )
+    return parser
+
+
+>>>>>>> 62c986e (更新 src 目录：优化 nebula baseline 和 LEC 训练)
+def main() -> None:
+    parser = build_parser()
+    args = parser.parse_args()
+
+    config_path = NEBULA_ROOT / "nebula" / "objects" / "speakeasy_config.json"
+    nebula = Nebula(tokenizer=args.tokenizer, speakeasy_config=str(config_path))
+
+    samples = collect_files(args.data_root, limit_per_class=args.limit)
+    df = run_inference(samples, nebula)
+    if df.empty:
+        logging.error("No samples were processed.")
+        return
+    metrics = summarize(df)
+    logging.info("Metrics: %s", metrics)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    df.to_csv(args.output, index=False)
+    logging.info("Saved predictions to %s", args.output)
 
 
 if __name__ == "__main__":
