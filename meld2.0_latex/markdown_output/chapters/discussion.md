@@ -1,5 +1,0 @@
-This study evaluates the approach on Windows PE samples and corresponding dynamic behavior reports. Since MELD operates on semantic text, the method can in principle be extended to other security tasks, such as phishing detection, malicious URL/domain identification, and AIGC content analysis.
-
-The results indicate that intermediate layers of dense Transformers often achieve a favorable balance between performance and efficiency. However, the optimal layer may vary depending on the model architecture, vocabulary, or training corpus. The applicability of this observation to architectures such as Llama and Gemma requires further validation. For sparse architectures (e.g., MoE), the quality of representation may depend on routing mechanisms, and future work could investigate whether a subset of experts consistently captures security-relevant semantics.
-
-This study adopts the strategy of freezing the backbone and training a linear probe. Fine-tuning an independent lightweight feature extractor may yield better results, but this direction has not yet been explored in this work.

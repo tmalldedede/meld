@@ -214,6 +214,37 @@ M.~Weyssow, C.~Yang, J.~Chen, Y.~Li, H.~Huang, R.~Widyasari, H.~W. Ang,
   \url{https://arxiv.org/abs/2504.04699}
 \BIBentrySTDinterwordspacing
 
+\bibitem{tenney2019bert}
+I.~Tenney, D.~Das, and E.~Pavlick, ``{BERT} rediscovers the classical {NLP}
+  pipeline,'' in \emph{Proceedings of the 57th Annual Meeting of the
+  Association for Computational Linguistics}.\hskip 1em plus 0.5em minus
+  0.4em\relax Florence, Italy: Association for Computational Linguistics, 2019,
+  pp. 4593--4601.
+
+\bibitem{jawahar2019does}
+G.~Jawahar, B.~Sagot, and D.~Seddah, ``What does {BERT} learn about the
+  structure of language?'' in \emph{Proceedings of the 57th Annual Meeting of
+  the Association for Computational Linguistics}.\hskip 1em plus 0.5em minus
+  0.4em\relax Florence, Italy: Association for Computational Linguistics, 2019,
+  pp. 3651--3661.
+
+\bibitem{chang2025inforidge}
+\BIBentryALTinterwordspacing
+R.~Chang, C.~Deng, H.~Chen, Y.~Wang, and W.~Zhao, ``Inforidge:
+  Information-theoretic generalization ridge in frozen transformer layers,''
+  \emph{arXiv preprint arXiv:2507.05387}, 2025. [Online]. Available:
+  \url{https://arxiv.org/abs/2507.05387}
+\BIBentrySTDinterwordspacing
+
+\bibitem{dorszewski2024howri}
+\BIBentryALTinterwordspacing
+T.~Dorszewski, A.~K. Jacobsen, L.~T\v{e}tkov\'{a}, and L.~K. Hansen, ``How
+  redundant is the transformer stack in speech representation models?''
+  \emph{ICASSP 2025 - 2025 IEEE International Conference on Acoustics, Speech
+  and Signal Processing}, pp. 1--5, 2024. [Online]. Available:
+  \url{https://api.semanticscholar.org/CorpusID:272880880}
+\BIBentrySTDinterwordspacing
+
 \bibitem{ilasca2021automating}
 I.~Ilascu, ``Automating malware analysis with the {CAPE} sandbox,''
   \url{https://www.capesandbox.com/}, 2021, accessed January 2025.
@@ -395,20 +426,6 @@ V.~DiC{\`o}i, \emph{Practical Threat Intelligence and Data-Driven Threat
   Hunting: A Hands-On Guide to Threat Hunting with the ATT\&CK Framework and
   Open Source Tools}.\hskip 1em plus 0.5em minus 0.4em\relax Birmingham, UK:
   Packt Publishing, 2022.
-
-\bibitem{tenney2019bert}
-I.~Tenney, D.~Das, and E.~Pavlick, ``{BERT} rediscovers the classical {NLP}
-  pipeline,'' in \emph{Proceedings of the 57th Annual Meeting of the
-  Association for Computational Linguistics}.\hskip 1em plus 0.5em minus
-  0.4em\relax Florence, Italy: Association for Computational Linguistics, 2019,
-  pp. 4593--4601.
-
-\bibitem{jawahar2019does}
-G.~Jawahar, B.~Sagot, and D.~Seddah, ``What does {BERT} learn about the
-  structure of language?'' in \emph{Proceedings of the 57th Annual Meeting of
-  the Association for Computational Linguistics}.\hskip 1em plus 0.5em minus
-  0.4em\relax Florence, Italy: Association for Computational Linguistics, 2019,
-  pp. 3651--3661.
 
 \bibitem{zhao2021calibrate}
 S.~Zhao, E.~Wallace, S.~Feng, D.~Klein, and S.~Singh, ``Calibrate before use:

@@ -1,8 +1,11 @@
 \section{Method}
+\label{sec:method}
 
-Figure~\ref{fig:method_overview} summarizes MELD. The workflow freezes the Qwen3-0.6B backbone and searches for the transformer layer that remains stable under drift; the selected layer then feeds lightweight calibrated heads. This section details each component.
+Figure~\ref{fig:method_overview} summarizes MELD. The workflow freezes the Qwen3-0.6B backbone, identifies the most drift-resistant transformer layer, and then connects this layer to lightweight calibrated heads. This section details each component.
 
-\begin{figure*}[!htb]
+\textbf{Fair Evaluation Principle.} Throughout our experiments, we ensure fair comparison by allowing each baseline method to operate in its optimal input modality while maintaining dataset consistency. All methods extract their required input format (API sequences, control-flow graphs, or textual representations) from the same source CAPE reports, preserving methodological fidelity as described in Appendix~\ref{apx:bltd}.
+
+\begin{figure*}[!t]
     \centering
     \includegraphics[width=\textwidth]{pdfs/meld_architecture_v2.pdf}
     \caption{MELD workflow overview. The pipeline textualizes sandbox evidence, extracts layer-wise embeddings from a frozen backbone, scores layers under drift, and calibrates a linear probe on the most stable representation.}
@@ -11,26 +14,26 @@ Figure~\ref{fig:method_overview} summarizes MELD. The workflow freezes the Qwen3
 
 \subsection{Pipeline Overview}
 
-MELD comprises four stages that mirror Figure~\ref{fig:method_overview}.
+MELD comprises four stages that mirror Figure~\ref{fig:method_overview}:
 \begin{enumerate}[label=\arabic*)]
-    \item \textbf{Behavioral log textualization.} CAPE sandbox outputs are normalised into a hierarchical narrative that fits the LLM context budget while preserving causal evidence (Section~\ref{subsec:textualization}).
+    \item \textbf{Behavioral log textualization.} CAPE sandbox outputs are normalized into a hierarchical narrative that fits the LLM context budget while preserving causal evidence (Section~\ref{subsec:textualization}).
     \item \textbf{Hierarchical feature extraction.} The frozen Qwen3-0.6B encoder produces mean-pooled embeddings for every layer; long documents are handled with an overlapping sliding window (Section~\ref{subsec:features}).
     \item \textbf{Adaptive layer selection.} Each layer is evaluated under temporal and family drift to locate the representation that balances sensitivity and threshold stability (Section~\ref{subsec:layer-selection}).
     \item \textbf{Calibrated linear probing.} A logistic classifier is trained on the chosen layer, calibrated at a 1\% FPR operating point, and paired with score-based drift monitoring (Section~\ref{subsec:calibration}).
 \end{enumerate}
-The modular design allows textual reports and layer embeddings to be cached, so later experiments only retrain the light heads or rescore layers.
+The modular design enables caching of textual reports and layer embeddings, allowing subsequent experiments to retrain only the lightweight heads or rescore layers.
 
 \subsection{Behavioral Log Textualization}
 \label{subsec:textualization}
 
-Dynamic malware analysis produces heterogeneous signals—process trees, API traces, file/registry operations, network connections, and sandbox annotations. We define a textualization operator $T$ that maps the CAPE report $B=\{P,A,F,N,M\}$ to a Markdown document
+Dynamic malware analysis generates heterogeneous signals—process trees, API traces, file/registry operations, network connections, and sandbox annotations. We define a textualization operator $T$ that maps the CAPE report $B=\{P,A,F,N,M\}$ to a Markdown document:
 \begin{gather}
 T(B)=\text{Header}(B)\oplus T_P(P)\oplus T_A(A)\oplus T_F(F) \nonumber \\
 \oplus T_N(N)\oplus T_M(M), \nonumber
 \end{gather}
-where each $T_\star$ renders one modality, and $\oplus$ inserts explicit dividers so analysts (and the LLM) can navigate sections independently.
+where each $T_\star$ renders one modality, and $\oplus$ inserts explicit dividers to enable independent navigation of sections by analysts and the LLM.
 
-\begin{algorithm}[!hbt]
+\begin{algorithm}[!t]
     \caption{Behavioral log textualization pipeline}
     \label{alg:textualization1}
     \begin{algorithmic}[1]
@@ -64,55 +67,56 @@ where each $T_\star$ renders one modality, and $\oplus$ inserts explicit divider
     \end{algorithmic}
 \end{algorithm}
 
-Algorithm~\ref{alg:textualization1} operationalises $T(\cdot)$ through three design choices:
+Algorithm~\ref{alg:textualization1} operationalizes $T(\cdot)$ through three design choices:
 \begin{itemize}
-    \item \textbf{Modal-aware formatting.} Process hierarchies are reconstructed from indentation and timestamps; API traces are segmented into 100\,ms windows to capture bursts without exceeding the context length; network flows are filtered to exclude sandbox-internal ranges so that only outbound activity remains.
-    \item \textbf{Evidence triage.} To balance coverage with token limits, we retain the first 200 API calls per process (covering $>$95\% malicious behaviours in MELD-DS-448) and the top-$k$ file/registry operations ranked by path entropy. Low-entropy calls (e.g., \texttt{NtQuerySystemInformation}) are demoted to footnotes while rare behaviours are highlighted. With these heuristics the resulting documents average 3.6\,k tokens and fit within the 8K context window after sliding-window aggregation.
-    \item \textbf{Threat knowledge injection.} A curated knowledge base with 21 critical APIs and 84 sensitive patterns \cite{dicoi2022practical} tags records with ATT\&CK tactics/techniques. Sensitive identifiers (usernames, host paths) are normalised into templates to avoid environment leakage. The knowledge base and Markdown template are distributed alongside our supplementary artifact for direct reuse.
+    \item \textbf{Modal-aware formatting.} Process hierarchies are reconstructed from indentation and timestamps; API traces are segmented into 100\,ms windows to capture bursts without exceeding context length; network flows are filtered to exclude sandbox-internal ranges, retaining only outbound activity.
+    \item \textbf{Evidence triage.} To balance coverage with token limits, we retain the first 200 API calls per process (covering $>95\%$ malicious behaviors in MELD-DS-448) and the top-$k$ file/registry operations ranked by path entropy. Low-entropy calls (e.g., \texttt{NtQuerySystemInformation}) are demoted to footnotes while rare behaviors are highlighted. These heuristics yield documents averaging 3.6\,k tokens, fitting within the 8K context window after sliding-window aggregation.
+    \item \textbf{Threat knowledge injection.} A curated knowledge base with 21 critical APIs and 84 sensitive patterns \cite{dicoi2022practical} tags records with ATT\&CK tactics/techniques. Sensitive identifiers (usernames, host paths) are normalized into templates to avoid environment leakage. The knowledge base and Markdown template are distributed with our supplementary artifact for direct reuse.
 \end{itemize}
 Appendix~A shows the Markdown template, rendered example, and threat pattern catalogue used in our experiments.
 
 \paragraph{Helper routines.}
-The helper routines in Algorithm~\ref{alg:textualization1} are deterministic and documented in our artifact. Specifically,
+The helper routines in Algorithm~\ref{alg:textualization1} are deterministic and documented in our artifact:
 \begin{itemize}
     \item $\textsc{ExtractMetadata}$ reads the \texttt{target} object, hashes, timestamps, and sandbox profile, emitting a YAML header.
     \item $\textsc{BuildProcessTree}$ sorts processes by \texttt{start\_time}, reconstructs the parent--child tree, and renders one line per process with command line, PID, and spawn reason.
     \item $\textsc{ExtractFileRegistry}$ selects the top-$k$ (\emph{k}=40 by default) file/registry operations ranked by TF-IDF over paths; redundant operations on the same path are collapsed.
-    \item $\textsc{ClassifySensitiveOps}$ matches each operation against the critical-pattern catalogue and annotates it with (\texttt{category}, \texttt{ATT\&CK T\#}) tuples.
+    \item $\textsc{ClassifySensitiveOps}$ matches each operation against the critical-pattern catalog and annotates it with (\texttt{category}, \texttt{ATT\&CK T\#}) tuples.
     \item $\textsc{FilterNetwork}$ removes flows whose destination lies inside the sandbox's RFC\,1918/4193 ranges before grouping the remaining flows by domain and port.
     \item $\textsc{AnalyzeCriticalAPIs}$ aggregates API frequencies, argument outliers, and bursts detected via median absolute deviation.
 \end{itemize}
-The hyper-parameters (100\,ms window size, 200 API limit, $k=40$ operations) were selected by grid-searching combinations that preserved $>$99\% of labelled malicious behaviours while keeping documents within the tokenizer context. A sensitivity notebook in the artifact reports the trade-offs so that practitioners can retune these limits for other sandboxes.
+The hyperparameters (100\,ms window size, 200 API limit, $k=40$ operations) were selected through grid search to preserve $>99\%$ of labeled malicious behaviors while maintaining documents within the tokenizer context. A sensitivity notebook in the artifact reports these trade-offs, enabling practitioners to retune these limits for other sandboxes.
 
 \subsection{Hierarchical Feature Extraction}
 \label{subsec:features}
 
-\noindent
-We encode the textual reports with the frozen Qwen3-0.6B encoder (28 transformer blocks, hidden size $H=896$). For each document $D$, the forward pass yields a sequence of hidden states $\{f_i(w)\in\mathbb{R}^{H}\}_{i=1}^{L}$ at every layer. To obtain fixed-size representations we mean-pool across the token dimension:
+We encode the textual reports using the frozen Qwen3-0.6B encoder (28 transformer blocks, hidden size $H=896$). For each document $D$, the forward pass yields a sequence of hidden states $\{\mathbf{f}_i(w)\in\mathbb{R}^{H}\}_{i=1}^{L}$ at every layer. To obtain fixed-size representations, we mean-pool across the token dimension:
 \begin{equation}
 \label{eq:pooling}
-h_i = \frac{1}{|D|}\sum_{t=1}^{|D|} f_i(t).
+\mathbf{h}_i = \frac{1}{|D|}\sum_{t=1}^{|D|} \mathbf{f}_i(t).
 \end{equation}
-Earlier layers primarily capture lexical/structural features, whereas deeper layers encode higher-level semantics, aligning with prior probing studies \cite{tenney2019bert,jawahar2019does}.
+Earlier layers primarily capture lexical/structural features, while deeper layers encode higher-level semantics, consistent with prior probing studies \cite{tenney2019bert,jawahar2019does}.
 
 \paragraph{Sliding windows and caching.}
-Sandbox narratives occasionally exceed the 8K token context limit. We split such documents into overlapping windows $W=\{w_1,\dots,w_k\}$ of 1\,024 tokens with a stride of 256 tokens, encode each window independently, and average the pooled representations,
+Sandbox narratives occasionally exceed the 8K token context limit. We split such documents into overlapping windows $W=\{w_1,\dots,w_k\}$ of 1\,024 tokens with a stride of 256 tokens, encode each window independently, and average the pooled representations:
 \begin{equation}
 \label{eq:window-aggregation}
-h_i = \frac{1}{k} \sum_{j=1}^k \bar{f}_i(w_j), \qquad
-\bar{f}_i(w_j)=\frac{1}{|w_j|}\sum_{t\in w_j} f_i(t).
+\mathbf{h}_i = \frac{1}{k} \sum_{j=1}^k \mathbf{\bar{f}}_i(w_j), \qquad
+\mathbf{\bar{f}}_i(w_j)=\frac{1}{|w_j|}\sum_{t\in w_j} \mathbf{f}_i(t).
 \end{equation}
-We cache $\{\bar{f}_i(w_j)\}$ on disk, enabling later experiments to rescore layers or retrain heads without re-running the transformer.
+We cache $\{\mathbf{\bar{f}}_i(w_j)\}$ on disk, enabling subsequent experiments to rescore layers or retrain heads without re-running the transformer.
 
-\paragraph{Tokenisation and batching.}
-We adopt the official Qwen tokenizer; documents are lowercased and truncated only if they exceed the sliding-window coverage. Batches of 8 documents fit within a 24\,GB GPU, and mixed-precision inference further reduces memory pressure. For downstream analysis we retain the full tensor of layer embeddings per document, making layer selection purely an offline step.
+\paragraph{Tokenization and batching.}
+We adopt the official Qwen tokenizer; documents are lowercased and truncated only if they exceed the sliding-window coverage. Batches of 8 documents fit within a 24\,GB GPU, and mixed-precision inference further reduces memory pressure. For downstream analysis, we retain the full tensor of layer embeddings per document, making layer selection purely an offline step.
 
 \subsection{Adaptive Layer Selection}
 \label{subsec:layer-selection}
 
-Given the cached embeddings, we operationalise the stable-layer hypothesis by scoring each layer at a fixed false-positive budget. Let $D_{\text{train}}$ denote the training set and $D_{\text{val}}$ the validation pool. For each layer $i$, we train a logistic probe $S^{(i)}(x)$ on $D_{\text{train}}$ and evaluate it on two validation splits representing temporal and family drift (details below).
+Given the cached embeddings, we operationalize the stable-layer hypothesis by scoring each layer at a fixed false-positive budget. Let $D_{\text{train}}$ denote the training set and $D_{\text{val}}$ the validation pool. For each layer $i$, we train a logistic probe $S^{(i)}(x)$ on $D_{\text{train}}$ and evaluate it on two validation splits representing temporal and family drift (details below).
 
-We calibrate decision thresholds at the target FPR $\alpha=1\%$ on both the in-distribution and OOD splits, producing $\tau_{\mathrm{id}}^{(i)}$ and $\tau_{\mathrm{ood}}^{(i)}$ alongside the corresponding true-positive rates $\mathrm{TPR}_{\mathrm{id}}^{(i)}$ and $\mathrm{TPR}_{\mathrm{ood}}^{(i)}$. To make thresholds comparable across layers we normalise them with respect to the score distribution:
+Following Tenney et al.~\cite{tenney2019bert} and Jawahar et al.~\cite{jawahar2019does}, we interpret the transformer layers through a probing lens: earlier layers capture task-agnostic syntax/semantics, while the top layers specialize to the current training distribution. This behavior explains why a frozen backbone's final layer is sensitive to labeling noise or distribution shifts, whereas intermediate layers retain broader, more drift-tolerant representations. We therefore search for an intermediate layer that maximizes the worst-case TPR under both drift protocols instead of relying on the last layer's scores.
+
+We calibrate decision thresholds at the target FPR $\alpha=1\%$ on both the in-distribution and OOD splits, producing $\tau_{\mathrm{id}}^{(i)}$ and $\tau_{\mathrm{ood}}^{(i)}$ alongside the corresponding true-positive rates $\mathrm{TPR}_{\mathrm{id}}^{(i)}$ and $\mathrm{TPR}_{\mathrm{ood}}^{(i)}$. To make thresholds comparable across layers, we normalize them with respect to the score distribution:
 \begin{equation}
 z_{\circ}^{(i)}=\frac{\tau_{\circ}^{(i)}-\mu_{\circ}^{(i)}}{\sigma_{\circ}^{(i)}+\varepsilon},\qquad \circ\in\{\mathrm{id},\mathrm{ood}\},
 \end{equation}
@@ -122,13 +126,13 @@ where $\mu_{\circ}^{(i)}$ and $\sigma_{\circ}^{(i)}$ are the empirical mean and 
 s^{(i)}=\min\!\bigl\{\mathrm{TPR}_{\mathrm{id}}^{(i)},\,\mathrm{TPR}_{\mathrm{ood}}^{(i)}\bigr\}
 -\lambda\bigl|z_{\mathrm{id}}^{(i)}-z_{\mathrm{ood}}^{(i)}\bigr|,
 \end{equation}
-with $\lambda=0.1$ by default. We selected this value after sweeping $\{0,0.05,0.1,0.2,0.5\}$ on the validation folds; $0.1$ maximised the worst-case TPR while keeping threshold drift below 0.2 standard deviations (results available in the supplementary notebook). The first term protects the worst-case detection power, while the penalty favours layers whose thresholds barely move between domains.
+with $\lambda=0.1$ by default. We selected this value after sweeping $\{0,0.05,0.1,0.2,0.5\}$ on the validation folds; $0.1$ maximized the worst-case TPR while keeping threshold drift below 0.2 standard deviations (results available in the supplementary notebook). The first term protects the worst-case detection power, while the penalty favors layers whose thresholds barely move between domains.
 
 \paragraph{Drift protocols.}
 Temporal OOD splits emulate delayed deployment: $D_{\mathrm{val}}^{\mathrm{id}}$ uses samples with timestamps $[t_0,t_1]$, and $D_{\mathrm{val}}^{\mathrm{ood}}$ draws from $[t_2,t_3]$ where $t_1<t_2$. Family OOD leaves one malware family $f_{\mathrm{held}}$ out of training: $D_{\mathrm{val}}^{\mathrm{id}}$ contains families in $F_{\mathrm{train}}$, while $D_{\mathrm{val}}^{\mathrm{ood}}$ only contains $f_{\mathrm{held}}$. The final score for layer $i$ is the minimum across both drift protocols.
 
 \paragraph{Selection procedure.}
-Algorithm~\ref{alg:layer_selection} summarises the steps: train a probe per layer, calibrate thresholds on the two validation splits, compute $s^{(i)}$, and pick $i^\star=\arg\max_i s^{(i)}$. Because all features are cached, the procedure runs in under ten minutes on a single GPU. In practice we sweep $\lambda\in\{0,0.05,0.1,0.2,0.5\}$ and use $0.1$ unless otherwise stated.
+Algorithm~\ref{alg:layer_selection} summarizes the steps: train a probe per layer, calibrate thresholds on the two validation splits, compute $s^{(i)}$, and pick $i^\star=\arg\max_i s^{(i)}$. Because all features are cached, the procedure runs in under ten minutes on a single GPU. In practice, we sweep $\lambda\in\{0,0.05,0.1,0.2,0.5\}$ and use $0.1$ unless otherwise stated.
 
 \begin{align*}
 D_{\mathrm{val}}^{\mathrm{id}} &= \{(x,y)\mid \mathrm{timestamp}(x)\in[t_0,t_1]\},\\
@@ -141,7 +145,7 @@ D_{\mathrm{val}}^{\mathrm{ood}} &= \{(x,y)\mid \mathrm{family}(x)=f_{\mathrm{hel
 \end{align*}
 
 \paragraph{Selection summary.}
-Algorithm~\ref{alg:layer_selection} implements the above scoring rule: for each layer we train a logistic probe, calibrate thresholds on $D_{\mathrm{val}}^{\mathrm{id}}$ and $D_{\mathrm{val}}^{\mathrm{ood}}$, compute $s^{(i)}$ from Eq.~\eqref{eq:score}, and retain the maximiser $i^\star$.
+Algorithm~\ref{alg:layer_selection} implements the above scoring rule: for each layer we train a logistic probe, calibrate thresholds on $D_{\mathrm{val}}^{\mathrm{id}}$ and $D_{\mathrm{val}}^{\mathrm{ood}}$, compute $s^{(i)}$ from Eq.~\eqref{eq:score}, and retain the maximizer $i^\star$.
 
 % (Optional) If you want a calibration-drift variant, uncomment below:
 % \paragraph{Optional calibration penalty.}
@@ -152,22 +156,22 @@ Algorithm~\ref{alg:layer_selection} implements the above scoring rule: for each 
 % \]
 % with $\lambda_c=0.05$ and $B=20$ bins (temperature scaling fitted on ID).
 
-\begin{algorithm}[!hbt]
+\begin{algorithm}[!t]
     \caption{Adaptive Layer Selection}
     \label{alg:layer_selection}
     \begin{algorithmic}[1]
         \Input $D_{\text{train}}$, $D_{\text{val}}$, target FPR $\alpha = 0.01$, penalty $\lambda = 0.1$
         \Output Optimal layer index $i^*$
-        \State Extract features $\{h_i^{(j)}\}$ for all samples $j$ and layers $i$
+        \State Extract features $\{\mathbf{h}_i^{(j)}\}$ for all samples $j$ and layers $i$
         \State Partition $D_{\text{val}}$ into $D_{\text{val}}^{\text{id}}$ and $D_{\text{val}}^{\text{ood}}$ based on drift protocol
         \For{$i = 1$ \textbf{to} $L$}
-            \State Train classifier: $w_i = \text{LogisticRegression.fit}(X_{\text{train}}^{(i)}, y_{\text{train}})$
+            \State Train classifier: $\mathbf{w}_i = \text{LogisticRegression.fit}(X_{\text{train}}^{(i)}, y_{\text{train}})$
             \State // Evaluate on ID validation
-            \State $\text{scores}_{\text{id}} \leftarrow w_i.\texttt{decision\_function}(X_{\text{val}}^{\text{id}(i)})$
+            \State $\text{scores}_{\text{id}} \leftarrow \mathbf{w}_i.\texttt{decision\_function}(X_{\text{val}}^{\text{id}(i)})$
             \State $\tau_{\text{id}}^{(i)} \leftarrow \text{FindThreshold}(\text{scores}_{\text{id}}, y_{\text{val}}^{\text{id}}, \text{target\_fpr}=\alpha)$
             \State $\text{TPR}_{\text{id}}^{(i)} \leftarrow \text{ComputeTPR}(\text{scores}_{\text{id}}, y_{\text{val}}^{\text{id}}, \tau_{\text{id}}^{(i)})$
             \State // Evaluate on OOD validation
-            \State $\text{scores}_{\text{ood}} \leftarrow w_i.\texttt{decision\_function}(X_{\text{val}}^{\text{ood}(i)})$
+            \State $\text{scores}_{\text{ood}} \leftarrow \mathbf{w}_i.\texttt{decision\_function}(X_{\text{val}}^{\text{ood}(i)})$
             \State $\tau_{\text{ood}}^{(i)} \leftarrow \text{FindThreshold}(\text{scores}_{\text{ood}}, y_{\text{val}}^{\text{ood}}, \text{target\_fpr}=\alpha)$
             \State $\text{TPR}_{\text{ood}}^{(i)} \leftarrow \text{ComputeTPR}(\text{scores}_{\text{ood}}, y_{\text{val}}^{\text{ood}}, \tau_{\text{ood}}^{(i)})$
             \State // Compute z-normalized threshold positions
@@ -183,13 +187,13 @@ Algorithm~\ref{alg:layer_selection} implements the above scoring rule: for each 
 \end{algorithm}
 
 \paragraph{Implementation details.}
-\textsc{FindThreshold} sorts the validation scores of the negative class and chooses the $(1-\alpha)$-quantile so that the empirical FPR does not exceed $\alpha$. \textsc{ComputeTPR} then measures recall on the positive class under the same threshold. Logistic regression uses an $\ell_2$ penalty $\gamma\in\{0.01,0.1,1.0\}$ tuned via five-fold cross-validation on $D_{\text{train}}$. All helper routines are implemented with scikit-learn and shipped with the artifact, allowing the layer search to be re-run with a single command.
+\textsc{FindThreshold} sorts the validation scores of the negative class and chooses the $(1-\alpha)$-quantile so that the empirical FPR does not exceed $\alpha$. \textsc{ComputeTPR} then measures recall on the positive class under the same threshold. Logistic regression uses an $\ell_2$ penalty $\gamma\in\{0.01,0.1,1.0\}$ tuned via five-fold cross-validation on $D_{\text{train}}$. All helper routines are implemented with scikit-learn and shipped with the artifact, enabling the layer search to be re-run with a single command.
 
 
 \subsection{Calibrated Linear Probing}
 \label{subsec:calibration}
 
-After selecting $i^\star$, we train a logistic regression head and calibrate its operating point. The head minimises the L2-regularised cross-entropy
+After selecting $i^\star$, we train a logistic regression head and calibrate its operating point. The head minimizes the L2-regularized cross-entropy:
 \begin{equation}
 \label{eq:logistic}
 w^*=\arg\min_w \sum_{j=1}^{N} \text{CrossEntropy}\bigl(y_j,\sigma(w^\top h_{i^\star}^{(j)})\bigr) + \gamma\|w\|_2^2,
@@ -197,7 +201,7 @@ w^*=\arg\min_w \sum_{j=1}^{N} \text{CrossEntropy}\bigl(y_j,\sigma(w^\top h_{i^\s
 with $\sigma(\cdot)$ the sigmoid and $\gamma\in[0.01,1]$ tuned via five-fold cross-validation. Logistic probes offer interpretable weights, naturally calibrated probabilities, and negligible training cost compared with the frozen backbone \cite{zhao2021calibrate,zhang2024thinking,mielke2023human}.
 
 \paragraph{Threshold calibration.}
-Deployment requires strict control of false positives. We therefore derive the decision threshold on a held-out validation split,
+Deployment requires strict control of false positives. We therefore derive the decision threshold on a held-out validation split:
 \begin{equation}
 \label{eq:threshold}
 \tau^\star=\inf\{\tau : \text{FPR}_{\text{val}}(\tau)\leq \alpha\},
@@ -206,7 +210,7 @@ where $\alpha=1\%$. Bootstrap resampling ($B=1000$) yields confidence intervals 
 
 \paragraph{Score-distribution monitoring.}
 Post-deployment, we monitor the KL divergence between the training score distribution and the live stream,
-$\text{KL}_{\text{score}}\big(P_{\text{train}}\;\|\;P_{\text{deploy}}\big)$. When $\text{KL}_{\text{score}}$ exceeds an empirical threshold (set from the validation history), analysts are alerted to inspect drift; depending on the diagnosis they can re-run Algorithm~\ref{alg:layer_selection} or update $\tau^\star$ without touching the backbone weights.
+$\text{KL}_{\text{score}}\big(P_{\text{train}}\;\|\;P_{\text{deploy}}\big)$. When $\text{KL}_{\text{score}}$ exceeds an empirical threshold (set from the validation history), analysts are alerted to inspect drift; depending on the diagnosis, they can re-run Algorithm~\ref{alg:layer_selection} or update $\tau^\star$ without modifying the backbone weights.
 
 \subsection{Computational Complexity Analysis}
 
@@ -216,4 +220,4 @@ The computational profile differs sharply between training and inference:
     \item \textbf{Layer scoring.} Training $L$ logistic probes with $K$-fold cross-validation costs $O(LN H K)$ and runs entirely on CPUs once embeddings are cached.
     \item \textbf{Inference.} Only the selected layer is evaluated: complexity drops to $O(TH^2)$ per document, a $\sim$28$\times$ reduction, and memory usage falls to $\approx2$\,GB. The linear head adds $O(H)$ overhead.
 \end{itemize}
-On our measurement rig (Intel Xeon Platinum~8468 with a single NVIDIA H200 NVL), MELD processes $\sim$32 textualised reports per minute; the transformer forward pass remains the dominant cost. Optional optimisations—INT8 quantisation of the frozen backbone, feature caching for previously seen benign binaries, and dynamic batching of similar-length documents—yield a further $1.6\times$ speed-up in our ablation (see supplementary benchmark notebook) without affecting accuracy.
+On our measurement rig (Intel Xeon Platinum~8468 with a single NVIDIA H200 NVL), MELD processes $\sim$32 textualized reports per minute; the transformer forward pass remains the dominant cost. Optional optimizations—INT8 quantization of the frozen backbone, feature caching for previously seen benign binaries, and dynamic batching of similar-length documents—yield a further $1.6\times$ speed-up in our ablation (see supplementary benchmark notebook) without affecting accuracy.
