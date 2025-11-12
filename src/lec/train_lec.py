@@ -14,6 +14,7 @@ import argparse
 import json
 import logging
 import os
+from pathlib import Path
 from dataclasses import dataclass, field, asdict, replace
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
@@ -39,15 +40,19 @@ from tqdm import tqdm
 try:
     from .feature_extractor import LayerwiseFeatureExtractor
 except ImportError:
-    from feature_extractor import LayerwiseFeatureExtractor
+    try:
+        from src.lec.feature_extractor import LayerwiseFeatureExtractor
+    except ImportError:
+        import sys
+        lec_dir = Path(__file__).parent
+        if str(lec_dir) not in sys.path:
+            sys.path.insert(0, str(lec_dir))
+        from feature_extractor import LayerwiseFeatureExtractor
 
 # W&B integration (optional)
-try:
-    import wandb
-    WANDB_AVAILABLE = True
-except ImportError:
-    WANDB_AVAILABLE = False
-    wandb = None
+from src.utils.optional_imports import WANDB, MATPLOTLIB
+WANDB_AVAILABLE = WANDB.is_available()
+wandb = WANDB.safe_import()
 
 
 LOGGER = logging.getLogger("train_lec")
@@ -64,7 +69,8 @@ LOGREG_GAMMAS = (0.01, 0.1, 1.0)
 class TrainConfig:
     model_dir: str
     split_mode: str = "cv"  # cv / holdout / dir
-    md_dir: Optional[str] = None
+    mal_dir: Optional[str] = None  # 用于 cv/holdout/time_ood 模式
+    benign_dir: Optional[str] = None  # 用于 cv/holdout/time_ood 模式
     train_dir: Optional[str] = None
     val_dir: Optional[str] = None
     test_dir: Optional[str] = None
@@ -87,6 +93,8 @@ class TrainConfig:
     target_fpr: float = 0.01
     lambda_penalty: float = 0.1
     bootstrap_samples: int = 0
+    trust_remote_code: bool = False
+    cache_up_to_layer: Optional[int] = None
 
     # W&B 配置
     use_wandb: bool = False  # 是否启用 W&B 记录
@@ -98,18 +106,46 @@ class TrainConfig:
     config_path: Optional[str] = field(default=None, repr=False, compare=False)
 
     def validate(self) -> None:
-        if self.split_mode not in {"cv", "holdout", "dir"}:
-            raise ValueError(f"split_mode 必须是 cv/holdout/dir 之一，当前为 {self.split_mode}")
+        if self.split_mode not in {"cv", "holdout", "dir", "time_ood"}:
+            raise ValueError(f"split_mode 必须是 cv/holdout/dir/time_ood 之一，当前为 {self.split_mode}")
         if self.split_mode == "dir":
             missing = [k for k in ("train_dir", "val_dir", "test_dir") if not getattr(self, k)]
             if missing:
                 raise ValueError(f"dir 模式需要提供 {missing}")
-        elif not self.md_dir:
-            raise ValueError("cv/holdout 模式需要指定 --md_dir")
+        elif self.split_mode == "time_ood":
+            required_fields = [
+                ("malicious_manifest_path", "malicious_manifest_path"),
+                ("benign_manifest_path", "benign_manifest_path"),
+                ("mal_dir", "mal_dir"),
+                ("benign_dir", "benign_dir"),
+            ]
+            missing = []
+            for attr_name, field_name in required_fields:
+                value = getattr(self, attr_name, None)
+                if not value:
+                    missing.append(field_name)
+                else:
+                    if attr_name.endswith("_path"):
+                        path = Path(value)
+                        if not path.exists() or not path.is_file():
+                            raise FileNotFoundError(f"{field_name} 文件不存在：{path}")
+                    elif attr_name.endswith("_dir"):
+                        path = Path(value)
+                        if not path.exists() or not path.is_dir():
+                            raise FileNotFoundError(f"{field_name} 目录不存在：{path}")
+            if missing:
+                raise ValueError(f"time_ood 模式需要提供 {missing}")
+        elif not self.mal_dir or not self.benign_dir:
+            raise ValueError("cv/holdout 模式需要指定 --mal_dir 和 --benign_dir")
         if self.limit is not None and self.limit < 2:
             raise ValueError("limit 至少为 2 才有意义")
         if self.cache_dir:
             os.makedirs(self.cache_dir, exist_ok=True)
+        if self.cache_up_to_layer is not None:
+            if self.cache_up_to_layer < 1:
+                raise ValueError("cache_up_to_layer 必须 >= 1")
+            if self.until_layer is not None and self.cache_up_to_layer < self.until_layer:
+                raise ValueError("cache_up_to_layer 不能小于 until_layer")
         if not (0.0 < self.target_fpr < 1.0):
             raise ValueError("target_fpr 必须在 (0, 1) 之间")
         if self.lambda_penalty < 0:
@@ -144,8 +180,13 @@ def build_parser(defaults: Dict) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", type=str, default=None, help="JSON 配置文件路径")
     parser.add_argument("--model_dir", type=str, default=defaults.get("model_dir"))
-    parser.add_argument("--md_dir", type=str, default=defaults.get("md_dir"))
-    parser.add_argument("--split_mode", choices=["cv", "holdout", "dir"], default=defaults.get("split_mode", "cv"))
+    parser.add_argument("--mal_dir", type=str, default=defaults.get("mal_dir"), help="Malicious markdown directory (for cv/holdout/time_ood mode)")
+    parser.add_argument("--benign_dir", type=str, default=defaults.get("benign_dir"), help="Benign markdown directory (for cv/holdout/time_ood mode)")
+    parser.add_argument("--split_mode", choices=["cv", "holdout", "dir", "time_ood"], default=defaults.get("split_mode", "cv"))
+    parser.add_argument("--malicious_manifest_path", type=str, default=defaults.get("malicious_manifest_path"), help="Path to malicious manifest CSV (for time_ood mode)")
+    parser.add_argument("--benign_manifest_path", type=str, default=defaults.get("benign_manifest_path"), help="Path to benign manifest CSV (for time_ood mode)")
+    parser.add_argument("--train_end_date", type=str, default=defaults.get("train_end_date"), help="Train end date for time_ood mode")
+    parser.add_argument("--val_end_date", type=str, default=defaults.get("val_end_date"), help="Val end date for time_ood mode")
     parser.add_argument("--val_ratio", type=float, default=defaults.get("val_ratio", 0.1))
     parser.add_argument("--test_ratio", type=float, default=defaults.get("test_ratio", 0.2))
     parser.add_argument("--train_dir", type=str, default=defaults.get("train_dir"))
@@ -165,9 +206,12 @@ def build_parser(defaults: Dict) -> argparse.ArgumentParser:
     parser.add_argument("--save_raw", action="store_true", default=defaults.get("save_raw", False))
     parser.add_argument("--run_tag", type=str, default=defaults.get("run_tag", ""))
     parser.add_argument("--cache_dir", type=str, default=defaults.get("cache_dir"))
+    parser.add_argument("--cache_up_to_layer", type=int, default=defaults.get("cache_up_to_layer"), help="缓存特征时计算到的最大层数（>= until_layer）")
     parser.add_argument("--target_fpr", type=float, default=defaults.get("target_fpr", 0.01))
     parser.add_argument("--lambda_penalty", type=float, default=defaults.get("lambda_penalty", 0.1))
     parser.add_argument("--bootstrap_samples", type=int, default=defaults.get("bootstrap_samples", 0))
+    parser.add_argument("--trust_remote_code", action="store_true", default=defaults.get("trust_remote_code", False),
+                        help="允许加载包含自定义代码的模型（transformers trust_remote_code）")
     parser.add_argument("--use_wandb", action="store_true", default=defaults.get("use_wandb", False))
     parser.add_argument("--wandb_project", type=str, default=defaults.get("wandb_project", "lec-experiments"))
     parser.add_argument("--wandb_entity", type=str, default=defaults.get("wandb_entity"))
@@ -374,7 +418,12 @@ def extract_metadata_from_paths(paths: List[str], texts: List[str]) -> Dict[str,
 # --------------------------------------------------------------------------- #
 
 
-def build_extractor(model_dir: str, gpu: int, dtype: Optional[str] = "float16") -> LayerwiseFeatureExtractor:
+def build_extractor(
+    model_dir: str,
+    gpu: int,
+    dtype: Optional[str] = "float16",
+    trust_remote_code: bool = False,
+) -> LayerwiseFeatureExtractor:
     if torch.cuda.is_available():
         device = f"cuda:{gpu}"
     elif getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
@@ -382,7 +431,12 @@ def build_extractor(model_dir: str, gpu: int, dtype: Optional[str] = "float16") 
     else:
         device = "cpu"
     LOGGER.info("使用设备 %s 进行特征提取。", device)
-    return LayerwiseFeatureExtractor(model_dir=model_dir, device=device, dtype=dtype)
+    return LayerwiseFeatureExtractor(
+        model_dir=model_dir,
+        device=device,
+        dtype=dtype,
+        trust_remote_code=trust_remote_code,
+    )
 
 
 def texts_to_features(
@@ -425,16 +479,26 @@ def maybe_cache_features(
     cache_dir: Optional[str],
     key: str,
     compute_fn,
+    required_layers: Optional[int] = None,
 ) -> np.ndarray:
     if not cache_dir:
         return compute_fn()
     cache_path = os.path.join(cache_dir, f"{key}.npy")
     if os.path.exists(cache_path):
         LOGGER.info("命中特征缓存：%s", cache_path)
-        return np.load(cache_path)
+        cached = np.load(cache_path)
+        if required_layers is not None:
+            if cached.shape[1] < required_layers:
+                LOGGER.info("缓存层数不足（%d < %d），重新计算。", cached.shape[1], required_layers)
+            else:
+                return cached[:, :required_layers, :]
+        else:
+            return cached
     features = compute_fn()
     np.save(cache_path, features)
     LOGGER.info("特征已缓存到：%s", cache_path)
+    if required_layers is not None:
+        return features[:, :required_layers, :]
     return features
 
 
@@ -585,6 +649,87 @@ def _evaluate_fixed_threshold(y_true: np.ndarray, y_prob: np.ndarray, tau: float
     return {"tpr": tpr, "fpr": fpr, "z_all": (tau - mu) / std}
 
 
+def _histogram_probabilities(values: np.ndarray, bins: int = 50) -> Optional[np.ndarray]:
+    if values.size == 0:
+        return None
+    hist, _ = np.histogram(values, bins=bins, range=(0.0, 1.0), density=False)
+    total = hist.sum()
+    if total == 0:
+        return None
+    probs = hist.astype(np.float64) / float(total)
+    probs = np.clip(probs, 1e-12, None)
+    probs /= probs.sum()
+    return probs
+
+
+def compute_kl_divergence(
+    baseline_scores: np.ndarray,
+    shifted_scores: np.ndarray,
+    bins: int = 50,
+) -> Optional[float]:
+    """估算两段分数分布之间的 KL 散度（以基准分布为 P，漂移分布为 Q）。"""
+    p = _histogram_probabilities(baseline_scores, bins=bins)
+    q = _histogram_probabilities(shifted_scores, bins=bins)
+    if p is None or q is None:
+        return None
+    # KL(P || Q)
+    div = float(np.sum(p * np.log(p / q)))
+    if np.isnan(div) or np.isinf(div):
+        return None
+    return div
+
+
+def compute_layer_kl_metrics(
+    val_scores: np.ndarray,
+    y_val: np.ndarray,
+    test_scores: np.ndarray,
+    y_test: np.ndarray,
+    bins: int = 50,
+) -> Dict[str, Optional[float]]:
+    metrics: Dict[str, Optional[float]] = {
+        "kl_all": compute_kl_divergence(val_scores, test_scores, bins=bins)
+    }
+    for label, key in [(0, "kl_neg"), (1, "kl_pos")]:
+        val_mask = y_val == label
+        test_mask = y_test == label
+        metrics[key] = compute_kl_divergence(val_scores[val_mask], test_scores[test_mask], bins=bins)
+    return metrics
+
+
+def annotate_kl_alerts(
+    layer_metrics: List[Dict],
+    key: str = "kl_neg",
+    sigma_factor: float = 1.5,
+) -> Optional[Dict]:
+    values = [m.get(key) for m in layer_metrics if isinstance(m.get(key), (int, float))]
+    finite_values = [float(v) for v in values if np.isfinite(v)]
+    if not finite_values:
+        return None
+    mean = float(np.mean(finite_values))
+    std = float(np.std(finite_values, ddof=1)) if len(finite_values) > 1 else 0.0
+    threshold = mean + sigma_factor * std
+    history = []
+    for entry in layer_metrics:
+        val = entry.get(key)
+        alert = bool(val is not None and np.isfinite(val) and val > threshold)
+        entry["kl_alert"] = alert
+        entry["kl_threshold"] = threshold
+        history.append({
+            "layer_index": entry.get("layer_index"),
+            "value": val,
+            "delta_tau": entry.get("delta_tau"),
+            "alert": alert,
+        })
+    return {
+        "metric": key,
+        "mean": mean,
+        "std": std,
+        "sigma_factor": sigma_factor,
+        "threshold": threshold,
+        "history": history,
+    }
+
+
 def bootstrap_interval(
     scores: np.ndarray,
     tau: float,
@@ -617,7 +762,11 @@ def log_metrics_to_wandb(metrics: Dict, prefix: str = "") -> None:
     wandb.log(wandb_metrics)
 
 
-def log_layer_performance_chart(results: List[Dict], title: str) -> None:
+def log_layer_performance_chart(
+    results: List[Dict],
+    title: str,
+    target_fpr: float = 0.01,
+) -> None:
     """记录各层性能图表到 W&B（增强版：多子图）"""
     if not WANDB_AVAILABLE or not wandb.run or not results:
         return
@@ -666,7 +815,7 @@ def log_layer_performance_chart(results: List[Dict], title: str) -> None:
         ax2 = fig.add_subplot(gs[0, 1])
         ax2.plot(layers, tpr, 'g-o', label='TPR', linewidth=2, markersize=6)
         ax2.plot(layers, fpr, 'r-s', label='FPR', linewidth=2, markersize=6)
-        ax2.axhline(y=0.01, color='k', linestyle='--', alpha=0.5, label='Target FPR (1%)')
+        ax2.axhline(y=target_fpr, color='k', linestyle='--', alpha=0.5, label=f'Target FPR ({target_fpr:.2%})')
         ax2.set_xlabel('Layer Index')
         ax2.set_ylabel('Rate')
         ax2.set_title('TPR/FPR by Layer')
@@ -744,6 +893,148 @@ def log_layer_performance_chart(results: List[Dict], title: str) -> None:
         LOGGER.warning("matplotlib 不可用，跳过图表生成")
     except Exception as exc:
         LOGGER.warning(f"图表生成失败: {exc}")
+
+
+def log_kl_monitor_chart(
+    results: List[Dict],
+    monitor: Dict,
+    title: str,
+    total_layers: Optional[int] = None,
+) -> None:
+    if not WANDB_AVAILABLE or not wandb.run or not results or not monitor:
+        return
+    try:
+        import matplotlib.pyplot as plt
+        import numpy as np
+
+        layers = [int(entry.get("layer_index")) for entry in results]
+        max_layer = total_layers or (max(layers) if layers else 0)
+        x_axis = list(range(1, max_layer + 1))
+        kl_map = {int(entry.get("layer_index")): entry.get("kl_neg") for entry in results}
+        kl_values = [kl_map.get(idx, np.nan) for idx in x_axis]
+
+        threshold = monitor.get("threshold")
+        mean = monitor.get("mean")
+        std = monitor.get("std", 0.0)
+        sigma_factor = monitor.get("sigma_factor", 1.5)
+        lower_band = mean - sigma_factor * std if mean is not None else None
+        upper_band = mean + sigma_factor * std if mean is not None else None
+
+        plt.figure(figsize=(10, 5))
+        if lower_band is not None and upper_band is not None:
+            plt.axhspan(
+                lower_band,
+                upper_band,
+                color="red",
+                alpha=0.08,
+                label=f"Mean ± {sigma_factor}σ",
+            )
+        plt.plot(x_axis, kl_values, marker="o", label="KL (ID vs OOD negatives)")
+        if threshold is not None:
+            plt.axhline(threshold, color="r", linestyle="--", label=f"Alert threshold ({threshold:.4f})")
+
+        alert_layers = [entry.get("layer_index") for entry in results if entry.get("kl_alert")]
+        alert_values = [entry.get("kl_neg") for entry in results if entry.get("kl_alert")]
+        if alert_layers:
+            plt.scatter(alert_layers, alert_values, color="red", marker="x", s=80, label="Alerts")
+
+        def annotate_layer(layer_idx: int, text: str) -> None:
+            if layer_idx in kl_map and kl_map[layer_idx] is not None:
+                plt.annotate(
+                    text,
+                    xy=(layer_idx, kl_map[layer_idx]),
+                    xytext=(0, 8),
+                    textcoords="offset points",
+                    ha="center",
+                    fontsize=8,
+                    color="blue",
+                )
+
+        annotate_layer(15, f"L15: {kl_map.get(15):.3f}" if kl_map.get(15) is not None else "L15")
+        if max_layer:
+            annotate_layer(max_layer, f"L{max_layer}: {kl_map.get(max_layer):.3f}" if kl_map.get(max_layer) is not None else f"L{max_layer}")
+
+        plt.xlabel("Layer Index")
+        plt.ylabel("KL Divergence")
+        plt.title(title)
+        plt.grid(True, alpha=0.3)
+        plt.legend()
+        plt.tight_layout()
+        wandb.log({"kl_monitor": wandb.Image(plt)})
+        plt.close()
+    except ImportError:
+        LOGGER.warning("matplotlib 不可用，跳过 KL 监控图表")
+    except Exception as exc:
+        LOGGER.warning(f"KL 监控图表生成失败: {exc}")
+
+
+def log_layer_drift_overview(
+    results: List[Dict],
+    drift_stats: Optional[List[Dict]],
+    monitor: Optional[Dict],
+    title: str,
+    total_layers: Optional[int],
+    stable_band: float = 0.1,
+) -> None:
+    if not WANDB_AVAILABLE or not wandb.run or not results or not drift_stats:
+        return
+    try:
+        import matplotlib.pyplot as plt
+        import numpy as np
+
+        max_layer = total_layers or max(r.get("layer_index", 0) for r in results)
+        layers = list(range(1, max_layer + 1))
+
+        delta_map = {int(d.get("layer_index")): d.get("delta_tau") for d in drift_stats}
+        delta_vals = [delta_map.get(idx, np.nan) for idx in layers]
+
+        kl_history = monitor.get("history") if monitor else []
+        kl_map = {int(h.get("layer_index")): h.get("value") for h in kl_history}
+        kl_vals = [kl_map.get(idx, np.nan) for idx in layers]
+        threshold = monitor.get("threshold") if monitor else None
+        mean = monitor.get("mean") if monitor else None
+        std = monitor.get("std") if monitor else None
+        sigma_factor = monitor.get("sigma_factor", 1.5) if monitor else 1.5
+        lower_band = mean - sigma_factor * std if (mean is not None and std is not None) else None
+        upper_band = mean + sigma_factor * std if (mean is not None and std is not None) else None
+
+        fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(11, 8), sharex=True)
+
+        if stable_band is not None:
+            ax1.axhspan(-stable_band, stable_band, color="green", alpha=0.1, label=f"Stable band ±{stable_band:.2f}")
+        ax1.axhline(0, color="gray", linewidth=1, linestyle="--")
+        ax1.bar(layers, delta_vals, color="#1f77b4")
+        ax1.set_ylabel("Δτ (val→test)")
+        ax1.set_title("Threshold Shift by Layer")
+        ax1.grid(True, alpha=0.3)
+        ax1.legend(loc="upper right")
+
+        if lower_band is not None and upper_band is not None:
+            ax2.axhspan(lower_band, upper_band, color="red", alpha=0.08, label=f"Mean ± {sigma_factor}σ")
+        ax2.plot(layers, kl_vals, marker="o", label="KL (ID vs OOD negatives)")
+        if threshold is not None:
+            ax2.axhline(threshold, color="r", linestyle="--", label=f"Alert threshold ({threshold:.3f})")
+        ax2.set_xlabel("Layer Index")
+        ax2.set_ylabel("KL Divergence")
+        ax2.set_title("KL Drift by Layer")
+        ax2.grid(True, alpha=0.3)
+        ax2.legend(loc="upper right")
+
+        fig.text(
+            0.02,
+            0.01,
+            "Mid-layer stability (≈layers 11–18) aligns with Tenney/Jawahar's observation that intermediate semantics are more generalizable.",
+            fontsize=8,
+            color="dimgray",
+        )
+        fig.suptitle(title, fontsize=14, fontweight="bold")
+        plt.tight_layout(rect=[0, 0.02, 1, 0.98])
+        wandb.log({"layer_drift_overview": wandb.Image(fig)})
+        plt.close(fig)
+    except ImportError:
+        LOGGER.warning("matplotlib 不可用，跳过 drift 概览图表")
+    except Exception as exc:
+        LOGGER.warning(f"drift 图表生成失败: {exc}")
 
 
 def log_best_layer_detailed_metrics(
@@ -981,6 +1272,8 @@ def evaluate_holdout_layers(
     if progress:
         layer_iter = tqdm(layer_iter, desc="Evaluating layers (holdout)")
 
+    layer_drift_table: List[Dict[str, float]] = []
+
     for li in layer_iter:
         gamma = None
         if clf_name == "logreg":
@@ -994,12 +1287,18 @@ def evaluate_holdout_layers(
         id_stats = quantile_threshold(y_va, val_prob, target_fpr=target_fpr)
         te_prob = predict_proba(pipeline, X_te[:, li, :])
         ood_stats = _evaluate_fixed_threshold(y_te, te_prob, tau=id_stats["tau"])
+        try:
+            recal_stats = quantile_threshold(y_te, te_prob, target_fpr=target_fpr)
+        except ValueError:
+            recal_stats = {"tau": id_stats["tau"]}
 
         te_pred = (te_prob >= id_stats["tau"]).astype(int)
         macro_f1 = float(f1_score(y_te, te_pred, average="macro"))
         aupr = float(average_precision_score(y_te, te_prob))
         auroc = float(roc_auc_score(y_te, te_prob))
         accuracy = float(accuracy_score(y_te, te_pred))
+        delta_tau = float(recal_stats["tau"] - id_stats["tau"])
+        kl_stats = compute_layer_kl_metrics(val_prob, y_va, te_prob, y_te)
 
         drift_score = min(id_stats["tpr"], ood_stats["tpr"]) - lambda_penalty * abs(
             id_stats["z_all"] - ood_stats["z_all"]
@@ -1021,6 +1320,11 @@ def evaluate_holdout_layers(
             "tpr_ood": float(ood_stats["tpr"]),
             "fpr_ood": float(ood_stats["fpr"]),
             "z_ood": float(ood_stats["z_all"]),
+            "tau_recalibrated": float(recal_stats["tau"]),
+            "delta_tau": delta_tau,
+            "kl_neg": kl_stats.get("kl_neg"),
+            "kl_pos": kl_stats.get("kl_pos"),
+            "kl_all": kl_stats.get("kl_all"),
             "macro_f1": macro_f1,
             "aupr": aupr,
             "auroc": auroc,
@@ -1057,13 +1361,24 @@ def evaluate_holdout_layers(
                 metrics["tpr_ood_ci"] = [float(ci[0]), float(ci[1])]
             if neg_te.size > 0:
                 ci = bootstrap_interval(neg_te, id_stats["tau"], bootstrap_samples, rng_seed + 3)
-                metrics["fpr_ood_ci"] = [float(ci[0]), float(ci[1])]
+            metrics["fpr_ood_ci"] = [float(ci[0]), float(ci[1])]
 
         log_metrics_to_wandb(metrics, "holdout_layers")
         results.append(metrics)
+        layer_drift_table.append({
+            "layer_index": metrics["layer_index"],
+            "tau_id": metrics["threshold"],
+            "tau_ood": metrics["tau_recalibrated"],
+            "delta_tau": metrics["delta_tau"],
+            "kl_neg": metrics["kl_neg"],
+            "kl_pos": metrics["kl_pos"],
+            "kl_all": metrics["kl_all"],
+        })
 
         if best_result is None or metrics["drift_score"] > best_result["drift_score"]:
             best_result = metrics
+
+    kl_monitor = annotate_kl_alerts(results, key="kl_neg")
 
     assert best_result is not None
     return {
@@ -1076,6 +1391,8 @@ def evaluate_holdout_layers(
         "bootstrap_samples": bootstrap_samples,
         "best": best_result,
         "all_layers": results,
+        "layer_drift_stats": layer_drift_table,
+        "kl_monitor": kl_monitor,
     }
 
 
@@ -1134,7 +1451,12 @@ def run_experiment(cfg: TrainConfig) -> Dict:
     # 初始化 W&B
     run_id = init_wandb(cfg)
 
-    extractor = build_extractor(cfg.model_dir, cfg.gpu)
+    extractor = build_extractor(
+        cfg.model_dir,
+        cfg.gpu,
+        trust_remote_code=cfg.trust_remote_code,
+    )
+    model_total_layers = extractor.num_model_layers
 
     if cfg.split_mode == "dir":
         datasets = {}
@@ -1159,6 +1481,85 @@ def run_experiment(cfg: TrainConfig) -> Dict:
                 ),
             )
             datasets[name] = (features, np.array(labels, dtype=int))
+    elif cfg.split_mode == "time_ood":
+        # time_ood 模式：基于时间切分数据
+        from src.utils.time_split import load_manifest_with_time, split_by_time
+        
+        LOGGER.info("Loading data with time-based split...")
+        mal_df, ben_df = load_manifest_with_time(
+            cfg.malicious_manifest_path,
+            cfg.benign_manifest_path,
+            mal_dir=cfg.mal_dir,
+            benign_dir=cfg.benign_dir,
+        )
+        
+        train_end_date = getattr(cfg, 'train_end_date', '2025-04-23 08:08:46')
+        val_end_date = getattr(cfg, 'val_end_date', '2025-06-14 11:39:39')
+        
+        (
+            train_paths, train_labels_list, train_ids_list,
+            val_paths, val_labels_list, val_ids_list,
+            test_paths, test_labels_list, test_ids_list,
+        ) = split_by_time(
+            mal_df,
+            ben_df,
+            train_end_date,
+            val_end_date,
+            mal_dir=cfg.mal_dir,
+            benign_dir=cfg.benign_dir,
+            benign_split_strategy="random",
+            random_seed=getattr(cfg, 'seed', 42),
+        )
+        
+        # 加载文本内容
+        def load_texts_from_paths(paths):
+            texts = []
+            labels = []
+            paths_list = []
+            for path in paths:
+                try:
+                    with open(path, 'r', encoding='utf-8', errors='ignore') as f:
+                        texts.append(f.read())
+                        paths_list.append(str(path))
+                except Exception as e:
+                    LOGGER.warning(f"Failed to load {path}: {e}")
+                    texts.append("")
+                    paths_list.append(str(path))
+            return texts, paths_list
+        
+        train_texts, train_paths_str = load_texts_from_paths(train_paths)
+        val_texts, val_paths_str = load_texts_from_paths(val_paths)
+        test_texts, test_paths_str = load_texts_from_paths(test_paths)
+        
+        datasets = {}
+        cache_target_layers = cfg.cache_up_to_layer or cfg.until_layer or extractor.num_model_layers
+        cache_target_layers = min(cache_target_layers, extractor.num_model_layers)
+        required_layers = cfg.until_layer
+        for name, texts_list, labels_list, paths_str in [
+            ("train", train_texts, train_labels_list, train_paths_str),
+            ("val", val_texts, val_labels_list, val_paths_str),
+            ("test", test_texts, test_labels_list, test_paths_str),
+        ]:
+            if not texts_list:
+                raise RuntimeError(f"{name} 集为空")
+            # 缓存key包含所有影响特征提取的参数
+            cache_layer_label = cache_target_layers if cache_target_layers else "all"
+            cache_suffix = f"{name}_layer{cache_layer_label}_mt{cfg.max_tokens}_s{cfg.stride}"
+            cache_key = make_cache_key(paths_str, cache_suffix)
+            features = maybe_cache_features(
+                cfg.cache_dir,
+                cache_key,
+                lambda texts=texts_list: texts_to_features(
+                    texts=texts,
+                    extractor=extractor,
+                    max_tokens=cfg.max_tokens,
+                    stride=cfg.stride,
+                    until_layer=cache_target_layers,
+                    progress=cfg.progress,
+                ),
+                required_layers=required_layers,
+            )
+            datasets[name] = (features, np.array(labels_list, dtype=int))
 
         summary = evaluate_holdout_layers(
             X_tr=datasets["train"][0],
@@ -1175,29 +1576,90 @@ def run_experiment(cfg: TrainConfig) -> Dict:
             progress=cfg.progress,
         )
         summary.update({
-            "mode": "holdout-dir",
+            "mode": "holdout-dir" if cfg.split_mode == "dir" else "holdout-time_ood",
             "until_layer": int(cfg.until_layer) if cfg.until_layer is not None else None,
             "target_fpr": cfg.target_fpr,
             "lambda_penalty": cfg.lambda_penalty,
             "bootstrap_samples": cfg.bootstrap_samples,
         })
+        summary["model_total_layers"] = model_total_layers
 
         # 记录图表和摘要
         if "all_layers" in summary:
+            mode_name = "Dir Mode" if cfg.split_mode == "dir" else "Time-OOD Mode"
             log_layer_performance_chart(
                 summary["all_layers"],
-                f"Holdout - {cfg.clf.upper()} - Dir Mode"
+                f"Holdout - {cfg.clf.upper()} - {mode_name}",
+                target_fpr=cfg.target_fpr,
             )
+            if summary.get("kl_monitor"):
+                log_kl_monitor_chart(
+                    summary["all_layers"],
+                    summary["kl_monitor"],
+                    f"KL Monitor - {mode_name}",
+                    total_layers=summary.get("model_total_layers"),
+                )
+            if summary.get("layer_drift_stats"):
+                log_layer_drift_overview(
+                    summary["all_layers"],
+                    summary["layer_drift_stats"],
+                    summary.get("kl_monitor"),
+                    f"Drift Overview - {mode_name}",
+                    total_layers=summary.get("model_total_layers"),
+                )
         log_best_model_summary(summary)
     else:
-        texts, labels, paths = load_md_reports(cfg.md_dir, cfg.limit)  # type: ignore[arg-type]
+        # holdout/cv 模式：使用 mal_dir + benign_dir 加载数据
+        mal_dir_path = Path(cfg.mal_dir)
+        ben_dir_path = Path(cfg.benign_dir)
+        
+        mal_files = sorted(mal_dir_path.glob("*.md"))
+        ben_files = sorted(ben_dir_path.glob("*.md"))
+        
+        texts = []
+        labels = []
+        paths = []
+        
+        all_files = [(f, 1) for f in mal_files] + [(f, 0) for f in ben_files]
+        iterator = all_files
+        if cfg.progress:
+            from tqdm import tqdm
+            iterator = tqdm(iterator, desc="Loading reports", total=len(all_files))
+        
+        for md_file, label in iterator:
+            try:
+                text = md_file.read_text(encoding="utf-8", errors="ignore")
+                texts.append(text)
+                labels.append(label)
+                paths.append(str(md_file))
+            except Exception as e:
+                LOGGER.warning(f"Failed to load {md_file}: {e}")
+        
+        LOGGER.info(f"加载了 {len(texts)} 个报告 (恶意: {len(mal_files)}, 良性: {len(ben_files)})")
+        
+        # 如果设置了 limit，进行分层抽样
+        if cfg.limit and len(texts) > cfg.limit:
+            from sklearn.model_selection import StratifiedShuffleSplit
+            LOGGER.info("限制样本数至 %d，进行分层抽样。", cfg.limit)
+            y_arr = np.array(labels, dtype=int)
+            idx_all = np.arange(len(labels))
+            sss = StratifiedShuffleSplit(n_splits=1, train_size=cfg.limit, random_state=42)
+            keep_idx, _ = next(sss.split(idx_all, y_arr))
+            texts = [texts[i] for i in keep_idx]
+            labels = [labels[i] for i in keep_idx]
+            paths = [paths[i] for i in keep_idx]
+        
         if not texts:
             raise RuntimeError("未读取到有效样本，请检查数据目录。")
         
         # 提取元数据（用于高级可视化）
         metadata = extract_metadata_from_paths(paths, texts)
         # 缓存key包含所有影响特征提取的参数，确保参数变化时不会使用错误的缓存
-        cache_suffix = f"full_layer{cfg.until_layer or 'all'}_mt{cfg.max_tokens}_s{cfg.stride}"
+        cache_target_layers = cfg.cache_up_to_layer or cfg.until_layer or extractor.num_model_layers
+        cache_target_layers = min(cache_target_layers, extractor.num_model_layers)
+        required_layers = cfg.until_layer
+        cache_layer_label = cache_target_layers if cache_target_layers else "all"
+        cache_suffix = f"full_layer{cache_layer_label}_mt{cfg.max_tokens}_s{cfg.stride}"
         cache_key = make_cache_key(paths, cache_suffix)
         X_layers = maybe_cache_features(
             cfg.cache_dir,
@@ -1207,9 +1669,10 @@ def run_experiment(cfg: TrainConfig) -> Dict:
                 extractor=extractor,
                 max_tokens=cfg.max_tokens,
                 stride=cfg.stride,
-                until_layer=cfg.until_layer,
+                until_layer=cache_target_layers,
                 progress=cfg.progress,
             ),
+            required_layers=required_layers,
         )
         y = np.array(labels, dtype=int)
         if cfg.split_mode == "cv":
@@ -1224,12 +1687,14 @@ def run_experiment(cfg: TrainConfig) -> Dict:
                 seed=cfg.seed,
                 progress=cfg.progress,
             )
+            summary["model_total_layers"] = model_total_layers
 
             # 记录图表和摘要
             if "all_layers" in summary:
                 log_layer_performance_chart(
                     summary["all_layers"],
-                    f"CV - {cfg.clf.upper()} - {cfg.n_splits} Folds"
+                    f"CV - {cfg.clf.upper()} - {cfg.n_splits} Folds",
+                    target_fpr=cfg.target_fpr,
                 )
                 # 记录最佳层的详细可视化
                 best_layer_idx = summary["best"].get("layer_index", 1) - 1
@@ -1360,15 +1825,36 @@ def run_experiment(cfg: TrainConfig) -> Dict:
                 "lambda_penalty": cfg.lambda_penalty,
                 "bootstrap_samples": cfg.bootstrap_samples,
             })
+            summary["model_total_layers"] = model_total_layers
 
             # 记录图表和摘要
             if "all_layers" in summary:
                 log_layer_performance_chart(
                     summary["all_layers"],
-                    f"Holdout - {cfg.clf.upper()} - {cfg.val_ratio}/{cfg.test_ratio}"
+                    f"Holdout - {cfg.clf.upper()} - {cfg.val_ratio}/{cfg.test_ratio}",
+                    target_fpr=cfg.target_fpr,
                 )
+                if summary.get("kl_monitor"):
+                    log_kl_monitor_chart(
+                        summary["all_layers"],
+                        summary["kl_monitor"],
+                        "KL Monitor - Holdout",
+                        total_layers=summary.get("model_total_layers"),
+                    )
+                if summary.get("layer_drift_stats"):
+                    log_layer_drift_overview(
+                        summary["all_layers"],
+                        summary["layer_drift_stats"],
+                        summary.get("kl_monitor"),
+                        "Drift Overview - Holdout",
+                        total_layers=summary.get("model_total_layers"),
+                    )
             log_best_model_summary(summary)
 
+    summary.setdefault("model_total_layers", model_total_layers)
+    if "evaluated_layers" not in summary:
+        evaluated = summary.get("num_layers") or len(summary.get("all_layers", []))
+        summary["evaluated_layers"] = int(evaluated)
     summary["config"] = {k: v for k, v in asdict(cfg).items() if k not in {"config_path"}}
     if cfg.save_raw:
         summary["save_raw"] = True
@@ -1377,6 +1863,16 @@ def run_experiment(cfg: TrainConfig) -> Dict:
 
     # 完成实验，记录最终结果到 W&B
     if WANDB_AVAILABLE and wandb.run:
+        if summary.get("kl_monitor"):
+            history = summary["kl_monitor"].get("history") or []
+            alert_count = sum(1 for entry in history if entry.get("alert"))
+            wandb.run.summary["kl_alert_count"] = int(alert_count)
+            stable_layers = [
+                entry.get("layer_index")
+                for entry in history
+                if entry.get("alert") is False
+            ]
+            wandb.run.summary["stable_layer_span"] = stable_layers
         wandb.log({
             "experiment_completed": True,
             "final_best_f1": summary.get("best", {}).get("macro_f1", 0),

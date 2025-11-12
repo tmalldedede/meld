@@ -15,7 +15,13 @@ class FeatureExtractorConfig:
 
 
 class LayerwiseFeatureExtractor:
-    def __init__(self, model_dir: str, device: str = "cpu", dtype: Optional[str] = None) -> None:
+    def __init__(
+        self,
+        model_dir: str,
+        device: str = "cpu",
+        dtype: Optional[str] = None,
+        trust_remote_code: bool = False,
+    ) -> None:
         dtype_map = {
             "float16": torch.float16,
             "half": torch.float16,
@@ -26,8 +32,12 @@ class LayerwiseFeatureExtractor:
         torch_dtype = dtype_map.get(dtype.lower()) if isinstance(dtype, str) else dtype
 
         self.device = torch.device(device)
-        self.tokenizer = AutoTokenizer.from_pretrained(model_dir, use_fast=True)
-        model_kwargs = {"output_hidden_states": True}
+        self.tokenizer = AutoTokenizer.from_pretrained(
+            model_dir,
+            use_fast=True,
+            trust_remote_code=trust_remote_code,
+        )
+        model_kwargs = {"output_hidden_states": True, "trust_remote_code": trust_remote_code}
         if torch_dtype is not None:
             model_kwargs["torch_dtype"] = torch_dtype
         self.model = AutoModel.from_pretrained(model_dir, **model_kwargs)

@@ -12,6 +12,7 @@ Thumbs.db
 *.safetensors
 *.gguf
 models/qwen3-0.6b/
+models/
 
 # Cache directories
 cache/
@@ -19,10 +20,17 @@ wandb/
 __pycache__/
 *.pyc
 *.pyo
+src/cache_features/
+src/hf_modules/
+src/wandb_cache/
+src/wandb_runs/
+src/wandb_config/
 
 # Data directories (if too large)
 data/cape_json/
 data/cape_md/
+experiments/results/
+src/experiments/results/
 
 # Logs
 *.log
