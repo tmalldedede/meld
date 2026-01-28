@@ -37,15 +37,20 @@
 
 ### F. 格式适配
 
-- [ ] USENIX模板确认
-- [ ] Ethical Considerations 附录 (≤1页)
-- [ ] Open Science 附录 (≤1页)
-- [ ] 正文压缩至≤13页（当前14页，超1页）
+- [x] USENIX模板确认
+- [x] Ethical Considerations 附录 (≤1页)
+- [x] Open Science 附录 (≤1页)
+- [x] 正文压缩至≤13页（删除Log注释行 + 精简Conclusion）
 
 ---
 
 ## 第二优先级：需要跑实验（2月5日前能跑多少算多少）
 
+- [ ] **🚨 关键：修复层选择数据泄漏** — A-5
+  - **问题**：代码 `train_lec.py:evaluate_holdout_layers` 使用测试集 (`X_te/y_te`) 计算 `drift_score` 来选择最佳层，与论文 Algorithm 2 声称的"仅用验证集"不一致
+  - **位置**：`/Users/sky2/pr/boshi/meld/src/lec/train_lec.py` 第1288-1305行、1378行
+  - **修复方案**：将验证集按漂移协议划分为 `val_id` 和 `val_ood`，测试集仅用于最终评估
+  - **影响**：需要重新运行所有实验，结果可能变化
 - [ ] Prevalence-shift 评估 (1:10, 1:50) — A-3, B-5
 - [ ] 截断敏感性实验 — A-2
 - [ ] Time-filtered Family-OOD — A-4
@@ -80,6 +85,7 @@
 | 18 | `07_experiments.tex:220-239` | **消融表格重构**：baseline 改为 "default (no hashes)"，新增 "with_hashes" 作为对比行，重新计算所有 ΔF1 | B-2 |
 | 19 | `08_discussion.tex:9` | **预训练泄漏讨论简化**：强调哈希已省略 + 行为语义不易出现在预训练语料 | B-2 |
 | 20 | `13_appendix.tex:33-35` | **附录 Leakage Control 更新**：开头加入哈希省略说明，与 Method 呼应 | B-2 |
+| 21 | 多文件 | **非ASCII字符修复**：`02_technical_background.tex` (Unicode单引号→ASCII)、`04_threat_model.tex` (Unicode破折号→LaTeX `---`)、`13_appendix.tex` (en dash→`--`、箭头→`$\rightarrow$`) | 编译兼容性 |
 
 ---
 
