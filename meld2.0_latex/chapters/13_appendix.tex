@@ -3,7 +3,7 @@ This appendix provides supplementary material for the MELD paper. The following 
 \subsection{Overview}
 The supplementary material is organized as follows:
 \begin{itemize}
-\item Sandbox configuration, benign sample sources, and filtering rules
+\item Sandbox configuration and anti-evasion settings
 \item Behavioral log textualization details and template specifications
 \item MELD-DS-448 dataset statistics and characteristics
 \item Extended experimental results, prevalence-shift evaluation, and robustness studies
@@ -14,17 +14,25 @@ The supplementary material is organized as follows:
 
 \subsection{Sandbox Configuration and Analysis Settings}
 \label{apx:sandbox_config}
-All executions are performed in a unified CAPE v2 deployment on Windows 10 x64 (22H2). Each sample is run for 120\,s under a fixed analysis profile with deterministic package selection, and the sandbox exports process, file/registry, and network telemetry to the JSON report. Outbound connections are restricted to controlled sinks to avoid external contamination. These settings ensure that training, validation, and test splits share the same instrumentation and analysis semantics.
 
-We manage configuration via the standard CAPE configuration stack and apply project-specific overrides under \texttt{custom/conf/}, including \texttt{cuckoo.conf}, \texttt{auxiliary.conf}, \texttt{<machinery>.conf}, \texttt{memory.conf}, \texttt{processing.conf}, \texttt{reporting.conf}, and \texttt{routing.conf}~\cite{capev2config2025}. Anti-evasion controls are enabled through CAPE's debugger with submission/YARA-defined breakpoints and \texttt{fake-rdtsc=1} to mitigate timing-based checks~\cite{capev2debugger2025}. For analysis packages, human interaction is enabled (mouse movement), and DLL analysis uses a masked launcher name (\texttt{loader=explorer.exe}) to reduce sandbox-aware heuristics~\cite{cuckoopackages2024}.
+\paragraph{Base configuration.}
+The sandbox runs on a dedicated physical server (dual Intel Xeon Gold 6248R, 512\,GB RAM) with Ubuntu 22.04 LTS and KVM/QEMU 7.2 as the hypervisor. Guest VMs run Windows 10 x64 (22H2) with 4\,GB RAM and 2 vCPUs each; the host provisions up to 32 concurrent VMs for parallel analysis. Each sample executes for 120\,s under a fixed analysis profile; the sandbox exports process trees, API traces, file/registry operations, and network telemetry to the JSON report. Outbound connections are routed through an isolated subnet and restricted to controlled sinks to prevent external contamination.
 
-\subsection{Benign Sample Sources and Filtering}
-\label{apx:benign}
-Benign binaries are collected from public cleanware repositories and signed software distributions (e.g., widely used open-source Windows utilities and developer tools). We apply SHA-256 de-duplication and multi-engine consensus filtering to remove any file with malware detections, and we align benign timestamps with the malware time window to avoid temporal leakage. The artifact release includes SHA-256 manifests, acquisition scripts, and a source list to enable full reproduction.
+\paragraph{Anti-evasion measures.}
+Modern malware routinely fingerprints analysis environments before detonating. To raise the evasion bar, we enable the following countermeasures:
+\begin{itemize}
+    \item \textbf{Environment disguise.} The \texttt{disguise} auxiliary module masks common sandbox artifacts---registry keys indicating virtualization, analysis-tool processes, and default usernames---to mimic a genuine workstation.
+    \item \textbf{Human simulation.} The \texttt{human} module generates randomized mouse movements, clicks, and idle periods, defeating malware that waits for user interaction before executing payloads.
+    \item \textbf{Hypervisor hardening.} We deploy KVM/QEMU with anti-detection patches that conceal virtualization signatures (ACPI/DSDT tables, CPUID leaves, and VirtIO device identifiers).
+    \item \textbf{Path randomization.} The in-guest analyzer launches from a randomized directory (e.g., \texttt{C:\textbackslash{}xK9mPq}) rather than a fixed path, thwarting path-based fingerprinting.
+    \item \textbf{Network camouflage.} Guest VMs use a non-default private subnet instead of the well-known KVM range \texttt{192.168.122.0/24}, which malware commonly checks.
+    \item \textbf{Timing mitigation.} The \texttt{fake-rdtsc} option is enabled to return plausible RDTSC values, reducing the effectiveness of timing-based VM detection.
+\end{itemize}
+These measures do not guarantee perfect transparency against targeted evasion, but they significantly reduce behavior suppression by commodity malware. Configuration files (\texttt{auxiliary.conf}, \texttt{kvm.conf}, \texttt{routing.conf}) are included in the artifact release.
 
 \subsection{Pretraining Leakage Control}
 \label{apx:leakage}
-To reduce the possibility that frozen LLMs have seen malware families during pretraining, we evaluate on a post-release subset (samples whose first-seen timestamps are strictly after the backbone release date) and on an older backbone (LLaMA2-7B). Table~\ref{tab:leakage_control} reports the resulting metrics.
+As noted in Section~5, the textualization pipeline omits cryptographic hashes to prevent the model from memorizing sample-specific identifiers. To further reduce the possibility that frozen LLMs have seen malware families during pretraining, we evaluate on a post-release subset (samples whose first-seen timestamps are strictly after the backbone release date) and on an older backbone (LLaMA2-7B). Table~\ref{tab:leakage_control} reports the resulting metrics.
 \begin{table}[!t]
     \centering
     \caption{Leakage-controlled evaluation (post-release subset and older backbone). Values to be added in revision.}
@@ -87,24 +95,6 @@ We analyze sensitivity to API-window truncation using three variants: prefix-onl
         Prefix-only & -- & -- & -- \\
         Prefix + tail & -- & -- & -- \\
         Prefix + tail + random & -- & -- & -- \\
-        \bottomrule
-    \end{tabular}
-\end{table}
-
-\subsection{Additional Baselines and Embeddings}
-\label{apx:extra_baselines}
-We include recent baselines from AAAI~2020 and Computers \& Security~2022 \cite{zhang2020aaai,li2022apiseq}, and a code-aware embedding baseline (Jina code embeddings 1.5B) \cite{jina2024code}. Table~\ref{tab:extra_baselines} provides the expanded results.
-\begin{table}[!t]
-    \centering
-    \caption{Additional baselines (values to be added in revision).}
-    \label{tab:extra_baselines}
-    \begin{tabular}{@{}lccc@{}}
-        \toprule
-        Method & Macro-F1 & AUROC & AUPR \\
-        \midrule
-        Zhang et al. (AAAI 2020) & -- & -- & -- \\
-        Li et al. (C\&S 2022) & -- & -- & -- \\
-        Jina code embeddings 1.5B & -- & -- & -- \\
         \bottomrule
     \end{tabular}
 \end{table}
