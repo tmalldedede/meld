@@ -46,11 +46,10 @@
 
 ## 第二优先级：需要跑实验（2月5日前能跑多少算多少）
 
-- [ ] **🚨 关键：修复层选择数据泄漏** — A-5
-  - **问题**：代码 `train_lec.py:evaluate_holdout_layers` 使用测试集 (`X_te/y_te`) 计算 `drift_score` 来选择最佳层，与论文 Algorithm 2 声称的"仅用验证集"不一致
-  - **位置**：`/Users/sky2/pr/boshi/meld/src/lec/train_lec.py` 第1288-1305行、1378行
-  - **修复方案**：将验证集按漂移协议划分为 `val_id` 和 `val_ood`，测试集仅用于最终评估
-  - **影响**：需要重新运行所有实验，结果可能变化
+- [x] **🚨 关键：修复层选择数据泄漏** — A-5
+  - **问题**：代码 `train_lec.py:evaluate_holdout_layers` 使用测试集计算 `drift_score`
+  - **修复**：验证集按 `val_ood_ratio=0.5` 分层划分为 `val_id` 和 `val_ood`，测试集仅用于最终评估
+  - **状态**：代码已修改，需重新运行实验验证结果
 - [ ] Prevalence-shift 评估 (1:10, 1:50) — A-3, B-5
 - [ ] 截断敏感性实验 — A-2
 - [ ] Time-filtered Family-OOD — A-4
