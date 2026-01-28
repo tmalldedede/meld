@@ -1265,7 +1265,14 @@ def evaluate_holdout_layers(
     bootstrap_samples: int,
     seed: int,
     progress: bool,
+    val_ood_ratio: float = 0.5,  # 验证集中用于OOD评估的比例
 ) -> Dict:
+    """
+    Layer selection using validation set only (Algorithm 2 in paper).
+
+    The validation set is partitioned into val_id and val_ood for layer selection.
+    Test set (X_te/y_te) is used ONLY for final reporting, NOT for layer selection.
+    """
     results: List[Dict] = []
     best_result: Optional[Dict] = None
     layer_iter: Iterable[int] = range(X_tr.shape[1])
@@ -1273,6 +1280,23 @@ def evaluate_holdout_layers(
         layer_iter = tqdm(layer_iter, desc="Evaluating layers (holdout)")
 
     layer_drift_table: List[Dict[str, float]] = []
+
+    # 将验证集划分为 val_id 和 val_ood（与论文 Algorithm 2 一致）
+    # 使用分层采样保持类别比例
+    n_va = len(y_va)
+    n_va_ood = int(n_va * val_ood_ratio)
+    n_va_id = n_va - n_va_ood
+
+    # 分层划分验证集
+    from sklearn.model_selection import StratifiedShuffleSplit
+    sss = StratifiedShuffleSplit(n_splits=1, test_size=val_ood_ratio, random_state=seed)
+    va_id_idx, va_ood_idx = next(sss.split(np.arange(n_va), y_va))
+
+    X_va_id, y_va_id = X_va[va_id_idx], y_va[va_id_idx]
+    X_va_ood, y_va_ood = X_va[va_ood_idx], y_va[va_ood_idx]
+
+    LOGGER.info("Validation set partitioned: val_id=%d, val_ood=%d (ratio=%.2f)",
+                len(y_va_id), len(y_va_ood), val_ood_ratio)
 
     for li in layer_iter:
         gamma = None
@@ -1283,10 +1307,23 @@ def evaluate_holdout_layers(
         pipeline.fit(X_tr[:, li, :], y_tr)
 
         train_prob = predict_proba(pipeline, X_tr[:, li, :])
-        val_prob = predict_proba(pipeline, X_va[:, li, :])
-        id_stats = quantile_threshold(y_va, val_prob, target_fpr=target_fpr)
+
+        # 层选择使用 val_id 和 val_ood（不使用测试集）
+        va_id_prob = predict_proba(pipeline, X_va_id[:, li, :])
+        va_ood_prob = predict_proba(pipeline, X_va_ood[:, li, :])
+
+        # ID stats 来自 val_id
+        id_stats = quantile_threshold(y_va_id, va_id_prob, target_fpr=target_fpr)
+        # OOD stats 来自 val_ood（使用 ID 阈值评估）
+        ood_stats = _evaluate_fixed_threshold(y_va_ood, va_ood_prob, tau=id_stats["tau"])
+
+        # drift_score 仅基于验证集（与论文一致）
+        drift_score = min(id_stats["tpr"], ood_stats["tpr"]) - lambda_penalty * abs(
+            id_stats["z_all"] - ood_stats["z_all"]
+        )
+
+        # 测试集仅用于最终评估报告（不参与层选择）
         te_prob = predict_proba(pipeline, X_te[:, li, :])
-        ood_stats = _evaluate_fixed_threshold(y_te, te_prob, tau=id_stats["tau"])
         try:
             recal_stats = quantile_threshold(y_te, te_prob, target_fpr=target_fpr)
         except ValueError:
@@ -1298,15 +1335,13 @@ def evaluate_holdout_layers(
         auroc = float(roc_auc_score(y_te, te_prob))
         accuracy = float(accuracy_score(y_te, te_pred))
         delta_tau = float(recal_stats["tau"] - id_stats["tau"])
-        kl_stats = compute_layer_kl_metrics(val_prob, y_va, te_prob, y_te)
-
-        drift_score = min(id_stats["tpr"], ood_stats["tpr"]) - lambda_penalty * abs(
-            id_stats["z_all"] - ood_stats["z_all"]
-        )
+        # KL stats: 比较 val_id 和 val_ood 的分布
+        kl_stats = compute_layer_kl_metrics(va_id_prob, y_va_id, va_ood_prob, y_va_ood)
 
         # 样本计数
         num_samples_tr = int(len(y_tr))
-        num_samples_va = int(len(y_va))
+        num_samples_va_id = int(len(y_va_id))
+        num_samples_va_ood = int(len(y_va_ood))
         num_samples_te = int(len(y_te))
         num_pos_te = int((y_te == 1).sum())
         num_neg_te = int((y_te == 0).sum())
@@ -1334,7 +1369,8 @@ def evaluate_holdout_layers(
             "train_score_std": float(train_prob.std()),
             "reg_gamma": float(gamma) if gamma is not None else None,
             "num_samples_train": num_samples_tr,
-            "num_samples_val": num_samples_va,
+            "num_samples_val_id": num_samples_va_id,
+            "num_samples_val_ood": num_samples_va_ood,
             "num_samples_test": num_samples_te,
             "num_pos_samples_test": num_pos_te,
             "num_neg_samples_test": num_neg_te,
@@ -1346,22 +1382,23 @@ def evaluate_holdout_layers(
 
         if bootstrap_samples > 0:
             rng_seed = seed + li * 10
-            pos_val = val_prob[y_va == 1]
-            neg_val = val_prob[y_va == 0]
-            pos_te = te_prob[y_te == 1]
-            neg_te = te_prob[y_te == 0]
-            if pos_val.size > 0:
-                ci = bootstrap_interval(pos_val, id_stats["tau"], bootstrap_samples, rng_seed)
+            # Bootstrap CI 使用 val_id 和 val_ood
+            pos_va_id = va_id_prob[y_va_id == 1]
+            neg_va_id = va_id_prob[y_va_id == 0]
+            pos_va_ood = va_ood_prob[y_va_ood == 1]
+            neg_va_ood = va_ood_prob[y_va_ood == 0]
+            if pos_va_id.size > 0:
+                ci = bootstrap_interval(pos_va_id, id_stats["tau"], bootstrap_samples, rng_seed)
                 metrics["tpr_id_ci"] = [float(ci[0]), float(ci[1])]
-            if neg_val.size > 0:
-                ci = bootstrap_interval(neg_val, id_stats["tau"], bootstrap_samples, rng_seed + 1)
+            if neg_va_id.size > 0:
+                ci = bootstrap_interval(neg_va_id, id_stats["tau"], bootstrap_samples, rng_seed + 1)
                 metrics["fpr_id_ci"] = [float(ci[0]), float(ci[1])]
-            if pos_te.size > 0:
-                ci = bootstrap_interval(pos_te, id_stats["tau"], bootstrap_samples, rng_seed + 2)
+            if pos_va_ood.size > 0:
+                ci = bootstrap_interval(pos_va_ood, id_stats["tau"], bootstrap_samples, rng_seed + 2)
                 metrics["tpr_ood_ci"] = [float(ci[0]), float(ci[1])]
-            if neg_te.size > 0:
-                ci = bootstrap_interval(neg_te, id_stats["tau"], bootstrap_samples, rng_seed + 3)
-            metrics["fpr_ood_ci"] = [float(ci[0]), float(ci[1])]
+            if neg_va_ood.size > 0:
+                ci = bootstrap_interval(neg_va_ood, id_stats["tau"], bootstrap_samples, rng_seed + 3)
+                metrics["fpr_ood_ci"] = [float(ci[0]), float(ci[1])]
 
         log_metrics_to_wandb(metrics, "holdout_layers")
         results.append(metrics)
@@ -1389,6 +1426,9 @@ def evaluate_holdout_layers(
         "target_fpr": target_fpr,
         "lambda_penalty": lambda_penalty,
         "bootstrap_samples": bootstrap_samples,
+        "val_ood_ratio": val_ood_ratio,
+        "num_val_id": len(y_va_id),
+        "num_val_ood": len(y_va_ood),
         "best": best_result,
         "all_layers": results,
         "layer_drift_stats": layer_drift_table,
