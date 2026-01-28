@@ -82,7 +82,7 @@ Appendix~A shows the Markdown template, rendered example, and threat pattern cat
 \paragraph{Helper routines.}
 The helper routines in Algorithm~\ref{alg:textualization1} are deterministic and documented in our artifact:
 \begin{itemize}
-    \item $\textsc{ExtractMetadata}$ reads the \texttt{target} object, hashes, timestamps, sandbox profile, and CAPE annotations (e.g., signature hits and extracted configuration tags), emitting a YAML header.
+    \item $\textsc{ExtractMetadata}$ reads the \texttt{target} object, timestamps, sandbox profile, and CAPE annotations (e.g., signature hits and extracted configuration tags), emitting a YAML header. Cryptographic hashes (SHA-256, MD5) are omitted because they carry no behavioral semantics and risk spurious memorization by pretrained LLMs.
     \item $\textsc{BuildProcessTree}$ sorts processes by \texttt{start\_time}, reconstructs the parent--child tree, and renders one line per process with command line, PID, and spawn reason.
     \item $\textsc{ExtractFileRegistry}$ selects the top-$k$ (\emph{k}=40 by default) file/registry operations ranked by TF-IDF over paths; redundant operations on the same path are collapsed.
     \item $\textsc{ClassifySensitiveOps}$ matches each operation against the critical-pattern catalog and annotates it with (\texttt{category}, \texttt{ATT\&CK T\#}) tuples.
