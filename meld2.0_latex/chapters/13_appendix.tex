@@ -3,13 +3,115 @@ This appendix provides supplementary material for the MELD paper. The following 
 \subsection{Overview}
 The supplementary material is organized as follows:
 \begin{itemize}
-\item Appendix B: Behavioral log textualization details and template specifications
-\item Appendix C: MELD-DS-448 dataset statistics and characteristics
-\item Appendix D: Extended experimental results and ablation studies
-\item Appendix E: Experimental reproduction guide and software dependencies
+\item Sandbox configuration, benign sample sources, and filtering rules
+\item Behavioral log textualization details and template specifications
+\item MELD-DS-448 dataset statistics and characteristics
+\item Extended experimental results, prevalence-shift evaluation, and robustness studies
+\item Experimental reproduction guide and software dependencies
 \end{itemize}
 
 \vspace{0.5cm}
+
+\subsection{Sandbox Configuration and Analysis Settings}
+\label{apx:sandbox_config}
+All executions are performed in a unified CAPE v2 deployment on Windows 10 x64 (22H2). Each sample is run for 120\,s under a fixed analysis profile with deterministic package selection, and the sandbox exports process, file/registry, and network telemetry to the JSON report. Outbound connections are restricted to controlled sinks to avoid external contamination. These settings ensure that training, validation, and test splits share the same instrumentation and analysis semantics.
+
+We manage configuration via the standard CAPE configuration stack and apply project-specific overrides under \texttt{custom/conf/}, including \texttt{cuckoo.conf}, \texttt{auxiliary.conf}, \texttt{<machinery>.conf}, \texttt{memory.conf}, \texttt{processing.conf}, \texttt{reporting.conf}, and \texttt{routing.conf}~\cite{capev2config2025}. Anti-evasion controls are enabled through CAPE's debugger with submission/YARA-defined breakpoints and \texttt{fake-rdtsc=1} to mitigate timing-based checks~\cite{capev2debugger2025}. For analysis packages, human interaction is enabled (mouse movement), and DLL analysis uses a masked launcher name (\texttt{loader=explorer.exe}) to reduce sandbox-aware heuristics~\cite{cuckoopackages2024}.
+
+\subsection{Benign Sample Sources and Filtering}
+\label{apx:benign}
+Benign binaries are collected from public cleanware repositories and signed software distributions (e.g., widely used open-source Windows utilities and developer tools). We apply SHA-256 de-duplication and multi-engine consensus filtering to remove any file with malware detections, and we align benign timestamps with the malware time window to avoid temporal leakage. The artifact release includes SHA-256 manifests, acquisition scripts, and a source list to enable full reproduction.
+
+\subsection{Pretraining Leakage Control}
+\label{apx:leakage}
+To reduce the possibility that frozen LLMs have seen malware families during pretraining, we evaluate on a post-release subset (samples whose first-seen timestamps are strictly after the backbone release date) and on an older backbone (LLaMA2-7B). Table~\ref{tab:leakage_control} reports the resulting metrics.
+\begin{table}[!t]
+    \centering
+    \caption{Leakage-controlled evaluation (post-release subset and older backbone). Values to be added in revision.}
+    \label{tab:leakage_control}
+    \begin{tabular}{@{}lccc@{}}
+        \toprule
+        Setting & Macro-F1 & TPR@1\% & TPR@0.1\% \\
+        \midrule
+        Post-release subset (Qwen3) & -- & -- & -- \\
+        Post-release subset (LLaMA2) & -- & -- & -- \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Temporal Family-OOD Protocol}
+\label{apx:family_time}
+We implement a time-filtered LOFO protocol to ensure temporal separation: training/validation only use samples from the early window (2024-11-01 to 2025-04-30), while the held-out family test set only uses samples from the later window (2025-06-01 to 2025-08-31). Table~\ref{tab:family_time_ood} summarizes the results.
+\begin{table}[!t]
+    \centering
+    \caption{Time-filtered Family-OOD results (values to be added in revision).}
+    \label{tab:family_time_ood}
+    \begin{tabular}{@{}lccc@{}}
+        \toprule
+        Method & Macro-F1 & TPR@1\% & TPR@0.1\% \\
+        \midrule
+        MELD-L15 & -- & -- & -- \\
+        TF-IDF (word) & -- & -- & -- \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Prevalence-Shift Evaluation}
+\label{apx:prevalence}
+To complement the balanced evaluation, we report prevalence-shift results at benign/malicious ratios of 10:1 and 50:1, using the same Time-OOD test window. Table~\ref{tab:prevalence_shift} reports the metrics under these settings.
+\begin{table}[!t]
+    \centering
+    \caption{Prevalence-shift evaluation (values to be added in revision).}
+    \label{tab:prevalence_shift}
+    \begin{tabular}{@{}lccc@{}}
+        \toprule
+        Setting & Macro-F1 & TPR@1\% & TPR@0.1\% \\
+        \midrule
+        10:1 benign/malicious & -- & -- & -- \\
+        50:1 benign/malicious & -- & -- & -- \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Truncation Sensitivity and Windowing}
+\label{apx:truncation}
+We analyze sensitivity to API-window truncation using three variants: prefix-only (first 200 calls), prefix+tail (first 200 plus last 50), and prefix+tail+random (first 200 plus last 50 plus one random 50-call window). Table~\ref{tab:truncation_sensitivity} reports the resulting performance.
+\begin{table}[!t]
+    \centering
+    \caption{Truncation and windowing sensitivity (values to be added in revision).}
+    \label{tab:truncation_sensitivity}
+    \begin{tabular}{@{}lccc@{}}
+        \toprule
+        Variant & Macro-F1 & TPR@1\% & TPR@0.1\% \\
+        \midrule
+        Prefix-only & -- & -- & -- \\
+        Prefix + tail & -- & -- & -- \\
+        Prefix + tail + random & -- & -- & -- \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Additional Baselines and Embeddings}
+\label{apx:extra_baselines}
+We include recent baselines from AAAI~2020 and Computers \& Security~2022 \cite{zhang2020aaai,li2022apiseq}, and a code-aware embedding baseline (Jina code embeddings 1.5B) \cite{jina2024code}. Table~\ref{tab:extra_baselines} provides the expanded results.
+\begin{table}[!t]
+    \centering
+    \caption{Additional baselines (values to be added in revision).}
+    \label{tab:extra_baselines}
+    \begin{tabular}{@{}lccc@{}}
+        \toprule
+        Method & Macro-F1 & AUROC & AUPR \\
+        \midrule
+        Zhang et al. (AAAI 2020) & -- & -- & -- \\
+        Li et al. (C\&S 2022) & -- & -- & -- \\
+        Jina code embeddings 1.5B & -- & -- & -- \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Qualitative Case Studies}
+\label{apx:cases}
+We will include 3--5 case studies where MELD correctly classifies samples that strong baselines miss, highlighting the decisive report segments and their mapped behavioral evidence. Each case study will cite the corresponding report section and summarize the behavioral cues responsible for the prediction.
 
 \subsection{Baseline Implementation Details}
 
@@ -566,7 +668,7 @@ Test & 5,369 & 5,369 & 10,738 & OOD Evaluation \\
 \end{tblr}
 \end{table}
 
-Note: A balanced 1:1 sampling strategy is employed. A one-month gap is withheld to prevent temporal leakage.
+Note: A balanced (50\% benign / 50\% malicious) sampling strategy is employed. A one-month gap is withheld to prevent temporal leakage.
 
 \begin{table}[!t]
 \centering
@@ -770,12 +872,12 @@ Detailed commands and parameters are available in \texttt{Experiment.md}.
 \begin{figure*}[!t]
     \centering
     \IfFileExists{pdfs/11111111111111111111111.pdf}{%
-        \includegraphics[width=\textwidth]{pdfs/11111111111111111111111.pdf}%
+        \includegraphics[width=\textwidth,height=0.35\textheight,keepaspectratio]{pdfs/11111111111111111111111.pdf}%
     }{%
-        \fbox{\parbox{\textwidth}{\centering Missing asset: LLama2-7B vs.\ Qwen3-0.6B visualization.}}%
+        \fbox{\parbox{\textwidth}{\centering Missing asset: LLaMA2-7B vs.\ Qwen3-0.6B visualization.}}%
     }
-    \caption{LLama2-7B vs Qwen3-0.6B}
-    \label{fig:lla vs qwen}
+    \caption{LLaMA2-7B vs.\ Qwen3-0.6B}
+    \label{fig:llama_qwen}
 \end{figure*}
 
 

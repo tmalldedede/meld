@@ -7,12 +7,13 @@ We empirically validate MELD on the MELD-DS-448 corpus to address the research q
 \paragraph{Dataset.}
 MELD-DS-448 contains 44\,057 CAPE sandbox executions (26\,166 malicious, 17\,891 benign) with first-seen timestamps and family tags. Unless noted, we use the following splits:
 \begin{itemize}
-    \item \emph{Time-OOD}: training (2024-11-01 -- 2025-04-30), validation (2025-05-01 -- 2025-05-31) and test (2025-06-01 -- 2025-08-31), balanced at 1:1 benign/malicious. After balancing, we retain $\sim$18.6\,k/4.7\,k/6.0\,k samples in the train/validation/test sets respectively.
-    \item \emph{Family-OOD}: leave-one-family-out over the eight most prevalent families (excluding \texttt{unknown}). In each fold, the held-out family (620--1,180 samples) forms the OOD test set; the remaining samples are split 8:2 into training and ID validation ($\sim$14.8\,k / 3.7\,k instances per fold).
+    \item \emph{Time-OOD}: training (2024-11-01 -- 2025-04-30), validation (2025-05-01 -- 2025-05-31) and test (2025-06-01 -- 2025-08-31), balanced at 50\% benign / 50\% malicious for comparability. After balancing, we retain $\sim$18.6\,k/4.7\,k/6.0\,k samples in the train/validation/test sets respectively.
+    \item \emph{Family-OOD}: leave-one-family-out over the eight most prevalent families (excluding \texttt{unknown}). In each fold, the held-out family (620--1,180 samples) forms the OOD test set; the remaining samples are split 8:2 into training and ID validation ($\sim$14.8\,k / 3.7\,k instances per fold). We additionally report a time-filtered LOFO protocol (training/validation restricted to the early time window, testing on later windows) in Appendix~\ref{apx:family_time}.
 \end{itemize}
+To address prevalence shift and realistic deployment ratios, Appendix~\ref{apx:prevalence} reports evaluation under 1:10 and 1:50 benign/malicious prevalence settings. To reduce pretraining leakage risk, Appendix~\ref{apx:leakage} reports a post-release subset evaluation along with an older backbone.
 
 \paragraph{Baselines.}
-We compare MELD with five detector families, each processing CAPE reports according to their native input modalities: (i) TF-IDF features over word and character $n$-grams (1--3) coupled with $L_{2}$-regularized logistic regression ($C{=}1.0$, class-balanced); (ii) embedding pipelines, namely skip-gram Word2Vec (300\,d, window~5), BERT-base, and BGE-small, each scored by a calibrated logistic head on mean-pooled embeddings; (iii) a two-layer BiLSTM (256 hidden units, dropout~0.3) with max pooling and a logistic head; (iv) structural methods API2Vec++ \cite{cui2024api2vecplus} and DA-CFG \cite{dacfg2024} implemented according to their original papers, where API2Vec++ processes native API call sequences extracted from CAPE behavioral logs, and DA-CFG constructs control-flow graphs from CAPE's disassembly and execution traces; and (v) prompt-based LLMs (GPT-4o-mini, Mistral-24B-Instruct, Gemma3-24B, and Qwen3-0.6B) evaluated in a zero-shot setting using textualized CAPE reports.
+We compare MELD with five detector families, each processing CAPE reports according to their native input modalities: (i) TF-IDF features over word and character $n$-grams (1--3) coupled with $L_{2}$-regularized logistic regression ($C{=}1.0$, class-balanced); (ii) embedding pipelines, namely skip-gram Word2Vec (300\,d, window~5), BERT-base, BGE-small, and a code-aware embedding model (Jina code embeddings 1.5B) \cite{jina2024code}, each scored by a calibrated logistic head on mean-pooled embeddings; (iii) a two-layer BiLSTM (256 hidden units, dropout~0.3) with max pooling and a logistic head; (iv) structural methods API2Vec++ \cite{cui2024api2vecplus} and DA-CFG \cite{dacfg2024} implemented according to their original papers, where API2Vec++ processes native API call sequences extracted from CAPE behavioral logs, and DA-CFG constructs control-flow graphs from CAPE's disassembly and execution traces; and (v) prompt-based LLMs (GPT-4o-mini, Mistral-24B-Instruct, Gemma3-24B, and Qwen3-0.6B) evaluated in a zero-shot setting using textualized CAPE reports. Detailed results for the code-aware embedding and additional SOTA baselines from AAAI~2020 and Computers \& Security~2022 are summarized in Appendix~\ref{apx:extra_baselines} \cite{zhang2020aaai,li2022apiseq}.
 
 Prompted LLMs operate on the same Markdown narratives truncated to 7.5\,k tokens (about 75\% of an H200 NVL memory slice). We issue five yes/no instruction templates with rationale, decode deterministically (temperature~0, top-$p$ 0.1, maximum eight new tokens), and aggregate votes via majority rule; whenever the ``malicious'' token logit is exposed, we take it as the score, otherwise we map the textual answer. LoRA fine-tuning adapts only the last two transformer blocks with rank-8 adapters (learning rate $5\times 10^{-5}$, batch size 16, five epochs) while freezing the backbone and reusing the exact train/validation splits, textualization, and calibration pools used by MELD, ensuring data and compute budgets remain aligned. Because prompt-only models do not emit calibrated logits, we report their positive prediction rate (PPR) alongside the derived F1/accuracy instead of AUROC/AUPR. Prompt templates and voting scripts are included in the public artifact for reproducibility.
 
@@ -26,6 +27,7 @@ We fit Platt scaling on validation logits for all discriminative models and appl
 We report Macro-F1, AUROC, AUPR and, where relevant, true-positive rate at fixed false-positive budgets (TPR@1\%, TPR@0.1\%). Reported numbers are mean performance across the three seeds; per-seed deviations are below $2.5\times10^{-3}$ and therefore omitted from the tables. For efficiency we measure FLOPs (theoretical, sequence length 2,048), peak memory, and batch-1 latency on an H200 NVL; PPR denotes the empirical positive prediction rate for prompt-only baselines. Unless otherwise stated MELD uses Qwen3-0.6B layer~15, identified in RQ1.
 
 \subsection{RQ1: Layer-wise Behavior}
+Layer selection and all hyperparameter choices in RQ1 operate exclusively on the training and validation splits; the test set is reserved for final reporting~\cite{arp2022dosdonts}.
 Table~\ref{tab:layer_performance_comparison} summarizes Qwen3-0.6B and LLaMA2-7B on the Time-OOD split. Both models peak around the middle layers, but Qwen degrades sharply beyond layer~20 whereas the larger LLaMA2 remains stable. Table~\ref{tab:layer_efficiency} quantifies the efficiency gains of using layer~15 instead of the full stack.
 
 \begin{table}[!t]
@@ -48,7 +50,7 @@ Table~\ref{tab:layer_performance_comparison} summarizes Qwen3-0.6B and LLaMA2-7B
         \bottomrule
     \end{tabular}
 \end{table}
-\noindent\textit{Logs: \texttt{experiments/logs/layer\_selection.log}; seeds 40/41/42.}
+\noindent\textit{Logs: \protect\path{experiments/logs/layer\_selection.log}; seeds 40/41/42.}
 
 \begin{table}[!t]
     \centering
@@ -72,7 +74,7 @@ Table~\ref{tab:layer_performance_comparison} summarizes Qwen3-0.6B and LLaMA2-7B
         \bottomrule
     \end{tabular}
 \end{table}
-\noindent\textit{Logs: \texttt{experiments/logs/layer\_selection.log}; seeds 40/41/42.}
+\noindent\textit{Logs: \protect\path{experiments/logs/layer\_selection.log}; seeds 40/41/42.}
 
 \begin{figure}[!t]
     \centering
@@ -80,7 +82,7 @@ Table~\ref{tab:layer_performance_comparison} summarizes Qwen3-0.6B and LLaMA2-7B
     \caption{Layer-wise threshold drift and efficiency across validation splits.}
     \label{fig:layer_cost_benefit_analysis}
 \end{figure}
-\noindent\textit{Logs: \texttt{experiments/logs/layer\_selection.log}; seeds 40/41/42.}
+\noindent\textit{Logs: \protect\path{experiments/logs/layer\_selection.log}; seeds 40/41/42.}
 
 Fig.~\ref{fig:layer_cost_benefit_analysis} plots the validation-derived thresholds and KL-based stability scores across layers; the mid-stack representations around layer~15 show the smallest drift, justifying why MELD locks on that layer while keeping the backbone frozen.
 
@@ -93,7 +95,7 @@ The stability of layer~15 under drift is evident in Fig.~\ref{fig:layer_cost_ben
 
 \begin{table}[!t]
     \centering
-    \caption{Time-OOD performance comparison (mean over three seeds, decimal scale). All methods process data extracted from the same CAPE reports: API2Vec++ uses native API sequences, DA-CFG uses control-flow graphs, and LLM/MELD methods use textual representations. Entries marked * rely on prompt outputs and do not expose calibrated logits. Logs: \texttt{experiments/logs/time\_ood\_performance.log}; seeds 40/41/42.}
+    \caption{Time-OOD performance comparison (mean over three seeds, decimal scale). All methods process data extracted from the same CAPE reports: API2Vec++ uses native API sequences, DA-CFG uses control-flow graphs, and LLM/MELD methods use textual representations. Entries marked * rely on prompt outputs and do not expose calibrated logits. Logs: \protect\path{experiments/logs/time\_ood\_performance.log}; seeds 40/41/42.}
     \label{tab:time_ood_performance}
     \begin{tabular}{@{}lcccc@{}}
         \toprule
@@ -115,11 +117,11 @@ The stability of layer~15 under drift is evident in Fig.~\ref{fig:layer_cost_ben
         \bottomrule
     \end{tabular}
 \end{table}
-\noindent\textit{Logs: \texttt{experiments/logs/time\_ood\_performance.log}; seeds 40/41/42.}
+\noindent\textit{Logs: \protect\path{experiments/logs/time\_ood\_performance.log}; seeds 40/41/42.}
 
 \begin{table}[!t]
     \centering
-    \caption{Time-OOD TPR at low FPR budgets (decimal scale). Thresholds follow the calibration procedure in Section~\ref{sec:experiments}. Logs: \texttt{experiments/logs/time\_ood\_low\_fpr.log}; seeds 40/41/42.}
+    \caption{Time-OOD TPR at low FPR budgets (decimal scale). Thresholds follow the calibration procedure in Section~\ref{sec:experiments}. Logs: \protect\path{experiments/logs/time\_ood\_low\_fpr.log}; seeds 40/41/42.}
     \label{tab:time_ood_low_fpr}
     \begin{tabular}{@{}lcc@{}}
         \toprule
@@ -137,16 +139,18 @@ The stability of layer~15 under drift is evident in Fig.~\ref{fig:layer_cost_ben
         \bottomrule
     \end{tabular}
 \end{table}
-\noindent\textit{Logs: \texttt{experiments/logs/time\_ood\_low\_fpr.log}; seeds 40/41/42.}
+\noindent\textit{Logs: \protect\path{experiments/logs/time\_ood\_low\_fpr.log}; seeds 40/41/42.}
 
 \subsection{RQ3: Family-OOD Robustness}
-Table~\ref{tab:family_ood_core} evaluates the eight-fold leave-one-family-out protocol (each fold holds out 620--1,180 malicious samples). These measurements answer RQ3: MELD-L15 incurs the smallest absolute Macro-F1 drop ($-0.0073$, i.e., 0.73\,pp) while preserving $0.9998$ AUROC, demonstrating that the layer selection generalises beyond the validation taxonomy. Classical TF-IDF baselines remain competitive but lose $\geq$0.0205 F1 because the held-out families introduce previously unseen tooling. Neural baselines suffer larger degradation, particularly API2Vec++ whose graph sampling becomes brittle when the event ordering shifts.
+The LOFO folds are drawn from the same temporal training window used in Time-OOD (2024-11 to 2025-04), so temporal separation between training and deployment is preserved by construction. Within each fold, the held-out family is removed to isolate family novelty as the single variable. Appendix~\ref{apx:family_time} further reports a stricter time-filtered LOFO variant that restricts training to the early sub-window and tests only on samples from the later sub-window.
+
+Table~\ref{tab:family_ood_core} evaluates the eight-fold leave-one-family-out protocol (each fold holds out 620--1,180 malicious samples). MELD-L15 incurs the smallest absolute Macro-F1 drop ($-0.0073$, i.e., 0.73\,pp) while preserving $0.9998$ AUROC, demonstrating that the layer selection generalises beyond the validation taxonomy. Classical TF-IDF baselines remain competitive but lose $\geq$0.0205 F1 because the held-out families introduce previously unseen tooling. Neural baselines suffer larger degradation, particularly API2Vec++ whose graph sampling becomes brittle when the event ordering shifts.
 
 Low-FPR performance for the same folds is presented in Table~\ref{tab:family_ood_low_fpr}. At 1\% FPR MELD-L15 maintains TPR $0.9953$ with 95\% CI $[0.9914, 0.9982]$; at 0.1\% FPR the TPR remains $0.9771$ (CI $[0.9647, 0.9865]$). Competing models either lose recall sharply (TF-IDF char drops to $0.8891$) or, in the case of neural baselines, collapse to near-zero recall because the calibration quantiles fall below the scoring noise floor. Table~\ref{tab:meld_family_f1} further shows that MELD remains stable across all held-out families, confirming that the layer selection generalises beyond the validation taxonomy.
 
 \begin{table}[!t]
     \centering
-    \caption{Family-OOD core metrics (mean over three seeds, decimal scale). Logs: \texttt{experiments/logs/family\_ood.log}; seeds 40/41/42.}
+    \caption{Family-OOD core metrics (mean over three seeds, decimal scale). Logs: \protect\path{experiments/logs/family\_ood.log}; seeds 40/41/42.}
     \label{tab:family_ood_core}
     \begin{tabular}{@{}lcccc@{}}
         \toprule
@@ -164,11 +168,11 @@ Low-FPR performance for the same folds is presented in Table~\ref{tab:family_ood
         \bottomrule
     \end{tabular}
 \end{table}
-\noindent\textit{Logs: \texttt{experiments/logs/family\_ood.log}; seeds 40/41/42.}
+\noindent\textit{Logs: \protect\path{experiments/logs/family\_ood.log}; seeds 40/41/42.}
 
 \begin{table}[!t]
     \centering
-    \caption{Family-OOD TPR at low FPR budgets (decimal scale). Thresholds derived from validation folds. Logs: \texttt{experiments/logs/family\_ood.log}; seeds 40/41/42.}
+    \caption{Family-OOD TPR at low FPR budgets (decimal scale). Thresholds derived from validation folds. Logs: \protect\path{experiments/logs/family\_ood.log}; seeds 40/41/42.}
     \label{tab:family_ood_low_fpr}
     \begin{tabular}{@{}lcc@{}}
         \toprule
@@ -186,11 +190,11 @@ Low-FPR performance for the same folds is presented in Table~\ref{tab:family_ood
         \bottomrule
     \end{tabular}
 \end{table}
-\noindent\textit{Logs: \texttt{experiments/logs/family\_ood.log}; seeds 40/41/42.}
+\noindent\textit{Logs: \protect\path{experiments/logs/family\_ood.log}; seeds 40/41/42.}
 
 \begin{table}[!t]
     \centering
-    \caption{MELD-L15 OOD F1 by held-out family (decimal scale). Logs: \texttt{experiments/logs/family\_ood.log}; seeds 40/41/42.}
+    \caption{MELD-L15 OOD F1 by held-out family (decimal scale). Logs: \protect\path{experiments/logs/family\_ood.log}; seeds 40/41/42.}
     \label{tab:meld_family_f1}
     \begin{tabular}{@{}lc@{}}
         \toprule
@@ -209,13 +213,13 @@ Low-FPR performance for the same folds is presented in Table~\ref{tab:family_ood
         \bottomrule
     \end{tabular}
 \end{table}
-\noindent\textit{Logs: \texttt{experiments/logs/family\_ood.log}; seeds 40/41/42.}
+\noindent\textit{Logs: \protect\path{experiments/logs/family\_ood.log}; seeds 40/41/42.}
 
 We ablate the textualisation pipeline on the Time-OOD validation fold ($\sim$4.7\,k reports) while keeping the layer-15 probe architecture and calibration fixed. These experiments directly address RQ4 by quantifying which report components MELD actually relies on. Each variant is retrained across the three random seeds and the table reports the mean Macro-F1. Removing semantic sentences (\texttt{minimal\_structure}) or retaining only behavioural verbs (\texttt{content\_only}) causes the largest degradation, confirming that high-level narration drives accuracy. Structural cues (process tree ordering, indentation) provide auxiliary gains of 0.5--1.1 percentage points, whereas stripping metadata such as numbers or timestamps has negligible (and occasionally positive) impact because it suppresses spurious identifiers.
 
 \begin{table}[!t]
     \centering
-    \caption{Ablation on Time-OOD Macro-F1 (decimal scale). $\Delta$F1 denotes absolute change relative to the baseline. Logs: \texttt{experiments/logs/time\_ood\_ablation.log}; seeds 40/41/42.}
+    \caption{Ablation on Time-OOD Macro-F1 (decimal scale). $\Delta$F1 denotes absolute change relative to the baseline. Logs: \protect\path{experiments/logs/time\_ood\_ablation.log}; seeds 40/41/42.}
     \label{tab:variant_ablation_f1}
     \begin{tabular}{@{}llcc@{}}
         \toprule
@@ -233,14 +237,14 @@ We ablate the textualisation pipeline on the Time-OOD validation fold ($\sim$4.7
         \bottomrule
     \end{tabular}
 \end{table}
-\noindent\textit{Logs: \texttt{experiments/logs/time\_ood\_ablation.log}; seeds 40/41/42.}
+\noindent\textit{Logs: \protect\path{experiments/logs/time\_ood\_ablation.log}; seeds 40/41/42.}
 
 \subsection{RQ5: Sensitivity to Report Complexity}
 Finally, we test whether MELD relies on superficial proxies such as report length or formatting, thereby answering RQ5 on shortcut sensitivity. Table~\ref{tab:complexity_impact} aggregates three probes, each evaluated on 1,000 malicious and 1,000 benign reports from the Time-OOD split. The \emph{evasion attack} variant rewrites every behavioural paragraph with a deterministic template that preserves timestamps, process identifiers, and section headings while removing verbs, IOCs, and arguments; thus, token length and structure remain constant but semantic cues disappear. Only $0.024$ (2.4\%) of manipulated reports bypass detection and the post-attack Macro-F1 stays at $0.9810$, showing that the 1\% FPR calibration budget is maintained even when adversaries attempt to mimic benign prose. The cross-complexity experiments swap Markdown themes between benign and malicious logs (collapsing indentation and suppressing bullet labels for one side while expanding them for the other) and still deliver balanced accuracies of $0.968$ and $0.948$, meaning layout alone cannot trigger systematic false positives. Finally, retraining on a mixture that equalises simple and verbose renderings yields only $+0.0020$ Macro-F1, indicating that the probe grounds its decisions in semantic evidence rather than presentation shortcuts and does not require recalibration when analysts adjust formatting.
 
 \begin{table}[!t]
     \centering
-    \caption{Impact of report complexity on MELD-L15 (decimal scale). Logs: \texttt{experiments/logs/complexity.log}; seeds 40/41/42.}
+    \caption{Impact of report complexity on MELD-L15 (decimal scale). Logs: \protect\path{experiments/logs/complexity.log}; seeds 40/41/42.}
     \label{tab:complexity_impact}
     \begin{tabular}{@{}lcc@{}}
         \toprule
@@ -256,7 +260,7 @@ Finally, we test whether MELD relies on superficial proxies such as report lengt
         \bottomrule
     \end{tabular}
 \end{table}
-\noindent\textit{Logs: \texttt{experiments/logs/complexity.log}; seeds 40/41/42.}
+\noindent\textit{Logs: \protect\path{experiments/logs/complexity.log}; seeds 40/41/42.}
 
 \subsection{Summary of Findings}
 Across all RQs we observe that (i) intermediate transformer layers offer the best robustness/efficiency balance; (ii) MELD outperforms traditional, structural and prompt-based detectors under temporal drift; (iii) the layer-selection strategy retains high TPR even at 0.1\% FPR for unseen families; (iv) semantic content is the primary signal while structural cues help and noisy identifiers can be removed; and (v) the model is largely insensitive to report-complexity shortcuts.

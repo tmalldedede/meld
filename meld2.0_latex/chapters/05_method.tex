@@ -5,13 +5,6 @@ Figure~\ref{fig:method_overview} summarizes MELD. The workflow freezes the Qwen3
 
 \textbf{Fair Evaluation Principle.} Throughout our experiments, we ensure fair comparison by allowing each baseline method to operate in its optimal input modality while maintaining dataset consistency. All methods extract their required input format (API sequences, control-flow graphs, or textual representations) from the same source CAPE reports, preserving methodological fidelity as described in Appendix~\ref{apx:bltd}.
 
-\begin{figure*}[!t]
-    \centering
-    \includegraphics[width=\textwidth]{pdfs/meld_architecture_v2.pdf}
-    \caption{MELD workflow overview. The pipeline textualizes sandbox evidence, extracts layer-wise embeddings from a frozen backbone, scores layers under drift, and calibrates a linear probe on the most stable representation.}
-    \label{fig:method_overview}
-\end{figure*}
-
 \subsection{Pipeline Overview}
 
 MELD comprises four stages that mirror Figure~\ref{fig:method_overview}:
@@ -22,6 +15,13 @@ MELD comprises four stages that mirror Figure~\ref{fig:method_overview}:
     \item \textbf{Calibrated linear probing.} A logistic classifier is trained on the chosen layer, calibrated at a 1\% FPR operating point, and paired with score-based drift monitoring (Section~\ref{subsec:calibration}).
 \end{enumerate}
 The modular design enables caching of textual reports and layer embeddings, allowing subsequent experiments to retrain only the lightweight heads or rescore layers.
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=\textwidth]{pdfs/meld_architecture_v2.pdf}
+    \caption{MELD workflow overview. The pipeline textualizes sandbox evidence, extracts layer-wise embeddings from a frozen backbone, scores layers under drift, and calibrates a linear probe on the most stable representation.}
+    \label{fig:method_overview}
+\end{figure*}
 
 \subsection{Behavioral Log Textualization}
 \label{subsec:textualization}
@@ -70,7 +70,11 @@ where each $T_\star$ renders one modality, and $\oplus$ inserts explicit divider
 Algorithm~\ref{alg:textualization1} operationalizes $T(\cdot)$ through three design choices:
 \begin{itemize}
     \item \textbf{Modal-aware formatting.} Process hierarchies are reconstructed from indentation and timestamps; API traces are segmented into 100\,ms windows to capture bursts without exceeding context length; network flows are filtered to exclude sandbox-internal ranges, retaining only outbound activity.
-    \item \textbf{Evidence triage.} To balance coverage with token limits, we retain the first 200 API calls per process (covering $>95\%$ malicious behaviors in MELD-DS-448) and the top-$k$ file/registry operations ranked by path entropy. Low-entropy calls (e.g., \texttt{NtQuerySystemInformation}) are demoted to footnotes while rare behaviors are highlighted. These heuristics yield documents averaging 3.6\,k tokens, fitting within the 8K context window after sliding-window aggregation.
+    \item \textbf{Evidence triage.} To balance coverage with token limits, we apply a three-window truncation per process: the first 200 calls (early-stage behavior), the last 50 (late-stage payloads), and one uniformly sampled middle window (50~calls) whose offset is re-randomized per execution. Because evasive malware routinely front-loads innocuous API calls to mislead sequence-based classifiers~\cite{rosenberg2018generic,galloro2022evasion}, the tail and middle windows ensure that payload activity remains visible under prefix-padding; the randomized offset denies the attacker a deterministic safe zone. Appendix~\ref{apx:truncation} reports sensitivity across window configurations.
+    File and registry operations are ranked by path entropy (top-$k$, $k{=}40$). We further apply an entropy-based filter to API calls: for each function~$a$, we compute the normalized Shannon entropy over its argument-value distribution in the training corpus,
+    $H_{\mathrm{norm}}(a) = {-}\frac{1}{\log |\mathcal{V}_a|}\sum_{v} p(v|a)\log p(v|a)$,
+    where $\mathcal{V}_a$ is the set of distinct argument values observed for~$a$. APIs whose $H_{\mathrm{norm}}$ falls below a threshold $\theta_H$ and whose corpus-wide invocation frequency exceeds a cutoff $\theta_f$ are classified as \emph{low-entropy}. In our experiments we set $\theta_H{=}0.3$ and $\theta_f{=}5\%$ via grid search on the training set; representative examples include \texttt{NtQuerySystemInformation}, \texttt{GetSystemTimeAsFileTime}, and \texttt{LdrGetDllHandle}, which appear in $>$90\% of all executions with near-identical arguments. These calls are collapsed into aggregate frequency counts rather than transcribed verbatim, redirecting token budget toward rarer, more discriminative behaviors.
+    The resulting documents average 3.6\,k tokens. Although Qwen3-0.6B supports 32K tokens, we cap inputs at 8K: extracting all 28~layers' hidden states requires $28 {\times} T {\times} H$ activations per sample, which at 32K exceeds single-GPU memory for batched inference (8K permits batches of~8 on 24\,GB hardware); mean-pooling over heavily padded sequences further dilutes per-token signals from behavioral events. Since fewer than 3\% of triaged documents exceed 8K, this ceiling incurs minimal information loss.
     \item \textbf{Threat knowledge injection.} A curated knowledge base with 21 critical APIs and 84 sensitive patterns \cite{dicoi2022practical} tags records with ATT\&CK tactics/techniques. Sensitive identifiers (usernames, host paths) are normalized into templates to avoid environment leakage. The knowledge base and Markdown template are distributed with our supplementary artifact for direct reuse.
 \end{itemize}
 Appendix~A shows the Markdown template, rendered example, and threat pattern catalogue used in our experiments.
@@ -78,14 +82,14 @@ Appendix~A shows the Markdown template, rendered example, and threat pattern cat
 \paragraph{Helper routines.}
 The helper routines in Algorithm~\ref{alg:textualization1} are deterministic and documented in our artifact:
 \begin{itemize}
-    \item $\textsc{ExtractMetadata}$ reads the \texttt{target} object, hashes, timestamps, and sandbox profile, emitting a YAML header.
+    \item $\textsc{ExtractMetadata}$ reads the \texttt{target} object, hashes, timestamps, sandbox profile, and CAPE annotations (e.g., signature hits and extracted configuration tags), emitting a YAML header.
     \item $\textsc{BuildProcessTree}$ sorts processes by \texttt{start\_time}, reconstructs the parent--child tree, and renders one line per process with command line, PID, and spawn reason.
     \item $\textsc{ExtractFileRegistry}$ selects the top-$k$ (\emph{k}=40 by default) file/registry operations ranked by TF-IDF over paths; redundant operations on the same path are collapsed.
     \item $\textsc{ClassifySensitiveOps}$ matches each operation against the critical-pattern catalog and annotates it with (\texttt{category}, \texttt{ATT\&CK T\#}) tuples.
     \item $\textsc{FilterNetwork}$ removes flows whose destination lies inside the sandbox's RFC\,1918/4193 ranges before grouping the remaining flows by domain and port.
     \item $\textsc{AnalyzeCriticalAPIs}$ aggregates API frequencies, argument outliers, and bursts detected via median absolute deviation.
 \end{itemize}
-The hyperparameters (100\,ms window size, 200 API limit, $k=40$ operations) were selected through grid search to preserve $>99\%$ of labeled malicious behaviors while maintaining documents within the tokenizer context. A sensitivity notebook in the artifact reports these trade-offs, enabling practitioners to retune these limits for other sandboxes.
+The hyperparameters (100\,ms window size, 200 API limit, tail/middle windows of 50 calls, $k=40$ operations) were selected through grid search to preserve $>99\%$ of labeled malicious behaviors while maintaining documents within the tokenizer context. Appendix~\ref{apx:truncation} reports truncation and windowing sensitivity, and the artifact includes a notebook that enables retuning these limits for other sandboxes.
 
 \subsection{Hierarchical Feature Extraction}
 \label{subsec:features}
@@ -112,7 +116,7 @@ We adopt the official Qwen tokenizer; documents are lowercased and truncated onl
 \subsection{Adaptive Layer Selection}
 \label{subsec:layer-selection}
 
-Given the cached embeddings, we operationalize the stable-layer hypothesis by scoring each layer at a fixed false-positive budget. Let $D_{\text{train}}$ denote the training set and $D_{\text{val}}$ the validation pool. For each layer $i$, we train a logistic probe $S^{(i)}(x)$ on $D_{\text{train}}$ and evaluate it on two validation splits representing temporal and family drift (details below).
+Given the cached embeddings, we operationalize the stable-layer hypothesis by scoring each layer at a fixed false-positive budget. Let $D_{\text{train}}$ denote the training set and $D_{\text{val}}$ the validation pool. For each layer $i$, we train a logistic probe $S^{(i)}(x)$ on $D_{\text{train}}$ and evaluate it on two validation splits representing temporal and family drift (details below). Layer selection, threshold calibration, and regularization tuning rely exclusively on $D_{\text{train}}$ and $D_{\text{val}}$; the test split is held out until final reporting~\cite{arp2022dosdonts}.
 
 Following Tenney et al.~\cite{tenney2019bert} and Jawahar et al.~\cite{jawahar2019does}, we interpret the transformer layers through a probing lens: earlier layers capture task-agnostic syntax/semantics, while the top layers specialize to the current training distribution. This behavior explains why a frozen backbone's final layer is sensitive to labeling noise or distribution shifts, whereas intermediate layers retain broader, more drift-tolerant representations. We therefore search for an intermediate layer that maximizes the worst-case TPR under both drift protocols instead of relying on the last layer's scores.
 

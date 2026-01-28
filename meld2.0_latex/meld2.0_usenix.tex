@@ -1,0 +1,116 @@
+\documentclass[letterpaper,twocolumn,10pt]{article}
+\PassOptionsToPackage{hypertexnames=false}{hyperref}
+\usepackage{usenix}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{subfigure}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{algorithmicx}
+\usepackage{xcolor}
+\usepackage{soul}
+\usepackage{listings}
+\usepackage{array,makecell,longtable,ragged2e}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{threeparttable}
+\usepackage{tabularray}
+\UseTblrLibrary{booktabs,tabularx}
+\usepackage{siunitx}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{fvextra}
+\usepackage{multirow}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=black
+}
+
+\graphicspath{{pdfs/}}
+
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+
+\lstdefinestyle{customstyle}{
+    backgroundcolor=\color{black!5},
+    commentstyle=\color{green!50!black},
+    keywordstyle=\color{blue},
+    numberstyle=\tiny\color{gray},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    frame=single,
+    framerule=0pt,
+    xleftmargin=1em,
+    framexleftmargin=1em
+}
+\lstset{style=customstyle}
+
+\algnewcommand\algorithmicinput{\textbf{Input:}}
+\algnewcommand\Input{\item[\algorithmicinput]}
+\algnewcommand\algorithmicoutput{\textbf{Output:}}
+\algnewcommand\Output{\item[\algorithmicoutput]}
+
+\setlist[itemize]{leftmargin=*, topsep=0pt, partopsep=0pt, parsep=2pt, itemsep=2pt}
+\setlist[enumerate]{leftmargin=*, topsep=0pt, partopsep=0pt, parsep=2pt, itemsep=2pt}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash\hsize=#1\hsize}X}
+\newcolumntype{R}[1]{>{\raggedright\arraybackslash\hsize=#1\hsize}X}
+\newcolumntype{C}[1]{>{\centering\arraybackslash\hsize=#1\hsize}X}
+
+\begin{document}
+\date{}
+
+\title{\Large \bf MELD: Frozen LLM Representations for Drift-Robust Malware Detection}
+
+\author{Anonymous Author(s)}
+
+\maketitle
+
+\begin{abstract}
+\input{chapters/00_abstract}
+\end{abstract}
+
+\input{chapters/01_introduction}
+
+\input{chapters/02_technical_background}
+
+\input{chapters/03_motivation}
+
+\input{chapters/04_threat_model}
+
+\input{chapters/05_method}
+
+\input{chapters/06_dataset}
+
+\input{chapters/07_experiments}
+
+\input{chapters/08_discussion}
+
+\input{chapters/09_conclusion}
+
+\section*{Ethical Considerations}
+\input{chapters/11_ethics_considerations}
+
+\section*{Open Science}
+\input{chapters/12_open_science}
+
+\bibliographystyle{plain}
+\bibliography{usenixsecurity2026}
+
+\appendix
+\section{Supplementary Material}
+\input{chapters/13_appendix}
+
+\end{document}
