@@ -26,7 +26,7 @@ The modular design enables caching of textual reports and layer embeddings, allo
 \subsection{Behavioral Log Textualization}
 \label{subsec:textualization}
 
-Dynamic malware analysis generates heterogeneous signals—process trees, API traces, file/registry operations, network connections, and sandbox annotations. We define a textualization operator $T$ that maps the CAPE report $B=\{P,A,F,N,M\}$ to a Markdown document:
+Dynamic malware analysis generates heterogeneous signals---process trees, API traces, file/registry operations, network connections, and sandbox annotations. We define a textualization operator $T$ that maps the CAPE report $B=\{P,A,F,N,M\}$ to a Markdown document:
 \begin{gather}
 T(B)=\text{Header}(B)\oplus T_P(P)\oplus T_A(A)\oplus T_F(F) \nonumber \\
 \oplus T_N(N)\oplus T_M(M), \nonumber
@@ -224,4 +224,4 @@ The computational profile differs sharply between training and inference:
     \item \textbf{Layer scoring.} Training $L$ logistic probes with $K$-fold cross-validation costs $O(LN H K)$ and runs entirely on CPUs once embeddings are cached.
     \item \textbf{Inference.} Only the selected layer is evaluated: complexity drops to $O(TH^2)$ per document, a $\sim$28$\times$ reduction, and memory usage falls to $\approx2$\,GB. The linear head adds $O(H)$ overhead.
 \end{itemize}
-On our measurement rig (Intel Xeon Platinum~8468 with a single NVIDIA H200 NVL), MELD processes $\sim$32 textualized reports per minute; the transformer forward pass remains the dominant cost. Optional optimizations—INT8 quantization of the frozen backbone, feature caching for previously seen benign binaries, and dynamic batching of similar-length documents—yield a further $1.6\times$ speed-up in our ablation (see supplementary benchmark notebook) without affecting accuracy.
+On our measurement rig (Intel Xeon Platinum~8468 with a single NVIDIA H200 NVL), MELD processes $\sim$32 textualized reports per minute; the transformer forward pass remains the dominant cost. Optional optimizations---INT8 quantization of the frozen backbone, feature caching for previously seen benign binaries, and dynamic batching of similar-length documents---yield a further $1.6\times$ speed-up in our ablation (see supplementary benchmark notebook) without affecting accuracy.
