@@ -1,0 +1,39 @@
+\ProvidesExplFile{ctex-fontset-macnew.def}
+  {2026-03-06}{0.1}{local macOS fonts definition override}
+\ctex_fontset_case:nnnn
+  { \ctex_fontset_error:n { macnew } }
+  { \ctex_fontset_error:n { macnew } }
+  { \ctex_fontset_error:n { macnew } }
+  {
+    \setCJKmainfont
+      [ Path = /System/Library/Fonts/Supplemental/ , AutoFakeBold = 2 ]
+      { Songti.ttc }
+    \setCJKsansfont
+      [ Path = /System/Library/Fonts/ , AutoFakeBold = 2 ]
+      { STHeiti\ Light.ttc }
+    \setCJKmonofont
+      [ Path = /System/Library/AssetsV2/com_apple_MobileAsset_Font8/1b6b2f148cdf17dd0d788706c83c61ca1998c3a6.asset/AssetData/ ]
+      { STFANGSO.ttf }
+    \setCJKfamilyfont
+      { zhsong }
+      [ Path = /System/Library/Fonts/Supplemental/ , AutoFakeBold = 2 ]
+      { Songti.ttc }
+    \setCJKfamilyfont
+      { zhhei }
+      [ Path = /System/Library/Fonts/ , AutoFakeBold = 2 ]
+      { STHeiti\ Medium.ttc }
+    \setCJKfamilyfont
+      { zhfs }
+      [ Path = /System/Library/AssetsV2/com_apple_MobileAsset_Font8/1b6b2f148cdf17dd0d788706c83c61ca1998c3a6.asset/AssetData/ ]
+      { STFANGSO.ttf }
+    \setCJKfamilyfont
+      { zhkai }
+      [ Path = /System/Library/AssetsV2/com_apple_MobileAsset_Font8/88d6cc32a907955efa1d014207889413890573be.asset/AssetData/ ]
+      { Kaiti.ttc }
+  }
+\NewDocumentCommand \songti   { } { \CJKfamily { zhsong } }
+\NewDocumentCommand \heiti    { } { \CJKfamily { zhhei  } }
+\NewDocumentCommand \fangsong { } { \CJKfamily { zhfs   } }
+\NewDocumentCommand \kaishu   { } { \CJKfamily { zhkai  } }
+\cs_new_eq:NN \yahei    \heiti
+\cs_new_eq:NN \pingfang \heiti

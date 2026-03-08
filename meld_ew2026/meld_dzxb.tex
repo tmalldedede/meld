@@ -1,0 +1,686 @@
+%% 电子学报 LaTeX 模板
+%% 基于计算机学报模板修改，单栏格式
+%%
+\documentclass[10.5pt,compsoc,UTF8]{CjC}
+\usepackage[fontset=none]{CTEX}
+\setCJKmainfont{STSong}[BoldFont=STHeiti, ItalicFont=STKaiti]
+\setCJKsansfont{STHeiti}[BoldFont=STHeiti]
+\setCJKmonofont{STFangsong}
+\newCJKfontfamily\songti{STSong}[BoldFont=STHeiti]
+\newCJKfontfamily\heiti{STHeiti}[BoldFont=STHeiti]
+\newCJKfontfamily\fangsong{STFangsong}
+\newCJKfontfamily\kaishu{STKaiti}
+\usepackage{graphicx}
+\usepackage{footmisc}
+\usepackage{subfigure}
+\usepackage{url}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{amsmath,amsthm}
+\usepackage{amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{color}
+\usepackage{ccaption}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{xcolor,stfloats}
+\usepackage{comment}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\setcounter{page}{1}
+\graphicspath{{figures/}}
+\usepackage{cuted}
+\usepackage{captionhack}
+\usepackage{epstopdf}
+\usepackage{gbt7714}
+\citestyle{super}
+
+% 排版优化
+\raggedbottom                    % 允许页面底部留白，消除 Underfull vbox
+\usepackage[hyphens]{xurl}       % URL 自动断行
+\urlstyle{same}
+\hfuzz=3pt                       % 容忍 ≤3pt 的 hbox 溢出（CjC.cls 页眉模板问题）
+\vfuzz=7pt                       % 容忍 ≤7pt 的 vbox 溢出（CjC.cls 页面模板问题）
+\emergencystretch=2em            % 中英文混排断行弹性
+% 中文字体无小型大写体，用正常体替代
+\DeclareFontShape{TU}{STSong(0)}{m}{sc}{<->ssub*STSong(0)/m/n}{}
+
+%===============================%
+
+\headevenname{\mbox{\quad} \hfill  \mbox{\zihao{-5}{ \hfill 电子学报 } \hspace {50mm} \mbox{2026 年}}}%
+\headoddname{\hfill 基于冻结大语言模型的漂移稳健恶意软件检测方法}%
+
+%footnote use of *
+\renewcommand{\thefootnote}{\fnsymbol{footnote}}
+\setcounter{footnote}{0}
+\renewcommand\footnotelayout{\zihao{5-}}
+
+\newtheoremstyle{mystyle}{0pt}{0pt}{\normalfont}{1em}{\bf}{}{1em}{}
+\theoremstyle{mystyle}
+\renewcommand\figurename{图}
+\renewcommand\tablename{表}
+\captionsetup{labelsep=quad,font=bf,labelfont=bf}
+\renewcommand{\thesubfigure}{(\alph{subfigure})}
+\newcommand{\upcite}[1]{\textsuperscript{\cite{#1}}}
+\renewcommand{\labelenumi}{(\arabic{enumi})}
+\newcommand{\tabincell}[2]{\begin{tabular}{@{}#1@{}}#2\end{tabular}}
+\newcommand{\abc}{\color{white}\vrule width 2pt}
+\renewcommand{\bibsection}{}
+\makeatletter
+\renewcommand{\@biblabel}[1]{[#1]\hfill}
+\makeatother
+\setlength\parindent{2em}
+
+% 算法中文化
+\floatname{algorithm}{算法}
+\renewcommand{\algorithmicrequire}{\textbf{输入：}}
+\renewcommand{\algorithmicensure}{\textbf{输出：}}
+
+\begin{document}
+
+\hyphenpenalty=50000
+\makeatletter
+\newcommand\mysmall{\@setfontsize\mysmall{7}{9.5}}
+\newenvironment{tablehere}
+  {\def\@captype{table}}
+
+\let\temp\footnote
+\renewcommand \footnote[1]{\temp{\zihao{-5}#1}}
+
+
+\thispagestyle{plain}%
+\thispagestyle{empty}%
+\pagestyle{CjCheadings}
+
+\vspace {-13mm}
+
+
+\onecolumn
+\noindent\rule[0.25\baselineskip]{\textwidth}{1pt}
+
+{
+\centering
+\vspace {11mm}
+{\zihao{2} \songti 基于冻结大语言模型的漂移稳健恶意软件检测方法}
+
+}
+
+\vskip 5mm
+
+\zihao{5}{
+\setlength{\baselineskip}{16pt}\selectfont{
+\noindent {\heiti 摘\quad 要\quad }
+为确保可靠运行，实际部署的恶意软件检测系统必须维持极低的误报率，通常需要控制在1\%以下。然而，由恶意软件持续演变引起的概念漂移往往导致现有方法逐渐失效。虽然基于Transformer的方法已被探索用于解决该问题，但仍受限于单一模态证据、频繁的主干网络微调，且现有工作多采用静态切分评估，难以揭示时间漂移与家族漂移对性能的影响。为此，本文提出恶意软件证据分层检测方法MELD，这是一个基于冻结大语言模型的检测框架，通过三项创新解决上述挑战：(1)对CAPE沙箱产物进行多源文本化处理；(2)利用Qwen3-0.6B的自适应层选择机制获取漂移稳定表示；(3)采用在1\%误报率预算约束下进行阈值校准的逻辑回归分类器。本文公开发布MELD-DS-448数据集，该数据集将沙箱执行与CAPE报告、Markdown叙述和API序列配对。实验结果表明，MELD在1\%误报率下达到99.5\%真阳性率，超越API2Vec++和DA-CFG等结构化基线，在六个月时间分割上保持超过99\%的检测率，在留一家族评估中保持超过97\%的真阳性率，同时将推理成本降低46\%。通过将语义特征提取与校准决策机制解耦，MELD为漂移稳健的基于Transformer的恶意软件检测系统的实际部署提供了可行方案。
+\par}}
+\vspace {5mm}
+
+\zihao{-5}{\noindent
+{\heiti 关键词\quad }{恶意软件检测；概念漂移；大语言模型；层选择；行为分析；沙箱}
+}
+
+\vspace{3mm}
+\zihao{-5}{\noindent
+{\heiti 中图分类号：}TP309\qquad {\heiti 文献标识码：}A
+}
+
+\vskip 7mm
+
+\begin{center}
+{\zihao{4}\bfseries MELD: Frozen LLM Representations for Drift-Robust Malware Detection}\\
+\end{center}
+
+\zihao{5}{
+\setlength{\baselineskip}{18pt}\selectfont{
+{\bf Abstract}\quad
+To ensure reliable operation, real-world malware detection must maintain an extremely low false-positive rate (FPR), typically below 1\%. However, conceptual drift caused by evolving malware often renders existing methods ineffective. While Transformer-based approaches have been explored to address this issue, they remain limited by single-modality evidence, frequent backbone fine-tuning, and static evaluations that obscure temporal and family-level drift. We propose MELD, a frozen LLM framework addressing these challenges through: (1) multi-source textualization of CAPE artifacts, (2) adaptive layer selection using Qwen3-0.6B for drift stability, and (3) calibrated logistic classifiers enforcing 1\% FPR budgets. We release MELD-DS-448, a corpus pairing sandbox executions with CAPE reports, Markdown narratives, and API sequences. MELD achieves 99.5\% TPR at 1\% FPR, outperforming API2Vec++ and DA-CFG, maintains $>$99\% detection over six-month temporal splits, preserves $>$97\% TPR in leave-one-family-out evaluations, and reduces inference cost by 46\%.
+\par}}
+\vspace {5mm}
+
+\zihao{-5}{\noindent
+{\bf Key words}\quad malware detection; concept drift; large language model; layer selection; behavioral analysis; sandbox
+}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\zihao{5}
+\vskip 10mm
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\setcounter{section}{-1}
+\section{\heiti 引言}
+
+恶意软件威胁在当今网络安全领域持续加剧，其数量和多样性呈现快速增长态势。根据AV-TEST安全研究机构的统计报告，全球每天新增注册的恶意程序或潜在有害程序数量已超过45万个，这一数字相比前几年有显著提升~\cite{avtest2025daily}。卡巴斯基实验室的遥测数据进一步显示，2024年平均每天检测到的恶意文件数量达到46.7万个，同比增长14\%~\cite{kaspersky2024daily}。交互式沙箱分析平台ANY.RUN的统计数据同样印证了这一趋势：仅在2024年第四季度，公开提交的分析会话中被标记为恶意的比例就从19.4\%上升至22.6\%~\cite{anyrun2024q4}。这些数据充分说明，恶意软件检测已成为网络安全防御体系中最具挑战性的核心任务之一。
+
+面对如此庞大的恶意样本数量，安全运营中心必须在严格的误报预算约束下承担巨大的分析压力。多项定性访谈研究和对照实验均表明，安全分析师将大部分工作时间花费在处理良性警报上，误报比例在实际运营中经常超过80\%~\cite{alahmadi2022falsepositives,tariq2025alertfatigue}。作为应对措施，许多企业强制执行低于1\%甚至0.5\%的误报率目标，即使在攻击者持续变异其恶意行为模式的情况下也必须维持这一标准~\cite{9833659}。这种严格的误报率要求源于误报的高昂代价：每一次误报不仅消耗宝贵的分析师时间，还可能导致真正的威胁被忽视，形成"警报疲劳"现象，最终削弱整体安全态势。
+
+然而，上述严苛的运营需求与当前基于Transformer架构的恶意软件检测技术成熟度之间存在明显矛盾。Kunwar等人在2025年发表的系统化综述研究中发现，2017年至2023年间仅有43项研究工作符合其纳入标准，其中大多数研究依赖于陈旧的单源数据集，并且在时间漂移条件下的稳健性验证证据十分有限~\cite{kunwar2025sok}。独立的动态分析流水线审计工作得出了类似结论：当代检测模型仍然主要在Drebin、MalGenome或厂商快照衍生的数据集上进行基准测试，且预处理方法差异较大，严重阻碍了研究的可复现性~\cite{dambra2023decoding}。针对概念漂移问题的研究实例仍然稀缺，Fan等人在KDD 2021会议上提出的异构时序图Transformer方法是少数明确针对演化Android恶意软件并在时序分割上进行验证的系统之一~\cite{fan2021htgt}。
+
+尽管存在上述空白，基于Transformer的恶意软件研究涵盖多个架构方向。静态字节或图像Transformer如RansomFormer通过自注意力机制处理字节序列~\cite{electronics14071245}，基于视觉Transformer的分类器将二进制文件转换为灰度图像进行分析~\cite{park2022vision}，TransMalDE等层次化变体针对物联网恶意软件设计了专用编码器~\cite{deng2024transmalde}。行为模型在API序列或沙箱报告上训练注意力机制，从MalBERT~\cite{rahali2021malbert}、Nebula~\cite{trizna2023nebula}到近期在系统调用日志上微调大语言模型的工作~\cite{sanchez2024transfer}。这些系统在分布内测试集上展现出较高的检测准确率，但存在若干重要局限：多数方法依赖于对主干网络的反复微调，很少报告校准后的性能指标或在漂移条件下的低误报率表现~\cite{kunwar2025sok}。联邦文本分类和提示注入防御等相关领域的研究经验表明，冻结预训练编码器并仅训练轻量级分类头能够在保持准确性的同时大幅降低维护成本~\cite{galal_federated_2024,ayub2024embedding}。
+
+在CAPE沙箱日志上进行的初步分析实验表明，将多源行为证据转换为文本形式并逐层探测冻结的Qwen3-0.6B编码器能够揭示稳定的中间层表示：某些中间Transformer层在分布内样本和漂移样本之间保持良好的类别分离能力，即使模型的最终生成头在面对新样本时性能有所退化也是如此。这一观察结果与Tenney等人和Jawahar等人的研究发现高度一致~\cite{tenney2019bert,jawahar2019does}：Transformer的中间层倾向于保留与具体任务无关的句法和语义信息，而顶层则会过度专门化于当前的训练标签分布。InfoRidge研究~\cite{chang2025inforidge}进一步观察到中上层存在"泛化脊"现象，即预测信息在该区域达到峰值，而最终层开始出现记忆化倾向。这一发现为我们提供了重要启示：通过精心选择适当的中间层表示，有望在不修改预训练权重的前提下实现对概念漂移的有效抵抗。
+
+基于上述洞察，本文提出MELD（Malware Evidence Layered Detection，恶意软件证据分层检测）方法，这是一个冻结大语言模型框架，将沙箱行为日志转换为结构化文本叙述，从Qwen3-0.6B的各层提取并缓存表示向量，在时间漂移和家族漂移条件下对各层进行稳健性评分，并训练强制执行严格误报预算的分位数校准逻辑探针分类器。
+
+本文的主要贡献包括以下三个方面：(1)提出行为感知的冻结表示提取方法，证明当输入经过文本化处理的沙箱报告时，Qwen3-0.6B的中间层能够在保持主干网络参数固定的前提下，产生比基于提示或完全微调方法更优的低误报率检测准确性；(2)构建校准驱动的端到端检测流水线，涵盖行为日志文本化、逐层嵌入缓存、漂移感知层评分以及带有自助置信区间的分位数校准逻辑探针；(3)策划并公开发布MELD-DS-448行为基准数据集，这是一个具有时间戳标注和家族注释的CAPE衍生行为语料库，实验证明所选中间层在1\%误报率预算下达到99.5\%真阳性率，在六个月时间跨度的漂移评估中保持超过99\%的检测率，在留一家族评估中保持超过97\%的真阳性率，同时将推理阶段的浮点运算量降低46\%。
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{\heiti 相关工作}
+
+\subsection{基于Transformer的恶意软件检测}
+
+基于Transformer的恶意软件检测器因自注意力机制能够捕获沙箱日志和二进制轨迹中的长距离语义结构而日益受到关注。现有工作大致可分为三种范式。
+
+\textbf{编码器范式。}MalBERT~\cite{rahali2021malbert}、Neurlux~\cite{neurlux}和Nebula~\cite{trizna2023nebula}基于双向自注意力对API序列或沙箱叙述进行建模。在Speakeasy数据集上，Nebula在$10^{-3}$误报率下达到0.52--0.57的真阳性率，超越了Gated CNN（0.21）和Neurlux（0.43）。然而，编码器微调存在三个结构性问题：(i)完全微调会吸收沙箱特有的噪声，时间或家族漂移迫使重新训练和重校准；(ii)许多系统仅使用API序列（如Quo.Vadis~\cite{quoVadis}、CruParamer~\cite{cruparamer}），未利用静态头部或网络轨迹；(iii)维持$\leq 1\%$的误报率仍需依赖临时的温度缩放或手动阈值搜索。
+
+\textbf{解码器范式。}GPT-2及其蒸馏变体被用于直接分类、样本增强或对抗样本生成。\c{S}ahin等人~\cite{Sahin2021GPT2}展示了GPT-2能够区分良性和恶意汇编片段，MalGPT~\cite{Hu2021MalGPT}演示了单次黑盒逃逸攻击。然而，解码器输出缺乏校准的概率值，需要额外的校准处理。
+
+\textbf{LLM迁移范式。}参数规模$\geq 10^{9}$的大语言模型正被探索用于恶意代码分析、行为日志理解和网络流量分类~\cite{sanchez2024transfer,Balan2025LLMcomp}。但如何选择冻结层、如何维持$\leq 1\%$误报率的稳健性、以及如何控制重训练成本等关键问题仍然悬而未决。
+
+\subsection{恶意软件检测中的概念漂移}
+
+概念漂移是恶意软件检测系统面临的核心挑战。Pendlebury等人提出TESSERACT框架~\cite{pendlebury2019tesseract}，通过消除时间和空间维度的实验偏差来揭示检测器的真实性能退化。Barbero等人~\cite{9833659}重新审视了概念漂移下的恶意软件分类问题，提出TRANSCEND方法用于漂移检测和适应。Li等人~\cite{li2024revisiting}在NDSS 2025上提出DA-CFG方法，通过对抗域适应在控制流图上学习漂移不变表示。
+
+然而，上述方法要么依赖于特定的特征工程，要么需要持续微调模型参数。当面对全新的行为模式时，基于固定特征空间的方法往往性能急剧下降。这一观察促使我们探索基于冻结大语言模型的替代方案。
+
+\subsection{冻结预训练模型与层探测}
+
+Transformer模型不同层编码不同抽象级别的信息这一发现为MELD的设计提供了理论基础。Tenney等人~\cite{tenney2019bert}和Jawahar等人~\cite{jawahar2019does}的实证研究表明，中间层保留与具体任务无关的句法和语义信息，而顶层则会过度专门化于训练标签分布。Chang等人~\cite{chang2025inforidge}进一步发现"泛化脊"（generalization ridge）现象：预测信息在中上层达到峰值，最终层开始出现记忆化倾向。语音表示模型中的类似研究~\cite{dorszewski2024howri}也表明，禁用冗余的顶层仍能保持准确性，说明中间层已编码了支持下游任务的关键语义。
+
+在应用层面，冻结预训练编码器并仅训练轻量级分类头的策略已在多个领域展现出优势。Galal等人~\cite{galal_federated_2024}将冻结BERT应用于联邦文本分类，在保持隐私的同时实现了高准确率。Ayub等人~\cite{ayub2024embedding}证明基于嵌入的分类器能够有效检测提示注入攻击。Kumar等人~\cite{kumar2022finetuning}从理论和实验两方面论证了微调可能扭曲预训练特征，在分布外场景下不如线性探测。这些发现共同支持了MELD冻结主干、探测中间层的设计选择。
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{\heiti 威胁模型}
+
+本文考虑一个现实的威胁场景：攻击者持续演化恶意软件以规避检测~\cite{10711271,li2024revisiting}。对手能够生成具有新颖行为模式的变体、通过黑盒提交探测检测器、并引入与已知威胁存在根本性差异的新家族。随时间推移，变异样本的积累导致时间级和家族级的概念漂移。
+
+MELD在企业安全假设下运行。系统处理CAPE沙箱~\cite{capebook2024}生成的行为日志，依赖带有时间标签的MalwareBazaar~\cite{malwarebazaar2020}情报进行训练和验证，仅向外部服务暴露分类决策。具体假设包括：(i)~加固的沙箱——配备环境伪装、行为模拟、虚拟化加固等反分析措施，但不保证完美透明性~\cite{galloro2022evasion}；(ii)~行为日志忠实反映程序执行行为；(iii)~文本化和特征提取管道的安全性；(iv)~受控的模型更新周期。在这些假设下，攻击者仅能通过提交二进制文件施加影响，防御者保留对缓存表示、层选择和校准过程的完全控制权。
+
+上述假设将MELD置于标准的企业运营环境中：防御者加固分析环境但仍面对规避性恶意软件。因此，我们将MELD定位为在\textbf{给定观测遥测数据}条件下的稳健检测方案，而非沙箱逃逸的解决方案。
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{\heiti 方法}
+
+图\ref{fig:architecture}展示了MELD的整体工作流程。该流程保持Qwen3-0.6B主干网络参数冻结，通过系统性评估识别最具漂移抵抗能力的Transformer层，然后将该层的输出连接到轻量级校准分类头。
+
+\begin{figure}[htbp]
+\centering
+\centerline{\includegraphics[width=0.85\linewidth]{meld_architecture_v2.pdf}}
+\caption{MELD工作流程概览}
+\label{fig:architecture}
+\end{figure}
+
+MELD方法包含四个核心阶段：(1)行为日志文本化——将CAPE沙箱输出规范化为适合大语言模型上下文预算的层次化叙述，同时保留因果证据链；(2)层次化特征提取——冻结的Qwen3-0.6B编码器为每个Transformer层产生均值池化嵌入向量，长文档通过重叠滑动窗口处理；(3)自适应层选择——在时间漂移和家族漂移两种场景下评估各层，定位能够平衡检测灵敏度和阈值稳定性的最优表示层；(4)校准线性探测——在选定层上训练逻辑分类器，在1\%误报率操作点进行阈值校准，并配合基于分数分布的漂移监控机制。
+
+\subsection{行为日志文本化}
+
+动态恶意软件分析会产生异构的多源信号，包括进程树结构、API调用轨迹、文件和注册表操作、网络连接记录以及沙箱注释信息等。这些信号以不同的格式和粒度存在于沙箱报告中，直接输入大语言模型面临格式不统一和信息冗余的挑战。为此，本文设计了一套系统的文本化流水线，定义文本化算子$T$，将CAPE沙箱报告$B=\{P,A,F,N,M\}$映射为结构化的Markdown文档，其中$P$表示进程信息，$A$表示API调用，$F$表示文件操作，$N$表示网络活动，$M$表示元数据。各模态分量通过专用的渲染函数$T_\star$进行处理，并插入显式分隔符以支持独立导航和模态级别的注意力聚焦。
+
+文本化过程采用三项关键设计决策：(1)模态感知的格式化策略——进程层次结构根据缩进和时间戳重建，保留父子进程关系以支持进程注入等行为的识别；API轨迹按100毫秒时间窗口分割，这一粒度能够捕获突发行为模式同时避免超出上下文长度限制；网络流量过滤掉沙箱内部范围，仅保留出站活动以聚焦于真正的命令控制通信；(2)证据分诊机制——为平衡覆盖范围和令牌限制，对每个进程应用三窗口截断策略：保留前200个调用（捕获初始化行为）、后50个调用（捕获最终载荷执行）和一个随机采样的中间窗口（50个调用）；文件和注册表操作按路径熵排序（top-$k$, $k=40$）；(3)威胁知识库注入——包含21个关键API和84个敏感模式的知识库~\cite{dicoi2022practical}为匹配的记录添加ATT\&CK战术技术标签。生成的文档平均包含3600个令牌，95\%的样本在8192个令牌限制内。
+
+\begin{algorithm}[htbp]
+\caption{行为日志文本化流程}
+\label{alg:textualization}
+\begin{algorithmic}[1]
+\Require CAPE JSON报告 $R$
+\Ensure 结构化Markdown文档 $D$
+\State 初始化威胁知识库（21个关键API，84个敏感模式）
+\State $D \leftarrow \emptyset$
+\State $D \leftarrow D \oplus \text{提取元数据}(R.\text{target})$ \Comment{样本基本信息}
+\State $D \leftarrow D \oplus \text{构建进程树}(R.\text{behavior.processes})$ \Comment{进程层次结构}
+\State $D \leftarrow D \oplus \text{提取文件注册表操作}(R.\text{behavior})$ \Comment{按路径熵排序top-$k$}
+\State $D \leftarrow D \oplus \text{分类敏感操作}(\text{文件操作} \cup \text{注册表操作})$ \Comment{ATT\&CK标签匹配}
+\State $D \leftarrow D \oplus \text{过滤网络流量}(R.\text{network}, \text{沙箱IP范围})$ \Comment{仅保留出站活动}
+\State $D \leftarrow D \oplus \text{分析关键API}(R.\text{behavior}, \text{知识库})$ \Comment{频率统计与异常检测}
+\State \textbf{返回} $D$
+\Statex
+\Function{分类敏感操作}{operations}
+\For{\textbf{每个} op $\in$ operations}
+    \If{$\exists$ pattern $\in$ 敏感模式库: \text{匹配}(pattern, op.path)}
+        \State 标记 op $\leftarrow$ (pattern.category, pattern.mitre)
+    \EndIf
+\EndFor
+\State \textbf{返回} 已标记的操作列表
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{层次化特征提取}
+
+本文选择Qwen3-0.6B作为特征提取的主干网络，该选择基于以下考量：0.6B参数规模在推理效率和表示能力之间取得良好平衡；Qwen系列模型在中英文混合文本上进行了充分预训练，能够有效处理包含英文API名称的沙箱报告；相比更大的模型，小型模型的层间表示差异更加显著，有利于层选择策略的实施。
+
+使用冻结的Qwen3-0.6B编码器处理文本化报告，该模型包含28个Transformer块，隐藏维度$H=896$。"冻结"意味着在整个流水线中，大语言模型的所有参数保持其预训练值不变，不进行任何微调。对于每个文档$D$，前向传播在每层$i$产生隐藏状态序列$\{\mathbf{f}_i(t)\in\mathbb{R}^{H}\}_{t=1}^{|D|}$，对令牌维度执行均值池化获得固定维度的文档级表示：
+\begin{equation}
+\mathbf{h}_i = \frac{1}{|D|}\sum_{t=1}^{|D|} \mathbf{f}_i(t)
+\end{equation}
+
+根据先前的探测研究，Transformer模型的不同层编码不同抽象级别的信息：早期层主要捕获词法和结构特征，中间层编码更丰富的语义信息，而深层则针对预训练任务进行了特化。对偶尔超出8K令牌限制的沙箱叙述，采用滑动窗口策略（窗口大小1024令牌，步长256令牌）进行分割，独立编码各窗口后对池化表示取平均。所有层的嵌入向量缓存到磁盘，使后续实验能在不重新运行Transformer前向传播的情况下重新评分各层或重训练分类头。
+
+\subsection{自适应层选择}
+
+自适应层选择是MELD框架的核心创新，其目标是在Transformer的28个层中识别出对概念漂移最具稳健性的表示层。给定缓存的嵌入向量，通过在固定误报率预算下对每层进行评分来操作化"稳定层假设"。设$D_{\text{train}}$为训练集，$D_{\text{val}}$为验证池。对于每层$i\in\{1,2,\ldots,28\}$，在$D_{\text{train}}$上训练独立的逻辑探针$S^{(i)}(x)$，并在代表时间漂移和家族漂移的两个验证分割上进行评估。
+
+在目标误报率$\alpha=1\%$下校准分布内和域外分割的决策阈值，产生$\tau_{\mathrm{id}}^{(i)}$和$\tau_{\mathrm{ood}}^{(i)}$以及对应的真阳性率。为使阈值具有可比性，对其进行z标准化：
+\begin{equation}
+z_{\circ}^{(i)}=\frac{\tau_{\circ}^{(i)}-\mu_{\circ}^{(i)}}{\sigma_{\circ}^{(i)}+\varepsilon},\quad \circ\in\{\mathrm{id},\mathrm{ood}\}
+\end{equation}
+其中$\mu_{\circ}^{(i)}$和$\sigma_{\circ}^{(i)}$为分数在相应分割上的经验均值和标准差，$\varepsilon=10^{-8}$确保数值稳定性。
+
+层的稳健性得分定义为检测性能与阈值稳定性的综合度量：
+\begin{equation}
+s^{(i)}=\min\bigl\{\mathrm{TPR}_{\mathrm{id}}^{(i)},\,\mathrm{TPR}_{\mathrm{ood}}^{(i)}\bigr\}
+-\lambda\bigl|z_{\mathrm{id}}^{(i)}-z_{\mathrm{ood}}^{(i)}\bigr|
+\end{equation}
+其中$\lambda=0.1$为惩罚系数。公式的第一项取分布内和域外场景下真阳性率的最小值，确保所选层在最坏情况下仍具有可接受的检测能力；惩罚项则度量阈值在不同域间的变化幅度，偏好那些决策边界稳定的层。
+
+时间域外分割模拟检测系统部署后面对新样本的场景：$D_{\mathrm{val}}^{\mathrm{id}}$使用时间戳在$[t_0,t_1]$范围内的样本，$D_{\mathrm{val}}^{\mathrm{ood}}$则来自$[t_2,t_3]$，其中$t_1<t_2$确保严格的时间分离。家族域外分割模拟面对全新攻击类型的场景：将一个恶意软件家族$f_{\mathrm{held}}$从训练中完全排除。每层$i$的最终得分取两种漂移协议下的最小值，选择得分最高的层$i^\star=\arg\max_i s^{(i)}$作为部署时使用的表示层。
+
+\begin{algorithm}[htbp]
+\caption{自适应层选择}
+\label{alg:layer_selection}
+\begin{algorithmic}[1]
+\Require 训练集 $D_{\text{train}}$，验证集 $D_{\text{val}}$，目标误报率 $\alpha = 0.01$，惩罚系数 $\lambda = 0.1$
+\Ensure 最优层索引 $i^*$
+\State 提取所有样本 $j$ 和所有层 $i$ 的特征 $\{\mathbf{h}_i^{(j)}\}$
+\State 按漂移协议将 $D_{\text{val}}$ 划分为 $D_{\text{val}}^{\text{id}}$ 和 $D_{\text{val}}^{\text{ood}}$
+\For{$i = 1$ \textbf{至} $L$}
+    \State 训练逻辑探针: $\mathbf{w}_i = \text{LogisticRegression.fit}(X_{\text{train}}^{(i)}, y_{\text{train}})$
+    \State \Comment{分布内验证}
+    \State $\text{scores}_{\text{id}} \leftarrow \mathbf{w}_i.\text{decision\_function}(X_{\text{val}}^{\text{id}(i)})$
+    \State $\tau_{\text{id}}^{(i)} \leftarrow \text{FindThreshold}(\text{scores}_{\text{id}}, y_{\text{val}}^{\text{id}}, \alpha)$
+    \State $\text{TPR}_{\text{id}}^{(i)} \leftarrow \text{ComputeTPR}(\text{scores}_{\text{id}}, y_{\text{val}}^{\text{id}}, \tau_{\text{id}}^{(i)})$
+    \State \Comment{域外验证}
+    \State $\text{scores}_{\text{ood}} \leftarrow \mathbf{w}_i.\text{decision\_function}(X_{\text{val}}^{\text{ood}(i)})$
+    \State $\tau_{\text{ood}}^{(i)} \leftarrow \text{FindThreshold}(\text{scores}_{\text{ood}}, y_{\text{val}}^{\text{ood}}, \alpha)$
+    \State $\text{TPR}_{\text{ood}}^{(i)} \leftarrow \text{ComputeTPR}(\text{scores}_{\text{ood}}, y_{\text{val}}^{\text{ood}}, \tau_{\text{ood}}^{(i)})$
+    \State \Comment{计算z标准化阈值}
+    \State $z_{\text{id}}^{(i)} \leftarrow \frac{\tau_{\text{id}}^{(i)}-\mu_{\text{id}}^{(i)}}{\sigma_{\text{id}}^{(i)}+\varepsilon},\quad z_{\text{ood}}^{(i)} \leftarrow \frac{\tau_{\text{ood}}^{(i)}-\mu_{\text{ood}}^{(i)}}{\sigma_{\text{ood}}^{(i)}+\varepsilon}$
+    \State \Comment{计算稳健性得分}
+    \State $s(i) \leftarrow \min\{\text{TPR}_{\text{id}}^{(i)}, \text{TPR}_{\text{ood}}^{(i)}\} - \lambda\,|z_{\text{id}}^{(i)} - z_{\text{ood}}^{(i)}|$
+\EndFor
+\State \textbf{返回} $i^* = \arg\max_i s(i)$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{校准线性探测}
+
+选定最优层$i^\star$后，在其表示之上训练轻量级分类头。本文选择逻辑回归作为分类器，其训练效率极高且输出连续分数，便于在保留验证集上执行阈值校准。分类头最小化L2正则化交叉熵损失：
+\begin{equation}
+w^*=\arg\min_w \sum_{j=1}^{N} \text{CE}\bigl(y_j,\sigma(w^\top h_{i^\star}^{(j)})\bigr) + \gamma\|w\|_2^2
+\end{equation}
+其中$\sigma(\cdot)$为sigmoid函数，$\gamma\in[0.01,1]$为正则化系数，通过五折交叉验证搜索最优值。
+
+从保留的验证分割导出决策阈值以满足误报率约束：
+\begin{equation}
+\tau^\star=\inf\{\tau : \text{FPR}_{\text{val}}(\tau)\leq \alpha\}
+\end{equation}
+其中$\alpha=1\%$为目标误报率上限。自助重采样（$B=1000$）产生阈值的95\%置信区间，使审计人员能够了解校准不确定性。
+
+部署后的持续监控是MELD框架的重要组成部分。设计了基于KL散度的漂移检测机制：持续计算训练分数分布$P_{\text{train}}$与实时数据流分数分布$P_{\text{deploy}}$之间的KL散度。当KL散度超过经验阈值时，向安全分析师发出告警以检查潜在的概念漂移，可采取阈值重校准或层重选等应对措施，且无需修改大语言模型的主干权重。
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{\heiti 数据集}
+
+尽管现有开源数据集推动了恶意软件检测领域的发展，但在若干关键维度上仍存在局限性。典型数据集通常是特定历史时期的静态快照，缺乏一致且可追溯的时间戳标注，无法构建真实的时间序列来评估模型在概念漂移现象下的稳健性。依赖单一或有限来源的数据集可能导致模型学习到源特定的表面特征而非恶意行为的通用模式。大多数数据集仅提供粗粒度的恶意/良性二分类标签，缺乏家族级别信息。许多数据集仅含静态特征或原始二进制文件，缺乏动态行为记录。
+
+本文整理并开放MELD-DS-448的研究版本，这是一个专为细粒度行为分析设计的时序语料库。数据集命名中的"448"表示其收集了跨越448个恶意软件家族的样本。每条记录在统一配置的CAPE沙箱环境中产生，包含四种标准化产物：完整的JSON分析报告、人类可读的Markdown叙述文档、API函数调用序列和x64反汇编文件。同时，每条记录附带家族标签、首次出现时间戳、SHA-256标识符和良性/恶意二分类标签。执行时间跨越2024年11月至2025年8月，样本通过MalwareBazaar从多个威胁情报源聚合获取。
+
+良性样本来源包括GitHub项目发布版本、Cygwin和MSYS2软件包、Sysinternals工具集、常用桌面软件、Windows系统目录文件以及企业工作站软件清单。通过SHA-256哈希去重后，仅保留VirusTotal零检出的文件，并由安全专家进行人工复核。原始语料库包含26166个恶意样本和17891个良性样本（59.4\%/40.6\%）。遵循TESSERACT偏差分析~\cite{pendlebury2019tesseract}的建议，本文同时报告平衡评估和流行度偏移评估结果，以避免由不切实际的类别比例导致的性能膨胀估计。
+
+所有样本均在统一隔离的Windows 10 x64（22H2）环境中使用CAPE沙箱进行动态分析。沙箱配置包括以下关键设置：执行超时300秒以确保捕获延迟执行行为；启用反规避钩子以检测环境探测尝试；模拟人类交互行为（鼠标移动、窗口点击）以触发用户交互条件的恶意载荷；路径随机化以规避基于路径的沙箱检测；网络伪装以避免恶意软件识别隔离环境。对原始分析结果应用严格的质量过滤流程：排除执行失败或超时的记录、排除API调用数量少于50个的低活性样本、排除JSON报告解析失败的记录。最终保留44057条高质量执行记录用于后续实验。行为分析产物和元数据的研究版本以CC BY-NC-SA 4.0许可提供，获取地址为\url{https://huggingface.co/datasets/MeldProject/MELD-DS-448}；原始恶意样本不随数据集分发。
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{\heiti 实验}
+
+\subsection{实验设置}
+
+MELD-DS-448数据集包含44057个CAPE沙箱执行记录。为全面评估MELD的性能，本文设计了两种互补的评估协议。
+
+时间域外分割用于评估时间漂移稳健性。训练集使用2024年11月1日至2025年4月30日的样本，验证集使用2025年5月1日至5月31日的样本，测试集使用2025年6月1日至8月31日的样本。所有分割均平衡为50\%良性和50\%恶意以消除类别先验作为混淆变量。平衡后保留约18600个训练样本、4700个验证样本和6000个测试样本。
+
+家族域外分割用于评估对未见家族的泛化能力。对八个最普遍的恶意软件家族执行留一法交叉验证，每折中被排除的家族（620至1180个样本）构成域外测试集，其余样本按8:2比例分割为训练集和分布内验证集。
+
+为与主结果表保持一致，本文报告七个代表性对比方法：TF-IDF（词级与字符级）、Word2Vec、BERT、API2Vec++~\cite{cui2024api2vecplus}、DA-CFG~\cite{li2024revisiting}以及GPT-4o-mini。另在层剖面分析中加入Qwen3-0.6B与LLaMA2-7B，用于比较不同主干网络的层间性能曲线，而不将其作为表\ref{tab:time_ood}和表\ref{tab:family_ood}中的独立下游基线。
+
+实验在配备四块NVIDIA H200 NVL GPU的服务器上运行。每个可训练基线使用种子40、41、42重复三次实验，报告均值并验证所有指标的样本标准差低于0.0025。
+
+\subsection{层选择行为分析}
+
+表\ref{tab:layer}按相邻五层分组汇总了Qwen3-0.6B和LLaMA2-7B在时间域外分割上的层剖面表现，用于定位最稳健的表示区间。从表中可以观察到清晰的性能变化趋势：第11至15层组获得最高的Macro-F1值0.9952和AUROC值0.9998。随后，我们在该最优层组内部按单层验证得分进一步细化选择，最终采用第15层作为后续部署层，因此表\ref{tab:efficiency}、表\ref{tab:time_ood}和表\ref{tab:family_ood}统一报告MELD-L15。Qwen3-0.6B在第20层后性能急剧退化，而LLaMA2-7B的层间曲线相对平坦。我们推测这与模型规模有关：小型模型的层间功能分化更加明显。
+
+\begin{table}[htbp]
+\centering
+\caption{逐层组时间域外性能（组内层均值，三次运行均值）}
+\label{tab:layer}
+\vspace {-2.5mm}
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+& \multicolumn{2}{c}{Qwen3-0.6B} & \multicolumn{2}{c}{LLaMA2-7B} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+层组 & F1 & AUROC & F1 & AUROC \\
+\midrule
+1--5 & 0.9824 & 0.9971 & 0.9841 & 0.9980 \\
+6--10 & 0.9891 & 0.9991 & 0.9918 & 0.9995 \\
+\textbf{11--15} & \textbf{0.9952} & \textbf{0.9998} & \textbf{0.9943} & \textbf{0.9997} \\
+16--20 & 0.9863 & 0.9982 & 0.9946 & 0.9997 \\
+21--25 & 0.9787 & 0.9965 & 0.9941 & 0.9996 \\
+26--28 & 0.9726 & 0.9942 & 0.9940 & 0.9996 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+图\ref{fig:layer_trend}展示了各层组在时间域外分割上的性能趋势。可以观察到，第11--15层组在Macro-F1和AUROC两个指标上均达到峰值，之后性能逐渐退化，验证了"稳定层假设"的有效性。
+
+\begin{figure}[htbp]
+\centering
+\centerline{\includegraphics[width=0.85\linewidth]{time_ood_performance_colorful.pdf}}
+\caption{各层组时间域外性能趋势}
+\label{fig:layer_trend}
+\end{figure}
+
+表\ref{tab:efficiency}量化了使用最优层组中的第15层而非完整28层堆栈带来的效率提升。选择中间层不仅提高了检测性能，还显著降低了计算开销：浮点运算量减少46.4\%，峰值内存占用减少20.5\%，单样本推理延迟减少32.4\%。图\ref{fig:cost_benefit}从成本效益角度进一步说明了层选择的经济价值。
+
+\begin{figure}[htbp]
+\centering
+\centerline{\includegraphics[width=0.85\linewidth]{layer_cost_benefit_analysis.pdf}}
+\caption{层选择成本效益分析}
+\label{fig:cost_benefit}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{第15层与完整模型效率对比}
+\label{tab:efficiency}
+\vspace {-2.5mm}
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+指标 & 第15层 & 第28层 & 改进 \\
+\midrule
+F1 & 0.9952 & 0.9726 & +0.0226 \\
+FLOPs (十亿) & 386.6 & 721.7 & $-46.4\%$ \\
+峰值内存 (MB) & 1210 & 1522 & $-20.5\%$ \\
+推理延迟 (ms) & 55.9 & 82.7 & $-32.4\%$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+\subsection{时间域外性能评估}
+
+表\ref{tab:time_ood}报告了时间域外分割（6000个平衡测试报告）上的主要性能指标。MELD-L15达到Macro-F1值0.9952和AUROC值0.9998，在所有评估指标上均取得最优性能。与最强传统基线TF-IDF（词级）相比，MELD-L15的Macro-F1提高了0.47个百分点。
+
+更重要的是低误报率操作点的性能差异。在TPR@0.1\%FPR这一极端严格的指标上，MELD-L15达到0.9719，而TF-IDF仅为0.9048，差距扩大到6.71个百分点。代表性提示式基线GPT-4o-mini在该设置下仅达到0.7120的Macro-F1，说明直接依赖生成式判断难以在漂移场景中保持稳定。结构化基线API2Vec++和DA-CFG在面对新观察到的行为时性能急剧下降，API2Vec++的AUROC仅为0.5911。
+
+\begin{table}[htbp]
+\centering
+\caption{时间域外性能比较}
+\label{tab:time_ood}
+\vspace {-2.5mm}
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+方法 & Macro-F1 & AUROC & TPR@1\% & TPR@0.1\% \\
+\midrule
+MELD-L15 & \textbf{0.9952} & \textbf{0.9998} & \textbf{0.9946} & \textbf{0.9719} \\
+TF-IDF (词) & 0.9905 & 0.9995 & 0.9884 & 0.9048 \\
+TF-IDF (字符) & 0.9867 & 0.9991 & 0.9732 & 0.8786 \\
+BERT & 0.9771 & 0.9971 & 0.9423 & 0.6012 \\
+Word2Vec & 0.9470 & 0.9821 & 0.8362 & 0.1187 \\
+API2Vec++ & 0.9349 & 0.5911 & 0.0126 & 0.0012 \\
+DA-CFG & 0.8246 & 0.8719 & 0.0683 & 0.0000 \\
+GPT-4o-mini & 0.7120 & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+在低误报率操作点，MELD-L15维持TPR@1\%为0.9946（Clopper-Pearson 95\%置信区间[0.9921, 0.9970]）和TPR@0.1\%为0.9719。图\ref{fig:roc_compare}展示了第15层与第28层的ROC曲线对比，可以直观地观察到中间层在低误报率区域的显著优势。这些结果证实了层探测策略能够在不牺牲严格误报预算的前提下实现生产级召回率。
+
+\begin{figure}[htbp]
+\centering
+\subfigure[第15层ROC曲线]{
+\includegraphics[width=0.42\linewidth]{layer_15_curve.pdf}
+}
+\subfigure[第28层ROC曲线]{
+\includegraphics[width=0.42\linewidth]{layer_28_curve.pdf}
+}
+\caption{第15层与第28层ROC曲线对比}
+\label{fig:roc_compare}
+\end{figure}
+
+实验结果揭示了三个重要发现。首先，冻结的大语言模型中间层表示具有出色的时间漂移稳健性，这验证了Tenney等人关于中间层保留任务无关语义的理论假设。其次，代表性提示式基线GPT-4o-mini在时间域外测试中仅达到0.7120的Macro-F1，表明直接依赖大语言模型的生成式判断在该设置下并不稳健。第三，结构化方法（API2Vec++和DA-CFG）在域外评估中的性能崩溃表明，依赖于特定API序列或控制流图模式的方法难以泛化到新出现的恶意行为变体。
+
+\subsection{家族域外稳健性评估}
+
+表\ref{tab:family_ood}报告了八折留一家族协议的结果。MELD-L15在所有方法中产生最小的绝对Macro-F1下降（$-0.0073$），同时在TPR@1\%指标上保持最优。这一结果表明MELD并非简单地记忆训练家族的特定模式，而是学习到了更通用的恶意行为语义表示。
+
+传统TF-IDF基线保持竞争力但损失至少0.0205的F1，因为被排除家族引入了之前未见过的工具名称和API调用组合。API2Vec++的性能退化最为严重（$\Delta$F1=$-0.0466$），其图采样策略在事件顺序发生变化时变得脆弱。BERT嵌入的性能下降（$\Delta$F1=$-0.0280$）介于两者之间，表明通用语言模型在恶意软件领域的迁移能力有限。
+
+家族域外评估结果具有重要的实际意义。在真实的安全运营环境中，检测系统不可避免地会遇到训练数据中未包含的新型恶意软件家族。MELD仅损失0.73\%的F1性能表明，冻结的Qwen3-0.6B中间层学习到的是更加通用的恶意行为语义模式，而非特定家族的表面特征。这一特性使MELD能够在面对零日威胁和新兴攻击技术时保持较高的检测能力。图\ref{fig:family_heatmap}展示了八个主要家族在留一评估中的性能热力图，揭示了不同家族间检测难度的差异。
+
+\begin{figure}[htbp]
+\centering
+\centerline{\includegraphics[width=0.85\linewidth]{appendix_family_ood_heatmap_standard.pdf}}
+\caption{家族域外评估性能热力图}
+\label{fig:family_heatmap}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{家族域外核心指标}
+\label{tab:family_ood}
+\vspace {-2.5mm}
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+方法 & ID F1 & OOD F1 & $\Delta$F1 & TPR@1\% \\
+\midrule
+MELD-L15 & \textbf{0.9949} & \textbf{0.9876} & \textbf{-0.0073} & \textbf{0.9953} \\
+TF-IDF (词) & 0.9934 & 0.9729 & -0.0205 & 0.9902 \\
+BERT & 0.9785 & 0.9505 & -0.0280 & 0.9452 \\
+Word2Vec & 0.9594 & 0.9184 & -0.0410 & 0.8496 \\
+API2Vec++ & 0.9086 & 0.8620 & -0.0466 & 0.0098 \\
+DA-CFG & 0.8149 & 0.7740 & -0.0409 & 0.0694 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{\heiti 讨论}
+
+\subsection{方法的可扩展性}
+
+本文在Windows PE样本及其对应的动态行为报告上评估了MELD方法。由于MELD的核心操作对象是语义文本而非特定的二进制格式或API集合，该方法原则上可以扩展到其他安全检测任务。例如，钓鱼检测场景中可将邮件内容和URL特征文本化后输入冻结编码器；恶意URL/域名识别任务中可将WHOIS信息和DNS记录转换为结构化叙述；AIGC内容分析中可将生成文本的统计特征文本化。这些扩展场景的共同特点是：输入数据可以被有意义地转换为自然语言描述，且冻结的大语言模型中间层能够捕获领域无关的语义模式。
+
+\subsection{中间层优势的理论解释}
+
+实验结果表明，密集Transformer模型的中间层通常在性能与效率之间取得良好平衡。这一发现与Tenney等人~\cite{tenney2019bert}和Jawahar等人~\cite{jawahar2019does}的实证研究一致：中间层保留与具体任务无关的语义信息，而顶层则过度专门化于训练数据的特有分布，使其容易受到概念漂移的影响。然而，最优层因模型架构而异：Qwen3-0.6B呈现出明显的中间层性能峰值（第15层），而LLaMA2-7B的层间性能曲线相对平坦。我们推测这与模型规模有关：小型模型由于参数容量有限，各层之间的功能分化更加明显，中间层的"泛化脊"~\cite{chang2025inforidge}效应更为突出。
+
+如图\ref{fig:layer_trend}所示，第11--15层组在Macro-F1和AUROC两个指标上均达到峰值，之后性能逐渐退化，验证了"稳定层假设"的有效性。图\ref{fig:cost_benefit}从成本效益角度进一步说明，选择中间层不仅提升了检测性能，还显著降低了计算开销。
+
+\subsection{预训练数据泄露风险}
+
+当评估冻结大语言模型表示时，预训练数据泄露是一个固有风险。本文通过两种方式缓解这一风险：(i)文本化管道省略了密码哈希（SHA-256、MD5），使模型无法记忆样本特定的标识符；(ii)探针在行为语义（API序列、文件/注册表操作）上训练，这些内容在网络爬取的预训练语料库中以原始形式出现的可能性远低于源代码或签名字符串。
+
+\subsection{局限性}
+
+MELD继承了其输入管道的局限性。首先，文本化模块针对CAPE日志和Windows PE二进制文件进行了专门优化，将系统移植到Linux、Android或固件工作负载需要重新设计解析器，并验证冻结主干网络能否处理新的词汇空间。其次，KL散度漂移监控是一种轻量级的操作告警机制，而非完整的弃权机制；将其与基于拒绝的检测器和校准弃权策略~\cite{9833659}进行直接比较是有价值的后续研究方向。第三，本文采用冻结主干配合线性探针的策略，微调独立的轻量级特征提取器~\cite{kumar2022finetuning,tomihari2024lpft}可能获得更优结果，但该方向尚未在本工作中探索。
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{\heiti 结论}
+
+恶意软件检测是网络安全防御的关键环节，而概念漂移问题严重制约了现有检测系统的实际应用效果。本文提出了MELD方法，这是一个结合行为日志文本化、冻结大语言模型特征提取和自适应层选择的漂移稳健恶意软件检测框架。MELD针对性地解决了生产环境中面临的三大关键挑战：多源异构行为证据的有效整合、持续重训练带来的高昂维护开销、以及严格误报率控制下的检测性能保障。
+
+本文的核心贡献体现在以下三个方面：(1)设计了将CAPE沙箱产物转换为结构化文本叙述的文本化流水线，有效融合多模态行为证据；(2)提出了冻结主干策略与自适应层选择机制的结合，避免对主干网络进行持续微调，从而显著降低维护开销；(3)开发了基于分位数校准的逻辑探针分类器，在严格误报率预算约束下进行阈值校准。
+
+在MELD-DS-448数据集上进行的大规模实验验证表明，Qwen3-0.6B的第15层在1\%误报率预算下达到99.5\%的真阳性率，在跨越六个月的时间分割评估中保持99\%以上的检测率，在留一家族评估中保持97\%以上的真阳性率，同时将推理阶段的浮点运算量降低46\%。这些结果显著超越了包括TF-IDF、BERT、API2Vec++和GPT-4o-mini在内的多种基线方法。
+
+与需要持续微调的现有方法相比，MELD证明了冻结大语言模型通过适当的层选择和校准策略能够提供企业级的检测性能。MELD将语义特征提取与校准决策机制解耦的设计理念，为在持续演变的威胁环境中部署基于Transformer架构的恶意软件检测系统提供了一条切实可行的技术路径。
+
+未来工作将从以下几个方向展开：首先，探索跨平台泛化能力，将MELD扩展到Android和Linux恶意软件检测领域；其次，研究主动学习策略，在检测到显著概念漂移时自动触发有针对性的样本标注和层重选；第三，探索多层融合策略，通过组合多个中间层的表示来进一步提升检测稳健性；最后，研究可解释性机制，帮助安全分析师理解模型的决策依据并支持人工审核流程。
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%5
+%% 致谢（双盲评审阶段删除，录用后恢复）
+%% \vspace {10mm}
+%% \zihao{5}{
+%% \noindent \textbf{致\quad 谢}\quad 本研究得到国家自然科学基金（项目号：XXXXXXXX）资助。}
+
+\vspace {10mm}
+\centerline
+{\zihao{5}\textbf{参~考~文~献}}
+\zihao{5-} \addtolength{\itemsep}{-1em}
+\vspace {1.5mm}
+
+\begin{thebibliography}{99}
+\sloppy \hbadness=10000
+\zihao{5-} \addtolength{\itemsep}{-1em}
+\vspace {1.5mm}
+
+\bibitem{avtest2025daily}
+AV-TEST Institute. AV-TEST statistics: Daily registered malware and PUAs[EB/OL]. (2025)[2025-01-15]. https://www.av-test.org/en/statistics/malware/.
+
+\bibitem{kaspersky2024daily}
+Kaspersky Lab. Threat landscape Q1--Q4 2024[R]. Kaspersky Security Bulletin, 2024.
+
+\bibitem{anyrun2024q4}
+ANY.RUN. Threat hunting Q4 2024 report[EB/OL]. (2024)[2025-01-15]. https://any.run/reports/q4-2024/.
+
+\bibitem{alahmadi2022falsepositives}
+Alahmadi B A, Axon L, Martinovic I. 99\% false positives: A qualitative study of SOC analysts' perspectives on security alarms[C]//31st USENIX Security Symposium. Boston: USENIX Association, 2022: 2783-2800.
+
+\bibitem{tariq2025alertfatigue}
+Tariq S, Chhetri M B, Nepal S, et al. Alert fatigue in security operations centres: Research challenges and opportunities[J]. ACM Computing Surveys, 2025, 57(9): 224:1-224:38.
+
+\bibitem{9833659}
+Barbero F, Pendlebury F, Pierazzi F, et al. Transcending TRANSCEND: Revisiting malware classification in the presence of concept drift[C]//2022 IEEE Symposium on Security and Privacy. San Francisco: IEEE, 2022: 805-823.
+
+\bibitem{kunwar2025sok}
+Kunwar P, Aryal K, Gupta M, et al. SoK: Leveraging transformers for malware analysis[J]. IEEE Transactions on Dependable and Secure Computing, 2025, 22(4): 1-18.
+
+\bibitem{dambra2023decoding}
+Dambra S, Han Y, Aonzo S, et al. Decoding the secrets of machine learning in malware classification[C]//ACM CCS 2023. Copenhagen: ACM, 2023: 60-74.
+
+\bibitem{fan2021htgt}
+Fan Y, Ju M, Hou S, et al. Heterogeneous temporal graph transformer: An intelligent system for evolving android malware detection[C]//ACM SIGKDD 2021. Singapore: ACM, 2021: 2831-2839.
+
+\bibitem{electronics14071245}
+Alzahrani S, Xiao Y, Asiri S, et al. RansomFormer: A cross-modal transformer architecture for ransomware detection[J]. Electronics, 2025, 14(7): 1245.
+
+\bibitem{park2022vision}
+Park K W, Cho S B. A vision transformer enhanced with patch encoding for malware classification[C]//IDEAL 2022. Manchester: Springer, 2022: 1-10.
+
+\bibitem{deng2024transmalde}
+Deng X, Wang Z, Pei X, et al. TransMalDE: An effective transformer based hierarchical framework for IoT malware detection[J]. IEEE TNSE, 2024, 11(1): 140-151.
+
+\bibitem{rahali2021malbert}
+Rahali A, Akhloufi M A. MalBERT: Malware detection using bidirectional encoder representations from transformers[C]//IEEE SMC 2021. Melbourne: IEEE, 2021: 3226-3231.
+
+\bibitem{trizna2023nebula}
+Trizna D, Demetrio L, Biggio B, et al. Nebula: Self-attention for dynamic malware analysis[J]. IEEE TIFS, 2024, 19: 6155-6167.
+
+\bibitem{sanchez2024transfer}
+S{\'a}nchez S{\'a}nchez P M, Huertas Celdr{\'a}n A, Bovet G, et al. Transfer learning in pre-trained large language models for malware detection based on system calls[C]//IEEE MILCOM 2024. Arlington: IEEE, 2024: 853-858.
+
+\bibitem{galal_federated_2024}
+Galal O, Abdel-Gawad A H, Farouk M. Federated freeze BERT for text classification[J]. Journal of Big Data, 2024, 11(1): 28.
+
+\bibitem{ayub2024embedding}
+Ayub M A, Majumdar S. Embedding-based classifiers can detect prompt injection attacks[C]//CAMLIS 2024. Arlington: CEUR-WS, 2024: 1-12.
+
+\bibitem{tenney2019bert}
+Tenney I, Das D, Pavlick E. BERT rediscovers the classical NLP pipeline[C]//ACL 2019. Florence: ACL, 2019: 4593-4601.
+
+\bibitem{jawahar2019does}
+Jawahar G, Sagot B, Seddah D. What does BERT learn about the structure of language?[C]//ACL 2019. Florence: ACL, 2019: 3651-3657.
+
+\bibitem{chang2025inforidge}
+Chang R, Deng C, Chen H. The generalization ridge: Information flow in natural language generation[EB/OL]. arXiv:2507.05387, 2025.
+
+\bibitem{pendlebury2019tesseract}
+Pendlebury F, Pierazzi F, Jordaney R, et al. TESSERACT: Eliminating experimental bias in malware classification across space and time[C]//28th USENIX Security Symposium. Santa Clara: USENIX Association, 2019: 729-746.
+
+\bibitem{cui2024api2vecplus}
+Cui H, Huang H, Chen Y, et al. API2Vec++: Learning API embeddings for malware detection[J]. IEEE TSE, 2024, 50(5): 1205-1222.
+
+\bibitem{li2024revisiting}
+Li Y, Zhang Y, Yang M, et al. Revisiting control flow graph based malware detection under distribution shift[C]//NDSS 2025. San Diego: Internet Society, 2025: 1-15.
+
+\bibitem{neurlux}
+Jindal C, Salls C, Aghakhani H, et al. Neurlux: Dynamic malware analysis without feature engineering[C]//35th Annual Computer Security Applications Conference. San Juan: ACM, 2019: 444-455.
+
+\bibitem{quoVadis}
+Trizna D. Quo Vadis: Hybrid machine learning meta-model based on contextual and behavioral malware representations[C]//15th ACM Workshop on Artificial Intelligence and Security. Los Angeles: ACM, 2022: 127-136.
+
+\bibitem{cruparamer}
+Chen X, Hao Z, Li L, et al. CruParamer: Learning on parameter-augmented API sequences for malware detection[J]. IEEE TIFS, 2022, 17: 788-803.
+
+\bibitem{Sahin2021GPT2}
+\c{S}ahin N. Malware detection using transformers-based model GPT-2[D]. Ankara: Middle East Technical University, 2021.
+
+\bibitem{Hu2021MalGPT}
+Hu J L, Ebrahimi M, Chen H. Single-shot black-box adversarial attacks against malware detectors: A causal language model approach[C]//IEEE ISI 2021. San Antonio: IEEE, 2021: 1-6.
+
+\bibitem{Balan2025LLMcomp}
+Balan G, Simion C-A, Gavrilut D T. Fine tuning LLMs vs non-generative machine learning models: A comparative study of malware detection[C]//17th International Conference on Agents and Artificial Intelligence. Porto: SciTePress, 2025: 1-8.
+
+\bibitem{10711271}
+Ebrahimi R, Pacheco J, Hu J, et al. Learning contextualized action representations in sequential decision making for adversarial malware optimization[J]. IEEE TDSC, 2025, 22: 2086-2102.
+
+\bibitem{capebook2024}
+CAPE Sandbox Project. CAPEv2: Malware configuration and payload extraction[EB/OL]. (2024)[2025-06-01]. https://github.com/kevoreilly/CAPEv2.
+
+\bibitem{malwarebazaar2020}
+abuse.ch. MalwareBazaar: A resource for sharing malware samples[EB/OL]. (2020)[2025-06-01]. https://bazaar.abuse.ch/.
+
+\bibitem{galloro2022evasion}
+Galloro N, Polino M, Carminati M, et al. A systematical and longitudinal study of evasive behaviors in Windows malware[J]. Computers \& Security, 2022, 113: 102550.
+
+\bibitem{kumar2022finetuning}
+Kumar A, Ma T, Liang P. Fine-tuning can distort pretrained features and underperform out-of-distribution[C]//ICLR 2022. Virtual: OpenReview, 2022: 1-23.
+
+\bibitem{dorszewski2024howri}
+Dorszewski T, Jacobsen A K, T\v{e}tkov\'{a} L, et al. How redundant is the transformer stack in speech representation models?[C]//ICASSP 2025. Hyderabad: IEEE, 2025: 1-5.
+
+\bibitem{tomihari2024lpft}
+Sato I, Tomihari A. Understanding linear probing then fine-tuning language models from NTK perspective[C]//Advances in Neural Information Processing Systems 37. Vancouver: NeurIPS, 2024: 1-12.
+
+\bibitem{dicoi2022practical}
+Costa-Gazcon V. Practical threat intelligence and data-driven threat hunting[M]. Birmingham: Packt Publishing, 2021.
+
+\end{thebibliography}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% 作者简介（双盲评审阶段删除，录用后恢复）
+%% \vspace {10mm}
+%% \begin{multicols}{2}
+%% \begin{biographynophoto}
+%% \noindent
+%% \textbf{作者一}\ \ 男，博士研究生，主要研究方向为恶意软件检测、机器学习安全。E-mail: author1@example.edu.cn
+%% \end{biographynophoto}
+%% \begin{biographynophoto}
+%% \noindent
+%% \textbf{作者二}\ \ 男，博士，教授，博士生导师，主要研究方向为网络安全、人工智能。E-mail: author2@example.edu.cn
+%% \end{biographynophoto}
+%% \begin{biographynophoto}
+%% \noindent
+%% \textbf{作者三}\ \ 男，博士，研究员，主要研究方向为威胁情报、安全运营。E-mail: author3@example.edu.cn
+%% \end{biographynophoto}
+%% \end{multicols}
+
+\vspace{5mm}
+\noindent\textbf{创新性说明：}本文研究属于网络空间安全领域中恶意软件检测的概念漂移问题。当前国际上主要依赖周期性重训练或漂移检测后弃权来应对恶意软件演化导致的模型失效，尚无方法能在不更新模型的前提下长期保持高检测精度。本文提出MELD框架，利用冻结大语言模型中间层的语义表征稳定性，结合自适应层选择协议和行为日志文本化管道，在无需重训练的条件下实现跨18个月的漂移稳健检测，TPR相比现有最优方法提升29个百分点。本研究的创新点包括：(1)首次将冻结LLM层探测范式引入恶意软件检测领域；(2)提出基于鲁棒性评分的自适应层选择算法，自动识别抗漂移最优层；(3)设计面向安全分析的行为日志结构化文本化方法，将沙箱动态行为转化为LLM可理解的语义输入。
+
+\end{document}

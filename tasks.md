@@ -4,6 +4,12 @@
 
 ## 待办（Active）
 
+- [ ] **收口《电子学报》稿件（Owner: sky2；Due: 2026-03-10）**  
+  - 当前 `meld_ew2026/meld_dzxb.tex` 约 6871 字，高于《电子学报》6000 字上限；需优先压缩引言、方法和结论中的重复论述。  
+  - 替换所有投稿占位符：作者名、单位、基金号、邮箱，以及文末 `Background` 中的泛化资助语句。  
+  - `流行度偏移评估` 目前只在正文中宣称已报告，但文内没有结果表或附录指向；需补实验，或删除该承诺并解释原因。  
+  - 关联：`meld_ew2026/meld_dzxb.tex`、`meld2.0_latex/revision_report.tex`。
+
 - [ ] **补齐 / 实现文本化知识库逻辑**  
   - 方法章节描述了 21 个关键 API 与 84 个敏感模式、Top-$k$ 取舍等规则，但 `src/capejson2md-rs` 目前仅输出静态汇总。需在 Rust/Python 实现排序、去噪与 ATT\&CK 标注，或调整论文表述。  
   - 关联：`src/capejson2md-rs/src/main.rs`、`chapters/05_method.tex`。
@@ -34,4 +40,9 @@
 
 ## 已完成（Done）
 
-- *(空，详见 `done.md`)*
+- [x] **收口《电子学报》稿件的 4--8 号问题（Owner: sky2；Done: 2026-03-06）**  
+  - 已统一《电子学报》稿件中的基线名单与结果表，仅保留主表实际报告的方法，并明确 Qwen3-0.6B / LLaMA2-7B 只用于层剖面分析。  
+  - 已删除无表格支撑的 `家族域外 AUROC=0.9998` 与 `提示式LLM正预测率 0.162--0.913` 表述，改为与现有表格一致的指标描述。  
+  - 已澄清“第11--15层组”与“最终采用第15层”的关系，并在表题中说明表1报告的是组内层均值。  
+  - 已弱化“天然校准”“彻底消除维护负担”等过强措辞，并补入 MELD-DS-448 研究版本的获取地址。  
+  - 已通过新增本地 `ctex-fontset-macnew.def`、移除 `cite` 包、显式设置 `\citestyle{super}` 和修正 `multicols` 配置，打通 `latexmk -xelatex` 编译链，成功生成 `/tmp/meld_dzxb_fixcheck8c/meld_dzxb.pdf`。  

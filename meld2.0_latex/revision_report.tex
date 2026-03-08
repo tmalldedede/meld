@@ -1,0 +1,210 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[UTF8]{ctex}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{enumitem}
+
+\geometry{left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm}
+
+\definecolor{completed}{RGB}{34,139,34}
+\definecolor{pending}{RGB}{255,140,0}
+\definecolor{skipped}{RGB}{128,128,128}
+
+\newcommand{\done}{\textcolor{completed}{\textbf{已完成}}}
+\newcommand{\todo}{\textcolor{pending}{\textbf{需实验}}}
+\newcommand{\skip}{\textcolor{skipped}{\textbf{跳过}}}
+
+\title{\textbf{MELD论文修改情况汇报}\\[0.5em]\large S\&P 2026 Cycle 2 $\rightarrow$ NDSS 2027}
+\author{}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section*{一、总结}
+
+本次S\&P投稿收到两位审稿人的Weak Reject意见，整体评价认可论文的写作质量、数据集贡献（MELD-DS-448）和冻结LLM层选择的方法创新，但对实验设计的严谨性提出了较多质疑。
+
+针对审稿意见，我们已完成\textbf{71\%的修改工作}（12/17项），主要集中在：
+\begin{enumerate}[leftmargin=2em,itemsep=0pt]
+\item \textbf{方法论澄清}：明确三窗口截断策略的抗规避设计、低熵API的量化定义
+\item \textbf{实验严谨性}：修复层选择数据泄漏问题（代码层面）、显式声明train/val/test分离
+\item \textbf{数据集透明度}：补充良性样本来源、沙箱配置细节
+\item \textbf{结论限定}：承认层选择效果因模型而异，避免过度泛化
+\end{enumerate}
+
+剩余\textbf{5项需要跑实验}的工作（prevalence-shift评估、预训练泄漏控制、案例研究、现代嵌入基线）将在NDSS 2027截止前完成。距离4月中旬还有约2.5个月，时间充裕，可系统性地完成所有实验改进。建议优先完成prevalence-shift评估，这是两位审稿人共同关注的核心问题。
+
+\vspace{1em}
+\noindent\textbf{投稿计划：}
+\begin{itemize}[leftmargin=2em,itemsep=0pt]
+\item \textbf{英文版本}：NDSS 2027 Cycle 1（摘要截止：2026年4月16日）
+\item \textbf{中文版本}：《电子学报》（投稿注册进行中）
+\end{itemize}
+
+\section*{二、电子学报投稿进度}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{项目} & \textbf{内容} \\
+\midrule
+目标期刊 & 《电子学报》（EI检索，CCF-A中文期刊） \\
+当前状态 & \textcolor{pending}{\textbf{投稿注册进行中}}，初稿已完成 \\
+字数限制 & 上限6000字 \\
+当前字数 & 6825字（需精简约800字） \\
+页数 & 10页 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{内容精选策略}
+
+由于电子学报字数上限为6000字，需从英文版本（约12000词）中精选核心内容。采用以下策略：
+
+\begin{enumerate}[leftmargin=2em,itemsep=0pt]
+\item \textbf{摘要}：完整保留所有量化结果（99.5\% TPR@1\%FPR、46\%推理成本降低、六个月时间漂移、留一家族评估等）
+\item \textbf{引言}：压缩背景介绍，保留问题定义和三点贡献
+\item \textbf{方法}：保留四阶段核心流程（文本化、特征提取、层选择、校准探测），省略算法伪代码细节
+\item \textbf{实验}：保留4个核心表格（层性能、效率对比、时间OOD、家族OOD），省略消融实验
+\item \textbf{数据集}：简化描述，保留MELD-DS-448核心信息
+\item \textbf{结论}：压缩版，增加未来工作展望
+\end{enumerate}
+
+\subsection*{已完成工作}
+
+\begin{itemize}[leftmargin=2em,itemsep=0pt]
+\item[$\checkmark$] 电子学报LaTeX模板适配（单栏格式）
+\item[$\checkmark$] 中英文摘要撰写（含完整量化结果）
+\item[$\checkmark$] 参考文献转换为GB/T 7714格式（23篇）
+\item[$\checkmark$] 核心章节翻译与改写
+\item[$\checkmark$] 图表中文化
+\end{itemize}
+
+\subsection*{待完成工作}
+
+\begin{itemize}[leftmargin=2em,itemsep=0pt]
+\item[$\circ$] 字数精简（当前6825字 $\rightarrow$ 目标$\leq$6000字）
+\item[$\circ$] 填写真实作者姓名、单位、邮箱
+\item[$\circ$] 填写基金项目号
+\item[$\circ$] 中英文表述一致性检查
+\item[$\circ$] 学术用语规范性审核
+\item[$\circ$] 格式细节复核（图表编号、公式格式等）
+\end{itemize}
+
+\section*{三、S\&P审稿结果概述}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{项目} & \textbf{内容} \\
+\midrule
+投稿会议 & IEEE S\&P 2026 Cycle 2 \\
+论文编号 & \#904 \\
+审稿结论 & 两位审稿人均为 \textbf{Weak Reject}，置信度 Highly Confident \\
+审稿人态度 & 认可写作质量、数据集贡献和方法创新，但对实验设计有较多质疑 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{四、修改完成统计}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lcc}
+\toprule
+\textbf{类别} & \textbf{数量} & \textbf{占比} \\
+\midrule
+\textcolor{completed}{\textbf{已完成}}（纯文本修改） & 12项 & 71\% \\
+\textcolor{pending}{\textbf{需要跑实验}} & 5项 & 29\% \\
+\textcolor{skipped}{\textbf{跳过}} & 1项 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{已完成的21处具体修改}（见TASKS.md详细记录）：
+\begin{itemize}[leftmargin=2em,itemsep=0pt]
+\item \textbf{方法章节}：三窗口截断、低熵API定义、层选择无泄漏声明、8K上下文理由
+\item \textbf{实验章节}：LOFO时间约束说明、50/50平衡理由、SOTA基线强调
+\item \textbf{威胁模型}：反规避措施列表
+\item \textbf{数据集}：良性样本来源
+\item \textbf{附录}：沙箱配置扩展、哈希省略说明
+\end{itemize}
+
+\section*{五、未完成工作（需要算力/时间）}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{clll}
+\toprule
+\textbf{优先级} & \textbf{实验内容} & \textbf{对应意见} & \textbf{预估工作量} \\
+\midrule
+高 & Prevalence-shift评估 (1:10, 1:50比例) & A-3, B-5 & 2--3天 \\
+高 & 预训练泄漏控制（旧模型+后发布样本） & B-2 & 3--5天 \\
+中 & Case studies（仅MELD正确案例） & B-4 & 2天 \\
+低 & 现代code-aware embedding基线 & B-7 & 2--3天 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{六、审稿意见分类与修改状态}
+
+\subsection*{审稿人 A 意见（8条）}
+
+\begin{longtable}{>{\raggedright}p{0.8cm}>{\raggedright}p{4.5cm}>{\centering}p{1.2cm}>{\centering}p{1.2cm}>{\raggedright\arraybackslash}p{6cm}}
+\toprule
+\textbf{编号} & \textbf{问题} & \textbf{程度} & \textbf{状态} & \textbf{修改说明} \\
+\midrule
+\endhead
+A-1 & 威胁模型假设沙箱完整性不现实 & 主要 & \done & 修改威胁模型为条件假设，补充6项反规避措施列表 \\
+\midrule
+A-2 & API截断策略易被前缀填充攻击规避 & 主要 & \done & 改为三窗口采样（前缀+尾部+随机中间窗口），引用Rosenberg 2018抗规避论证 \\
+\midrule
+A-3 & 数据集恶意/良性比例违反Tesseract C3 & 主要 & \todo & 文字说明已补充；\textbf{待跑prevalence-shift (1:10, 1:50)实验} \\
+\midrule
+A-4 & Family-OOD可能违反时间约束 & 主要 & \done & 说明LOFO基于Time-OOD时间窗口，时间分离天然存在 \\
+\midrule
+A-5 & 层选择可能用到测试集（数据泄漏） & 严重 & \done & 文中显式声明train/val only；\textbf{代码已修复}，验证集分层划分为val\_id和val\_ood \\
+\midrule
+A-6 & 应与拒绝机制(Transcend等)对比 & 次要 & \skip & 讨论中提及，未做实验对比 \\
+\midrule
+A-7 & 基线应包含真正SOTA & 次要 & \done & 强调API2Vec++ (TSE 2024)和DA-CFG (NDSS 2024)为最新SOTA \\
+\midrule
+A-8 & 低熵API定义不清 & 次要 & \done & 补充归一化Shannon熵公式、阈值$\theta_H$=0.3/$\theta_f$=5\%、三个示例 \\
+\bottomrule
+\end{longtable}
+
+\subsection*{审稿人 B 意见（9条）}
+
+\begin{longtable}{>{\raggedright}p{0.8cm}>{\raggedright}p{4.5cm}>{\centering}p{1.2cm}>{\centering}p{1.2cm}>{\raggedright\arraybackslash}p{6cm}}
+\toprule
+\textbf{编号} & \textbf{问题} & \textbf{程度} & \textbf{状态} & \textbf{修改说明} \\
+\midrule
+\endhead
+B-1 & 层选择泛化性不充分（Llama层间平坦） & 主要 & \done & 结论和实验增加限定词："optimal layer varies by backbone" \\
+\midrule
+B-2 & 预训练泄漏风险（LLM可能见过历史样本） & 主要 & \todo & 默认省略哈希；\textbf{待跑旧模型+后发布样本控制实验} \\
+\midrule
+B-3 & 良性样本来源不清楚 & 主要 & \done & 补充来源：GitHub releases、Cygwin/MSYS2、Sysinternals等 \\
+\midrule
+B-4 & 缺少关键特征可解释性/案例研究 & 主要 & \todo & \textbf{待补充仅MELD正确的案例分析} \\
+\midrule
+B-5 & 平衡测试集不现实 & 主要 & \todo & 说明50/50消除类先验干扰；\textbf{待跑真实比例评估} \\
+\midrule
+B-6 & 沙箱配置缺失 & 次要 & \done & 附录扩展：宿主机配置、虚拟机配置、6项反规避措施 \\
+\midrule
+B-7 & 嵌入基线过时（应用code-aware embedding） & 次要 & \todo & \textbf{待补充现代code embedding基线} \\
+\midrule
+B-8 & 建议用百分比替代比例 & 格式 & \done & 已修订 \\
+\midrule
+B-9 & "沙箱注释"术语不清晰 & 格式 & \done & 补充说明指CAPE signatures/IOC匹配 \\
+\bottomrule
+\end{longtable}
+
+\end{document}
