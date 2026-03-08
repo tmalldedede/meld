@@ -1,0 +1,14 @@
+% 引言
+
+\setcounter{section}{-1}
+\section{\heiti 引言}
+
+恶意软件威胁在数量和多样性上持续增长，全球日均新增恶意程序已超过45万个~\cite{avtest2025daily,kaspersky2024daily}。面对庞大的样本量，安全运营中心的误报比例常超过80\%~\cite{alahmadi2022falsepositives,tariq2025alertfatigue}，由此引发的"警报疲劳"使真正的威胁容易被忽视。为此，许多企业将误报率目标设定在1\%甚至0.5\%以下~\cite{9833659}。
+
+基于Transformer的恶意软件检测近年来受到关注，已在字节序列~\cite{electronics14071245}、二进制图像~\cite{park2022vision}、物联网~\cite{deng2024transmalde}和API序列~\cite{rahali2021malbert,trizna2023nebula,sanchez2024transfer}等场景中展开探索。但Kunwar等人的系统化综述指出，2017至2023年间仅43项工作符合纳入标准，多数缺乏时间漂移下的稳健性验证~\cite{kunwar2025sok}；独立审计也发现当代模型仍主要在Drebin等陈旧数据集上测试，可复现性堪忧~\cite{dambra2023decoding}。在概念漂移方面，Fan等人~\cite{fan2021htgt}的异构时序图Transformer是少数在时序分割上验证的系统之一，相关研究尤为稀缺。总体而言，现有方法普遍依赖主干网络微调，且很少报告漂移条件下的低误报率表现。
+
+冻结预训练编码器并仅训练轻量级分类头是一条值得探索的替代路径。联邦文本分类~\cite{galal_federated_2024}和提示注入防御~\cite{ayub2024embedding}领域的研究已表明该策略的有效性。理论上，Tenney等人~\cite{tenney2019bert}和Jawahar等人~\cite{jawahar2019does}指出Transformer中间层保留与任务无关的语义信息，而顶层倾向于过拟合训练分布；Chang等人~\cite{chang2025inforidge}进一步发现中上层存在"泛化脊"现象。本文在CAPE沙箱日志上的实验验证了这一点：将多源行为证据文本化后逐层探测冻结的Qwen3-0.6B编码器，某些中间层在分布内和漂移样本之间保持良好的分离能力，即便顶层表示已不稳定。
+
+基于上述洞察，本文提出MELD（Malware Evidence Layered Detection，恶意软件证据分层检测）方法。MELD冻结Qwen3-0.6B主干网络，将沙箱行为日志转换为结构化文本，逐层提取并缓存表示向量。在此基础上，按漂移稳健性对各层评分，选出最优层，训练轻量级逻辑回归分类器完成检测。
+
+本文主要有三点贡献。一是提出基于冻结表示的行为检测方法，表明Qwen3-0.6B中间层在不更新主干参数的条件下，可取得优于提示式或微调方法的低误报率性能。二是设计了从行为日志文本化、逐层嵌入缓存、漂移感知层评分到阈值校准的完整检测流程。三是公开发布MELD-DS-448行为基准数据集。实验结果表明，所选中间层在1\%误报率下达到99.5\%真阳性率，在时间和家族两种漂移评估中分别保持99\%和97\%以上的检测率，同时将推理开销降低46\%。

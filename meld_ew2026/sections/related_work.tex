@@ -1,0 +1,25 @@
+% 相关工作
+
+\section{\heiti 相关工作}
+
+\subsection{基于Transformer的恶意软件检测}
+
+基于Transformer的恶意软件检测器因自注意力机制能够捕获沙箱日志和二进制轨迹中的长距离语义结构而日益受到关注。现有工作大致可分为三种范式。
+
+\textbf{编码器范式。}MalBERT~\cite{rahali2021malbert}、Neurlux~\cite{neurlux}和Nebula~\cite{trizna2023nebula}基于双向自注意力对API序列或沙箱叙述建模。在Speakeasy数据集上，Nebula在$10^{-3}$误报率下达到0.52--0.57的真阳性率，超越Gated CNN（0.21）和Neurlux（0.43）。但编码器微调面临结构性问题。完全微调会吸收沙箱特有噪声，漂移发生时需要重新训练。许多系统仅使用API序列（如Quo.Vadis~\cite{quoVadis}、CruParamer~\cite{cruparamer}），未利用静态头部或网络轨迹。在$\leq 1\%$误报率约束下，现有方法仍依赖临时温度缩放或手动阈值搜索。
+
+\textbf{解码器范式。}GPT-2及其蒸馏变体用于直接分类、样本增强或对抗样本生成。\c{S}ahin等人~\cite{Sahin2021GPT2}展示了GPT-2区分良性和恶意汇编片段的能力，MalGPT~\cite{Hu2021MalGPT}实现了单次黑盒逃逸攻击。但解码器输出缺乏校准概率值，需额外校准处理。
+
+\textbf{LLM迁移范式。}参数规模$\geq 10^{9}$的大语言模型已开始用于恶意代码分析、行为日志理解和网络流量分类~\cite{sanchez2024transfer,Balan2025LLMcomp}。但冻结层选择、$\leq 1\%$误报率的稳健性维持以及重训练成本控制等关键问题仍悬而未决。
+
+\subsection{恶意软件检测中的概念漂移}
+
+概念漂移是恶意软件检测的核心挑战。Pendlebury等人提出TESSERACT框架~\cite{pendlebury2019tesseract}，通过消除时间和空间维度的偏差揭示检测器的真实性能退化。Barbero等人~\cite{9833659}提出TRANSCEND方法用于漂移检测和适应。Li等人~\cite{li2024revisiting}在NDSS 2025上提出DA-CFG，通过对抗域适应在控制流图上学习漂移不变表示。
+
+但上述方法要么依赖特定的特征工程，要么需要持续微调模型参数，面对全新行为模式时性能往往急剧下降。这一局限促使我们探索基于冻结大语言模型的替代方案。
+
+\subsection{冻结预训练模型与层探测}
+
+Transformer不同层编码不同抽象级别信息，这一发现为MELD提供了理论基础。Tenney等人~\cite{tenney2019bert}和Jawahar等人~\cite{jawahar2019does}的实证研究表明，中间层保留与任务无关的语义信息，而顶层过度拟合训练分布。Chang等人~\cite{chang2025inforidge}进一步发现"泛化脊"现象：预测信息在中上层达到峰值，最终层出现记忆化倾向。语音模型中的类似研究~\cite{dorszewski2024howri}也表明，禁用冗余顶层仍能保持准确性。
+
+在应用层面，冻结编码器仅训练轻量级分类头的策略已在多个领域取得成效。Galal等人~\cite{galal_federated_2024}将冻结BERT用于联邦文本分类，Ayub等人~\cite{ayub2024embedding}证明嵌入分类器可有效检测提示注入攻击，Kumar等人~\cite{kumar2022finetuning}则论证了微调可能扭曲预训练特征，在分布外场景下不如线性探测。这些发现支持了MELD冻结主干、探测中间层的设计思路。

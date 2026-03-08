@@ -1,0 +1,162 @@
+% 实验
+
+\section{\heiti 实验}
+
+\subsection{实验设置}
+
+MELD-DS-448数据集包含44057个CAPE沙箱执行记录。为全面评估MELD的性能，本文设计了两种互补的评估协议。
+
+时间域外分割用于评估时间漂移稳健性。训练集取2024年11月至2025年4月的样本，验证集取2025年5月，测试集取2025年6月至8月。所有分割均平衡为50\%良性/50\%恶意，以消除类别先验的干扰。平衡后保留约18600个训练样本、4700个验证样本和6000个测试样本。
+
+家族域外分割用于评估对未见家族的泛化能力。对八个最普遍的恶意软件家族执行留一法交叉验证，每折中被排除的家族（620至1180个样本）构成域外测试集，其余样本按8:2比例分割为训练集和分布内验证集。
+
+为与主结果表保持一致，本文报告七个代表性对比方法：TF-IDF（词级与字符级）、Word2Vec、BERT、API2Vec++~\cite{cui2024api2vecplus}、DA-CFG~\cite{li2024revisiting}以及GPT-4o-mini。另在层剖面分析中加入Qwen3-0.6B与LLaMA2-7B，用于比较不同主干网络的层间性能曲线，而不将其作为表\ref{tab:time_ood}和表\ref{tab:family_ood}中的独立下游基线。
+
+实验在配备四块NVIDIA H200 NVL GPU的服务器上运行。每个可训练基线使用种子40、41、42重复三次实验，报告均值并验证所有指标的样本标准差低于0.0025。
+
+\subsection{层选择行为分析}
+
+表\ref{tab:layer}按相邻五层分组汇总了两个模型在时间域外分割上的层剖面表现。第11至15层组获得最高的宏平均F1值（Macro-F1）0.9952和AUROC 0.9998。在该组内部按单层得分进一步筛选后，最终采用第15层作为部署层，后续各表统一报告MELD-L15。
+
+Qwen3-0.6B在第20层后性能急剧退化，而LLaMA2-7B的层间曲线相对平坦，我们推测这与模型规模有关：小型模型层间功能分化更为明显。
+
+\begin{table}[htbp]
+\centering
+\caption{逐层组时间域外性能（组内层均值，三次运行均值）}
+\label{tab:layer}
+\vspace {-2.5mm}
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+& \multicolumn{2}{c}{Qwen3-0.6B} & \multicolumn{2}{c}{LLaMA2-7B} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+层组 & F1 & AUROC & F1 & AUROC \\
+\midrule
+1--5 & 0.9824 & 0.9971 & 0.9841 & 0.9980 \\
+6--10 & 0.9891 & 0.9991 & 0.9918 & 0.9995 \\
+\textbf{11--15} & \textbf{0.9952} & \textbf{0.9998} & \textbf{0.9943} & \textbf{0.9997} \\
+16--20 & 0.9863 & 0.9982 & 0.9946 & 0.9997 \\
+21--25 & 0.9787 & 0.9965 & 0.9941 & 0.9996 \\
+26--28 & 0.9726 & 0.9942 & 0.9940 & 0.9996 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+图\ref{fig:layer_trend}展示了各层组在时间域外分割上的性能趋势。可以观察到，第11--15层组在Macro-F1和AUROC两个指标上均达到峰值，之后性能逐渐退化，验证了"稳定层假设"的有效性。
+
+\begin{figure}[htbp]
+\centering
+\centerline{\includegraphics[width=0.85\linewidth]{time_ood_performance_colorful.pdf}}
+\caption{各层组时间域外性能趋势}
+\label{fig:layer_trend}
+\end{figure}
+
+表\ref{tab:efficiency}量化了使用最优层组中的第15层而非完整28层堆栈带来的效率提升。选择中间层不仅提高了检测性能，还显著降低了计算开销：浮点运算量减少46.4\%，峰值内存占用减少20.5\%，单样本推理延迟减少32.4\%。图\ref{fig:cost_benefit}从成本效益角度进一步说明了层选择的经济价值。
+
+\begin{figure}[htbp]
+\centering
+\centerline{\includegraphics[width=0.85\linewidth]{layer_cost_benefit_analysis.pdf}}
+\caption{层选择成本效益分析}
+\label{fig:cost_benefit}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{第15层与完整模型效率对比}
+\label{tab:efficiency}
+\vspace {-2.5mm}
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+指标 & 第15层 & 第28层 & 改进 \\
+\midrule
+F1 & 0.9952 & 0.9726 & +0.0226 \\
+FLOPs (十亿) & 386.6 & 721.7 & $-46.4\%$ \\
+峰值内存 (MB) & 1210 & 1522 & $-20.5\%$ \\
+推理延迟 (ms) & 55.9 & 82.7 & $-32.4\%$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+\subsection{时间域外性能评估}
+
+表\ref{tab:time_ood}报告了时间域外分割（6000个平衡测试样本）上的性能指标。MELD-L15的Macro-F1为0.9952，AUROC为0.9998，均为最优。与最强传统基线TF-IDF（词级）相比，Macro-F1提高0.47个百分点。
+
+值得关注的是在低误报率条件下的性能差异。在TPR@0.1\%FPR指标上，MELD-L15达到0.9719，TF-IDF仅为0.9048，差距扩大至6.71个百分点。提示式基线GPT-4o-mini仅获0.7120的Macro-F1，表明生成式判断在漂移场景中难以保持稳定。结构化基线API2Vec++和DA-CFG面对新行为时性能急剧下降，前者AUROC仅0.5911。
+
+\begin{table}[htbp]
+\centering
+\caption{时间域外性能比较}
+\label{tab:time_ood}
+\vspace {-2.5mm}
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+方法 & Macro-F1 & AUROC & TPR@1\% & TPR@0.1\% \\
+\midrule
+MELD-L15 & \textbf{0.9952} & \textbf{0.9998} & \textbf{0.9946} & \textbf{0.9719} \\
+TF-IDF (词) & 0.9905 & 0.9995 & 0.9884 & 0.9048 \\
+TF-IDF (字符) & 0.9867 & 0.9991 & 0.9732 & 0.8786 \\
+BERT & 0.9771 & 0.9971 & 0.9423 & 0.6012 \\
+Word2Vec & 0.9470 & 0.9821 & 0.8362 & 0.1187 \\
+API2Vec++ & 0.9349 & 0.5911 & 0.0126 & 0.0012 \\
+DA-CFG & 0.8246 & 0.8719 & 0.0683 & 0.0000 \\
+GPT-4o-mini & 0.7120 & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+在低误报率条件下，MELD-L15的TPR@1\%为0.9946（Clopper-Pearson 95\%置信区间[0.9921, 0.9970]），TPR@0.1\%为0.9719。图\ref{fig:roc_compare}对比了第15层与第28层的ROC曲线，中间层在低误报率区域优势明显。这表明层探测策略在严格误报率约束下仍能达到满足实际部署要求的召回水平。
+
+\begin{figure}[htbp]
+\centering
+\subfigure[第15层ROC曲线]{
+\includegraphics[width=0.42\linewidth]{layer_15_curve.pdf}
+}
+\subfigure[第28层ROC曲线]{
+\includegraphics[width=0.42\linewidth]{layer_28_curve.pdf}
+}
+\caption{第15层与第28层ROC曲线对比}
+\label{fig:roc_compare}
+\end{figure}
+
+上述结果有三点值得讨论。其一，冻结LLM中间层在时间漂移下保持稳定，印证了Tenney等人关于中间层更能保留与具体任务无关语义信息的观察。其二，GPT-4o-mini仅获0.7120的Macro-F1，说明生成式判断在漂移场景中缺乏稳健性。其三，API2Vec++和DA-CFG在域外评估中性能崩溃，表明依赖特定API序列或控制流图模式的方法泛化能力有限。
+
+\subsection{家族域外稳健性评估}
+
+表\ref{tab:family_ood}报告了八折留一家族协议的结果。MELD-L15在所有方法中产生最小的绝对Macro-F1下降（$-0.0073$），同时在TPR@1\%指标上保持最优。这一结果表明MELD并非简单地记忆训练家族的特定模式，而是学习到了更通用的恶意行为语义表示。
+
+传统TF-IDF基线保持竞争力但损失至少0.0205的F1，因为被排除家族引入了之前未见过的工具名称和API调用组合。API2Vec++的性能退化最为严重（$\Delta$F1=$-0.0466$），其图采样策略在事件顺序发生变化时变得脆弱。BERT嵌入的性能下降（$\Delta$F1=$-0.0280$）介于两者之间，表明通用语言模型在恶意软件领域的迁移能力有限。
+
+该结果具有实际意义：实际运营中检测系统不可避免会遇到未见家族，MELD仅损失0.73\%的F1，表明其中间层表示捕获的是通用恶意行为模式而非特定家族特征，说明该方法在面对未见家族时仍有较好的泛化能力。图\ref{fig:family_heatmap}展示了八个家族在留一评估中的性能热力图，揭示了不同家族间检测难度的差异。
+
+\begin{figure}[htbp]
+\centering
+\centerline{\includegraphics[width=0.85\linewidth]{appendix_family_ood_heatmap_standard.pdf}}
+\caption{家族域外评估性能热力图}
+\label{fig:family_heatmap}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{家族域外核心指标}
+\label{tab:family_ood}
+\vspace {-2.5mm}
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+方法 & ID F1 & OOD F1 & $\Delta$F1 & TPR@1\% \\
+\midrule
+MELD-L15 & \textbf{0.9949} & \textbf{0.9876} & \textbf{-0.0073} & \textbf{0.9953} \\
+TF-IDF (词) & 0.9934 & 0.9729 & -0.0205 & 0.9902 \\
+BERT & 0.9785 & 0.9505 & -0.0280 & 0.9452 \\
+Word2Vec & 0.9594 & 0.9184 & -0.0410 & 0.8496 \\
+API2Vec++ & 0.9086 & 0.8620 & -0.0466 & 0.0098 \\
+DA-CFG & 0.8149 & 0.7740 & -0.0409 & 0.0694 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
