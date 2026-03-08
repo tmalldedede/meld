@@ -15,7 +15,7 @@
 \zihao{5}{
 \setlength{\baselineskip}{16pt}\selectfont{
 \noindent {\heiti 摘\quad 要\quad }
-本文针对恶意软件概念漂移导致检测系统性能退化的问题，提出恶意软件证据分层检测方法MELD。MELD以冻结的Qwen3-0.6B大语言模型为主干，先将CAPE沙箱产物转换为结构化文本，再通过自适应层选择提取对漂移更稳定的中间层表示，并在1\%误报率约束下训练逻辑回归分类器。本文同时公开发布带时间戳和家族标注的行为语料库MELD-DS-448。在该数据集上的实验表明，MELD在1\%误报率下达到99.5\%真阳性率（TPR），在六个月时间跨度和留一家族两种漂移评估中分别保持99\%和97\%以上的检测率，推理成本较完整模型降低46\%，整体性能优于API2Vec++、DA-CFG等代表性基线方法。
+针对概念漂移导致恶意软件检测系统长期性能退化的问题，本文提出恶意软件证据分层检测方法MELD。该方法冻结Qwen3-0.6B主干网络，首先将CAPE沙箱产物转换为结构化文本，再逐层提取表示并通过自适应层选择定位对概念漂移更具稳健性的中间层，进而训练满足1\%误报率约束的逻辑回归分类器。本文还整理并公开带时间戳和家族标注的行为语料库MELD-DS-448。实验结果显示，在当前评估协议下，MELD在1\%误报率下达到99.46\%真阳性率，在时间域外和家族域外两种漂移评估中分别保持99\%和97\%以上的检测率，在严格低误报率条件下优于API2Vec++、DA-CFG等代表性基线；结合与同骨干最终层的直接对照，这些结果支持所选中间层可作为更稳健的部署点，同时推理成本较完整模型降低46\%。
 \par}}
 \vspace {5mm}
 
@@ -37,7 +37,7 @@
 \zihao{5}{
 \setlength{\baselineskip}{18pt}\selectfont{
 {\bf Abstract}\quad
-To ensure reliable operation, real-world malware detection must maintain an extremely low false-positive rate (FPR), typically below 1\%. However, conceptual drift caused by evolving malware often renders existing methods ineffective. While Transformer-based approaches have been explored to address this issue, they remain limited by single-modality evidence, frequent backbone fine-tuning, and static evaluations that obscure temporal and family-level drift. We propose MELD, a frozen LLM framework addressing these challenges through: (1) multi-source textualization of CAPE artifacts, (2) adaptive layer selection using Qwen3-0.6B for drift stability, and (3) calibrated logistic classifiers enforcing 1\% FPR budgets. We release MELD-DS-448, a corpus pairing sandbox executions with CAPE reports, Markdown narratives, and API sequences. MELD achieves 99.5\% TPR at 1\% FPR, outperforming API2Vec++ and DA-CFG, maintains $>$99\% detection over six-month temporal splits, preserves $>$97\% TPR in leave-one-family-out evaluations, and reduces inference cost by 46\%.
+To ensure reliable operation, real-world malware detection must maintain an extremely low false-positive rate (FPR), typically below 1\%. However, conceptual drift caused by evolving malware often renders existing methods ineffective. While Transformer-based approaches have been explored to address this issue, they remain limited by single-modality evidence, frequent backbone fine-tuning, and static evaluations that obscure temporal and family-level drift. We propose MELD, a frozen LLM framework addressing these challenges through: (1) multi-source textualization of CAPE artifacts, (2) adaptive layer selection using Qwen3-0.6B for drift stability, and (3) calibrated logistic classifiers enforcing 1\% FPR budgets. We release MELD-DS-448, a corpus pairing sandbox executions with CAPE reports, Markdown narratives, and API sequences. Under the current evaluation protocol, MELD achieves 99.46\% TPR at 1\% FPR, outperforms API2Vec++ and DA-CFG, maintains $>$99\% detection over six-month temporal splits, preserves $>$97\% TPR in leave-one-family-out evaluations, and reduces inference cost by 46\%. Together with a same-backbone final-layer control, these results suggest that the selected middle layer offers a more favorable deployment point.
 \par}}
 \vspace {5mm}
 
