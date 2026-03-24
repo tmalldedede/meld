@@ -1,0 +1,228 @@
+\documentclass[10.5pt,compsoc]{CjC}
+\usepackage{CJKutf8}
+\usepackage{graphicx}
+\usepackage{footmisc}
+\usepackage{subfigure}
+\usepackage{url}
+\usepackage{multirow}
+\usepackage[noadjust]{cite}
+\usepackage{amsmath,amsthm}
+\usepackage{amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{color}
+\usepackage{ccaption}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{xcolor,stfloats}
+\usepackage{comment}
+\setcounter{page}{1}
+\graphicspath{{figures/}}
+\usepackage{cuted}
+\usepackage{captionhack}
+\usepackage{epstopdf}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+\headevenname{\mbox{\quad} \hfill  \mbox{\zihao{-5}{\begin{CJK*}{UTF8}{gbsn}计\quad \quad 算\quad \quad 机\quad \quad 学\quad \quad 报\end{CJK*}} \hspace {50mm} \mbox{\begin{CJK*}{UTF8}{gbsn}2026 年\end{CJK*}}}}%
+\headoddname{\begin{CJK*}{UTF8}{gbsn}? 期 \hfill 作者一等：面向分布偏移场景的基于冻结大语言模型中间层的恶意软件检测方法\end{CJK*}}%
+
+\renewcommand{\thefootnote}{\fnsymbol{footnote}}
+\setcounter{footnote}{0}
+\renewcommand\footnotelayout{\zihao{5-}}
+\newtheoremstyle{mystyle}{0pt}{0pt}{\normalfont}{1em}{\bf}{}{1em}{}
+\theoremstyle{mystyle}
+\renewcommand\figurename{图~}
+\renewcommand\tablename{表}
+\renewcommand{\thesubfigure}{(\alph{subfigure})}
+\newcommand{\upcite}[1]{\textsuperscript{\cite{#1}}}
+\renewcommand{\labelenumi}{(\arabic{enumi})}
+\newcommand{\tabincell}[2]{\begin{tabular}{@{}#1@{}}#2\end{tabular}}
+\newcommand{\abc}{\color{white}\vrule width 2pt}
+\makeatletter
+\renewcommand{\@biblabel}[1]{[#1]\hfill}
+\makeatother
+\setlength\parindent{2em}
+
+\newcommand{\heiti}{}
+\newcommand{\songti}{}
+\newcommand{\fangsong}{}
+\newcommand{\kaishu}{}
+
+\floatname{algorithm}{算法}
+\renewcommand{\algorithmicrequire}{\textbf{输入：}}
+\renewcommand{\algorithmicensure}{\textbf{输出：}}
+\algrenewcommand\algorithmicif{\textbf{若}}
+\algrenewcommand\algorithmicthen{\textbf{则}}
+\algrenewcommand\algorithmicelse{\textbf{否则}}
+\algrenewcommand\algorithmicfor{\textbf{对}}
+\algrenewcommand\algorithmicforall{\textbf{对所有}}
+\algrenewcommand\algorithmicdo{\textbf{执行}}
+\algrenewcommand\algorithmicwhile{\textbf{当}}
+\algrenewcommand\algorithmicfunction{\textbf{过程}}
+\algrenewcommand\algorithmicreturn{\textbf{返回}}
+\algrenewcommand\algorithmicend{\textbf{结束}}
+
+\begin{document}
+\hyphenpenalty=50000
+\makeatletter
+\newcommand\mysmall{\@setfontsize\mysmall{7}{9.5}}
+\newenvironment{tablehere}
+  {\def\@captype{table}}
+
+\let\temp\footnote
+\renewcommand \footnote[1]{\temp{\zihao{-5}#1}}
+
+\thispagestyle{plain}%
+\thispagestyle{empty}%
+\pagestyle{CjCheadings}
+
+\begin{table*}[!t]
+\vspace {-13mm}
+\begin{tabular}{p{168mm}}
+\zihao{5-}\begin{CJK*}{UTF8}{gbsn}
+第??卷\quad 第?期 \hfill 计\quad 算\quad 机\quad 学\quad 报\hfill Vol. ??  No. ?\end{CJK*}\\
+\zihao{5-}\begin{CJK*}{UTF8}{gbsn}
+2026年?月 \hfill CHINESE JOURNAL OF COMPUTERS \hfill ???. 2026\end{CJK*}\\
+\hline\\[-4.5mm]
+\hline\end{tabular}
+
+\centering
+\vspace {11mm}
+\begin{CJK*}{UTF8}{gbsn}
+{\zihao{2}\textbf{面向分布偏移场景的基于冻结大语言模型中间层的\\恶意软件检测方法}}
+\end{CJK*}
+\vskip 3mm
+
+{\zihao{3}\begin{CJK*}{UTF8}{gbsn}
+作者一$^{1)}$\quad 作者二$^{2)}$ \quad 作者三$^{1)}$($^*$通信作者)\end{CJK*}}
+
+\vspace {5mm}
+\zihao{6}{\begin{CJK*}{UTF8}{gbsn}
+$^{1)}$(单位一全称，北京 100000)
+\end{CJK*}}
+
+\zihao{6}{\begin{CJK*}{UTF8}{gbsn}
+$^{2)}$(单位二全称，北京 100000)
+\end{CJK*}}
+
+\vskip 5mm
+{\centering
+\begin{tabular}{p{160mm}}
+\zihao{5-}{
+\setlength{\baselineskip}{16pt}\selectfont{
+\noindent\begin{CJK*}{UTF8}{gbsn}\textbf{摘\quad 要\quad }\end{CJK*}
+\begin{CJK*}{UTF8}{gbsn}
+本文针对概念漂移条件下的低误报恶意软件检测问题，提出MELD方法。该方法将CAPE沙箱行为日志文本化后输入冻结的大语言模型编码器，从中间层提取部署表示，并训练经阈值校准的逻辑回归分类器。本文在一个覆盖448个恶意软件家族、共43500份沙箱报告的数据集上进行了系统评估。实验表明，在时间域外评估条件下，MELD的宏平均F1达到0.9952，在0.1\%误报率下仍保持97.19\%的真阳性率；在家族域外评估中，域外F1降幅仅为0.73个百分点。结果说明，在当前时间域外与家族域外评估条件下，冻结大语言模型的中间层比最终层更适合作为低误报部署表示。
+\end{CJK*}\par}}\\[2mm]
+
+\zihao{5-}{\noindent
+\begin{CJK*}{UTF8}{gbsn}\textbf{关键词}\end{CJK*}\quad
+\begin{CJK*}{UTF8}{gbsn}恶意软件检测；概念漂移；大语言模型；层选择；行为分析；沙箱\end{CJK*}
+}\\[2mm]
+\zihao{5-}{\begin{CJK*}{UTF8}{gbsn}\textbf{中图法分类号}\end{CJK*}
+\begin{CJK*}{UTF8}{gbsn}TP309\end{CJK*}\rm{\quad \quad \quad}
+\begin{CJK*}{UTF8}{gbsn}\textbf{DOI号:}\end{CJK*}}
+\end{tabular}}
+
+\vskip 3mm
+
+\begin{center}
+\zihao{3}{MELD: Frozen LLM Middle-Layer Representations for Malware Detection under Distribution Shift}\\
+\vspace {5mm}
+\zihao{5}{AUTHOR Yi$^{1)}$ \quad AUTHOR Er$^{2)}$ \quad AUTHOR San$^{1)}$}\\
+\vspace {2mm}
+\zihao{6}{$^{1)}$(Institution One, Beijing 100000, China)}
+\zihao{6}{$^{2)}$(Institution Two, Beijing 100000, China)}
+\end{center}
+
+\begin{tabular}{p{160mm}}
+\zihao{5}{
+\setlength{\baselineskip}{18pt}\selectfont{
+{\bf Abstract}\quad This paper studies low-FPR malware detection under concept drift. MELD textualizes CAPE sandbox artifacts, extracts deployment representations from frozen intermediate layers of a large language model, and trains a threshold-calibrated logistic classifier. On a dataset of 43,500 sandbox reports spanning 448 malware families, MELD achieves 0.9952 Macro-F1 on the Time-OOD split and retains 97.19\% TPR at 0.1\% FPR. Under leave-one-family-out evaluation, the OOD F1 degradation is only 0.73 percentage points. These results support the conclusion that, under the current Time-OOD and Family-OOD settings, frozen intermediate layers are a more favorable low-FPR deployment point than the final layer.
+\par}}\\
+
+\setlength{\baselineskip}{18pt}\selectfont{
+\zihao{5}{\noindent {\bf Keywords}\quad malware detection; concept drift; large language model; layer selection; behavioral analysis; sandbox\par}}
+\end{tabular}
+
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{p{0.05cm}p{16.15cm}}
+\multicolumn{2}{l}{\rule[4mm]{40mm}{0.1mm}}\\[-3mm]
+&\begin{CJK*}{UTF8}{gbsn}
+收稿日期：\quad \quad -\quad -\quad ；最终修改稿收到日期：\quad \quad -\quad -\quad 。本课题得到国家自然科学基金（No. XXXXXXXX）资助。作者一主要研究方向为恶意软件检测与机器学习安全，作者二主要研究方向为网络安全与人工智能，作者三（通信作者）主要研究方向为威胁情报与安全运营。E-mail: author1@example.edu.cn; author2@example.edu.cn; author3@example.edu.cn。
+\end{CJK*}
+\end{tabular}\end{table*}
+
+\clearpage\clearpage
+\begin{strip}
+\vspace {-13mm}
+\end{strip}
+\linespread{1.15}
+\zihao{5}
+\vskip 1mm
+\begin{CJK*}{UTF8}{gbsn}
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/threat_model}
+\input{sections/method}
+\input{sections/dataset}
+\input{sections/experiments}
+\input{sections/discussion}
+\input{sections/conclusion}
+\end{CJK*}
+
+\vspace {5mm}
+\centerline
+{\zihao{5}\begin{CJK*}{UTF8}{gbsn}\textbf{参~考~文~献}\end{CJK*}}
+\zihao{5-} \addtolength{\itemsep}{-1em}
+\vspace {1.5mm}
+\input{references_numeric}
+
+\begin{strip}
+\end{strip}
+
+\noindent {\zihao{5}\bf{\begin{CJK*}{UTF8}{hei}附录A\end{CJK*}}.}
+
+{\zihao{5-}\setlength\parindent{2em}\begin{CJK*}{UTF8}{gbsn}
+当前实验基于43500份带Markdown对齐数据的样本，其中恶意样本25722个、良性样本17778个。时间域外评估采用固定训练/验证/测试切分：训练集26100个样本（15433恶意、10667良性），验证集8699个样本（5144恶意、3555良性），测试集8701个样本（5145恶意、3556良性）。家族域外评估在分析窗口内选取LummaStealer、Formbook、SnakeKeylogger、AgentTesla、AsyncRAT、MassLogger、Stealc和RemcosRAT八个家族执行留一家族评估。所有层选择、阈值校准和超参数搜索仅使用训练集与验证集，测试集仅用于最终报告。
+\end{CJK*}}
+
+\vspace{2mm}
+
+{\zihao{5-}\setlength\parindent{2em}\begin{CJK*}{UTF8}{gbsn}
+当前结果应在两条边界下理解。第一，时间域外评估仅对恶意样本执行严格时间切分，由于良性样本缺少可靠时间戳，良性部分采用按比例随机划分。第二，数据集目前完成了SHA-256精确去重，但尚未完成基于二进制相似度、导入表或行为聚类的谱系级近重复清洗。因此，本文结论更准确地对应于当前评估条件下的低误报部署表示比较，而非已经完成严格双侧时序化与谱系级去泄漏审计后的最终上界。
+\end{CJK*}}
+
+\begin{strip}
+\end{strip}
+
+\begin{biographynophoto}
+\noindent
+\textbf{AUTHOR Yi}\ \ Born in 1990, Ph.D. candidate. His research interests include malware detection and machine learning security.
+\end{biographynophoto}
+
+\begin{biographynophoto}
+\noindent
+\textbf{AUTHOR Er}\ \ Born in 1975, Ph.D., Professor. His research interests include cybersecurity and artificial intelligence.
+\end{biographynophoto}
+
+\begin{biographynophoto}
+\noindent
+\textbf{AUTHOR San}\ \ Born in 1980, Ph.D., Researcher. His research interests include threat intelligence and security operations.
+\end{biographynophoto}
+
+\begin{strip}
+\end{strip}
+\zihao{5}
+\noindent \textbf{Background}
+
+\zihao{5-}{
+\setlength\parindent{2em}
+This paper addresses the practical challenge of malware detection under distribution shift. In real-world deployment, the key difficulty lies not in maximizing offline average accuracy, but in maintaining stable recall under strict false-positive-rate constraints as concept drift accumulates. Existing methods often depend on repeated backbone fine-tuning and therefore degrade rapidly when malware behaviors evolve over time and across families.
+
+The paper studies a focused question: given a frozen pre-trained large language model, which internal layer provides the most suitable deployment representation for low-FPR malware detection? To answer this question, the paper proposes MELD, which textualizes CAPE sandbox reports, extracts layer-wise representations from a frozen Qwen3-0.6B encoder, selects a deployment layer during development, and trains a calibrated logistic classifier on the selected representation. This design separates semantic feature extraction from detection decisions and reduces the need for continuous backbone retraining.
+
+Experiments on 43,500 sandbox reports spanning 448 malware families show that MELD achieves 0.9952 Macro-F1 on the Time-OOD split and retains 97.19\% TPR at 0.1\% FPR, while the strongest classical baseline drops to 90.48\% and structural baselines collapse to near zero. Under eight leave-one-family-out evaluations, the OOD F1 degradation is only 0.73 percentage points. These findings support a restrained conclusion: under the current Time-OOD and Family-OOD settings, frozen LLM intermediate layers provide a more favorable low-FPR deployment point than the final layer.}
+
+\end{document}

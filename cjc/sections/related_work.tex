@@ -1,0 +1,17 @@
+% 相关工作
+
+\section{\heiti 相关工作}
+\label{sec:related_work}
+
+\subsection{Transformer与大语言模型恶意软件检测}
+
+近年来，Transformer结构已被用于字节序列、恶意代码图像、物联网流量和API序列等多类恶意软件检测任务~\cite{electronics14071245,park2022vision,deng2024transmalde,rahali2021malbert,trizna2023nebula,sanchez2024transfer}。这些工作表明，自注意力机制能够从长序列行为中提取高层语义模式。然而，现有研究多围绕单一输入模态、分布内划分和主干微调展开，对严格低误报率约束与长期部署场景关注不足。尤其在行为分布持续漂移时，微调后的顶层表示更容易吸收训练域特定噪声，导致维护成本和重训练频率上升。
+
+\subsection{概念漂移与低误报率检测}
+
+恶意软件检测中的概念漂移已被系统研究。Pendlebury等人~\cite{pendlebury2019tesseract}指出，如果不消除时间与采样偏差，检测器会在看似优异的离线结果下快速退化。Barbero等人~\cite{9833659}进一步将注意力放到漂移检测、拒绝机制和阈值适配上，强调低误报率对实际部署的重要性。Li等人~\cite{li2024revisiting}则尝试通过域适应在控制流图表示上学习漂移不变特征。这些工作为本文提供了评价基准和问题背景，但它们要么依赖特定模态的特征工程，要么需要持续更新主干模型参数。相比之下，MELD更关注在冻结主干条件下维持部署阈值和召回稳定性。
+
+\subsection{冻结编码器与层探测}
+
+冻结预训练模型、仅训练轻量分类头的策略已在文本分类和安全应用中表现出良好的分布外稳健性~\cite{galal_federated_2024,ayub2024embedding,kumar2022finetuning}。在表示层面，Tenney等人~\cite{tenney2019bert}与Jawahar等人~\cite{jawahar2019does}的探测研究表明，Transformer中间层更偏向通用语义，而顶层更容易贴合训练目标。Chang等人~\cite{chang2025inforidge}观察到中上层存在与泛化相关的"泛化脊"现象，Dorszewski等人~\cite{dorszewski2024howri}在语音模型中也发现类似规律，表明冗余顶层并非总是部署最优选择。本文将这一思路引入恶意软件行为检测：在不改动Qwen3-0.6B主干参数的前提下，比较不同层在低误报率和分布转移条件下的表现，从而寻找更适合部署的中间层。
+

@@ -1,0 +1,306 @@
+% 实验
+
+\section{\heiti 实验}
+\label{sec:experiments}
+
+\subsection{实验设置}
+
+本文使用构建的MELD-DS-448数据集进行实验，共包含43500个样本（恶意样本25722个、良性样本17778个）。为全面评估MELD的稳健性，本文设计了两种互补的评估条件，并将开发阶段的选层与最终测试严格分离。
+
+\textbf{时间域外评估}（以下简称Time-OOD）对恶意样本执行严格的时间切分：2025年4月23日以前收集的恶意样本作为训练集，4月24日至6月14日收集的恶意样本作为验证集，6月15日及以后收集的恶意样本作为测试集。由于当前良性样本缺少可靠时间戳，良性样本按与恶意样本相同的比例随机划分到训练、验证和测试集合。本文未为良性样本构造代理时间标签，因为现有良性样本的采集时间与真实出现时间并不稳定，噪声时间戳可能比随机划分引入更强的评测偏差。因此，该评估条件属于"恶意样本按时间切分、良性样本按比例随机划分"的现实部署近似，而非对两类样本都完全时序化的理想设定。
+
+\textbf{家族域外评估}（以下简称Family-OOD）在分析窗口内选取八个最常见且具备完整数据的家族：LummaStealer、Formbook、SnakeKeylogger、AgentTesla、AsyncRAT、MassLogger、Stealc和RemcosRAT。每次实验留出一个家族的全部样本作为未见过的域外测试集，其余恶意样本按8:2划分为训练集和分布内验证集，良性样本按1:1随机配平。通过逐一轮换被留出的家族，共产生8组独立的实验结果。
+
+\begin{table}[htbp]
+\centering
+\caption{时间域外评估数据划分}
+\label{tab:split_accounting}
+\vspace {-2.5mm}
+\begin{center}
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{lcccc}
+\toprule
+集合 & 恶意 & 良性 & 总数 & 时间范围 \\
+\midrule
+训练集 & 15433 & 10667 & 26100 & 2024-11-01至2025-04-23 \\
+验证集 & 5144 & 3555 & 8699 & 2025-04-24至2025-06-14 \\
+测试集 & 5145 & 3556 & 8701 & 2025-06-15及以后 \\
+\bottomrule
+\end{tabular}
+}
+\end{center}
+\end{table}
+
+表\ref{tab:split_accounting}给出了时间域外评估的真实样本规模。与早期探索版本不同，本文最终结果直接报告真实训练、验证与测试规模，不依赖全局平衡下采样。
+
+\textbf{对比方法。}为系统评估MELD，本文将对比方法分为五类，各方法均从相同的CAPE报告中提取其原生输入模态。（i）\textbf{词法基线}：在词级和字符级$n$-gram（1--3阶）TF-IDF特征上训练$L_2$正则逻辑回归（$C=1.0$，类别平衡）。（ii）\textbf{嵌入基线}：Skip-gram Word2Vec（300维，窗口5）、BERT-base、BGE-small和代码感知嵌入模型Jina Code Embeddings~\cite{jina2024code}，各模型对均值池化嵌入训练校准逻辑分类头。（iii）\textbf{序列基线}：双层BiLSTM（256隐单元，dropout 0.3），最大池化后接逻辑分类头。（iv）\textbf{结构化方法}：API2Vec++~\cite{cui2024api2vecplus}和DA-CFG~\cite{li2024revisiting}，前者处理从CAPE行为日志提取的原生API调用序列，后者从CAPE反汇编和执行轨迹构建控制流图。（v）\textbf{提示基线}：GPT-4o-mini、Mistral-24B-Instruct、Gemma3-24B和Qwen3-0.6B在零样本设置下使用文本化CAPE报告进行分类；同时对Qwen3-0.6B执行LoRA微调（秩8，学习率$5\times10^{-5}$，5轮），仅更新最后两个Transformer块的适配器参数。提示基线使用5个指令模板投票，温度0，top-$p$ 0.1，最多生成8个token。由于提示模型不输出校准概率，本文报告其正向预测率（PPR）替代AUROC/AUPR。
+
+实验在配备四块NVIDIA H200 NVL GPU的服务器上运行。所有可训练基线均使用种子40、41、42重复三次，报告均值。1\%误报率阈值由标准Time-OOD主套件导出，0.1\%误报率则通过独立低误报率套件在同一条件下重新校准。所有层选择、阈值校准和超参数确定仅在训练集与验证集上完成，测试集只用于最终报告。
+
+\subsection{层选择行为分析}
+
+本节首先回答层选择问题：在冻结同一主干网络时，是否存在比最终层更适合作为低误报部署表示的中间层。表\ref{tab:layer}给出了五个同骨干控制变体在时间域外评估上的结果。其中，自适应选层、无惩罚选层和仅分布内选层三种策略选出的最优层均落在中间层区域（三次实验的平均层索引分别为11.67、11.33和9.00，小数点源于三次独立实验选出层索引的平均），而固定最终层在所有同骨干控制中表现最弱。
+
+这种差异在极低误报率下尤为突出：在0.1\%误报率下，三种中间层变体仍保持约0.9965--0.9966的TPR，而固定最终层的TPR骤降至0.2872。这一结果表明，部署层的选择会显著影响冻结主干下的最终检测性能。
+
+在当前时间域外数据划分下，自适应选层与无惩罚选层之间的差距较小，说明惩罚项在当前条件下并非关键因素。因此，本文最主要的实证结论是"冻结大语言模型的中间层明显比最终层更适合作为低误报部署表示"，而非"某一惩罚项在所有条件下都显著更优"。
+
+为验证这一结论不只是Qwen3-0.6B的特例，本文在LLaMA2-7B上重复了层选择实验。表\ref{tab:cross_backbone}将两个骨干按层组汇总，两个模型均在中间层组（11--15层）取得最优性能，但Qwen3-0.6B在20层之后急剧退化，而参数量更大的LLaMA2-7B层间差异较为平坦。这表明小型模型的层选择收益更为显著，同时也说明"中间层优于最终层"并非单一架构的偶然特性。
+
+\begin{table}[htbp]
+\centering
+\caption{跨骨干层选择对比（时间域外评估，按层组汇总）}
+\label{tab:cross_backbone}
+\vspace {-2.5mm}
+\begin{center}
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{Qwen3-0.6B} & \multicolumn{2}{c}{LLaMA2-7B} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+层组 & F1 & AUROC & F1 & AUROC \\
+\midrule
+1--5 & 0.9824 & 0.9971 & 0.9841 & 0.9980 \\
+6--10 & 0.9891 & 0.9991 & 0.9918 & 0.9995 \\
+\textbf{11--15} & \textbf{0.9952} & \textbf{0.9998} & \textbf{0.9943} & \textbf{0.9997} \\
+16--20 & 0.9863 & 0.9982 & 0.9946 & 0.9997 \\
+21--25 & 0.9787 & 0.9965 & 0.9941 & 0.9996 \\
+26--28 & 0.9726 & 0.9942 & 0.9940 & 0.9996 \\
+\bottomrule
+\end{tabular}
+}
+\end{center}
+\end{table}
+
+表\ref{tab:efficiency}量化了使用第15层与使用全部28层在效率上的差异。选择中间层不仅提高了检测性能，还将理论浮点运算量降低46.4\%、峰值显存减少20.5\%、单样本延迟缩短32.4\%。
+
+\begin{table}[htbp]
+\centering
+\caption{第15层与全模型（28层）的效率对比}
+\label{tab:efficiency}
+\vspace {-2.5mm}
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+指标 & 第15层 & 第28层 & 改进 \\
+\midrule
+\textbf{性能} & & & \\
+\quad F1 & 0.9952 & 0.9726 & +0.0226 \\
+\quad AUROC & 0.9998 & 0.9942 & +0.0056 \\
+\textbf{开销} & & & \\
+\quad FLOPs (B) & 386.6 & 721.7 & $-46.4\%$ \\
+\quad 显存 (MB) & 1210 & 1522 & $-20.5\%$ \\
+\quad 延迟 (ms) & 55.9 & 82.7 & $-32.4\%$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{同骨干部署层对照（时间域外评估）}
+\label{tab:layer}
+\vspace {-2.5mm}
+\begin{center}
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{lccccc}
+\toprule
+方法 & 平均层索引 & F1 & AUROC & 1\%FPR下TPR & 0.1\%FPR下TPR \\
+\midrule
+\textbf{自适应选层} & 11.67 & 0.9938 & 0.9999 & 0.9992 & 0.9966 \\
+无惩罚选层 & 11.33 & 0.9943 & 0.9998 & 0.9992 & 0.9966 \\
+仅分布内选层 & 9.00 & 0.9940 & 0.9998 & 0.9988 & 0.9965 \\
+固定最终层 & 28.00 & 0.9917 & 0.9985 & 0.9934 & 0.2872 \\
+L11--L15均值 & L11--L15 & 0.9942 & 0.9994 & 0.9981 & 0.9936 \\
+\bottomrule
+\end{tabular}
+}
+\end{center}
+\end{table}
+
+\subsection{时间域外性能评估}
+
+本节回答第二个问题：当部署层在开发阶段固定之后，它在未来月份中是否仍能保持低误报率下的有效召回。表\ref{tab:time_ood}给出了所有方法在时间域外测试集上的综合性能，所有方法均从相同的CAPE报告提取各自原生输入。
+
+MELD-L15在宏平均F1（0.9952）和AUROC（0.9998）上整体领先，最强经典基线TF-IDF（词级）达到0.9905。提示基线的正向预测率在0.162--0.913间波动，说明缺少校准头的大语言模型在规模化数据集上表现不稳定；即使对Qwen3-0.6B执行LoRA微调，F1也下降到0.2720，表明小规模提示解释能力不能直接转化为部署级性能。结构化基线API2Vec++和DA-CFG在时间漂移下分别退化到0.9349和0.8246的F1，因其采样策略在面对新行为序列时较为脆弱。
+
+表\ref{tab:time_ood_low_fpr}进一步报告低误报率下的性能。MELD-L15在1\%误报率下保持0.9946的TPR，在0.1\%误报率下为0.9719；词级TF-IDF在0.1\%误报率下降至0.9048，神经网络基线因校准尾部不佳而大幅崩溃。
+
+\begin{table}[htbp]
+\centering
+\caption{时间域外综合性能比较（三次种子均值）。标*的方法依赖提示输出，不提供校准概率。}
+\label{tab:time_ood}
+\vspace {-2.5mm}
+\begin{center}
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{lcccc}
+\toprule
+方法 & 宏平均F1 & AUROC & AUPR & PPR \\
+\midrule
+\textbf{MELD-L15} & \textbf{0.9952} & \textbf{0.9998} & \textbf{0.9999} & -- \\
+TF-IDF（词） & 0.9905 & 0.9995 & 0.9995 & -- \\
+BERT & 0.9771 & 0.9971 & 0.9968 & -- \\
+Word2Vec & 0.9470 & 0.9821 & 0.9784 & -- \\
+BGE & 0.9312 & 0.9804 & 0.9792 & -- \\
+API2Vec++ & 0.9349 & 0.5911 & 0.3919 & -- \\
+DA-CFG & 0.8246 & 0.8719 & 0.8261 & -- \\
+LSTM & 0.8139 & 0.8923 & 0.8835 & -- \\
+GPT-4o-mini* & 0.7120 & -- & -- & 0.839 \\
+Mistral 24B* & 0.6900 & -- & -- & 0.913 \\
+Gemma3 24B* & 0.6210 & -- & -- & 0.770 \\
+Qwen3 0.6B* & 0.4910 & -- & -- & 0.227 \\
+Qwen3 0.6B（微调）* & 0.2720 & -- & -- & 0.162 \\
+\bottomrule
+\end{tabular}
+}
+\end{center}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{时间域外低误报率下的TPR}
+\label{tab:time_ood_low_fpr}
+\vspace {-2.5mm}
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+方法 & 1\%FPR下TPR & 0.1\%FPR下TPR \\
+\midrule
+\textbf{MELD-L15} & \textbf{0.9946} & \textbf{0.9719} \\
+TF-IDF（词） & 0.9884 & 0.9048 \\
+TF-IDF（字符） & 0.9732 & 0.8786 \\
+BERT & 0.9423 & 0.6012 \\
+BGE & 0.7284 & 0.2941 \\
+Word2Vec & 0.8362 & 0.1187 \\
+LSTM & 0.2241 & 0.0294 \\
+API2Vec++ & 0.0126 & 0.0012 \\
+DA-CFG & 0.0683 & 0.0000 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+从时间域外结果看，冻结大语言模型的中间层在未来月份压力测试中仍保持稳定，而同骨干最终层、各类嵌入基线和结构化方法在严格误报率下均出现明显退化。需要说明的是，该结果应理解为不对称时间压力测试的证据（恶意样本按时间切分、良性样本按比例随机划分），而非严格双侧时间外推下的终局证明。
+
+\subsection{家族域外稳健性评估}
+
+前述时间域外评估回答了"部署层能否跨时间迁移"的问题，本节进一步通过家族域外评估提供互补的外部泛化证据。表\ref{tab:family_ood}报告8个家族的留一评估的核心指标（每次留出620--1180个恶意样本）。MELD-L15的域外F1降幅仅0.0073（0.73个百分点），同时保持0.9998的AUROC，表明层选择策略的泛化性超越了训练家族分布。经典TF-IDF基线虽仍具竞争力，但F1降幅$\geq$0.0205；神经网络基线退化更大，尤其是API2Vec++在事件排列方式变化时采样策略变得脆弱。
+
+表\ref{tab:family_ood_low_fpr}报告低误报率下的性能。MELD-L15在1\%误报率下保持0.9953的TPR（95\%置信区间$[0.9914, 0.9982]$），在0.1\%误报率下为0.9771。竞争方法或大幅损失召回（TF-IDF字符降至0.8891），或因校准分位数低于分数噪声底线而崩溃到近零召回。
+
+\begin{table}[htbp]
+\centering
+\caption{家族域外核心指标（8组均值，三次种子均值）}
+\label{tab:family_ood}
+\vspace {-2.5mm}
+\begin{center}
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{lcccc}
+\toprule
+方法 & 分布内F1 & 域外F1 & $\Delta$F1 & 域外AUROC \\
+\midrule
+\textbf{MELD-L15} & \textbf{0.9949} & \textbf{0.9876} & \textbf{$-$0.0073} & \textbf{0.9998} \\
+TF-IDF（词） & 0.9934 & 0.9729 & $-$0.0205 & 0.9994 \\
+TF-IDF（字符） & 0.9900 & 0.9645 & $-$0.0255 & 0.9991 \\
+BERT & 0.9785 & 0.9505 & $-$0.0280 & 0.9957 \\
+Word2Vec & 0.9594 & 0.9184 & $-$0.0410 & 0.9880 \\
+BGE & 0.9443 & 0.8866 & $-$0.0577 & 0.9823 \\
+API2Vec++ & 0.9086 & 0.8620 & $-$0.0466 & 0.5935 \\
+LSTM & 0.8643 & 0.7981 & $-$0.0662 & 0.9284 \\
+DA-CFG & 0.8149 & 0.7740 & $-$0.0409 & 0.8288 \\
+\bottomrule
+\end{tabular}
+}
+\end{center}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{家族域外低误报率下的TPR（8组均值）}
+\label{tab:family_ood_low_fpr}
+\vspace {-2.5mm}
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+方法 & 1\%FPR下TPR & 0.1\%FPR下TPR \\
+\midrule
+\textbf{MELD-L15} & \textbf{0.9953} & \textbf{0.9771} \\
+TF-IDF（词） & 0.9902 & 0.9044 \\
+TF-IDF（字符） & 0.9762 & 0.8891 \\
+BERT & 0.9452 & 0.6196 \\
+BGE & 0.7352 & 0.3234 \\
+Word2Vec & 0.8496 & 0.1398 \\
+LSTM & 0.2376 & 0.0344 \\
+API2Vec++ & 0.0098 & 0.0009 \\
+DA-CFG & 0.0694 & 0.0000 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+\subsection{文本化策略消融}
+
+本节在时间域外验证集上固定第15层线性探测分类器和校准流程，逐项消融文本化流水线的各组成部分，以定量回答MELD究竟依赖哪类行为线索。每种变体使用三个随机种子重新训练，表\ref{tab:ablation}报告宏平均F1均值。
+
+\begin{table}[htbp]
+\centering
+\caption{文本化策略消融（时间域外验证集F1，$\Delta$F1为相对基线的绝对变化）}
+\label{tab:ablation}
+\vspace {-2.5mm}
+\begin{center}
+\begin{tabular}{llcc}
+\toprule
+类别 & 变体 & F1 & $\Delta$F1 \\
+\midrule
+基线 & 默认（去哈希） & \textbf{0.9790} & -- \\
+语义内容 & 仅保留结构标记 & 0.7370 & $-$0.2420 \\
+ & 仅保留行为动词 & 0.8540 & $-$0.1250 \\
+结构信息 & 移除进程树 & 0.9700 & $-$0.0090 \\
+ & 扁平化缩进 & 0.9700 & $-$0.0090 \\
+ & 纯文本（无Markdown） & 0.9760 & $-$0.0030 \\
+噪声/元数据 & 移除数字 & \textbf{0.9860} & $+$0.0070 \\
+ & 移除时间戳 & 0.9840 & $+$0.0050 \\
+ & 保留哈希 & 0.9810 & $+$0.0020 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+结果揭示三个层次：第一，语义化叙述是性能的主要来源——移除语义句子（仅保留结构标记）使F1下降0.2420，即使仅保留行为动词F1仍下降0.1250；第二，进程树层次和Markdown格式提供0.3--0.9个百分点的辅助增益，而非主导信号；第三，移除数字和时间戳反而略微提升性能，说明这些与样本身份绑定较强的元数据并非收益来源，过度保留可能放大伪相关特征。
+
+\subsection{报告复杂度敏感性分析}
+
+为检验MELD是否依赖报告长度或排版等表面代理特征，本文设计三组实验，表\ref{tab:complexity}汇总结果。
+
+\begin{table}[htbp]
+\centering
+\caption{报告复杂度敏感性分析（MELD-L15）}
+\label{tab:complexity}
+\vspace {-2.5mm}
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+场景 & 指标 & 结果 \\
+\midrule
+基线训练 & 宏平均F1 & 0.9810 \\
+规避攻击 & 攻击后F1 & 0.9810 \\
+ & 成功规避率 & 0.024 \\
+交叉复杂度 & 恶意+简单模板准确率 & 0.968 \\
+ & 良性+复杂模板准确率 & 0.948 \\
+平衡训练 & $\Delta$F1 & $+$0.0020 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+规避攻击实验使用保留时间戳和结构但移除语义线索的模板重写行为段落，仅实现2.4\%的成功规避率（攻击后F1保持0.9810）。交叉复杂度实验将Markdown主题在良性与恶意样本之间互换，两种场景下的准确率均在0.948以上，排除了排版本身系统性触发误报的可能。这些结果表明MELD的区分能力来自行为语义内容而非表面格式特征。
+
+\subsection{案例分析}
+
+为直观展示MELD的检测逻辑，本文选取一个来自家族域外测试集的LummaStealer样本进行分析。该样本的SHA-256前缀为"a3f7..."，在人工复核中表现出典型的信息窃取与进程注入行为组合，适合用于说明中间层表示可能响应的联合语义线索。
+
+该样本的行为特征如下：通过"rundll32.exe"从临时目录加载DLL，向"Run"注册表键写入持久化条目，随后发起HTTPS连接访问硬编码的C2域名。文本化报告中的关键语句包括"通过WriteProcessMemory向explorer.exe注入代码""调用CryptUnprotectData读取浏览器凭证""向外部主机发送数据"等。
+
+TF-IDF将较高权重分配给"CreateFileW""RegOpenKeyExW"等高频词元，但这些调用在良性安装程序中同样常见，容易稀释与凭证窃取相关的区分信号。相比之下，MELD的第15层表示能够同时响应"进程注入+凭证访问+数据外泄"这一组联合语义线索，而不是仅依赖单个API名称或局部共现模式。
+
+从该样本的高分响应可以看出，最具区分性的语义线索主要集中在三类行为：其一，针对非子进程的WriteProcessMemory调用；其二，访问浏览器路径的CryptUnprotectData调用；其三，文件读取后紧接外部网络连接。这三类线索与前文家族域外评估中的整体观察一致，即MELD更倾向于利用跨家族共享的恶意行为语义，而非依赖某一类家族特有的词法指纹。
