@@ -13,5 +13,5 @@
 
 \subsection{冻结编码器与层探测}
 
-冻结预训练模型、仅训练轻量分类头的策略已在文本分类和安全应用中表现出良好的分布外稳健性~\cite{galal_federated_2024,ayub2024embedding,kumar2022finetuning}。在表示层面，Tenney等人~\cite{tenney2019bert}与Jawahar等人~\cite{jawahar2019does}的探测研究表明，Transformer中间层更偏向通用语义，而顶层更容易贴合训练目标。Chang等人~\cite{chang2025inforidge}观察到中上层存在与泛化相关的"泛化脊"现象，Dorszewski等人~\cite{dorszewski2024howri}在语音模型中也发现类似规律，表明冗余顶层并非总是部署最优选择。本文将这一思路引入恶意软件行为检测：在不改动Qwen3-0.6B主干参数的前提下，比较不同层在低误报率和分布转移条件下的表现，从而寻找更适合部署的中间层。
+冻结预训练模型、仅训练轻量分类头的策略已在文本分类和安全应用中表现出良好的分布外稳健性~\cite{galal_federated_2024,ayub2024embedding,kumar2022finetuning}。在表示层面，Tenney等人~\cite{tenney2019bert}与Jawahar等人~\cite{jawahar2019does}的探测研究表明，Transformer中间层更偏向通用语义，而顶层更容易贴合训练目标。Chang等人~\cite{chang2025inforidge}观察到中上层存在与泛化相关的"泛化脊"现象，Dorszewski等人~\cite{dorszewski2024howri}在语音模型中也发现类似规律，表明最终层并非总是部署的最优选择。本文将这一思路引入恶意软件行为检测：在不改动Qwen3-0.6B主干参数的前提下，比较不同层在低误报率和分布转移条件下的表现，从而寻找更适合部署的中间层。
 
