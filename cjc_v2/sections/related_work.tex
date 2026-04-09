@@ -1,0 +1,18 @@
+% 相关工作
+
+\section{\heiti 相关工作}
+\label{sec:related_work}
+
+\subsection{基于大语言模型的恶意软件检测}
+
+近年来，Transformer架构已被广泛应用于恶意软件检测领域，其输入模态涵盖字节序列~\cite{electronics14071245}、二进制图像~\cite{park2022vision}、物联网流量~\cite{deng2024transmalde}、动态行为日志与API序列~\cite{rahali2021malbert,trizna2023nebula,sanchez2024transfer,9715123,9796786,10844891}等。近期，针对Android恶意软件检测，也出现了基于LLM（large language model，大语言模型）的方法探索~\cite{qian2025lamd,11050827}。综述工作系统总结了Transformer在恶意软件分析中的应用边界与挑战~\cite{kunwar2025sok}。现有研究通常采用微调或直接利用最终层嵌入两种策略。然而，已有研究多在分布内数据划分上进行评估，对低误报率约束和概念漂移场景关注不足~\cite{kunwar2025sok,dambra2023decoding,lucas2024robust}。目前，尚无工作系统性地考察冻结LLM不同层的表示在恶意软件检测中的性能差异。
+
+\subsection{概念漂移与低误报率检测}
+
+在恶意软件检测领域，概念漂移问题已被系统研究。Pendlebury等人~\cite{pendlebury2019tesseract}指出，时间和空间偏差会导致检测器性能被严重高估；Barbero等人~\cite{9833659}强调了漂移检测、拒绝机制和阈值适应在实际部署中的重要性；Li等人~\cite{li2024revisiting}尝试通过域适应学习漂移不变特征；Lucas等人~\cite{lucas2024robust}则从训练效率与鲁棒性角度，重新讨论了Windows恶意软件检测器的构建方式。上述研究为本文提供了评估方法论的参考，但其解决思路主要集中在特征工程、鲁棒训练或主干模型的持续更新，与本文关注的层选择维度正交。
+
+\subsection{Transformer层间表示分析}
+
+Transformer模型各层编码不同抽象级别信息的现象，已在NLP（natural language processing，自然语言处理）领域得到广泛研究。Tenney等人~\cite{tenney2019bert}和Jawahar等人~\cite{jawahar2019does}通过探测实验发现，BERT模型的中间层保留更为通用的语义信息，而顶层倾向于贴合预训练目标。Rogers等人~\cite{rogers2020bertology}进一步综述了BERT模型各层的语言学与任务相关特征。近期的相关研究进一步扩展了这一认识：Skean等人~\cite{skean2025layerbylayer}在32个下游任务上系统验证了冻结Transformer中间层的表示优于最终层，并提出了基于信息论和几何度量的统一分析框架；Dorszewski等人~\cite{dorszewski2024howri}在其他序列表征模型上也观察到了中上层与最终层之间的性能差异；Chang等人~\cite{chang2025inforidge}发现中上层存在与泛化能力相关的“信息脊”现象。
+
+然而，上述研究主要集中于NLP或计算机视觉任务，层间差异通常为2--5个百分点。本文将这一研究问题扩展至恶意软件检测的低误报率场景，观察到层间在TPR@0.1\%FPR指标上的跨度可达10至35个百分点。该结果说明，在安全部署任务中，低误报率FPR指标对表示质量差异更为敏感。

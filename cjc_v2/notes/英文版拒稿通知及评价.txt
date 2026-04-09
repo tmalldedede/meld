@@ -1,0 +1,205 @@
+S&P 2026 Cycle 2 Paper #904 Reviews and Comments
+===========================================================================
+Paper #904 MELD: Frozen LLM Representations for Drift-Robust Malware
+Detection
+
+
+Review #904A
+===========================================================================
+
+Paper Summary
+-------------
+The paper presents MELD, an LLM-based framework for dynamic analysis-based malware detection. MELD leverages CAPE reports and mainly consists of identifying the inner layer in an LLM that would particularly benefit from fine-tuning. As an additional contribution, the authors release a dataset containing 44,057 execution traces.
+
+Technical Correctness
+---------------------
+3. Fixable Major Issues
+
+Technical Correctness Comments
+------------------------------
+While the methodology appears sound, the experimental evaluation may present some issues and biases that would need addressing before publication.
+
+Scientific Contribution
+-----------------------
+2. Provides a New Data Set For Public Use
+3. Creates a New Tool to Enable Future Science
+6. Provides a Valuable Step Forward in an Established Field
+
+Presentation
+------------
+2. Minor Flaws in Presentation
+
+Presentation Comments
+---------------------
+The paper reads very well and it is well detailed, all in all. Nevertheless, some sections need clarification in some key aspects. More details in the comments to the authors section.
+
+Comments to Authors
+-------------------
+I thank the authors for their contribution. I believe that they may have produced an important step forward in malware detection, and I praise the quality of their writing. Nevertheless, I believe their paper presents some issues, which need to be addressed before publication, particularly in relation to the experimental evaluation of MELD. More details to follow.
+
+Strengths:
+1. The paper reads very well.
+2. The authors released the dataset they built for the evaluation.
+3. Many baselines are included in the evaluation.
+4. The paper includes an analysis of the complexity of MELD.
+5. Calibration is done by following industrial standards (0.1% FPR threshold).
+
+Weaknesses:
+1. The threat model assumes sandbox integrity, an unrealistic assumption due to the existence of evasive malware.
+2. Capping the API call traces makes MELD vulnerable to evasive behaviors.
+3. The dataset violates C3 of Tesseract (unrealistic malware to goodware ratio).
+4. Family-OOD evaluation may break temporal constraints.
+5. Results of RQ1 may come from the test set and are subsequently used for model calibration (possible data snooping).
+
+**Evasive Malware**
+The assumption on sandbox integrity made by the authors in their threat model may be unrealistic, as modern malware is known to evade dynamic analysis environments. I am aware that the paper's contribution lies in the classification framework and not on the sandbox technology used; nevertheless, this assumption questions the detector's effectiveness in the real world.
+
+More importantly, the paper mentions capping the number of API calls used for classification. I am aware of the computational (and monetary) cost of querying very large textual prompts; however, selecting only the first N calls make the system vulnerable to classic and simple evasion attacks such as showing benign behaviors irrelevant for classification (e.g., https://www.sciencedirect.com/science/article/abs/pii/S0167404821003746). Contrary to the first issue I reported, this weakness concerns directly the classification framework proposed by the authors.
+
+**Dataset**
+As I previously stated, releasing a large malware dataset is a well-appreciated contribution of the paper. Unfortunately though, the dataset contains an unrealistic ratio of malware to goodware, which has been shown to inflate results in Tesseract (Pendlebury et al at Usenix Security 2019). 
+
+**Potential Data Snooping**
+In the evaluation, the authors test MELD by removing one family at a time from the training set. This is a clever way to evaluate the performance of a detector in the presence of unknown families. Nevertheless, the text seems to suggest that no temporal constraints were put in place for this scenario. I am aware that the focus here is on families; however, ensuring time separation between train and test splits is still required to avoid leakage from "future" families that share common characteristics with older ones.
+
+Moreover, the authors do not specify which splits of the dataset were used to answer RQ1, with the paper seeming to suggest that the full dataset was in fact used. As the results of RQ1 are used to calibrate the detector (via layer selection), using the entire dataset would introduce an evaluation bias related to data snooping (check Dos and Don'ts of Machine Learning for Cyber Security at Usenix Sec 2022).
+
+**Minor**
+1. Raising warnings when training and live score distributions differ more than a certain average threshold is interesting. It would have been interesting to compare this with rejection mechanisms (e.g., https://ieeexplore.ieee.org/abstract/document/9833659?casa_token=OKVzF9OTFw4AAAAA:GX5iwo4Lgrdr1CIMRMauZBZOf7RMCB0fSxg_Owr-tWVqlj9BYTYc95Jvp1kGhZ8-VHKHUsWHZA)
+
+2. Comparing against several baselines is a pro of the paper. Nevertheless, the authors could have used real sota methods (e.g., e.g., Zhang et al at AAAI 2020 and Li et al. in Computers & Security 2022)
+a. https://ojs.aaai.org/index.php/AAAI/article/view/5474
+b. https://www.sciencedirect.com/science/article/abs/pii/S0167404822000840
+
+3. The paper mentions demoting low entropy API calls to footnotes. The authors should better clarify what API calls qualify as "low entropy" and why they are demoted to footnotes.
+
+Recommended Decision
+--------------------
+3. Weak Reject (Can be Convinced by a Champion)
+
+Reviewer Confidence
+-------------------
+2. Highly Confident
+
+Should this submission be reviewed by the Research Ethics Committee?
+--------------------------------------------------------------------
+1. No
+
+
+
+Review #904B
+===========================================================================
+
+Paper Summary
+-------------
+This paper proposes using the representations produced by a frozen, pre-trained LLM to perform malware detection using carefully processed artifacts from sandbox reports. The core of their approac1h MELD: 1) processing raw sandbox output into a well-structured report with runtime actions, static file information and attack knowledge; 2) selecting the best layer in the LLM for performance and robustness to concept drift; 3) training a linear probe on top of this layer's aggregated represenations across tokens for malware detection; 4) calibrating the confidence thresholds of these probes for achieving low FPR during testing. MELD is compared against both simpler and other LLM-based approaches and demonstrates better performance under concept drift (in both temporal and new-family settings)
+
+Technical Correctness
+---------------------
+3. Fixable Major Issues
+
+Technical Correctness Comments
+------------------------------
+1) One of the main assertions/contributions of the paper seems to be model-specific behavior and not a general trend (which is left unexplained).
+
+A significant portion of MELD is dedicated to layer selection, with the claim that earlier layers and later layers extract features with different properties (hence, we should select the best layer).
+
+Although this seems to be the case for QWEN-0.6B (for reasons unknown, as this claim is not experimentally validated with interpretability methods); it is not the case for Lllama2-7B (Table 6 and Figure 4). For Llama, any layer after the middle yields similar performance (and even earlier layers have decent performance).
+
+This makes me think that this behavior might be specific to certain LLM families. In the ML literature, Qwen models are known to display some weird/unexpected behaviors already (e.g., they can be fine-tuned on random labeled data and still improve performance [1]).
+
+Therefore, it is difficult to use the observation from a single model to make a generalized claim. 
+
+I suggest that the authors approach this claim more systematically by employing interpretability methods. For example, you can use attention-based methods to present important tokens in the input, or attach decoders at each layer (e.g., using tuned lens [2]) and analyze what text is outputted at each layer in response to the given prompt.
+
+2) Using the representations of pre-trained LLM risks data leakage from the test set.
+
+This is always a risk when we benchmark LLM-based methods on historical datasets. For example, Qwen3 is released in mid-2025, and it's likely that it was already exposed to many artifacts (blogs, forum posts, code, signatures) relating to the malware families in your benchmark. 
+
+Even for Llama2-7b (released in 2023), this is still a risk, because the most common families in your evaluation already existed at that time. 
+
+The fact that removing the hash information (which by itself is a meaningless string that should not contribute to any detection) causes ~%1 drop in F1-score in Table 9 tells me this leakage might be happening.
+
+You can eliminate this risk by evaluating older LLM backbones and considering only new malware families that appeared well after the LLM's release date.
+
+3) It's unclear where the benign samples are sourced from.
+
+It carefully looked at the dataset details but couldn't find where the benign samples came from. This is an important detail because using a biased benign distribution (e.g., only from Windows binaries) will make the task artificially easy by introducing spurious features.
+
+I recommend sharing more details on benign samples.
+
+4) No deeper analysis of the important input features that enable high performance of MELD.
+
+We know MELD performs remarkably well, but it would be useful to dive deeper into what it use to achieve this (going beyond the ablation in Section 7.5). For example, you can consider adding specific case studies where only MELD is correct (and baselines are wrong), and show what features are relied on to make the correct predictions.
+
+This would give me more confidence that MELD is actually learning/using meaningful features and not artifacts.
+
+5) Balancing the test set using ground truth labels leads to an unfeasible experiment setup.
+
+Is the explanation in Section 7.1 accurate? If so, you must avoid doing this in your evaluation since it is not a realistic practice, and we know that it often leads to overestimation of performance [3]. 
+
+6) No details on sandbox configurations.
+
+Sandboxes are designed to analyze malware, and their outputs are specifically tailored to help malware analysts. These configurations evolve to enable analysis of newer malware variants. It's known that these configurations introduce behavioral artifacts that separate malware from benign (which inflates the ML performance) [4]. More importantly, your experiments cannot rely on a sandbox version/configuration that didn't exist during your training split. LLMs are particularly good at picking up on these subtle biases. 
+
+I suggest that the authors present sandbox configurations/versions in more detail and ensure a realistic experiment setup (if that's not the case).
+
+7) The embedding-based baseline uses an outdated embedding model.
+
+I recommend using a modern embedding model (instead of BERT), and even consider models specifically tuned for coding (e.g., [5]), while still paying attention to the problem I raised in (2). This might improve the performance of this very straightforward and reasonable baseline.
+
+
+[1] https://www.interconnects.ai/p/reinforcement-learning-with-random
+
+[2] https://github.com/AlignmentResearch/tuned-lens
+
+[3] https://www.usenix.org/conference/usenixsecurity19/presentation/pendlebury
+
+[4] https://arxiv.org/pdf/2405.06124
+
+[5] https://huggingface.co/jinaai/jina-code-embeddings-1.5b
+
+Scientific Contribution
+-----------------------
+2. Provides a New Data Set For Public Use
+6. Provides a Valuable Step Forward in an Established Field
+
+Scientific Contribution Comments
+--------------------------------
+LLM-based approaches for malware detection have become popular in the last couple of years. MELD is an addition that makes a few contributions: 1) converting the sandbox reports to a well-structured narrative; 2) using the frozen representations, instead of the decoded text outputs.
+
+Both of these methods have been used in other applications, but their application to malware detection is an important addition.
+
+However, the presented results show that the performance improvement over a very simple n-gram-based TF-IDF baseline is remarkably low. The gap only grows slightly when FPR is set to 0.1%. This high performance of a simple baseline weakens the methodical contributions of the work.
+
+Presentation
+------------
+2. Minor Flaws in Presentation
+
+Presentation Comments
+---------------------
+Some suggestions:
+
+1) Discuss the details of benign samples.
+2) Use percentages instead of ratios (makes reading easier).
+3) Explain what "sandbox annotations" are in the CAPE report.
+
+Comments to Authors
+-------------------
+Thank you for your submission. I enjoyed reading it. 
+
+Approaches like MELD that build on the strengths of LLMs are very promising, and I believe they'll become commonly used in the near future. This is why I believe we have to get their evaluation right to avoid the mistakes in the past (where we consistently overestimated the performance of ML-based solutions in malware detection).
+
+I raised many points in the technical correctness comments. Please consider addressing them to improve your evaluation.
+
+Recommended Decision
+--------------------
+3. Weak Reject (Can be Convinced by a Champion)
+
+Reviewer Confidence
+-------------------
+2. Highly Confident
+
+Should this submission be reviewed by the Research Ethics Committee?
+--------------------------------------------------------------------
+1. No

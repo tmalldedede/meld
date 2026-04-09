@@ -1,0 +1,106 @@
+% 方法
+
+\section{\heiti 方法}
+\label{sec:method}
+
+图~\ref{fig:architecture}展示了MELD的整体工作流程。MELD的核心思路是：冻结预训练大语言模型（large language model，LLM）的全部参数，逐层提取并缓存文档表示，随后在验证集上以实际部署指标TPR@0.1\%FPR（误报率为0.1\%时的真阳性率）为标准选出最优部署层，最后在该层表示上训练轻量级逻辑回归分类器。该流程适用于任意支持输出隐藏状态的预训练模型。
+
+\begin{figure*}[!t]
+\centering
+\centerline{\includegraphics[width=0.96\textwidth]{meld_architecture_v2.png}}
+\caption{MELD工作流程概览。各模块对应关系：行为日志文本化见算法~\ref{alg:textualization}（第~\ref{sec:textualization}节），自适应层选择见算法~\ref{alg:layer_selection}（第~\ref{sec:layer_selection}节）。图中“选择第$i^\star$层作为部署层”表示自适应选层的输出结果，具体层索引由算法~\ref{alg:layer_selection}在开发阶段确定。}
+\label{fig:architecture}
+\end{figure*}
+
+MELD整体分为四个阶段：（1）将CAPE沙箱输出整理为结构化Markdown文档，在控制文本长度的同时保留行为证据链；（2）使用冻结的预训练模型逐层提取均值池化嵌入并缓存至磁盘；（3）在验证集上逐层训练逻辑回归分类器，并以TPR@0.1\%FPR为标准选择部署层；（4）在选定层上完成阈值校准并部署。
+
+\subsection{行为日志文本化}
+\label{sec:textualization}
+
+动态恶意软件分析产生异构信号，涵盖进程树、API调用、文件和注册表操作、网络连接及沙箱注释等。这些信号在格式和粒度上存在差异，若直接输入大语言模型，既不利于跨样本对齐，也会降低冻结编码器提取一致语义特征的能力。为此，本文定义文本化算子$T$，将CAPE报告$B=\{P,A,F,N,M\}$映射为结构化Markdown文档，其中$P$表示进程信息，$A$表示API调用，$F$表示文件操作，$N$表示网络活动，$M$表示元数据。各模态通过专用渲染函数处理：$T_P$将进程树转为缩进层次文本，$T_A$将API调用序列按时间窗口分组，$T_F$和$T_N$分别处理文件操作和网络活动，并通过分隔符标出各模态边界，便于模型区分不同类型的信息。
+
+文本化过程包含三项关键设计：（1）在格式化策略方面，进程层次结构根据缩进和时间戳重建，以保留进程间父子关系并支持进程注入等行为的识别；API轨迹按100毫秒窗口分割，以兼顾突发行为与文本长度；网络流量过滤掉沙箱内部范围，仅保留出站活动。（2）在关键证据筛选方面，对每个进程应用三窗口截断，即保留前200个调用（初始化行为）、后50个调用（最终载荷执行）以及一个随机采样的中间窗口（50个调用）；文件和注册表操作按路径熵排序取前$k=40$项；对于参数取值熵低于0.3且全语料出现频率超过5\%的高频API（如\emph{NtClose}、\emph{RegQueryValueExW}等通用系统调用），仅保留调用计数统计而不进行逐条转写，以减少低区分度常见调用对上下文预算的占用。（3）在知识注入方面，本文构建了一个包含21个关键API和84个敏感模式的知识库~\cite{dicoi2022practical}，用于为匹配记录自动添加ATT\&CK（Adversarial Tactics, Techniques, and Common Knowledge）标签。最终生成的文档平均含3600个token，95\%的样本token数不超过8192个。尽管Qwen3-0.6B支持更长上下文处理，但全层嵌入缓存的磁盘和显存占用随token数线性增长（28层$\times T$个token$\times$1024维）。为控制存储开销，实际处理中将单份文本限制在8192个token以内；统计表明，超过此上限的样本占比不足3\%，信息损失较小。
+
+\begin{algorithm}[!t]
+\caption{行为日志文本化流程}
+\label{alg:textualization}
+\zihao{5-}
+\begin{algorithmic}[1]
+\Require CAPE JSON（JavaScript Object Notation）报告 $R$
+\Ensure 结构化Markdown文档 $D$
+\State 初始化威胁知识库（21个关键API，84个敏感模式）
+\State $D \leftarrow \emptyset$
+\State $D \leftarrow D \oplus \text{提取元数据}(R.\text{target})$ \Comment{样本基本信息}
+\State $D \leftarrow D \oplus \text{构建进程树}(R.\text{behavior.processes})$ \Comment{进程层次结构}
+\State $D \leftarrow D \oplus \text{提取文件注册表操作}(R.\text{behavior})$ \Comment{按路径熵排序top-$k$}
+\State $D \leftarrow D \oplus \text{分类敏感操作}(\text{文件操作} \cup \text{注册表操作})$ \Comment{ATT\&CK标签匹配}
+\State $D \leftarrow D \oplus \text{过滤网络流量}(R.\text{network}, \text{沙箱IP范围})$ \Comment{仅保留出站活动}
+\State $D \leftarrow D \oplus \text{分析关键API}(R.\text{behavior}, \text{知识库})$ \Comment{频率统计与异常检测}
+\State \textbf{RETURN} $D$
+\Statex
+\Statex \textbf{辅助过程：分类敏感操作（操作列表）}
+\ForAll{$op \in$ 操作列表}
+    \If{$\exists$ pattern $\in$ 敏感模式库: \text{匹配}(pattern, op.path)}
+        \State 标记 op $\leftarrow$ (pattern.category, pattern.mitre)
+    \EndIf
+\EndFor
+\State \textbf{RETURN} 已标记的操作列表
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{层次化特征提取}
+
+MELD的特征提取阶段与具体模型无关，适用于任意支持\emph{output\_hidden\_states}的预训练模型。本文在实验中使用5个模型进行验证（详见第~\ref{sec:experiments}节），以Qwen3-0.6B模型（共28层，隐藏维度$H=1024$）为例进行说明。冻结操作意味着模型的全部参数保持其预训练值不变。对于每个文档$D$，前向传播在每层$i$产生隐藏状态序列$\{\mathbf{f}_i(t)\in\mathbb{R}^{H}\}_{t=1}^{|D|}$，通过对令牌维度执行注意力掩码加权均值池化，得到文档级表示：
+\begin{equation}
+\mathbf{h}_i = \frac{1}{|D|}\sum_{t=1}^{|D|} \mathbf{f}_i(t)
+\end{equation}
+
+已有探测研究表明，Transformer不同层编码不同抽象级别的信息：早期层主要捕获词法和结构特征，中间层编码语义信息，而深层则针对预训练任务进行特化。对超出8K令牌限制的叙述，采用滑动窗口方法（窗口大小为1024令牌，步长为256令牌）进行分割，各窗口独立编码后取平均值。所有层的嵌入表示均被缓存到磁盘，后续实验可直接进行重评分或重训练分类头，无需重新执行前向传播。因此，层选择和正则化搜索都可以离线完成，从而避免反复消耗主干模型的推理资源，降低开销。
+
+\subsection{自适应层选择}
+\label{sec:layer_selection}
+
+自适应层选择的目标是从模型的$L$个Transformer层中筛选出最适合用于部署的表示层。在给定缓存的全层嵌入条件下，层选择流程如下：
+
+对于每一层$i\in\{1,2,\ldots,L\}$，首先在训练集$D_{\text{train}}$上训练独立的逻辑回归分类器，随后在验证集$D_{\text{val}}$上评估其性能。选层标准基于验证集上的TPR@0.1\%FPR：
+\begin{equation}
+i^\star=\arg\max_{i\in\{1,\ldots,L\}} \mathrm{TPR}_{0.1\%}^{(i)}(D_{\text{val}})
+\end{equation}
+其中$\mathrm{TPR}_{0.1\%}^{(i)}$表示第$i$层分类器在误报率不超过0.1\%时的真阳性率。选择TPR@0.1\%FPR而非F1分数作为选层标准的原因，将在实验部分（第~\ref{sec:experiments}节）通过对比实验说明。
+
+本设计遵循严格的数据隔离原则：层选择和阈值校准仅使用训练集与验证集，测试集保留至最终性能报告阶段方使用一次。此外，在正则化系数的搜索中，参数$C\in\{0.01, 0.1, 1.0\}$同样基于验证集确定。
+
+\begin{algorithm}[htbp]
+\caption{层选择流程}
+\label{alg:layer_selection}
+\zihao{5-}
+\begin{algorithmic}[1]
+\Require 全层嵌入缓存 $\{X^{(i)}\}_{i=1}^{L}$，训练集标签 $y_{\text{train}}$，验证集标签 $y_{\text{val}}$，目标误报率 $\alpha = 0.1\%$
+\Ensure 最优部署层索引 $i^*$
+\For{$i = 1$ \textbf{TO} $L$}
+    \State 训练逻辑回归分类器：$\mathbf{w}_i \leftarrow \text{LR}(X_{\text{train}}^{(i)}, y_{\text{train}})$
+    \State 计算验证集预测概率：$p_{\text{val}}^{(i)} \leftarrow \sigma(\mathbf{w}_i^\top X_{\text{val}}^{(i)})$
+    \State 由验证集负类分数导出阈值：$\tau^{(i)} \leftarrow \text{Quantile}(p_{\text{val}}^{(i)}[y=0],\, 1-\alpha)$
+    \State 计算验证集TPR：$\text{TPR}_{0.1\%}^{(i)} \leftarrow \frac{|\{j: p_j^{(i)} > \tau^{(i)} \wedge y_j=1\}|}{|\{j: y_j=1\}|}$
+\EndFor
+\State \textbf{RETURN} $i^* = \arg\max_i \text{TPR}_{0.1\%}^{(i)}$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{校准线性探测}
+
+选定部署层$i^\star$后，在该层表示上训练一个轻量级线性探测分类器，本文以逻辑回归作为默认实现，主要原因是逻辑回归训练效率高，且能输出连续分数，从而便于在保留验证集上执行阈值校准。关于分类器选择的进一步比较（如逻辑回归与多层感知机等），将在后续工作中展开。分类器通过最小化L2正则化交叉熵损失进行训练：
+\begin{equation}
+w^*=\arg\min_w \sum_{j=1}^{N} \text{CE}\bigl(y_j,\sigma(w^\top h_{i^\star}^{(j)})\bigr) + \gamma\|w\|_2^2
+\end{equation}
+其中$\sigma(\cdot)$为sigmoid函数，$\gamma\in[0.01,1]$为正则化系数，其最优值通过五折交叉验证搜索确定。
+
+从保留的验证分割导出决策阈值，以满足误报率约束：
+\begin{equation}
+\tau^\star=\inf\{\tau : \text{FPR}_{\text{val}}(\tau)\leq \alpha\}
+\end{equation}
+其中$\alpha=0.1\%$为目标误报率上限，与全文选层标准和主结果报告一致。本文实现中，$\tau^\star$由验证集导出，并在测试中保持固定。
+
+\subsection{部署开销}
+
+MELD的主要计算开销集中在一次性的嵌入提取阶段，其时间复杂度为$O(LTH^2)$，其中，$L$表示层数，$T$表示文档令牌数，$H$表示隐藏维度。嵌入缓存完成后，层选择和分类器训练均基于固定维度向量上的线性模型进行，此类训练可在CPU上于数秒内完成。部署阶段仅需执行选定层的前向传播及一次逻辑回归推理，额外分类开销为$O(H)$。

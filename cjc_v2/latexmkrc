@@ -1,0 +1,6 @@
+$pdf_mode = 5;
+$xelatex = 'xelatex -file-line-error -interaction=nonstopmode -halt-on-error %O %S';
+$out_dir = 'build';
+$aux_dir = 'build';
+@default_files = ('meld_cjc_from_dzxb.tex');
+$clean_ext = 'synctex.gz run.xml';

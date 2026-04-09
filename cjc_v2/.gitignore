@@ -1,0 +1,13 @@
+/build/
+/.DS_Store
+/texput.log
+/missfont.log
+/meld_cjc_from_dzxb.aux
+/meld_cjc_from_dzxb.bbl
+/meld_cjc_from_dzxb.blg
+/meld_cjc_from_dzxb.fdb_latexmk
+/meld_cjc_from_dzxb.fls
+/meld_cjc_from_dzxb.log
+/meld_cjc_from_dzxb.out
+/meld_cjc_from_dzxb.pdf
+/meld_cjc_from_dzxb.synctex.gz

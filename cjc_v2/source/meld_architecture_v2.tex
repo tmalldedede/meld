@@ -1,0 +1,118 @@
+\documentclass[tikz,border=5pt]{standalone}
+\usepackage[fontset=none]{ctex}
+\IfFontExistsTF{Times New Roman}
+  {\setmainfont{Times New Roman}\setsansfont{Times New Roman}}
+  {\setmainfont{TeX Gyre Termes}\setsansfont{TeX Gyre Termes}}
+\IfFontExistsTF{Songti SC}
+  {\setCJKmainfont{Songti SC}}
+  {\IfFontExistsTF{SimSun}
+    {\setCJKmainfont{SimSun}}
+    {\setCJKmainfont{FandolSong-Regular}}}
+\IfFontExistsTF{Heiti SC}
+  {\setCJKsansfont{Heiti SC}}
+  {\IfFontExistsTF{SimHei}
+    {\setCJKsansfont{SimHei}}
+    {\setCJKsansfont{FandolHei-Regular}}}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\small\rmfamily,
+  >={Latex[length=2.5mm]},
+  box/.style={
+    draw=black,
+    rounded corners=2pt,
+    align=center,
+    minimum width=20mm,
+    minimum height=9mm,
+    inner sep=3pt,
+    fill=white
+  },
+  phase/.style={
+    draw=black!50,
+    dashed,
+    rounded corners=4pt,
+    inner sep=7pt,
+    fill=black!3
+  },
+  phaselabel/.style={
+    font=\footnotesize\sffamily\bfseries,
+    text=black!60,
+    anchor=south west
+  },
+  alglabel/.style={
+    font=\scriptsize\sffamily,
+    fill=white,
+    inner sep=1pt,
+    text=black!60
+  },
+  arrow/.style={->, thick}
+]
+
+% ===== Row 1: Phase 1 — 日志获取与文本化 =====
+\node[box] (sample) {恶意软件样本};
+\node[box, right=6mm of sample] (sandbox) {CAPE沙箱};
+\node[box, right=6mm of sandbox] (json) {JSON行为报告};
+\node[box, right=6mm of json] (text) {结构化Markdown};
+
+\begin{scope}[on background layer]
+  \node[phase, fit=(sample)(sandbox)(json)(text)] (p1) {};
+\end{scope}
+\node[phaselabel] at (p1.north west) {阶段一\enspace 日志获取与文本化（\S\,4.1）};
+
+% Row 1 arrows
+\draw[arrow] (sample) -- (sandbox);
+\draw[arrow] (sandbox) -- (json);
+\draw[arrow] (json) -- (text);
+\node[alglabel] at ($(json.east)!0.5!(text.west)+(0,4.5mm)$) {算法1};
+
+% ===== Row 2: Phase 2 (3 boxes) + Phase 3 (3 boxes) =====
+\node[box, below=20mm of sample] (llm) {冻结预训练LLM};
+\node[box, right=5mm of llm] (pool) {逐层均值池化};
+\node[box, right=5mm of pool] (cache) {全层嵌入缓存};
+
+\node[box, right=10mm of cache] (trainlr) {逐层训练LR};
+\node[box, right=5mm of trainlr] (valeval) {验证集评估};
+\node[box, right=5mm of valeval] (bestlayer) {最优层\,$i^\star$};
+
+\begin{scope}[on background layer]
+  \node[phase, fit=(llm)(pool)(cache)] (p2) {};
+  \node[phase, fit=(trainlr)(valeval)(bestlayer)] (p3) {};
+\end{scope}
+\node[phaselabel] at (p2.north west) {阶段二\enspace 逐层表征提取（\S\,4.2）};
+\node[phaselabel] at (p3.north west) {阶段三\enspace 自适应选层（\S\,4.3）};
+
+% Row 2 arrows
+\draw[arrow] (llm) -- (pool);
+\draw[arrow] (pool) -- (cache);
+\draw[arrow] (cache) -- (trainlr);
+\node[alglabel] at ($(cache.east)!0.5!(trainlr.west)+(0,4.5mm)$) {算法2};
+\draw[arrow] (trainlr) -- (valeval);
+\draw[arrow] (valeval) -- (bestlayer);
+
+% ===== Row 3: Phase 4 — 校准与部署 =====
+\node[box, below=20mm of llm] (clf) {在$i^\star$层训练分类器};
+\node[box, right=6mm of clf] (th) {阈值校准};
+\node[box, right=6mm of th] (out) {\textbf{恶意\,/\,良性}};
+
+\begin{scope}[on background layer]
+  \node[phase, fit=(clf)(th)(out)] (p4) {};
+\end{scope}
+\node[phaselabel] at (p4.north west) {阶段四\enspace 校准与部署（\S\,4.4）};
+
+% Row 3 arrows
+\draw[arrow] (clf) -- (th);
+\draw[arrow] (th) -- (out);
+
+% ===== Cross-row arrows (orthogonal with right-angle bends) =====
+% Phase 1 → Phase 2: drop from "text" down, bend left to "llm"
+\coordinate (mid12) at ($(text.south)+(0,-4mm)$);
+\draw[arrow, rounded corners=3pt] (text.south) -- (mid12) -| (llm.north);
+
+% Phase 3 → Phase 4: drop from "bestlayer" down, bend left to "clf"
+\coordinate (mid34) at ($(bestlayer.south)+(0,-4mm)$);
+\draw[arrow, rounded corners=3pt] (bestlayer.south) -- (mid34) -| (clf.north);
+
+\end{tikzpicture}
+\end{document}
