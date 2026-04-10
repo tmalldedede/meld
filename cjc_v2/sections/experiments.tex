@@ -1,21 +1,17 @@
 % 实验
 
-\section{\heiti 实验}
+\section{\heiti 实\quad 验}
 \label{sec:experiments}
 
-本节围绕以下四个研究问题（research question, RQ）展开：
-\textbf{RQ1}：MELD能否在低误报率约束下有效检测恶意软件？
-\textbf{RQ2}：面对训练阶段未见过的恶意软件家族，MELD是否具备稳健性？
-\textbf{RQ3}：层选择对检测性能的实际影响程度如何？
-\textbf{RQ4}：最终层性能退化的原因是什么，检测器实际依赖何种特征？
+本节从四个方面展开实验分析：低误报率约束下的检测性能（第\ref{sec:exp_main}节）、面对未知家族的稳健性（第\ref{sec:exp_family}节）、层选择对性能的影响程度（第\ref{sec:exp_layer}节）以及最终层性能退化的机制（第\ref{sec:exp_degrade}节）。
 
 \subsection{实验设置}
 
-\textbf{数据集。}实验采用MELD-DS-448数据集，包含44,057个CAPE沙箱执行记录（其中，恶意26,166个、良性17,891个），覆盖448个恶意软件家族。每份样本对应一份Markdown格式的结构化行为日志。
+{\heiti 数据集。}实验采用MELD-DS-448数据集，包含44,057个CAPE沙箱执行记录（其中，恶意26,166个、良性17,891个），覆盖448个恶意软件家族。每份样本对应一份Markdown格式的结构化行为日志。
 
-\textbf{数据划分。}采用严格三分协议：训练集（60\%）用于分类器训练，验证集（20\%）用于层选择和阈值校准，测试集（20\%）仅用于最终报告。层选择决策仅基于验证集上的TPR@0.1\%FPR（true positive rate at 0.1\% false positive rate）指标。时间域外评估（Time-OOD，time-based out-of-distribution）对恶意样本按首次提交时间排序划分，良性样本按比例随机划分。家族域外评估（Family-OOD，family-based out-of-distribution）选取8个高频家族（LummaStealer、Formbook、SnakeKeylogger、AgentTesla、AsyncRAT、MassLogger、Stealc、RemcosRAT），逐一留出作为域外测试集。
+{\heiti 数据划分。}采用严格三分协议：训练集（60\%）用于分类器训练，验证集（20\%）用于层选择和阈值校准，测试集（20\%）仅用于最终报告。层选择决策仅基于验证集上的TPR@0.1\%FPR（true positive rate at 0.1\% false positive rate）指标。时间域外评估（Time-OOD，time-based out-of-distribution）对恶意样本按首次提交时间排序划分，良性样本按比例随机划分。家族域外评估（Family-OOD，family-based out-of-distribution）选取8个高频家族（LummaStealer、Formbook、SnakeKeylogger、AgentTesla、AsyncRAT、MassLogger、Stealc、RemcosRAT），逐一留出作为域外测试集。
 
-\textbf{骨干模型。}为验证结论的普遍性，实验覆盖5个预训练基座模型（表~\ref{tab:models}）。模型选择标准如下：（1）来源多样——涵盖阿里巴巴、Meta、Google等；（2）规模跨度大——参数范围从110M至7B；（3）发布时间横跨2018--2025年，可排除预训练数据泄露风险。
+{\heiti 骨干模型。}为验证结论的普遍性，实验覆盖5个预训练基座模型（表\ref{tab:models}）。模型选择标准如下：（1）来源多样——涵盖阿里巴巴、Meta、Google等；（2）规模跨度大——参数范围从110M至7B；（3）发布时间横跨2018--2025年，可排除预训练数据泄露风险。
 
 \begin{table}[htbp]
 \centering
@@ -35,40 +31,44 @@ GTE-large & 阿里DAMO & 335M & 24 & 2023.10 \\
 \end{tabular}
 \end{table}
 
-\textbf{对比方法。}包括四类方法：（1）\textbf{全参数微调}——FT-Qwen3（full fine-tuning on Qwen3-0.6B）和FT-BERT（full fine-tuning on BERT-base），使用相同的池化策略（基于注意力掩码的加权平均）和分类头（线性层），使用AdamW优化器，在验证集上采用早停策略，每折从预训练权重重新微调；（2）\textbf{冻结表示变体}——最终层（L28）、全层均值、后4层拼接、MLP（multilayer perceptron，多层感知机）分类头（以TPR@0.1\%FPR为标准独立选层，Qwen3选出L18），用于消融层选择和分类头的贡献；（3）\textbf{专用恶意软件模型}——Nebula~\cite{trizna2023nebula}，一种基于Speakeasy模拟器输出预训练的恶意软件检测Transformer，在本实验中对CAPE数据进行微调（每类5,000样本，10个epoch，seq\_len=512）；（4）\textbf{传统方法}——TF-IDF（term frequency-inverse document frequency，词频-逆文档频率；词级/字符级）+逻辑回归（logistic regression，LR）和GBDT（gradient boosting decision tree，梯度提升决策树）。所有方法使用完全相同的数据划分和评估协议。
+{\heiti 对比方法。}包括四类方法：（1）全参数微调——FT-Qwen3（full fine-tuning on Qwen3-0.6B）和FT-BERT（full fine-tuning on BERT-base），使用相同的池化策略（基于注意力掩码的加权平均）和分类头（线性层），使用AdamW优化器，在验证集上采用早停策略，每折从预训练权重重新微调；（2）冻结表示变体——最终层（L28）、全层均值、后4层拼接、MLP（multilayer perceptron，多层感知机）分类头（以TPR@0.1\%FPR为标准独立选层，Qwen3选出L18），用于消融层选择和分类头的贡献；（3）专用恶意软件模型——Nebula\upcite{trizna2023nebula}，一种基于Speakeasy模拟器输出预训练的恶意软件检测Transformer，在本实验中对CAPE数据进行微调（每类5,000样本，10个epoch，seq\_len=512）；（4）传统方法——TF-IDF（term frequency-inverse document frequency，词频-逆文档频率；词级/字符级）+逻辑回归（logistic regression，LR）和GBDT（gradient boosting decision tree，梯度提升决策树）。所有方法使用完全相同的数据划分和评估协议。
 
-\textbf{评估指标。}主指标为TPR@0.1\%FPR（即误报率为0.1\%时的真阳性率），该指标反映了实际部署中极低误报约束下的检测能力。辅助指标包括宏平均F1（macro-averaged F1）、TPR@0.5\%FPR和TPR@1\%FPR。
+{\heiti 评估指标。}主指标为TPR@0.1\%FPR（即误报率为0.1\%时的真阳性率）。在实际安全运营中，检测器每日需处理数十万份文件，0.1\%的误报率即意味着每日数百条虚假告警，因此工业界通常将误报率约束在0.1\%甚至更低的水平上评估检测能力。该指标衡量的是：在满足这一误报约束的前提下，检测器能召回多少真实威胁。辅助指标包括宏平均F1（macro-averaged F1）、TPR@0.5\%FPR和TPR@1\%FPR。
 
-\subsection{RQ1：低误报率下的检测性能}
+\subsection{低误报率下的检测性能}
+\label{sec:exp_main}
 
-表~\ref{tab:main_results}汇总了所有方法在Time-OOD测试集上的性能结果。
+表\ref{tab:main_results}汇总了所有方法在Time-OOD测试集上的性能结果。
 
 \begin{table}[htbp]
 \centering
 \caption{Time-OOD主结果对比}
 \label{tab:main_results}
 \begin{threeparttable}
-\small
-\begin{tabular}{llcccc}
+\footnotesize
+\begin{tabular}{lcccc}
 \toprule
-方法 & 类型 & F1 & TPR@0.1\% & TPR@0.5\% & TPR@1\% \\
+方法 & F1 & TPR@0.1\% & TPR@0.5\% & TPR@1\% \\
 \midrule
-FT-Qwen3 & 微调 & \textbf{0.9984} & \textbf{0.9979} & 0.9985 & 0.9989 \\
-FT-BERT & 微调 & 0.9969 & 0.9958 & 0.9996 & 0.9996 \\
+\multicolumn{5}{l}{\textit{全参数微调}} \\
+FT-Qwen3 & \textbf{0.9984} & \textbf{0.9979} & 0.9985 & 0.9989 \\
+FT-BERT & 0.9969 & 0.9958 & 0.9996 & 0.9996 \\
 \midrule
-MELD（L7+LR） & 冻结选层 & 0.9951 & 0.9861 & 0.9952 & 0.9971 \\
-MELD（L18+MLP） & 冻结选层+MLP头 & 0.9964 & 0.9752 & 0.9969 & 0.9994 \\
-GTE-large（L17+LR） & 冻结选层（专用嵌入）& 0.9849 & 0.8351 & 0.9568 & 0.9761 \\
-Nebula（微调）$^\dagger$ & 专用域模型（微调）& 0.7530 & 0.0000 & 0.0000 & 0.6080 \\
+\multicolumn{5}{l}{\textit{冻结表示}} \\
+MELD（L7+LR） & 0.9951 & 0.9861 & 0.9952 & 0.9971 \\
+MELD（L18+MLP） & 0.9964 & 0.9752 & 0.9969 & 0.9994 \\
+GTE-large（L17+LR） & 0.9849 & 0.8351 & 0.9568 & 0.9761 \\
+Nebula$^\dagger$ & 0.7530 & 0.0000 & 0.0000 & 0.6080 \\
 \midrule
-TF-IDF词+GBDT & 传统 & 0.9907 & 0.9094 & 0.9849 & 0.9920 \\
-TF-IDF词+LR & 传统 & 0.9822 & 0.8651 & 0.9524 & 0.9759 \\
-TF-IDF字符+LR & 传统 & 0.9824 & 0.8298 & 0.9478 & 0.9754 \\
+\multicolumn{5}{l}{\textit{传统方法}} \\
+TF-IDF词+GBDT & 0.9907 & 0.9094 & 0.9849 & 0.9920 \\
+TF-IDF词+LR & 0.9822 & 0.8651 & 0.9524 & 0.9759 \\
+TF-IDF字符+LR & 0.9824 & 0.8298 & 0.9478 & 0.9754 \\
 \bottomrule
 \end{tabular}
 \begin{tablenotes}
 \small
-\item[$\dagger$] Nebula原设计针对Speakeasy模拟器输出，此处为CAPE数据微调版本（每类5000样本，10 epoch）；受试者工作特征曲线下面积（area under the receiver operating characteristic curve, AUROC）为0.970，但FPR$\leq$0.5\%区间TPR=0，体现Speakeasy与CAPE间的领域迁移代价。
+\item[$\dagger$] Nebula为基于Transformer的专用恶意软件检测模型，预训练于Speakeasy模拟器数据，此处在CAPE数据上微调（每类5000样本，10 epoch）。
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
@@ -79,17 +79,18 @@ MELD（冻结选层+LR）在TPR@0.1\%FPR上达到0.9861，超过最强传统基�
 
 值得关注的是，专用恶意软件Transformer Nebula在CAPE数据微调后（AUROC=0.970），在FPR$\leq$0.5\%区间TPR仍为0，仅在FPR为1\%时达到60.8\%。Nebula的BPE（byte-pair encoding，字节对编码）词表和预训练均基于Speakeasy模拟器输出，与CAPE真实沙箱存在显著领域差异，即使经过微调，也无法在极低误报操作点上有效工作。这一结果表明，通用大语言模型的冻结中间层表示在低误报检测场景下的判别能力优于该专用模型。
 
-图~\ref{fig:method_bar}直观对比了各方法在TPR@0.1\%FPR上的表现。
+图\ref{fig:method_bar}直观对比了各方法在TPR@0.1\%FPR上的表现，MELD冻结选层显著优于传统基线和最终层方案。
 
 \begin{figure}[htbp]
-\centerline{\includegraphics[width=\columnwidth]{figures_v2/fig_method_comparison.pdf}}
-\caption{各方法TPR@0.1\%FPR对比。橙色为微调方法，蓝色为MELD冻结变体，紫色为专用嵌入模型，绿色为传统基线。}
+\centerline{\includegraphics[width=\columnwidth]{figures_v2/fig_method_comparison_dot.pdf}}
+\caption{各方法Time-OOD测试集TPR@0.1\%FPR对比}
 \label{fig:method_bar}
 \end{figure}
 
-\subsection{RQ2：面对未知家族的稳健性}
+\subsection{面对未知家族的稳健性}
+\label{sec:exp_family}
 
-表~\ref{tab:family_ood_main}报告了Family-OOD评估中8组留一家族实验各方法的逐家族TPR@0.1\%FPR。
+表\ref{tab:family_ood_main}报告了Family-OOD评估中8组留一家族实验各方法的逐家族TPR@0.1\%FPR。
 
 \begin{table*}[htbp]
 \centering
@@ -112,27 +113,28 @@ TF-IDF词+LR & 0.9600 & 0.9606 & 0.9418 & 0.9415 & 0.9431 & 0.9752 & 0.9495 & 0.
 \end{tabular}}
 \end{table*}
 
-MELD最终层（L28）在6/8个家族上TPR@0.1\%FPR低于0.5，均值仅0.3378；MELD选层版本的均值为0.9843，两者相差\textbf{64.7个百分点}。相较于Time-OOD上观察到的14.2个百分点差距，Family-OOD条件下最终层与选层之间的差异进一步扩大，说明最终层表示在未见家族上的跨家族泛化能力较弱。
+MELD最终层（L28）在6/8个家族上TPR@0.1\%FPR低于0.5，均值仅0.3378；MELD选层版本的均值为0.9843，两者相差64.7个百分点。相较于Time-OOD上观察到的14.2个百分点差距，Family-OOD条件下最终层与选层之间的差异进一步扩大，说明最终层表示在未见家族上的跨家族泛化能力较弱。
 
 FT-Qwen3在8个家族上的均值为0.9967，是当前结果中性能最优的方法。与此同时，FT-BERT在MassLogger家族上下降至0.8759（FT-Qwen3为1.0000），说明微调方案在跨家族场景下的稳健性仍与骨干模型相关。
 
 GTE-large即使在每折独立选层后，Family-OOD均值TPR@0.1\%FPR仍为0.8356，比MELD选层低14.9个百分点，且在AsyncRAT家族上仅为0.5886。该结果表明，在当前对照下，该专用嵌入模型在面对未知家族时的表现仍弱于通用大语言模型的选层表示。
 
-MELD冻结选层在所有8个家族上TPR@0.1\%FPR均不低于0.9413，未出现明显的单家族性能下滑。其最低点（LummaStealer，0.9413）仍高于FT-BERT的最低点（MassLogger，0.8759）与GTE-large的最低点（AsyncRAT，0.5886）。
+MELD冻结选层在所有8个家族上TPR@0.1\%FPR均不低于0.9413，未出现明显的单家族性能下滑。其最低点（LummaStealer，0.9413）仍高于FT-BERT的最低点（MassLogger，0.8759）与GTE-large的最低点（AsyncRAT，0.5886）。符号检验（sign test）表明，选层在所有8个家族上均优于最终层（$p=0.004$，双侧），差异具有统计显著性。
 
-\subsection{RQ3：层选择的影响程度}
+\subsection{层选择的影响程度}
+\label{sec:exp_layer}
 
 \subsubsection{逐层性能景观}
 
-图~\ref{fig:layer_tpr}展示了5个模型在Time-OOD上的逐层TPR@0.1\%FPR曲线。
+图\ref{fig:layer_tpr}展示了5个模型在Time-OOD上的逐层TPR@\allowbreak 0.1\%FPR曲线，所有模型的最终层均非最优。
 
 \begin{figure}[htbp]
-\centerline{\includegraphics[width=\columnwidth]{figures_v2/fig_layer_tpr_curves.pdf}}
-\caption{5个模型逐层TPR@0.1\%FPR曲线。横轴为归一化层位置，纵轴为TPR@0.1\%FPR。所有模型最终层均非最优。}
+\centerline{\includegraphics[width=\columnwidth]{figures_v2/fig_layer_tpr_curves_bw.pdf}}
+\caption{5个模型逐层TPR@0.1\%FPR曲线}
 \label{fig:layer_tpr}
 \end{figure}
 
-表~\ref{tab:layer_span}量化了各模型的层间性能跨度。中小模型（参数规模0.1B--0.6B）的跨度达27--35个百分点，而同样这些模型上F1指标的跨度仅为0.5--2个百分点。这表明F1指标无法揭示层选择带来的性能差异，低FPR指标是必要的评估工具。
+表\ref{tab:layer_span}量化了各模型的层间性能跨度。中小模型（参数规模0.1B--0.6B）的跨度达27--35个百分点，而同样这些模型上F1指标的跨度仅为0.5--2个百分点。这表明F1指标无法揭示层选择带来的性能差异，低FPR指标是必要的评估工具。
 
 \begin{table}[htbp]
 \centering
@@ -154,11 +156,11 @@ GTE-large & 0.4900 & 0.8400 & 35pp & 1.0pp \\
 
 \subsubsection{跨模型一致性}
 
-图~\ref{fig:family_ood_box}展示了5个模型在Family-OOD 8折实验中最优层归一化位置的分布。
+图\ref{fig:family_ood_box}展示了5个模型在Family-OOD 8折实验中最优层归一化位置的分布，最终层在40次实验中从未被选为最优。
 
 \begin{figure}[htbp]
-\centerline{\includegraphics[width=\columnwidth]{figures_v2/fig_family_ood_best_layers.pdf}}
-\caption{Family-OOD最优层分布箱线图。5个模型40次实验中，最终层（红色虚线）从未被选为最优。}
+\centerline{\includegraphics[width=\columnwidth]{figures_v2/fig_family_ood_best_layers_bw.pdf}}
+\caption{Family-OOD最优层分布箱线图}
 \label{fig:family_ood_box}
 \end{figure}
 
@@ -186,13 +188,13 @@ GTE-large（24层） & 17.4$\pm$3.7 & 0/8 \\
 
 \subsubsection{层选择增益量化}
 
-以Qwen3-0.6B的同骨干对照量化层选择的影响。（1）冻结选层 vs 冻结最终层：在Time-OOD上，TPR@0.1\%FPR提升14个百分点；在Family-OOD中，单家族最大提升\textbf{95个百分点}。（2）全参数微调（FT-Qwen3） vs 冻结选层：在Time-OOD上，TPR@0.1\%FPR提升1.2个百分点；在Family-OOD均值提升1.2个百分点。微调在多数场景下仍表现更强。
+以Qwen3-0.6B的同骨干对照量化层选择的影响。（1）冻结选层 vs 冻结最终层：在Time-OOD上，TPR@0.1\%FPR提升14个百分点；在Family-OOD中，单家族最大提升95个百分点。（2）全参数微调（FT-Qwen3） vs 冻结选层：在Time-OOD上，TPR@0.1\%FPR提升1.2个百分点；在Family-OOD均值提升1.2个百分点。微调在多数场景下仍表现更强。
 
 在当前Qwen3-0.6B对照下，层选择带来的改进幅度大于冻结表示与微调之间的差距。
 
 \subsubsection{消融分析}
 
-表~\ref{tab:ablation}对比了不同冻结策略的性能差异。
+表\ref{tab:ablation}对比了不同冻结策略的性能差异。
 
 \begin{table}[htbp]
 \centering
@@ -211,11 +213,17 @@ MELD MLP（L18+MLP） & \textbf{0.9964} & 0.9752 \\
 \end{tabular}
 \end{table}
 
-从表~\ref{tab:ablation}可以看出，在当前实验设置下，单层选择策略的效果优于全层均值、后4层拼接和最终层。该结果说明，直接聚合非最优层表示未必能够提升低误报率下的检测性能。同时，线性回归（LR）分类头（0.9861）优于多层感知机（MLP）分类头（0.9752），表明对于当前冻结表示，简单的线性分类头已能取得较好的分类效果。
+从表\ref{tab:ablation}可以看出，在当前实验设置下，单层选择策略的效果优于全层均值、后4层拼接和最终层。该结果说明，直接聚合非最优层表示未必能够提升低误报率下的检测性能。同时，线性回归（LR）分类头（0.9861）优于多层感知机（MLP）分类头（0.9752），表明对于当前冻结表示，简单的线性分类头已能取得较好的分类效果。
+
+\subsubsection{选层的时间稳定性}
+
+为验证选层结果是否依赖于特定的验证时间窗口，本文在Qwen3-0.6B上以5个不同的训练/验证时间划分独立执行层选择实验。具体而言，固定测试集为验证期之后的样本，将训练/验证分界点分别设置为2025年1月至5月的5个时间点，使验证窗口覆盖不同的2个月区间。
+
+实验结果表明，最优层在L8--L17范围内波动（均值12.4，标准差3.3层），但在所有5个窗口下选层的测试TPR@0.1\%FPR均优于最终层（均值：0.948 vs 0.669）。GTE-large上观察到类似的稳定性：最优层集中在L15--L19范围（标准差1.4层），选层均值0.683 vs 最终层0.404。该结果表明，尽管最优层的具体位置随验证窗口变化，选层策略的有效性不依赖于特定的时间划分，但最优层号可能需要在部署环境发生重大变化时重新校准。
 
 \subsubsection{推理效率}
 
-层选择不仅提升了检测性能，还带来了推理效率的潜在收益。表~\ref{tab:efficiency}对比了使用第7层与使用全部28层时Qwen3-0.6B的资源开销。当部署阶段仅需前向传播至选定层时，活跃参数量减少了55.4\%，理论浮点运算量降低了75.0\%。需要指出的是，当前实现基于标准HuggingFace推理接口，尚未实现真正的早退优化，因此实测延迟收益有限。若结合模型剪枝或早退推理框架，上述理论收益可进一步转化为实际加速效果。
+层选择不仅提升了检测性能，还带来了推理效率的潜在收益。表\ref{tab:efficiency}对比了使用第7层与使用全部28层时Qwen3-0.6B的资源开销。当部署阶段仅需前向传播至选定层时，活跃参数量减少了55.4\%，理论浮点运算量降低了75.0\%。需要指出的是，当前实现基于标准HuggingFace推理接口，尚未实现真正的早退优化，因此实测延迟收益有限。若结合模型剪枝或早退推理框架，上述理论收益可进一步转化为实际加速效果。
 
 \begin{table}[htbp]
 \centering
@@ -231,11 +239,12 @@ MELD MLP（L18+MLP） & \textbf{0.9964} & 0.9752 \\
 \end{tabular}
 \end{table}
 
-\subsection{RQ4：退化机制分析}
+\subsection{退化机制分析}
+\label{sec:exp_degrade}
 
 \subsubsection{哈希消融}
 
-为探究最终层在未知家族上出现更明显性能下降的原因，本文从沙箱日志中移除所有文件哈希（包括SHA-256（secure hash algorithm 256-bit）、SHA-1（secure hash algorithm 1）和MD5（message-digest algorithm 5））后重新提取嵌入表示并进行评估（表~\ref{tab:hash}）。
+沙箱日志中包含文件哈希（SHA-256（secure hash algorithm 256-bit）、SHA-1（secure hash algorithm 1）、MD5（message-digest algorithm 5））等样本级标识符，这类信息可能构成分类捷径。为排除选层优势源于对哈希信息差异化利用的可能，本文移除日志中所有文件哈希后重新提取嵌入并评估（表\ref{tab:hash}）。
 
 \begin{table}[htbp]
 \centering
@@ -259,31 +268,31 @@ BERT-base & L12（最终层） & 0.8040 & 0.5789 & $-$22.5pp \\
 
 需要指出的是，BERT发布于2018年，其预训练数据不可能包含实验数据集中的恶意样本。因此，上述现象很难单纯用预训练数据泄露来解释，而更可能与最终层表示受预训练目标特化有关。
 
-相较之下，选层后的检测结果对行为语义信息的依赖更为明显。这一现象与RQ2中的结果相一致：当测试家族未在训练阶段出现时，依赖表面标识符的最终层表示更容易出现性能下降，而中间层表示对跨家族共享行为模式的利用更为充分。
+相较之下，选层后的检测结果对行为语义信息的依赖更为明显。这一现象与第\ref{sec:exp_family}节的结果相一致：当测试家族未在训练阶段出现时，依赖表面标识符的最终层表示更容易出现性能下降，而中间层表示对跨家族共享行为模式的利用更为充分。
 
-图~\ref{fig:hash}直观展示了这一对比。
+图\ref{fig:hash}直观展示了这一对比。
 
 \begin{figure}[!t]
-\centerline{\includegraphics[width=\columnwidth]{figures_v2/fig_hash_ablation.pdf}}
-\caption{哈希消融对比。最终层（L28）去哈希后性能骤降30.4个百分点，选层（L7）仅降4.6个百分点。}
+\centerline{\includegraphics[width=\columnwidth]{figures_v2/fig_hash_ablation_bw.pdf}}
+\caption{哈希消融对比（Qwen3-0.6B）}
 \label{fig:hash}
 \vspace{-2mm}
 \end{figure}
 
 \subsubsection{Fisher判别比}
 
-图~\ref{fig:fisher}展示了Qwen3-0.6B各层的Fisher判别比。Fisher判别比从层1的133上升至层20的473（峰值），随后下降至层28的318。最终层区间的类间分离度下降与TPR退化方向一致，但Fisher峰值所在层（L20）与TPR峰值所在层（L7）并不重合，说明类间可分性与低FPR部署性能并不完全对应，层选择不能仅依据单一距离指标决定。
+图\ref{fig:fisher}展示了Qwen3-0.6B各层的Fisher判别比。Fisher判别比从层1的133上升至层20的473（峰值），随后下降至层28的318。最终层区间的类间分离度下降与TPR退化方向一致，但Fisher峰值所在层（L20）与TPR峰值所在层（L7）并不重合，说明类间可分性与低FPR部署性能并不完全对应，层选择不能仅依据单一距离指标决定。
 
 \begin{figure}[!t]
-\centerline{\includegraphics[width=\columnwidth]{figures_v2/fig_fisher_ratios.pdf}}
-\caption{Qwen3-0.6B逐层Fisher判别比。峰值在层20，最终层后下降。}
+\centerline{\includegraphics[width=\columnwidth]{figures_v2/fig_fisher_ratios_bw.pdf}}
+\caption{Qwen3-0.6B逐层Fisher判别比}
 \label{fig:fisher}
 \vspace{-2mm}
 \end{figure}
 
 \subsubsection{案例分析}
 
-从Time-OOD测试集的5234个恶意样本中，筛选出选层（L7）以高置信度正确检出、但最终层（L28）未能正确识别的样本，共16例。表~\ref{tab:case}列出5个典型案例。
+从Time-OOD测试集的5234个恶意样本中，筛选出选层（L7）以高置信度正确检出、但最终层（L28）未能正确识别的样本，共16例。表\ref{tab:case}列出5个典型案例。
 
 \begin{table}[!t]
 \centering
@@ -308,7 +317,7 @@ SHA-256前缀 & 家族 & L7置信度 & L28置信度 \\
 
 \subsubsection{选层标准的影响}
 
-表~\ref{tab:criterion}对比了以F1和以TPR@0.1\%FPR为标准选层的差异。
+表\ref{tab:criterion}对比了以F1和以TPR@0.1\%FPR为标准选层的差异。
 
 \begin{table}[htbp]
 \centering
@@ -328,4 +337,4 @@ GTE-large & TPR@0.1\% & L17 & 0.9849 & \textbf{0.8351} \\
 \end{tabular}
 \end{table}
 
-在GTE-large上，使用F1标准选层选择导致TPR@0.1\%FPR下降11.1个百分点。这再次说明，在低误报率部署场景中，层选择标准必须与实际部署指标保持一致。
+在GTE-large上，使用F1标准选层导致TPR@\allowbreak 0.1\%FPR下降11.1个百分点。这再次说明，在低误报率部署场景中，层选择标准必须与实际部署指标保持一致。

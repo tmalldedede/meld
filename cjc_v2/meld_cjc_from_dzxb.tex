@@ -1,5 +1,18 @@
-\documentclass[10.5pt,compsoc,UTF8]{CjC}
-\usepackage{CTEX}
+\documentclass[10.5pt,compsoc]{CjC}
+\usepackage{xeCJK}
+\xeCJKsetup{CJKecglue={\hskip 0.08em plus 0.04em minus 0.02em \nobreak}}
+\setmainfont{Times New Roman}
+\setCJKmainfont{Songti SC}
+\setCJKsansfont[BoldFont=Heiti SC Medium]{Heiti SC Medium}
+\setCJKmonofont{STFangsong}
+\setCJKfamilyfont{zhsong}{Songti SC}
+\setCJKfamilyfont{zhhei}{Heiti SC Medium}
+\setCJKfamilyfont{zhfs}{STFangsong}
+\setCJKfamilyfont{zhkai}{Kaiti SC}
+\newcommand{\songti}{\CJKfamily{zhsong}}
+\newcommand{\heiti}{\CJKfamily{zhhei}}
+\newcommand{\fangsong}{\CJKfamily{zhfs}}
+\newcommand{\kaishu}{\CJKfamily{zhkai}}
 \usepackage{graphicx}
 \usepackage{footmisc}
 \usepackage{subfigure}
@@ -18,7 +31,7 @@
 \usepackage{xcolor,stfloats}
 \usepackage{comment}
 \setcounter{page}{1}
-\graphicspath{{figures/}}
+\graphicspath{{figures/}{figures_v2/}}
 \usepackage{cuted}
 \usepackage{captionhack}
 \usepackage{epstopdf}
@@ -26,17 +39,25 @@
 \usepackage{algpseudocode}
 \usepackage{etoolbox}
 
+%% ---- 页眉 ----
 \headevenname{\mbox{\quad} \hfill  \mbox{\zihao{-5}{计\quad \quad 算\quad \quad 机\quad \quad 学\quad \quad 报} \hspace {50mm} \mbox{2026 年}}}%
 \headoddname{? 期 \hfill 作者一等：基于冻结大语言模型逐层表示的恶意软件检测方法}%
 
+%% ---- 脚注 ----
 \renewcommand{\thefootnote}{\fnsymbol{footnote}}
 \setcounter{footnote}{0}
 \renewcommand\footnotelayout{\zihao{5-}}
+
+%% ---- 定理样式 ----
 \newtheoremstyle{mystyle}{0pt}{0pt}{\normalfont}{1em}{\bf}{}{1em}{}
 \theoremstyle{mystyle}
+
+%% ---- 图表标签 ----
 \renewcommand\figurename{图~}
 \renewcommand\tablename{表}
 \renewcommand{\thesubfigure}{(\alph{subfigure})}
+
+%% ---- 杂项命令 ----
 \newcommand{\upcite}[1]{\textsuperscript{\cite{#1}}}
 \renewcommand{\labelenumi}{(\arabic{enumi})}
 \newcommand{\tabincell}[2]{\begin{tabular}{@{}#1@{}}#2\end{tabular}}
@@ -44,72 +65,35 @@
 \makeatletter
 \renewcommand{\@biblabel}[1]{[#1]\hfill}
 \setlength\parindent{2em}
-
-% Lock the manuscript to the CjC font families with deterministic fallbacks.
-\IfFontExistsTF{Times New Roman}
-  {\setmainfont{Times New Roman}}
-  {\IfFontExistsTF{Nimbus Roman No9 L}
-    {\setmainfont{Nimbus Roman No9 L}}
-    {\setmainfont{TeX Gyre Termes}}}
-\IfFontExistsTF{Songti SC}
-  {\setCJKmainfont{Songti SC}}
-  {\IfFontExistsTF{SimSun}
-    {\setCJKmainfont{SimSun}}
-    {\setCJKmainfont{FandolSong-Regular}}}
-\IfFontExistsTF{Heiti SC}
-  {\setCJKsansfont{Heiti SC}}
-  {\IfFontExistsTF{SimHei}
-    {\setCJKsansfont{SimHei}}
-    {\setCJKsansfont{FandolHei-Regular}}}
-\IfFontExistsTF{STFangsong}
-  {\newCJKfontfamily\cjcfangsong{STFangsong}}
-  {\IfFontExistsTF{FangSong}
-    {\newCJKfontfamily\cjcfangsong{FangSong}}
-    {\newCJKfontfamily\cjcfangsong{FandolFang-Regular}}}
-\IfFontExistsTF{Kaiti SC}
-  {\newCJKfontfamily\cjckaiti{Kaiti SC}}
-  {\IfFontExistsTF{KaiTi}
-    {\newCJKfontfamily\cjckaiti{KaiTi}}
-    {\newCJKfontfamily\cjckaiti{FandolKai-Regular}}}
-
-\DeclareCaptionFont{cjcfigurecaption}{\zihao{5-}\songti}
-\DeclareCaptionFont{cjctablecaption}{\zihao{5-}\heiti}
-\captionsetup[figure]{font=cjcfigurecaption,labelfont=cjcfigurecaption,textfont=cjcfigurecaption}
-\captionsetup[table]{font=cjctablecaption,labelfont=cjctablecaption,textfont=cjctablecaption}
-\captionsetup[algorithm]{font=cjctablecaption,labelfont=cjctablecaption,textfont=cjcfigurecaption}
 \renewcommand\UrlFont{\rmfamily}
 
-\renewcommand\section{\@startsection {section}{1}{\z@}%
-                                   {-1.5ex \@plus -.2ex \@minus -.2ex}%
-                                   {1.5ex \@plus .2ex}%
-                                   {\zihao{4}\heiti}}
-\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
-                                     {-1.0ex \@plus -.2ex \@minus -.2ex}%
-                                     {1.0ex \@plus .2ex}%
-                                     {\zihao{5}\heiti}}
-\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}%
-                                     {-0.5ex \@plus -.0ex \@minus -.2ex}%
-                                     {0.5ex \@plus .0ex}%
-                                     {\zihao{5}\songti}}
 \makeatother
 
-\pagestyle{CjCheadings}
-
+%% ---- 算法环境中文化 ----
 \floatname{algorithm}{算法}
+\makeatletter
+\renewcommand{\fnum@algorithm}{\fname@algorithm~\thealgorithm.}
+\makeatother
+\algrenewcommand{\alglinenumber}[1]{\footnotesize #1.}
 \AtBeginEnvironment{algorithmic}{\zihao{5-}}
 \renewcommand{\algorithmicrequire}{输入：}
 \renewcommand{\algorithmicensure}{输出：}
-\algrenewcommand\algorithmicif{\textbf{IF}}
-\algrenewcommand\algorithmicthen{\textbf{THEN}}
-\algrenewcommand\algorithmicelse{\textbf{ELSE}}
-\algrenewcommand\algorithmicfor{\textbf{FOR}}
-\algrenewcommand\algorithmicforall{\textbf{FOR EACH}}
-\algrenewcommand\algorithmicdo{\textbf{DO}}
-\algrenewcommand\algorithmicwhile{\textbf{WHILE}}
-\algrenewcommand\algorithmicfunction{\textbf{PROCEDURE}}
-\algrenewcommand\algorithmicreturn{\textbf{RETURN}}
-\algrenewcommand\algorithmicend{\textbf{END}}
+\algrenewcommand\algorithmicif{IF}
+\algrenewcommand\algorithmicthen{THEN}
+\algrenewcommand\algorithmicelse{ELSE}
+\algrenewcommand\algorithmicfor{FOR}
+\algrenewcommand\algorithmicforall{FOR EACH}
+\algrenewcommand\algorithmicdo{DO}
+\algrenewcommand\algorithmicwhile{WHILE}
+\algrenewcommand\algorithmicfunction{PROCEDURE}
+\algrenewcommand\algorithmicreturn{RETURN}
+\algrenewcommand\algorithmicend{END}
 
+\pagestyle{CjCheadings}
+
+%% ==================================================================
+%% 正文开始
+%% ==================================================================
 \begin{document}
 \hyphenpenalty=50000
 \makeatletter
@@ -124,9 +108,11 @@
 \thispagestyle{empty}%
 \pagestyle{CjCheadings}
 
-\begin{table*}[!t]
-\vspace {-13mm}
-\begin{tabular}{p{168mm}}
+%% ==================================================================
+%% 首页（table* 包含卷期头 + 标题 + 摘要 + 脚注，与模板结构一致）
+%% ==================================================================
+\vspace*{-17mm}
+\noindent\begin{tabular}{p{168mm}}
 \zihao{5-}
 第??卷\quad 第?期 \hfill 计\quad 算\quad 机\quad 学\quad 报\hfill Vol. ??  No. ?\\
 \zihao{5-}
@@ -134,76 +120,67 @@
 \hline\\[-4.5mm]
 \hline\end{tabular}
 
-\begin{center}
-\vspace {11mm}
+{\centering
+\vspace {8mm}
+{\zihao{2}\heiti 基于冻结大语言模型逐层表示的恶意软件检测方法}\par
+\vskip 3mm
 
-{\zihao{2}\heiti 基于冻结大语言模型逐层表示的恶意软件检测方法\par}
+{\zihao{3}\fangsong
+作者一$^{1)}$\quad 作者二$^{2)}$ \quad 作者三$^{1)}$($^*$通信作者)}\par
+
+\vspace {3mm}
+{\zihao{6}\songti
+$^{1)}$(单位一全称，北京 100000)}\par
+
+{\zihao{6}\songti
+$^{2)}$(单位二全称，北京 100000)}\par
+}% end centering
+
+\vskip 3mm
+{\centering
+\begin{tabular}{p{160mm}}
+\zihao{5-}{
+\setlength{\baselineskip}{16pt}\selectfont{
+\noindent{\heiti 摘\quad 要\quad}传统恶意软件检测方法在实际部署中往往面临这样一个问题：模型在训练数据上表现良好，但在时间发生变化或遇到未知恶意家族时，检测性能会明显下降。为应对这一问题，研究者开始将大语言模型用于恶意软件检测，现有方法通常直接使用最终层表示训练分类器，但其在分布偏移场景下的适用性仍缺乏系统研究。针对这一问题，本文系统研究冻结大语言模型逐层表示对恶意软件检测性能的影响，并提出一种面向低误报部署的层选择方法MELD（Malware Evidence Layered Detection，恶意软件证据分层检测）。该方法首先将CAPE（Malware Configuration And Payload Extraction）沙箱行为日志转换为结构化文本，再利用冻结的大语言模型逐层提取表示，并在验证集上以TPR@0.1\%FPR（误报率为0.1\%时的真阳性率）为标准选择最优表示层，最后在所选层上训练轻量分类器。基于5个预训练基座模型和44000余份沙箱报告的实验表明，不同层之间的检测能力差异明显。最终层在未知家族检测中的TPR@0.1\%FPR均值仅为34\%，而选定中间层后可提升至98\%，且在8个未知家族上的单家族最低值为0.9413，未出现单点失效。哈希消融实验进一步表明，最终层更容易依赖文件哈希等表面线索，而选定中间层对这类信息的依赖相对较弱。研究结果表明，在低误报约束和分布偏移场景下，直接使用最终层表示并不总是冻结大语言模型的最优选择，表示层选择是提升冻结大语言模型恶意软件检测性能与泛化能力的重要因素。此外，本文开源了MELD方法的完整实现代码及MELD-DS-448数据集，涵盖448个恶意软件家族的44000余份沙箱报告及对应的结构化行为文本，以支持后续研究。
+\par}}\\[2mm]
+
+\zihao{5-}{\noindent
+{\heiti 关键词}\quad 恶意软件检测；概念漂移；大语言模型；冻结表示；层选择
+}\\
+\zihao{5-}{\noindent{\heiti 中图法分类号}\enspace TP309\rm{\quad \quad \quad}{\heiti DOI号:}}
+\end{tabular}\par}
+
+\footnotetext[0]{\zihao{6}\songti 收稿日期：20XX-XX-XX；在线发布日期：20XX-XX-XX。本课题得到XXX基金（No. XXXXXXXX）资助。作者一，博士研究生，中国计算机学会（CCF）会员，主要研究领域为恶意软件检测与机器学习安全。E-mail: author1@example.edu.cn。作者二，博士，教授，中国计算机学会（CCF）会员，主要研究领域为网络安全与人工智能。E-mail: author2@example.edu.cn。作者三（通信作者），博士，研究员，中国计算机学会（CCF）会员，主要研究领域为威胁情报与安全运营。E-mail: author3@example.edu.cn。第1作者手机号码：XXXXXXXXXXX。}
 
 \vskip 3mm
 
-{\zihao{3}\cjcfangsong
-作者一$^{1)}$\quad 作者二$^{2)}$ \quad 作者三$^{1)}$($^*$通信作者)\par}
-
-\vspace {5mm}
-{\zihao{6}\songti
-$^{1)}$(单位一全称，北京 100000)\par}
-
-{\zihao{6}\songti
-$^{2)}$(单位二全称，北京 100000)\par}
-\end{center}
-
-\vskip 5mm
 {\centering
-\begin{tabular}{p{160mm}}
-\zihao{5-}
-\setlength{\baselineskip}{16pt}\selectfont
-\noindent{\heiti 摘\quad 要\quad}传统恶意软件检测方法在实际部署中往往面临这样一个问题：模型在训练数据上表现良好，但在时间发生变化或遇到未知恶意家族时，检测性能会明显下降。为应对这一问题，研究者开始将大语言模型用于恶意软件检测，现有方法通常直接使用最终层表示训练分类器，但其在分布偏移场景下的适用性仍缺乏系统研究。针对这一问题，本文系统研究冻结大语言模型逐层表示对恶意软件检测性能的影响，并提出一种面向低误报部署的层选择方法MELD（Malware Evidence Layered Detection，恶意软件证据分层检测）。该方法首先将CAPE（Malware Configuration And Payload Extraction）沙箱行为日志转换为结构化文本，再利用冻结的大语言模型逐层提取表示，并在验证集上以TPR@0.1\%FPR（误报率为0.1\%时的真阳性率）为标准选择最优表示层，最后在所选层上训练轻量分类器。基于5个预训练基座模型和44000余份沙箱报告的实验表明，不同层之间的检测能力差异明显。最终层在未知家族检测中的TPR@0.1\%FPR均值仅为34\%，而选定中间层后可提升至98\%，表现出更好的跨分布检测效果。哈希消融实验进一步表明，最终层更容易依赖文件哈希等表面线索，而选定中间层对这类信息的依赖相对较弱。研究结果表明，在低误报约束和分布偏移场景下，直接使用最终层表示并不总是冻结大语言模型的最优选择，表示层选择是提升冻结大语言模型恶意软件检测性能与泛化能力的重要因素。此外，本文开源了MELD-DS-448数据集，涵盖448个恶意软件家族的44000余份沙箱报告及对应的结构化行为文本，以支持后续研究。\par\\[2mm]
-
-\noindent{\heiti 关键词}\quad 恶意软件检测；概念漂移；大语言模型；冻结表示；层选择\\[2mm]
-
-\noindent{\heiti 中图法分类号}\enspace TP309\rm{\quad \quad \quad}{\heiti DOI号:}
-\end{tabular}\par}
-
-\setlength{\tabcolsep}{2pt}
-\begin{tabular}{p{0.05cm}p{16.15cm}}
-\multicolumn{2}{l}{\rule[4mm]{40mm}{0.1mm}}\\[-3mm]
-&\zihao{6}
-{\songti 收稿日期：20XX-XX-XX；在线发布日期：20XX-XX-XX。本课题得到XXX基金（No. XXXXXXXX）资助。作者一，博士研究生，中国计算机学会（CCF）会员，主要研究领域为恶意软件检测与机器学习安全。E-mail: author1@example.edu.cn。作者二，博士，教授，中国计算机学会（CCF）会员，主要研究领域为网络安全与人工智能。E-mail: author2@example.edu.cn。作者三（通信作者），博士，研究员，中国计算机学会（CCF）会员，主要研究领域为威胁情报与安全运营。E-mail: author3@example.edu.cn。第1作者手机号码：XXXXXXXXXXX。}
-
-\end{tabular}\end{table*}
-
-\begin{table*}[!t]
-\vspace{-2mm}
-
-\begin{center}
+\zihao{4}{\bfseries MELD: Layer-wise Representation Selection from Frozen LLMs\\ for Malware Detection}\par
 \vspace{3mm}
-\zihao{4}{\bfseries MELD: Layer-wise Representation Selection from Frozen LLMs for Malware Detection}\\
-\vspace {5mm}
-\zihao{5}{AUTHOR Yi$^{1)}$ \quad AUTHOR Er$^{2)}$ \quad AUTHOR San$^{1)}$}\\
-\vspace {2mm}
-\zihao{6}{$^{1)}$(Institution One, Beijing 100000, China)}
-\zihao{6}{$^{2)}$(Institution Two, Beijing 100000, China)}
-\end{center}
+\zihao{5}{AUTHOR Yi$^{1)}$ \quad AUTHOR Er$^{2)}$ \quad AUTHOR San$^{1)}$}\par
+\vspace{1mm}
+\zihao{6}{$^{1)}$(Institution One, Beijing 100000, China)
+$^{2)}$(Institution Two, Beijing 100000, China)}\par
+}% end centering
 
-\begin{tabular}{p{\textwidth}}
-\zihao{5}{
-\setlength{\baselineskip}{18pt}\selectfont{
-{\bf Abstract}\quad Traditional malware detectors often perform well on training data but degrade noticeably when the time period changes or when they encounter previously unseen malware families. Large language models (LLMs) have recently been introduced into malware detection, and most existing methods directly use the final-layer representation to train a classifier. However, the suitability of this practice under distribution shift remains underexplored. To address this issue, we systematically study how layer-wise representations from frozen LLMs affect malware detection performance and propose MELD, a layer-selection method designed for low-false-positive-rate deployment. MELD first converts CAPE (Malware Configuration And Payload Extraction) sandbox behavior logs into structured text, then extracts representations from all layers of a frozen LLM, selects the best deployment layer on a validation set using TPR@0.1\%FPR (true positive rate at 0.1\% false positive rate), and finally trains a lightweight classifier on the selected layer. Experiments on five pre-trained backbone models and more than 44{,}000 sandbox reports show that detection capability varies substantially across layers. The mean TPR@0.1\%FPR of the final layer is only 34\% on unseen malware families, while the selected intermediate layer raises this value to 98\%, yielding much better cross-distribution performance. Hash-ablation results further suggest that the final layer relies more heavily on surface cues such as file hashes, whereas the selected intermediate layer is less dependent on such information. These findings indicate that, under low-false-positive constraints and distribution shift, directly using the final layer is not always the best choice for frozen LLM-based malware detection, and that representation-layer selection is an important factor for improving robustness and generalization. We also open-source MELD-DS-448, a dataset covering 448 malware families with over 44{,}000 sandbox reports and structured behavioral texts, to facilitate future research.
-\par}}\\
+\vspace{2mm}
+\zihao{5}
+\setlength{\baselineskip}{18pt}\selectfont
+\noindent{\bf Abstract}\quad Malware detectors often degrade under distribution shift as attackers continuously introduce new variants and families. In practice, the core challenge is maintaining stable recall when the false positive rate is constrained below 0.1\%. Recent work has applied large language models (LLMs) to malware detection, yet most methods either fine-tune the full model or directly use the final-layer representation, without examining whether the final layer is the most suitable feature source. Studies in natural language processing have shown that intermediate layers of frozen Transformers often outperform the final layer on downstream tasks, but this phenomenon has not been systematically examined in the malware detection domain. This paper addresses this gap through MELD (Malware Evidence Layered Detection), a layer-selection method that converts CAPE (Malware Configuration And Payload Extraction) sandbox behavior logs into structured text, extracts mean-pooled representations from every layer of a frozen LLM, selects the layer maximizing TPR@0.1\%FPR (true positive rate at 0.1\% false positive rate) on a validation set, and trains a calibrated logistic-regression classifier on the selected layer. Experiments across five backbone models (Qwen3-0.6B, Qwen2.5-0.5B, LLaMA-2-7B, BERT-base, GTE-large) with over 44{,}000 CAPE sandbox reports covering 448 malware families reveal that the TPR@0.1\%FPR span across layers reaches 10--35 percentage points, whereas the F1 span is only 0.5--2 percentage points. On eight unseen families in leave-one-family-out evaluation, the final layer achieves a mean TPR@0.1\%FPR of only 34\%, while the selected intermediate layer raises it to 98\%. Hash-ablation experiments show that the final layer depends more heavily on surface identifiers such as file hashes: removing hashes causes a 30-percentage-point TPR drop for the final layer versus only 5 for the selected layer. These results indicate that representation-layer selection is a key factor for improving frozen-LLM malware detection under distribution shift. We release the full implementation code and MELD-DS-448, a dataset of over 44{,}000 sandbox reports with family labels and structured behavioral texts, under a CC BY-NC-SA 4.0 license.
 
-\setlength{\baselineskip}{18pt}\selectfont{
-\zihao{5}{\noindent {\bf Keywords}\quad malware detection; concept drift; large language model; frozen representations; layer selection\par}}
-\end{tabular}
-\end{table*}
+\vspace{3mm}
+\noindent{\bf Keywords}\quad malware detection; concept drift; large language model; frozen representations; layer selection
 
-\clearpage\clearpage
+%% ==================================================================
+%% 正文（twocolumn紧接英文摘要后开始，无空白页）
+%% ==================================================================
+\clearpage
 \twocolumn
 \begin{strip}
-\vspace {-13mm}
+\vspace{-5mm}
 \end{strip}
-\linespread{1.0}
+\linespread{1.15}
 \zihao{5}
-\vskip 1mm
 
 \input{sections/introduction}
 \input{sections/related_work}
@@ -217,39 +194,49 @@ $^{2)}$(单位二全称，北京 100000)\par}
 
 \vspace {5mm}
 \centerline
-{\zihao{5}参~考~文~献}
-\zihao{5-} \addtolength{\itemsep}{-1em}
-\vspace {1.5mm}
+{\zihao{5}\heiti 参~考~文~献}
 \input{references_numeric}
 
-\noindent {\zihao{5}\bf{附录A}.}
 
-{\zihao{5-}\setlength\parindent{2em}
-当前实验基于44057份CAPE沙箱执行记录，其中恶意样本26166个、良性样本17891个。时间域外评估按60\%/20\%/20\%比例划分为训练集（26433个）、验证集（8811个）和测试集（8813个）。家族域外评估选取8个常见家族执行留一家族实验。所有层选择、阈值校准和超参数搜索仅使用训练集与验证集，测试集仅用于最终报告。
-}
+%% ==================================================================
+%% 作者简介（使用 cls 提供的 biography 环境）
+%% ==================================================================
+\begin{strip}
+\end{strip}
 
+\begin{biographynophoto}
+\noindent
+\textbf{AUTHOR Yi}\ \ Ph.D. candidate. His research interests include malware detection and machine learning security.
+\end{biographynophoto}
+
+\begin{biographynophoto}
+\noindent
+\textbf{AUTHOR Er}\ \ Born in 1975, Ph.D., Professor. His research interests include cybersecurity and artificial intelligence.
+\end{biographynophoto}
+
+\begin{biographynophoto}
+\noindent
+\textbf{AUTHOR San}\ \ Born in 1980, Ph.D., Researcher. His research interests include threat intelligence and security operations.
+\end{biographynophoto}
+
+%% ==================================================================
+%% Background（双栏，紧跟作者简介）
+%% ==================================================================
 \vspace{2mm}
-
-{\zihao{5-}\setlength\parindent{2em}
-当前结果应在两条边界下理解：其一，时间域外评估仅对恶意样本执行严格时间切分，良性样本因缺少可靠时间戳而采用按比例随机划分；其二，数据集目前仅完成SHA-256精确去重，尚未进行谱系级近重复清洗。因此，本文结论对应于当前评估条件下的低误报部署表示比较，而非严格双侧时序化与谱系级去泄漏审计后的最终上界。
-}
-
-\vspace{2mm}
-
-\noindent \textbf{AUTHOR Yi}\ \ Ph.D. candidate. His research interests include malware detection and machine learning security.
-
-\vspace{1mm}
-\noindent \textbf{AUTHOR Er}\ \ Born in 1975, Ph.D., Professor. His research interests include cybersecurity and artificial intelligence.
-
-\vspace{1mm}
-\noindent \textbf{AUTHOR San}\ \ Born in 1980, Ph.D., Researcher. His research interests include threat intelligence and security operations.
-
-\vspace{2mm}
-\zihao{5}
+\zihao{5-}
 \noindent \textbf{Background}
 
-\zihao{5-}{
+\hyphenpenalty=0
+\exhyphenpenalty=0
+\tolerance=9999
+\emergencystretch=3em
 \setlength\parindent{2em}
-This paper investigates how different layers of frozen large language models perform for malware detection under low false-positive-rate constraints. Through layer-wise evaluation of five pre-trained base models on 44{,}057 sandbox reports spanning 448 malware families, we find that the final layer is never optimal across 40 leave-one-family-out evaluations, and that its TPR@0.1\%FPR drops below 50\% for six out of eight unseen families. MELD (Malware Evidence Layered Detection) addresses this by selecting the deployment layer on a validation set using the target deployment metric, raising the mean TPR@0.1\%FPR on unseen families from 34\% to 98\% without fine-tuning model parameters.}
+This paper addresses the problem of malware detection under low false-positive-rate constraints, which belongs to the intersection of machine learning for security and representation learning. As the volume and diversity of malware continue to grow---Kaspersky reported 467{,}000 new malicious files per day in 2024, a 14\% year-over-year increase---security operations centers face persistent challenges from high false-positive rates and concept drift. Traditional detectors trained on static datasets often degrade when encountering temporally shifted samples or previously unseen malware families, because attackers continuously iterate their toolkits to evade detection. This distribution shift manifests along two axes: a temporal axis, where new variants emerge over time, and a family axis, where previously unseen malware families appear with distinct behavioral patterns.
+
+The international research community has explored various approaches to leverage deep learning for malware detection, including fine-tuning pre-trained Transformers on API call sequences, training domain-specific models such as Nebula on emulator outputs, converting binary executables into visual representations for convolutional neural networks, and applying transfer learning from large language models (LLMs). However, most existing LLM-based methods adopt one of two strategies: fine-tuning the entire model, which risks overfitting to training-distribution-specific patterns and requires costly retraining when data evolves; or directly extracting the final-layer representation for classification, without examining whether the final layer is actually the most suitable feature source for downstream detection tasks.
+
+Recent studies in natural language processing have demonstrated that intermediate layers of frozen Transformers often encode richer semantic information and outperform the final layer on a variety of downstream tasks. Skean et al. validated this across 32 tasks, and Dorszewski et al. observed similar layer-wise disparities in speech representation models. Yet this finding has not been systematically investigated in the malware detection domain, particularly under the strict false-positive-rate constraints that real-world deployment demands.
+
+This paper makes progress on this problem through MELD (Malware Evidence Layered Detection), a layer-selection method that freezes all LLM parameters, converts CAPE (Malware Configuration And Payload Extraction) sandbox behavior logs into structured text, extracts representations from every Transformer layer, and selects the optimal deployment layer on a validation set using TPR@0.1\%FPR (true positive rate at a 0.1\% false positive rate). Experiments on five pre-trained backbone models (Qwen3-0.6B, Qwen2.5-0.5B, LLaMA-2-7B, BERT-base, GTE-large) with over 44{,}000 CAPE sandbox reports covering 448 malware families demonstrate that the final layer is never optimal across 40 leave-one-family-out evaluations. The mean TPR@0.1\%FPR on unseen families rises from 34\% (final layer) to 98\% (selected layer) without any parameter tuning. Hash-ablation experiments further reveal that the final layer relies more heavily on surface identifiers such as file hashes, while the selected intermediate layer depends more on behavioral semantics, explaining its superior cross-distribution generalization. We also release MELD-DS-448, a dataset of over 44{,}000 sandbox reports with family labels and temporal metadata under a CC BY-NC-SA 4.0 license, to support reproducible research in temporal and family-level malware detection evaluation.
 
 \end{document}

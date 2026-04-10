@@ -1,0 +1,72 @@
+% 附录
+
+\appendix
+
+\section{\heiti 实验超参数}
+\label{app:hyperparams}
+
+表\ref{tab:hyperparams}列出了所有方法的完整超参数配置，以支持实验复现。所有实验均在单张NVIDIA H200 NVL（144\,GB显存）上完成。
+
+\begin{table*}[htbp]
+\centering
+\caption{各方法超参数配置}
+\label{tab:hyperparams}
+\small
+\begin{tabular}{lccc}
+\toprule
+\multicolumn{4}{c}{\textit{微调方法}} \\
+\midrule
+超参数 & FT-Qwen3 & FT-BERT & Nebula \\
+\midrule
+骨干模型 & Qwen3-0.6B & BERT-base & Nebula \\
+优化器 & AdamW & AdamW & AdamW \\
+学习率 & $1\!\times\!10^{-5}$ & $2\!\times\!10^{-5}$ & $3\!\times\!10^{-4}$ \\
+权重衰减 & 0.01 & 0.01 & 0.01 \\
+Batch size & 4$\times$4acc & 16 & 256 \\
+有效Batch & 16 & 16 & 256 \\
+最大Epoch & 3 & 3 & 5 \\
+早停patience & 2 & 2 & — \\
+Warmup比例 & 10\%线性 & 10\%线性 & — \\
+最大序列长度 & 1024 & 512 & 512 \\
+Dropout & 0.1 & 0.1 & — \\
+梯度裁剪 & 1.0 & 1.0 & — \\
+池化方式 & 掩码均值 & 掩码均值 & — \\
+分类头 & 线性层 & 线性层 & MLP \\
+早停标准 & 验证集F1 & 验证集F1 & — \\
+每折初始化 & 预训练权重 & 预训练权重 & 预训练权重 \\
+\bottomrule
+\end{tabular}
+
+\vspace{2mm}
+
+\begin{tabular}{lcc}
+\toprule
+\multicolumn{3}{c}{\textit{冻结表示与传统方法}} \\
+\midrule
+超参数 & MELD冻结 & TF-IDF基线 \\
+\midrule
+分类器 & 逻辑回归 & LR / GBDT \\
+正则化$C$ & \{0.01, 0.1, 1.0\} & 1.0（LR） \\
+求解器 & lbfgs & lbfgs（LR） \\
+最大迭代 & 2000 & 2000（LR） \\
+类别权重 & balanced & balanced（LR） \\
+特征缩放 & StandardScaler & StandardScaler$^\dagger$ \\
+池化方式 & 掩码均值 & — \\
+最大序列长度 & 8192 & — \\
+随机种子 & 42 & 42 \\
+\midrule
+\multicolumn{3}{l}{\textit{TF-IDF特有参数}} \\
+n-gram & — & 词(1,3) / 字符(3,5) \\
+最大特征数 & — & 200\,000 \\
+\midrule
+\multicolumn{3}{l}{\textit{GBDT特有参数}} \\
+n\_estimators & — & 200 \\
+max\_depth & — & 5 \\
+学习率 & — & 0.1 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}
+\small
+\item[$\dagger$] TF-IDF输出为稀疏矩阵，StandardScaler设置with\_mean=False。
+\end{tablenotes}
+\end{table*}

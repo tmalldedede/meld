@@ -1,0 +1,91 @@
+\documentclass[border=3mm]{standalone}
+\usepackage{tikz}
+\usepackage{xeCJK}
+\setCJKmainfont{Songti SC}
+\setCJKsansfont[BoldFont=Heiti SC Medium]{Heiti SC Medium}
+\usetikzlibrary{arrows.meta}
+
+\begin{document}
+\begin{tikzpicture}[
+    box/.style={
+        draw, rounded corners=2pt, minimum height=0.8cm, minimum width=2.5cm,
+        font=\small\sffamily, align=center, fill=gray!8, line width=0.4pt
+    },
+    arr/.style={-{Stealth[length=4pt,width=3pt]}, line width=0.5pt},
+    lbl/.style={font=\scriptsize\sffamily, fill=white, inner sep=1pt}
+]
+
+% ============================================================
+% ROW 1 — Phase 1 (y=0)
+% ============================================================
+\node[font=\small\sffamily] at (0.2, 0.9) [anchor=west] {阶段一：日志获取与文本化（\S 4.1）};
+\draw[dashed, rounded corners=5pt, gray!60, line width=0.5pt]
+    (-0.2, 1.2) rectangle (15.4, -0.6);
+
+\node[box] (s1) at (1.5, 0) {恶意软件样本};
+\node[box] (s2) at (5.0, 0) {CAPE沙箱};
+\node[box] (s3) at (8.5, 0) {JSON行为报告};
+\node[box] (s4) at (12.8, 0) {结构化Markdown};
+
+\draw[arr] (s1) -- (s2);
+\draw[arr] (s2) -- (s3);
+\draw[arr] (s3) -- node[lbl]{算法1} (s4);
+
+% ============================================================
+% ROW 2 — Phase 2 (left) + Phase 3 (right), boxes at y=-2.8
+% ============================================================
+% Phase 2
+\node[font=\small\sffamily] at (0.2, -1.7) [anchor=west] {阶段二：逐层表征提取（\S 4.2）};
+\draw[dashed, rounded corners=5pt, gray!60, line width=0.5pt]
+    (-0.2, -1.4) rectangle (7.8, -3.8);
+
+\node[box] (l1) at (1.2, -2.8) {冻结预训练LLM};
+\node[box] (l2) at (4.0, -2.8) {逐层均值池化};
+\node[box] (l3) at (6.8, -2.8) {全层嵌入缓存};
+
+\draw[arr] (l1) -- (l2);
+\draw[arr] (l2) -- (l3);
+
+% Phase 3
+\node[font=\small\sffamily] at (8.4, -1.7) [anchor=west] {阶段三：自适应选层（\S 4.3）};
+\draw[dashed, rounded corners=5pt, gray!60, line width=0.5pt]
+    (8.2, -1.4) rectangle (15.4, -3.8);
+
+\node[box, minimum width=2.3cm] (r1) at (9.8, -2.8) {逐层训练\\[-1pt]逻辑回归};
+\node[box, minimum width=2.0cm] (r2) at (12.0, -2.8) {验证集评估};
+\node[box, minimum width=2.3cm] (r3) at (14.2, -2.8) {选出最优层$i^*$};
+
+\draw[arr] (r1) -- (r2);
+\draw[arr] (r2) -- (r3);
+
+% Phase 2 → Phase 3
+\draw[arr] (l3) -- node[lbl]{算法2} (r1);
+
+% ============================================================
+% ROW 3 — Phase 4, boxes at y=-5.6
+% ============================================================
+\node[font=\small\sffamily] at (0.2, -4.7) [anchor=west] {阶段四：校准与部署（\S 4.4）};
+\draw[dashed, rounded corners=5pt, gray!60, line width=0.5pt]
+    (-0.2, -4.4) rectangle (15.4, -6.6);
+
+\node[box, minimum width=3.0cm] (d1) at (2.5, -5.6) {在$i^*$层训练分类器};
+\node[box, minimum width=2.5cm] (d2) at (7.6, -5.6) {阈值校准};
+\node[box, minimum width=2.5cm] (d3) at (12.7, -5.6) {恶意/良性};
+
+\draw[arr] (d1) -- (d2);
+\draw[arr] (d2) -- (d3);
+
+% ============================================================
+% Vertical arrows between rows (simple straight down then turn)
+% ============================================================
+% Phase 1 → Phase 2: from s1 bottom straight down to l1 top
+\draw[arr] (s1.south) -- ++(0,-0.8) -| (l1.north);
+
+% Phase 1 → Phase 3: from s4 bottom straight down to r3 top
+\draw[arr] (s4.south) -- ++(0,-0.8) -| (r3.north);
+
+% Phase 3 → Phase 4: from r1 bottom down to d1 top
+\draw[arr] (r1.south) -- ++(0,-0.8) -| (d1.north);
+
+\end{tikzpicture}
+\end{document}

@@ -1,8 +1,19 @@
-% change the look of the captions
+% 图题：小5号宋体，"图X"加粗，描述文字不加粗
 \renewcommand{\fnum@figure}{{\zihao{-5}\textbf{图\thefigure}}}
-\renewcommand{\fnum@table}{{\zihao{-5}\textbf{表\thetable}}}
+% 表题：小5号黑体，标签和描述都用黑体
+\renewcommand{\fnum@table}{{\zihao{-5}\heiti 表\thetable}}
+% caption内容：图题保持宋体正常字重，表题用黑体（由\fnum@table控制标签）
 \let\ocaption\caption
-\renewcommand{\caption}[2][]{\ocaption[#1]{{\zihao{-5}\textbf{#2}}}}
+\renewcommand{\caption}[2][]{%
+  \@ifundefined{@captype}{\ocaption[#1]{{\zihao{-5}#2}}}{%
+    \def\@tempa{figure}%
+    \ifx\@captype\@tempa
+      \ocaption[#1]{{\zihao{-5}#2}}%
+    \else
+      \ocaption[#1]{{\zihao{-5}\heiti #2}}%
+    \fi
+  }%
+}
 \renewcommand{\@makecaption}[2]{%
 \vskip\abovecaptionskip%
 \sbox\@tempboxa{#1\quad #2}%
